@@ -413,3 +413,19 @@ body{margin:0}
 .rel-guias ul{margin:0; padding-left:1.1em; display:grid; gap:4px}
 .rel-guias a{font-weight:600}
 @media print{.rel-guias{display:none}}
+
+/* Publicidade (links de afiliado) e chamada de produto (afiliados.py e kit.py) */
+.afil-lista{list-style:none; margin:10px 0 0; padding:0; display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.afil-lista li{margin:0}
+.afil-lista a{display:flex; flex-direction:column; gap:2px; height:100%; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); text-decoration:none; font-weight:600}
+.afil-lista a:hover{border-color:var(--accent); color:var(--accent)}
+.afil-lista a span{font-family:var(--mono); font-size:.72rem; font-weight:400; letter-spacing:.04em; color:var(--muted)}
+.afil-aviso{font-size:.85rem; color:var(--muted); margin:10px 0 0}
+.afil-rotulo{font-family:var(--mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:6px 0 0}
+.afil-ht{margin:28px 0 0; padding:16px; border:1px dashed var(--line); border-radius:8px}
+.afil-ht h2{margin-top:0}
+.afil-form{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:10px 0}
+.afil-form select{flex:1 1 220px; min-width:0; font:inherit; padding:9px 10px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink)}
+.cta-prod{display:grid; gap:4px; margin:24px 0; padding:14px 16px; border:1px solid var(--line); border-left:4px solid var(--mark); border-radius:8px; background:var(--surface)}
+.cta-prod span{color:var(--muted); font-size:.93rem}
+.cta-prod a{font-weight:600}

@@ -23,6 +23,9 @@ const EXCLUIR = new Set([
   'app', 'og', 'dados', 'node_modules', 'graphify-out', '.git', '.github',
   '.htaccess', '.gitignore', 'CNAME', 'ads.txt', 'robots.txt', 'sitemap.xml', 'site.webmanifest',
   'anuncie.html', 'anuncie.js', // página de venda de anúncios do site: não faz sentido no app
+  // Kit da Movimentação: produto digital vendido só no site. Regra 3.1.1 da Apple: o app não pode ter
+  // link, botão nem chamada que leve à compra de produto digital fora da compra no app.
+  'kit-da-movimentacao.html', 'termos-do-kit.html',
 ]);
 const EXT_OK = new Set(['.html', '.js', '.css', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.json', '.woff2']);
 
@@ -109,6 +112,10 @@ const CONFIG = {
 
 function transformar(rel, html) {
   const ehIndex = rel === 'index.html';
+  // Monetização só do site: links de afiliado (<!--afil-->) e Kit da Movimentação (<!--kit-->) não vão para o app.
+  // (afiliados.py e kit.py marcam todo trecho com esses comentários.)
+  html = html.replace(/[ \t]*<!--afil-->[\s\S]*?<!--\/afil-->[ \t]*\n?/g, '');
+  html = html.replace(/[ \t]*<!--kit-->[\s\S]*?<!--\/kit-->[ \t]*\n?/g, '');
   // Analytics, AdSense e contador
   html = html.replace(/<script async src="https:\/\/www\.googletagmanager\.com\/[^"]*"><\/script>\s*/g, '');
   html = html.replace(/<script(?: id="terceiros")?>(?:(?!<\/script>)[\s\S])*?(?:gtag\(|adsbygoogle)(?:(?!<\/script>)[\s\S])*?<\/script>\s*/g, '');
@@ -180,5 +187,27 @@ let quebrados = 0;
   }
 })(OUT);
 
-console.log(`www gerado: ${Object.keys(cidades).length} fichas de cidade, ${quebrados} links internos quebrados.`);
-if (quebrados) process.exitCode = 1;
+// Guarda: nada de afiliado nem de Kit pode sobrar dentro do app (regra 3.1.1 da Apple e rótulo de publicidade).
+// Se falhar, o build do Codemagic para antes de gerar o app.
+const PROIBIDO = [
+  [/<!--\/?(afil|kit)-->/, 'marcador de afiliado/Kit sem tratar'],
+  [/data-afil=|data-kit=|rel="sponsored/, 'link de afiliado ou do Kit'],
+  [/kit-da-movimentacao|termos-do-kit/, 'referência à página do Kit'],
+  [/kiwify/i, 'menção à Kiwify'],
+  [/PLACEHOLDER/, 'texto PLACEHOLDER'],
+];
+let vazou = 0;
+(function varrer(dir, rel = '') {
+  for (const nome of fs.readdirSync(dir)) {
+    const abs = path.join(dir, nome), r = rel ? `${rel}/${nome}` : nome;
+    if (fs.statSync(abs).isDirectory()) { varrer(abs, r); continue; }
+    if (!/\.(html|js|json|css)$/.test(nome)) continue;
+    const s = fs.readFileSync(abs, 'utf8');
+    for (const [rx, motivo] of PROIBIDO) {
+      if (rx.test(s)) { vazou++; if (vazou <= 15) console.error(`Proibido no app (${motivo}): ${r}`); }
+    }
+  }
+})(OUT);
+
+console.log(`www gerado: ${Object.keys(cidades).length} fichas de cidade, ${quebrados} links internos quebrados, ${vazou} vazamentos de afiliado/Kit.`);
+if (quebrados || vazou) process.exitCode = 1;
