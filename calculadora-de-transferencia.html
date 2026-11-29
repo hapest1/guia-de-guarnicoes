@@ -168,21 +168,21 @@ addEventListener('load',function(){setTimeout(c,3000);});})();</script>
         <label class="calc-f"><span class="eyebrow">Qtd crianças</span><input id="qc" type="number" inputmode="numeric" min="0" step="1" value="0"></label>
       </div>
       <div class="calc-dist calc-pinfo" id="passInfo" aria-live="polite"></div>
-      <p class="calc-dica">Estimativa por distância (R$ 0,49/km). Edite o valor unitário com o preço real da passagem aérea ou rodoviária.</p>
+      <p class="calc-dica">Estimativa do Guia por distância (R$ 0,49/km, não é tarifa oficial). Edite o valor unitário com o preço real da passagem aérea ou rodoviária.</p>
     </fieldset>
   </form>
 
   <section class="calc-res" id="res" aria-live="polite"></section>
 
-  <div class="note"><b>Estimativa não oficial.</b> Esta calculadora não substitui os cálculos nem as decisões da Administração Militar: o valor final é apurado pela sua OM no ajuste de contas. A tarifa por m³ de bagagem é a do Anexo II do Decreto nº 4.307/2002, que segue valendo até o Ministério da Defesa publicar nova tabela (Decreto nº 11.020/2022). A distância é a rota rodoviária calculada no OpenStreetMap; não há tabela oficial de distâncias entre guarnições, e a lei manda considerar a distância rodoviária entre a origem e o destino.</div>
+  <div class="note"><b>Estimativa não oficial.</b> Esta calculadora não substitui os cálculos nem as decisões da Administração Militar: o valor final é apurado pela sua OM no ajuste de contas. O valor por m³ de bagagem vem do Anexo II do Decreto nº 4.307/2002, que o Decreto nº 11.020/2022 (art. 2º) manteve em vigor até que o Ministro de Estado da Defesa estabeleça nova tabela; confirme com a sua OM se já saiu tabela nova. A distância é a rota rodoviária calculada no OpenStreetMap; não há tabela oficial de distâncias entre guarnições, e a lei manda considerar a distância rodoviária entre a origem e o destino.</div>
 
   <section class="calc-como">
     <h2>Como o cálculo é feito</h2>
     <dl>
       <dt>Ajuda de custo</dt><dd>Remuneração × 2 para quem tem dependente (× 4 se a origem ou o destino for Localidade Especial Categoria A). Sem dependente, metade disso. Base: Anexo V da Lei nº 13.954/2019.</dd>
-      <dt>Remuneração</dt><dd>Soldo + adicional militar + habilitação + disponibilidade + tempo de serviço + permanência + localidade especial, todos em % do soldo, mais a compensação orgânica (em % do soldo do posto-base). Soldos de 2026 (Lei nº 15.167/2025).</dd>
-      <dt>Bagagem</dt><dd>Cubagem permitida × tarifa da faixa de distância. Cada carro soma 12 m³ e cada moto, 3 m³ (Decreto nº 4.307/2002, art. 47 e Anexos I e II).</dd>
-      <dt>Passagens</dt><dd>Valor unitário sugerido = distância em quilômetros × R$ 0,49, arredondado para centavos, igual para adulto e criança. Os dois valores podem ser editados separadamente e voltam para o sugerido quando a distância muda. Total = valor unitário do adulto × quantidade de adultos + valor unitário da criança × quantidade de crianças. É uma estimativa única por distância, para qualquer meio de transporte: troque o valor unitário pelo preço real da passagem aérea ou rodoviária quando tiver a cotação.</dd>
+      <dt>Remuneração</dt><dd>Soldo + adicional militar + habilitação + disponibilidade + tempo de serviço + permanência + localidade especial, todos em % do soldo, mais a compensação orgânica (em % do soldo do posto-base). Soldos a partir de 1º/1/2026 (Anexo VI da Lei nº 13.954/2019, com a redação da Lei nº 15.167/2025).</dd>
+      <dt>Bagagem</dt><dd>Cubagem permitida × tarifa da faixa de distância. Cada carro soma 12 m³ e cada moto, 3 m³ (Decreto nº 4.307/2002, art. 47, I, "b" e Anexo I).</dd>
+      <dt>Passagens</dt><dd>Valor unitário sugerido = distância em quilômetros × R$ 0,49, arredondado para centavos, igual para adulto e criança. Os dois valores podem ser editados separadamente e voltam para o sugerido quando a distância muda. Total = valor unitário do adulto × quantidade de adultos + valor unitário da criança × quantidade de crianças. É uma estimativa própria do Guia, única por distância e para qualquer meio de transporte (o valor de R$ 0,49 por km não vem de norma oficial): troque o valor unitário pelo preço real da passagem aérea ou rodoviária quando tiver a cotação.</dd>
     </dl>
     <p class="calc-dica">Não entram aqui as diárias de trânsito, o acréscimo de embarque e situações como casal de militares. Para curso ou estágio sem desligamento ou ida para a inatividade, use a <a href="/calculadora-de-ajuda-de-custo">Calculadora de Ajuda de Custo</a>.</p>
   </section>
