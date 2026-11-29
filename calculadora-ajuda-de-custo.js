@@ -1,5 +1,5 @@
 /* Calculadora de Ajuda de Custo do Guia de Guarnições.
-   Situações e multiplicadores: Tabela de Ajuda de Custo da Lei nº 13.954/2019 (Anexo), valores a partir de 1º/1/2020.
+   Situações e multiplicadores: Tabela de Ajuda de Custo (Anexo V da Lei nº 13.954/2019), valores a partir de 1º/1/2020.
    Soldos: window.CALC (calculadora-dados.js). A simulação fica guardada no link (?s=...&pg=...). */
 (function(){
   var C=window.CALC; if(!C) return;
