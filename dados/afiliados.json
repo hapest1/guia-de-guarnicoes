@@ -1,0 +1,44 @@
+{
+  "_leia_me": [
+    "Dados dos links de afiliado (publicidade) do Guia de Guarnições. Usado por afiliados.py.",
+    "TODO valor escrito PLACEHOLDER é de exemplo e NÃO funciona: o usuário ainda vai se cadastrar nos programas e passar os IDs reais.",
+    "Para ativar um parceiro: troque o PLACEHOLDER pelo ID/link real, confira o formato da URL no painel do programa e rode: python3 afiliados.py",
+    "Para tirar um parceiro do ar: \"ativo\": false e rode python3 afiliados.py. Para tirar tudo: python3 afiliados.py --remover",
+    "Antes de publicar rode: python3 verificar_monetizacao.py --merge (falha se ainda houver PLACEHOLDER).",
+    "Tokens aceitos em \"url\": {cidade} {uf} {slug} {cidade_q} (\"Cidade, UF, Brasil\" codificado) {label} (gg-<slug>, para o sub-ID) {destino_q} (a URL de \"destino\", codificada, para deep link de rede como CJ/Travelpayouts) {utm} (utm_source/medium/campaign/content).",
+    "Todo link sai com rel=\"sponsored noopener\" e dentro do selo \"Publicidade\". Nada disso vai para o app: o build do app remove os trechos entre <!--afil--> e <!--/afil-->."
+  ],
+  "utm": { "source": "guiadeguarnicoes", "medium": "afiliado" },
+  "fichas": "todas",
+  "parceiros": {
+    "booking": {
+      "ativo": true,
+      "nome": "Booking.com",
+      "rede": "A definir: CJ ou Travelpayouts (se for pela rede, troque \"url\" pelo deep link da rede usando {destino_q})",
+      "destino": "https://www.booking.com/searchresults.pt-br.html?ss={cidade_q}",
+      "url": "https://www.booking.com/searchresults.pt-br.html?ss={cidade_q}&aid=PLACEHOLDER_BOOKING_AID&label={label}&{utm}",
+      "url_generico": "https://www.booking.com/index.pt-br.html?aid=PLACEHOLDER_BOOKING_AID&label=gg-geral&utm_source=guiadeguarnicoes&utm_medium=afiliado&utm_campaign=hospedagem&utm_content=geral",
+      "texto_ficha": "Hotéis e pousadas em {cidade}-{uf}",
+      "texto_hoteis": "Hotéis e pousadas na cidade escolhida",
+      "campanha": "hospedagem"
+    },
+    "discovercars": {
+      "ativo": true,
+      "nome": "DiscoverCars",
+      "rede": "Programa próprio da DiscoverCars (cadastro grátis). Confirmar no painel o parâmetro do ID e do sub-ID.",
+      "url": "https://www.discovercars.com/?a_aid=PLACEHOLDER_DISCOVERCARS_AID&{utm}",
+      "url_generico": "https://www.discovercars.com/?a_aid=PLACEHOLDER_DISCOVERCARS_AID&utm_source=guiadeguarnicoes&utm_medium=afiliado&utm_campaign=aluguel-carro&utm_content=geral",
+      "texto_ficha": "Alugar um carro para chegar a {cidade}",
+      "texto_hoteis": "Aluguel de carro para a chegada",
+      "campanha": "aluguel-carro"
+    },
+    "quintoandar": {
+      "ativo": true,
+      "nome": "QuintoAndar (Indica Aí)",
+      "rede": "Programa Indica Aí do QuintoAndar (pessoa física, maior de 18 anos). O link de indicação é gerado na conta do usuário.",
+      "url": "https://PLACEHOLDER-LINK-DE-INDICACAO-QUINTOANDAR/?{utm}",
+      "texto_guia": "Indicar um imóvel no QuintoAndar",
+      "campanha": "indica-ai"
+    }
+  }
+}
