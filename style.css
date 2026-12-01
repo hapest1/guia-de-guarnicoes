@@ -471,3 +471,13 @@ main a[href="/"]{display:inline-flex;align-items:center;min-height:44px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mark-ink:var(--mark)}}
 :root[data-theme="dark"]{--mark-ink:var(--mark)}
 h1 span,.fhead h1 span,.place .km{color:var(--mark-ink)}
+
+/* ===== Assinatura "feito por Fazedora" no rodapé (centralizada, clicável; logo clara ou escura conforme o tema) ===== */
+.feito{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:100%;min-height:44px;margin:22px auto 0;padding:6px 14px;text-decoration:none;color:var(--muted);opacity:.9}
+.feito:hover,.feito:focus-visible{opacity:1}
+.feito span{font-size:1rem;line-height:1}
+.feito img{display:block;height:26px;width:auto}
+.feito .f-escuro{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .feito .f-claro{display:none}:root:not([data-theme="light"]) .feito .f-escuro{display:block}}
+:root[data-theme="dark"] .feito .f-claro{display:none}
+:root[data-theme="dark"] .feito .f-escuro{display:block}
