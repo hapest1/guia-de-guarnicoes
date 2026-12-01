@@ -37,20 +37,7 @@
   }
 
   /* Destaque da Calculadora de Transferência no menu e nos atalhos das fichas */
-  var st=document.createElement('style');
-  st.textContent=
-    '.menu a.menu-calc{background:var(--accent);color:var(--accent-ink);border-radius:6px;font-weight:600}'+
-    '.menu a.menu-calc:hover{filter:brightness(1.08);color:var(--accent-ink)}'+
-    '.menu summary.menu-calc{background:var(--accent);color:var(--accent-ink);border-radius:6px;font-weight:600}'+
-    '.menu summary.menu-calc:hover{filter:brightness(1.08);color:var(--accent-ink)}'+
-    '.menu summary.menu-calc::after{color:inherit;opacity:.8}'+
-    '.menu .menu-calcs .cmds-list{width:260px}'+
-    '.menu a.menu-idi{border:1px solid var(--accent);color:var(--accent);border-radius:6px;font-weight:600}'+
-    '.menu a.menu-idi:hover{background:var(--accent);color:var(--accent-ink)}'+
-    '@media (min-width:1120px){.menu{flex-wrap:wrap;justify-content:flex-end;row-gap:0;min-width:0}}'+
-    '.atalhos a.atalho-calc{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}'+
-    '';
-  document.head.appendChild(st);
+  /* as regras de destaque do menu agora ficam no style.css (antes eram injetadas aqui e deslocavam o cabeçalho depois da primeira pintura) */
   /* Fichas: destaque da seção atual no índice e, no computador, atalhos no painel lateral "Nesta ficha" */
   var sn=document.querySelector('main > .secnav');
   if(sn){

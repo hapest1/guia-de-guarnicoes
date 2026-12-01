@@ -25,14 +25,14 @@ html.app a[href^="/anuncie"]{display:none!important}
   background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
   border-top:1px solid var(--line)}
 .gg-tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:var(--muted);
-  font-family:var(--body);font-size:.68rem;font-weight:500;letter-spacing:.01em}
+  font-family:var(--body);font-size:1rem;font-weight:500;letter-spacing:.01em}
 .gg-tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .gg-tabs a[aria-current="page"]{color:var(--accent);font-weight:600}
 .gg-tabs a:active{opacity:.6}
 
 /* Ações da ficha: salvar e compartilhar */
 .gg-acoes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
-.gg-btn{font:inherit;font-size:.9rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;
+.gg-btn{font:inherit;font-size:1rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;
   border-radius:8px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
 .gg-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .gg-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
@@ -48,7 +48,7 @@ html.app a[href^="/anuncie"]{display:none!important}
 .gg-item a{flex:1;display:block;padding:16px 18px;text-decoration:none;color:var(--ink)}
 .gg-item b{font-family:var(--display);font-size:1.5rem;text-transform:uppercase;line-height:1.1}
 .gg-item b small{font-size:1rem;color:var(--muted);margin-left:6px}
-.gg-item p{margin:6px 0 0;color:var(--muted);font-size:.9rem;line-height:1.45}
+.gg-item p{margin:6px 0 0;color:var(--muted);font-size:1rem;line-height:1.45}
 .gg-item button{flex:none;width:52px;border:0;border-left:1px solid var(--line);background:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
 .gg-vazio{background:var(--surface);border:1px dashed var(--line);border-radius:8px;padding:24px;color:var(--muted)}
 .gg-recentes{margin-top:28px}
@@ -56,10 +56,10 @@ html.app a[href^="/anuncie"]{display:none!important}
 
 /* Aviso de sem conexão */
 .gg-offline{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabs-h) + var(--ad-h) + 12px + env(safe-area-inset-bottom,0px));
-  z-index:41;background:var(--ink);color:var(--bg);font-size:.85rem;padding:8px 14px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  z-index:41;background:var(--ink);color:var(--bg);font-size:1rem;padding:8px 14px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 
 /* App: foto e vídeo sem conexão */
 .capa.gg-sem-foto img,.capa.gg-sem-foto figcaption{display:none}
 .capa.gg-sem-foto{display:flex;align-items:center;justify-content:center;aspect-ratio:auto;min-height:110px}
-.gg-midia-off{margin:0;padding:16px;color:var(--muted);font-size:.9rem;text-align:center}
-.gg-yt-off{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--mark-soft);color:var(--ink);font-size:.88rem}
+.gg-midia-off{margin:0;padding:16px;color:var(--muted);font-size:1rem;text-align:center}
+.gg-yt-off{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--mark-soft);color:var(--ink);font-size:1rem}

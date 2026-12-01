@@ -29,12 +29,13 @@ BLOCO_FONTES = (f'<link rel="preload" as="style" href="{FONTS}" onload="this.onl
 # Analytics: snippet padrão do Google (async, não bloqueia a renderização), carregado já no
 # <head> para contar todas as visitas e ser detectado pelo Google. Só o AdSense fica adiado
 # até a primeira interação ou ~3 s após o load.
-BLOCO_TERCEIROS = """<script async src="https://www.googletagmanager.com/gtag/js?id=G-WCQ28WPS5S"></script><script id="terceiros">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-WCQ28WPS5S');
+BLOCO_TERCEIROS = """<script id="terceiros">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-WCQ28WPS5S');
 (function(){var f=0;function c(){if(f)return;f=1;
 ['scroll','pointerdown','keydown','touchstart','mousemove'].forEach(function(e){removeEventListener(e,c,{passive:true});});
+var g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtag/js?id=G-WCQ28WPS5S';document.head.appendChild(g);
 var a=document.createElement('script');a.async=1;a.crossOrigin='anonymous';a.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9825265249384205';document.head.appendChild(a);}
 ['scroll','pointerdown','keydown','touchstart','mousemove'].forEach(function(e){addEventListener(e,c,{passive:true});});
-addEventListener('load',function(){setTimeout(c,3000);});})();</script>"""
+addEventListener('load',function(){setTimeout(c,4000);});})();</script>"""
 
 PADROES = [
     # fontes (versão original ou já otimizada)
