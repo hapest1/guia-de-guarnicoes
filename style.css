@@ -57,7 +57,7 @@ h1,h2,h3{font-family:var(--display); line-height:1.08; text-wrap:balance; margin
 .card p{margin:0; color:var(--muted); font-size:1rem}
 .tags{display:flex; flex-wrap:wrap; gap:6px}
 .tag{font-family:var(--mono); font-size:1rem; padding:3px 8px; border-radius:4px; border:1px solid var(--line); color:var(--muted); white-space:nowrap}
-.tag.hot{background:var(--mark-soft); border-color:transparent; color:var(--ink)}
+.tag.hot{background:var(--mark-soft); border-color:transparent; color:var(--ink); white-space:normal}
 .card .go{font-family:var(--mono); font-size:1rem; color:var(--accent); margin-top:auto}
 .empty{padding:28px 0; color:var(--muted)}
 .soon{border-top:1px solid var(--line); padding-block:24px 48px; display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
@@ -70,6 +70,7 @@ h1,h2,h3{font-family:var(--display); line-height:1.08; text-wrap:balance; margin
 .fhead{padding-block:18px 26px; display:grid; gap:14px}
 .fhead h1{font-size:clamp(3rem,11vw,6rem); font-weight:700; text-transform:uppercase; letter-spacing:.005em}
 .fhead h1 span{color:var(--mark)}
+.fhead h1.nome-longo{font-size:clamp(2.3rem,11vw,6rem)}
 .coord{font-family:var(--mono); font-size:1rem; color:var(--muted)}
 .lede{max-width:62ch; font-size:1.08rem; margin:0}
 /* Foto de capa e Resumo rápido das fichas (capa_resumo.py) */
@@ -447,7 +448,7 @@ main li > a,main p > a.btn,main p > a.sec{display:inline-flex;align-items:center
 
 /* ===== Formulários e ferramentas: toque confortável no celular ===== */
 @media (max-width:859px){
-label.ck,label.chk,.ck{display:flex;align-items:center;gap:10px;min-height:44px}
+label.ck,label.chk{display:flex;align-items:center;gap:10px;min-height:44px}
 select,input[type=text],input[type=number],input[type=search],input[type=email],input[type=tel],input:not([type]){min-height:44px}
 summary{min-height:44px;display:flex;align-items:center}
 .pr-add,.calc-link,.btn,button.gg-btn{min-height:44px}
