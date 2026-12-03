@@ -447,7 +447,7 @@ main li > a,main p > a.btn,main p > a.sec{display:inline-flex;align-items:center
 
 /* ===== Formulários e ferramentas: toque confortável no celular ===== */
 @media (max-width:859px){
-label.ck,label.chk,.ck{display:flex;align-items:center;gap:10px;min-height:44px}
+label.ck,label.chk{display:flex;align-items:center;gap:10px;min-height:44px}
 select,input[type=text],input[type=number],input[type=search],input[type=email],input[type=tel],input:not([type]){min-height:44px}
 summary{min-height:44px;display:flex;align-items:center}
 .pr-add,.calc-link,.btn,button.gg-btn{min-height:44px}
