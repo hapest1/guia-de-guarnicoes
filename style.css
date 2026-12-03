@@ -70,6 +70,7 @@ h1,h2,h3{font-family:var(--display); line-height:1.08; text-wrap:balance; margin
 .fhead{padding-block:18px 26px; display:grid; gap:14px}
 .fhead h1{font-size:clamp(3rem,11vw,6rem); font-weight:700; text-transform:uppercase; letter-spacing:.005em}
 .fhead h1 span{color:var(--mark)}
+.fhead h1.nome-longo{font-size:clamp(2.3rem,11vw,6rem)}
 .coord{font-family:var(--mono); font-size:1rem; color:var(--muted)}
 .lede{max-width:62ch; font-size:1.08rem; margin:0}
 /* Foto de capa e Resumo rápido das fichas (capa_resumo.py) */
