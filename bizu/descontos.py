@@ -126,8 +126,8 @@ def grade(itens, fontes, nivel=2):
         curto = i.get("curto") or i["local"]
         so = selo(i)
         grupos.setdefault(i["categoria"], []).append(
-            '<li data-forcas="%s"><a class="dc-ico" href="#%s" aria-label="%s (%s%s)">%s<span class="dc-nome">%s</span>%s</a></li>'
-            % (" ".join(i.get("forcas", [])), ident, e(i["local"]), e(i["categoria"]), ", " + e(so) if so else "",
+            '<li data-forcas="%s"><a class="dc-ico" href="#%s" aria-label="%s: %s, %s">%s<span class="dc-nome">%s</span>%s</a></li>'
+            % (" ".join(i.get("forcas", [])), ident, e((curto + " " + so).strip().replace("­", "")), e(i["local"]), e(i["categoria"]),
                icone(i), e(curto), '<span class="dc-so">%s</span>' % e(so) if so else ""))
         cartoes.append(cartao(i, fontes, ident))
     blocos = "".join('<div class="dc-grupo">%s<ul class="dc-grade">%s</ul></div>'
