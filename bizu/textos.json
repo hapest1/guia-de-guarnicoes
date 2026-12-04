@@ -1,0 +1,16 @@
+{
+  "_nota": "Textos da marca Bizu da Tropa. Textos do Leonardo aprovados pelo usuário em 04/12/2026. Editar aqui e rodar: python bizu/gerar_bizu.py",
+  "marca": "Bizu da Tropa",
+  "selo_topo": "Independente · não oficial",
+  "inicio_titulo": "Bizu da Tropa: vida militar, guarnições e mudança",
+  "inicio_descricao": "Informação prática sobre a vida militar para militares e famílias. Guia de Guarnições: como é morar em 171 cidades, calculadoras e guias da transferência.",
+  "inicio_frase": "O bizu que acompanha a tropa e a família.",
+  "inicio_intro": "Informação prática sobre a vida militar, para militares e suas famílias.",
+  "secao_nome": "Guia de Guarnições",
+  "secao_texto": "Recebeu a movimentação? Como é morar nas 171 cidades com guarnição do Exército Brasileiro: custo de vida, aluguel, bairros, clima, saúde, escolas e lazer.",
+  "rodape": "Bizu da Tropa é independente, feito por e para militares e suas famílias. Não é publicação oficial do Exército Brasileiro nem de nenhuma Força. Confirme prazos e procedimentos com a sua OM.",
+  "redes": [
+    "https://www.instagram.com/bizudatropa/",
+    "https://www.tiktok.com/@bizudatropa"
+  ]
+}

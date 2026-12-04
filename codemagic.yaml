@@ -3,7 +3,7 @@
 # (Codemagic > Teams > Integrations > App Store Connect > "missao-idiomas"). A chave vale para todos os apps da conta.
 workflows:
   ios-testflight:
-    name: Guia de Guarnições iOS → TestFlight
+    name: Bizu da Tropa iOS → TestFlight
     max_build_duration: 60
     instance_type: mac_mini_m2
     integrations:
@@ -30,6 +30,7 @@ workflows:
         script: cd app && npm ci
       - name: Conteúdo do app (build do site)
         script: |
+          python3 bizu/gerar_bizu.py app --descontos
           cd app
           if [ -n "$ADMOB_BANNER_ID_IOS" ]; then export ADMOB_TESTING=0; else echo "Aviso: sem ADMOB_BANNER_ID_IOS, usando anúncios de teste"; fi
           npm run build

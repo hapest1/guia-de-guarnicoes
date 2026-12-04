@@ -1,11 +1,15 @@
-# App Review Notes — Guia de Guarnições (iOS 1.0)
+# App Review Notes — Bizu da Tropa (iOS 1.1)
 
 Texto conferido com o código do build. Copie o que está entre as linhas para
 **App Store Connect → App Review Information → Notes** e troque o que está entre [COLCHETES].
 
 ---
 
-Thank you for reviewing Guia de Guarnições. Below is the information requested under Guideline 2.1.
+Thank you for reviewing Bizu da Tropa.
+
+**What changed in 1.1:** the app formerly named "Guia de Guarnições" is now "Bizu da Tropa" (same developer, same bundle ID, same features). The former name remains as the name of the relocation guide section. Name, icon and website (bizudatropa.com) changed; no new features, no new data collection.
+
+Below is the information requested under Guideline 2.1.
 
 **Login:** The app has no account system. No sign-in is required; all content is available immediately after launch. There is no user-generated content, no messaging and no paid content.
 
@@ -15,7 +19,7 @@ Recorded on a physical iPhone running the latest iOS, starting from the Home Scr
 The recording shows: app launch and the tracking (ATT) prompt → home screen with the "independent guide, not official" notice → browsing garrisons by Military Command and filtering by state → opening a city profile (units based in the city, how to get there, cost of living and housing, health, education, climate, culture and leisure, video) → saving the city and sharing it through the iOS share sheet → "Mapa" tab (Locais de servir) → "Rota" tab (route planner) → "Mais" tab: transfer calculator, moving-allowance calculator, "Comparar", arrival checklist, transit hotels, guides → "Salvos" tab → Airplane Mode: saved city still opens → "Mais" → Sobre, privacy policy, contact e-mail and website link.
 
 **2. Purpose and target audience**
-Guia de Guarnições is a free reference guide to the 171 Brazilian cities that host an Army garrison. It is aimed at Brazilian military personnel and their families who receive a transfer order and need to decide where to live and how to organize the move, often to a city they have never visited. Each city has a profile built on the same template (units based there, how to get there, cost of living and housing, health care, schools, climate, culture and leisure), so cities can be compared side by side. The app also offers practical tools: a transfer calculator, a moving-allowance calculator, an arrival checklist, a road-trip route planner, a map of where each branch serves and a searchable list of Army transit hotels. The problem it solves: this information is scattered across news sites, forums and official publications; the app gathers it in one place, in a consistent format. It is an independent publication and is not an official product of the Brazilian Army or any government body; this is stated at the bottom of every screen, in the menu, in the "Mais" list and in "Mais → Sobre o Guia".
+Bizu da Tropa is a free reference guide to the 171 Brazilian cities that host an Army garrison. It is aimed at Brazilian military personnel and their families who receive a transfer order and need to decide where to live and how to organize the move, often to a city they have never visited. Each city has a profile built on the same template (units based there, how to get there, cost of living and housing, health care, schools, climate, culture and leisure), so cities can be compared side by side. The app also offers practical tools: a transfer calculator, a moving-allowance calculator, an arrival checklist, a road-trip route planner, a map of where each branch serves and a searchable list of Army transit hotels. The problem it solves: this information is scattered across news sites, forums and official publications; the app gathers it in one place, in a consistent format. It is an independent publication and is not an official product of the Brazilian Army or any government body; this is stated at the bottom of every screen, in the menu, in the "Mais" list and in "Mais → Sobre o Guia".
 
 **3. Setup and access instructions**
 No setup, credentials, sample files or special hardware are needed.
@@ -44,7 +48,7 @@ The app does not operate in a regulated industry and does not provide any offici
 The app is free and is supported by AdMob banner ads. There are no in-app purchases.
 
 **Privacy and contact**
-- Privacy policy: https://guiadeguarnicoes.com/privacidade#app (also inside the app: Mais → Política de privacidade)
+- Privacy policy: https://bizudatropa.com/privacidade#app (also inside the app: Mais → Política de privacidade)
 - Contact: guiadeguarnicoes@gmail.com
 
 ---
