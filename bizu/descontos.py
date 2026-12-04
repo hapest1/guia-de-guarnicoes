@@ -79,7 +79,7 @@ def icone(i):
         return ('<span class="dc-q dc-logo" aria-hidden="true"><img src="/img/locais/%s.webp" alt="" width="128" height="128" '
                 'loading="lazy" decoding="async"></span>' % i["icone"])
     letra = re.sub(r"[^\w]", "", i.get("curto") or i["local"])[:1].upper()
-    return '<span class="dc-q dc-ini" style="background:%s" aria-hidden="true">%s</span>' % (CORES[i["categoria"]], e(letra))
+    return '<span class="dc-q dc-ini" style="background:%s" aria-hidden="true" data-l="%s"></span>' % (CORES[i["categoria"]], e(letra))
 
 
 def cartao(i, fontes, ident):
@@ -126,9 +126,9 @@ def grade(itens, fontes, nivel=2):
         curto = i.get("curto") or i["local"]
         so = selo(i)
         grupos.setdefault(i["categoria"], []).append(
-            '<li data-forcas="%s"><a class="dc-ico" href="#%s" aria-label="%s: %s, %s">%s<span class="dc-nome">%s</span>%s</a></li>'
-            % (" ".join(i.get("forcas", [])), ident, e((curto + " " + so).strip().replace("­", "")), e(i["local"]), e(i["categoria"]),
-               icone(i), e(curto), '<span class="dc-so">%s</span>' % e(so) if so else ""))
+            '<li data-forcas="%s"><a class="dc-ico" href="#%s" data-local="%s">%s<span class="dc-nome">%s</span>%s<span class="dc-sr">: %s, %s</span></a></li>'
+            % (" ".join(i.get("forcas", [])), ident, e(curto.replace(chr(173), "")), icone(i), e(curto),
+               ' <span class="dc-so">%s</span>' % e(so) if so else "", e(i["local"]), e(i["categoria"])))
         cartoes.append(cartao(i, fontes, ident))
     blocos = "".join('<div class="dc-grupo">%s<ul class="dc-grade">%s</ul></div>'
                      % ('<h%d class="dc-gt">%s</h%d>' % (nivel, e(c), nivel) if nivel else "", "".join(lis))
@@ -141,7 +141,7 @@ def grade(itens, fontes, nivel=2):
 ESTILO = """<style id="css-descontos">.dc-aviso{background:var(--mark-soft);border-radius:8px;padding:12px 16px;margin:16px 0}.dc-filtro{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}.dc-filtro select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px}
 .dc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}.dc-chips a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;background:var(--surface);border:1px solid var(--line);border-radius:22px;text-decoration:none}@media(max-width:599px){.dc-chips{position:relative;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.dc-chips a{white-space:nowrap}}.dc-chips a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .dc-grade{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 6px;margin:0 0 20px;padding:0;list-style:none}.dc-grade li[hidden],.dc-grupo[hidden]{display:none}.dc-pag .dc-gt{font:600 1.15rem var(--display);text-transform:none;margin:20px 0 10px}
-.dc-ico{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);text-decoration:none;text-align:center}.dc-q{display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:14px;overflow:hidden}.dc-q img{width:100%;height:100%;object-fit:cover}.dc-logo{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);position:relative}.dc-logo::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}.dc-ini{border-radius:50%;color:#fff;font:700 1.6rem var(--display)}.dc-ico:active .dc-q{opacity:.75}.dc-cab{display:flex;align-items:center;gap:12px;margin:10px 0 6px}.dc .dc-cab h3{margin:0;min-width:0}.dc-cab .dc-q{width:48px;height:48px;border-radius:12px}.dc-cab .dc-ini{border-radius:50%}
+.dc-ico{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);text-decoration:none;text-align:center}.dc-q{display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:14px;overflow:hidden}.dc-q img{width:100%;height:100%;object-fit:cover}.dc-logo{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);position:relative}.dc-logo::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}.dc-ini{border-radius:50%;color:#fff;font:700 1.6rem var(--display)}.dc-ico:active .dc-q{opacity:.75}.dc-ico{position:relative}.dc-ini::after{content:attr(data-l)}.dc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.dc-cab{display:flex;align-items:center;gap:12px;margin:10px 0 6px}.dc .dc-cab h3{margin:0;min-width:0}.dc-cab .dc-q{width:48px;height:48px;border-radius:12px}.dc-cab .dc-ini{border-radius:50%}
 .dc-nome{font-size:.75rem;line-height:1.2;hyphens:auto;overflow-wrap:anywhere;max-width:100%}.dc-so{font-size:.625rem;line-height:1.15;color:var(--warn);font-weight:600;max-width:100%}.dc-quem{background:var(--mark-soft);border-radius:6px;padding:8px 12px;margin:0 0 8px;font-weight:600}.dc-quem b{display:block;font:400 .875rem var(--mono);text-transform:uppercase}@media(min-width:600px){.dc-grade .dc-q{width:64px;height:64px;border-radius:16px}.dc-grade .dc-ini{border-radius:50%}.dc-nome{font-size:.875rem}}
 .dc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 12px;overflow-wrap:anywhere;scroll-margin-top:90px}.dc .tags{display:flex;flex-wrap:wrap;gap:6px}.dc .tag{border:1px solid var(--line);border-radius:4px;padding:2px 8px;font:400 .875rem var(--mono)}.dc .tag.hot{background:var(--mark-soft);border-color:transparent}
 .dc h3{font-size:1.4rem;margin:10px 0 4px}.dc-of{margin:0 0 8px;font-weight:600}.dc-alerta{margin:0 0 8px;color:var(--warn);font-weight:600}.dc dl{margin:0}.dc dt{font:400 .875rem var(--mono);text-transform:uppercase;color:var(--muted);margin-top:8px}.dc dd{margin:0}.dc-conf{background:var(--mark-soft);border-radius:6px;padding:8px 12px;margin:12px 0 0;font-weight:600}.dc-fonte{font-size:.9375rem;color:var(--muted);margin:10px 0 0}.dc-velho{color:var(--warn);margin:4px 0 0}
