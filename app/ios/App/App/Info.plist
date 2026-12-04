@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>pt-BR</string>
 	<key>CFBundleDisplayName</key>
-	<string>Guarnições</string>
+	<string>Bizu da Tropa</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -69,7 +69,7 @@
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Seu identificador é usado apenas para mostrar anúncios mais relevantes, que mantêm o Guia de Guarnições gratuito.</string>
+	<string>Seu identificador é usado apenas para mostrar anúncios mais relevantes, que mantêm o Bizu da Tropa gratuito.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

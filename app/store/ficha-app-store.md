@@ -1,10 +1,12 @@
-# Ficha da App Store: textos prontos
+# Ficha da App Store: versão 1.1 (Bizu da Tropa)
+
+Mesma ficha (id 6838861486). Textos do Leonardo aprovados pelo usuário (04/12/2026); a linha do Planejamento de Rota foi mantida porque a função existe no app.
 
 ## Nome (até 30 caracteres)
-Guia de Guarnições
+Bizu da Tropa
 
 ## Subtítulo (até 30)
-Morar nas guarnições do Exército
+Guia de Guarnições e mudança
 
 ## Categoria
 Principal: **Referência** · Secundária: **Viagem**
@@ -15,28 +17,31 @@ Recebeu a movimentação? Veja custo de vida, aluguel, bairros, clima, saúde e 
 ## Descrição
 Recebeu a movimentação? Conheça a guarnição antes de chegar.
 
-O Guia de Guarnições reúne, em um só lugar, como é morar nas 171 cidades com guarnição do Exército Brasileiro: custo de vida, aluguel, bairros, clima, saúde, escolas e lazer. Foi feito para militares, suas famílias e civis que vão se mudar.
+O Guia de Guarnições agora faz parte do Bizu da Tropa. A seção de transferência mostra como é morar nas 171 cidades com guarnição do Exército Brasileiro: custo de vida, aluguel, bairros, clima, saúde, escolas e lazer. Para militares, suas famílias e civis que vão se mudar.
 
-• Fichas completas das 171 guarnições, organizadas por Comando Militar
-• Funciona sem internet: todo o conteúdo fica no seu iPhone
-• Salve as guarnições que interessam e encontre-as na aba Salvos
-• Mapa dos locais de servir, por arma (Infantaria, Cavalaria, Artilharia, Engenharia, Comunicações, Intendência e Material Bélico)
+• Fichas das 171 guarnições, organizadas por Comando Militar
+• Funciona sem internet: o conteúdo das fichas fica no seu iPhone
+• Salve as guarnições que interessam na aba Salvos
+• Mapa dos locais de servir, por arma
 • Comparador lado a lado entre duas guarnições
-• Planejamento de Rota: monte o roteiro com várias cidades e veja o custo com combustível, pedágios e hospedagem, onde dormir, os Hotéis de Trânsito do Exército e os postos do caminho
+• Planejamento de Rota: roteiro com várias cidades, custo estimado, onde dormir, Hotéis de Trânsito e postos do caminho
 • Calculadora de Transferência e Calculadora de Ajuda de Custo
 • Checklist da chegada e lista de Hotéis de Trânsito
-• Guias práticos: PNR, escola dos filhos, FUSEx, mudança com pet, carro e mais
-• Compartilhe qualquer ficha pelo WhatsApp ou por mensagem
+• Guias práticos: PNR, escola dos filhos, FuSEx, mudança com pet, carro e mais
+• Compartilhe fichas pelo WhatsApp ou por mensagem
 
-Guia independente, feito por e para militares e suas famílias. Não é publicação oficial do Exército Brasileiro. Confirme prazos e procedimentos com a sua OM.
+App independente. Não é publicação oficial do Exército Brasileiro nem de nenhuma Força. Confirme prazos e procedimentos com a sua OM.
+
+## Novidades desta versão
+O Guia de Guarnições agora é Bizu da Tropa. O guia de transferência continua aqui.
 
 ## Palavras-chave (até 100, separadas por vírgula)
-exército,militar,guarnição,transferência,movimentação,PNR,ajuda de custo,quartel,OM,mudança
+exército,militar,transferência,movimentação,PNR,ajuda de custo,quartel,OM,guarnição,FuSEx
 
-## URLs
-- Suporte: https://guiadeguarnicoes.com/sobre#contato
-- Marketing: https://guiadeguarnicoes.com/
-- Política de privacidade: https://guiadeguarnicoes.com/privacidade#app
+## URLs (só depois que bizudatropa.com estiver no ar)
+- Suporte: https://bizudatropa.com/sobre#contato
+- Marketing: https://bizudatropa.com/
+- Política de privacidade: https://bizudatropa.com/privacidade#app
 
 ## Classificação etária
 Responda "Nenhum" para todos os itens. O resultado será **4+**. O app tem anúncios, então marque "Sim" na pergunta sobre publicidade, se ela aparecer.
@@ -62,4 +67,4 @@ Os formulários de contribuição enviam nome e e-mail só se a pessoa preencher
 O texto completo, já conferido com o que o build faz, está em [`notas-app-review.md`](notas-app-review.md).
 
 ## Capturas de tela
-Em `store/screenshots/` há capturas de 1320 × 2868, o tamanho de iPhone de 6,9" exigido pela Apple. Elas foram geradas sem as fotos das cidades. Para capturas melhores, tire-as no iPhone pelo TestFlight (botões laterais + volume). Fora do iPhone de 6,9", a Apple redimensiona as capturas automaticamente.
+As de `store/screenshots/` são da versão 1.0 (mostram "Guia de Guarnições"). Refazer em 1320 × 2868 depois que a logo e o ícone forem aprovados, antes de enviar a 1.1.

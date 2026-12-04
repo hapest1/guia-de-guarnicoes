@@ -1,4 +1,5 @@
-// Gera app/www a partir do site estático na raiz do repositório.
+// Gera app/www a partir do conteúdo com a marca Bizu da Tropa (bizu/saida/app),
+// que o bizu/gerar_bizu.py monta a partir do site na raiz do repositório.
 //
 // O que muda em relação ao site:
 // - remove Google Analytics, AdSense e o contador de visitas (no app os anúncios são AdMob, nativos);
@@ -8,14 +9,18 @@
 // - liga o modo app do abas.js (window.GG_APP: links com .html, compartilhar nativo, AdMob);
 //   a barra de abas, o Salvar e a página Salvos são os mesmos do site (abas.js, abas.css, salvos.html).
 //
-// Uso: node scripts/build-www.mjs   (variáveis opcionais: ADMOB_BANNER_ID_IOS, ADMOB_TESTING=0)
+// Uso: python3 bizu/gerar_bizu.py app --descontos && node scripts/build-www.mjs   (variáveis opcionais: ADMOB_BANNER_ID_IOS, ADMOB_TESTING=0)
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = path.resolve(APP, '..');
+const SITE = path.resolve(APP, '..', 'bizu', 'saida', 'app');
+if (!fs.existsSync(path.join(SITE, 'index.html'))) {
+  console.error('Falta bizu/saida/app: rode antes "python3 bizu/gerar_bizu.py app --descontos" na raiz do repositório.');
+  process.exit(1);
+}
 const OUT = path.join(APP, 'www');
 
 // Arquivos e pastas do site que não vão para o app
@@ -104,7 +109,7 @@ const cidades = {};
 const CONFIG = {
   bannerId: process.env.ADMOB_BANNER_ID_IOS || 'ca-app-pub-3940256099942544/2435281174', // ID de teste do Google
   testing: process.env.ADMOB_TESTING !== '0',
-  site: 'https://guiadeguarnicoes.com',
+  site: 'https://bizudatropa.com',
 };
 
 function transformar(rel, html) {

@@ -254,7 +254,7 @@ final class MaisViewController: UITableViewController {
             Linha(titulo: "Hotéis de Trânsito", icone: "bed.double", acao: .pagina("/hoteis-de-transito.html")),
             Linha(titulo: "Guias da mudança", icone: "book", acao: .pagina("/guias/index.html"))
         ]),
-        Secao(titulo: "Guarnições por Comando Militar", rodape: nil, linhas: [
+        Secao(titulo: "Guia de Guarnições", rodape: nil, linhas: [
             Linha(titulo: "CMA · Amazônia", icone: "mappin.and.ellipse", acao: .pagina("/index.html#cma")),
             Linha(titulo: "CMAO · Amazônia Oriental", icone: "mappin.and.ellipse", acao: .pagina("/index.html#cmao")),
             Linha(titulo: "CMNE · Nordeste", icone: "mappin.and.ellipse", acao: .pagina("/index.html#cmne")),
@@ -265,11 +265,11 @@ final class MaisViewController: UITableViewController {
             Linha(titulo: "CMS · Sul", icone: "mappin.and.ellipse", acao: .pagina("/index.html#cms"))
         ]),
         Secao(titulo: "Sobre e contato",
-              rodape: "Guia independente, feito por e para militares e suas famílias. Não é publicação oficial do Exército Brasileiro.",
+              rodape: "Bizu da Tropa é independente, feito por e para militares e suas famílias. Não é publicação oficial do Exército Brasileiro nem de nenhuma Força.",
               linhas: [
             Linha(titulo: "Sobre o Guia", icone: "info.circle", acao: .pagina("/sobre.html")),
             Linha(titulo: "Fale conosco por e-mail", icone: "envelope", acao: .email(MaisViewController.emailSuporte)),
-            Linha(titulo: "Site guiadeguarnicoes.com", icone: "safari", acao: .externo("https://guiadeguarnicoes.com/")),
+            Linha(titulo: "Site bizudatropa.com", icone: "safari", acao: .externo("https://bizudatropa.com/")),
             Linha(titulo: "Contribua com o Guia", icone: "square.and.pencil", acao: .pagina("/contribuir.html")),
             Linha(titulo: "Política de privacidade", icone: "hand.raised", acao: .pagina("/privacidade.html")),
             Linha(titulo: "Permissões do app", icone: "gearshape", acao: .ajustes)

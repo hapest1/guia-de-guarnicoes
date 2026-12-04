@@ -1,4 +1,6 @@
-# App iOS do Guia de Guarnições
+# App iOS Bizu da Tropa (antes Guia de Guarnições)
+
+A partir da 1.1 o app é gerado de `bizu/saida/app` (rode `python3 bizu/gerar_bizu.py app --descontos` antes do `npm run build`). Bundle ID, IDs do AdMob e dados salvos não mudam. Trocar o ícone: pôr a arte nova em `assets/` e rodar `npm run assets`.
 
 O app empacota o site inteiro (171 fichas, guias, calculadoras, mapa e comparador) para funcionar **sem internet**. Ele foi feito com [Capacitor](https://capacitorjs.com) e acrescenta ao site:
 

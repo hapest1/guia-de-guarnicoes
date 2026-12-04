@@ -1,0 +1,489 @@
+#!/usr/bin/env python3
+"""Gera o Bizu da Tropa a partir do conteúdo do Guia de Guarnições (raiz do repositório).
+
+Não altera o site atual. Saídas (fora do Git):
+  bizu/saida/site  -> raiz de bizudatropa.com (página inicial nova + seção Guia de Guarnições)
+  bizu/saida/app   -> fonte do app do iPhone com a marca nova (a página inicial segue sendo o guia)
+  bizu/saida/redirecionamento -> .htaccess e mapa 301 de guiadeguarnicoes.com (ver redirecionar.py)
+
+Os endereços das páginas não mudam (/alegrete-rs continua /alegrete-rs). Só a antiga página
+inicial passa a existir em /guia-de-guarnicoes.
+
+Uso: python bizu/gerar_bizu.py            (os dois alvos)
+     python bizu/gerar_bizu.py site | app
+     python bizu/gerar_bizu.py --descontos   (inclui as páginas de descontos; desligado por padrão)
+Textos: bizu/textos.json. Logo e ícones: bizu/marca/ (ver LEIAME.md lá).
+"""
+import datetime
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(AQUI)
+SAIDA = os.path.join(AQUI, "saida")
+MARCA_DIR = os.path.join(AQUI, "marca")
+T = json.load(io.open(os.path.join(AQUI, "textos.json"), encoding="utf-8"))
+
+ANTIGO = "https://guiadeguarnicoes.com"
+NOVO = "https://bizudatropa.com"
+SECAO = "/guia-de-guarnicoes"
+GUIA = "Guia de Guarnições"
+MARCA = T["marca"]
+HOJE = datetime.date.today().isoformat()
+
+# Não vão para o site novo
+FORA_PASTAS = ("app/", ".github/", "bizu/", "oba-food-park/", "videos/")
+COM_DESCONTOS = "--descontos" in sys.argv
+FORA_ARQ = re.compile(r"\.(py|md|tsv|yaml|yml)$|^(CNAME|\.gitignore)$|^dados/")
+TEXTO = re.compile(r"\.(html|js|css|xml|txt|webmanifest|svg|json)$|^\.htaccess$")
+
+
+def ler(p):
+    with io.open(p, encoding="utf-8", newline="") as f:
+        return f.read()
+
+
+def gravar(p, s):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with io.open(p, "w", encoding="utf-8", newline="") as f:
+        f.write(s)
+
+
+def trocar(s, de, para, onde, minimo=1):
+    """Troca obrigatória: se o texto original mudou no site, o gerador para em vez de errar calado."""
+    n = s.count(de)
+    if n < minimo:
+        raise SystemExit("gerar_bizu: não achei %r em %s (o site mudou? ajuste o gerador)" % (de[:90], onde))
+    return s.replace(de, para)
+
+
+def arquivos_do_site():
+    lista = subprocess.check_output(["git", "-C", RAIZ, "ls-files", "-z"]).decode("utf-8").split("\0")
+    return [f for f in lista if f and not f.startswith(FORA_PASTAS) and not FORA_ARQ.search(f)]
+
+
+# ---------------------------------------------------------------- trocas comuns
+def dominio(s):
+    s = s.replace(ANTIGO, NOVO).replace("https://www.guiadeguarnicoes.com", NOVO)
+    # domínio solto (texto, regex do .htaccess, utm_source); nunca e-mail nem apps.
+    s = re.sub(r"(?<![\w.@/-])guiadeguarnicoes\.com", "bizudatropa.com", s)
+    s = s.replace("utm_source=guiadeguarnicoes.com", "utm_source=bizudatropa.com")
+    return s.replace("guiadeguarnicoes\\.com", "bizudatropa\\.com")
+
+
+def logo_topo():
+    for nome in ("logo-bizu.svg", "logo-bizu.png"):
+        if os.path.exists(os.path.join(MARCA_DIR, nome)):
+            return '<img src="/%s" width="30" height="28" alt="">' % nome
+    return None  # provisório: mantém a bússola
+
+
+def jsonld(m, modo):
+    dados = json.loads(m.group(2))
+    org = lambda o: o.update(name=MARCA) if isinstance(o, dict) and o.get("name") == GUIA else None
+    for o in dados if isinstance(dados, list) else [dados]:
+        tipo = o.get("@type")
+        for chave in ("author", "publisher", "isPartOf"):
+            org(o.get(chave))
+        if tipo == "Organization":
+            org(o)
+            o["alternateName"] = GUIA
+            o["sameAs"] = T["redes"]
+        if tipo == "BreadcrumbList" and modo == "site":
+            itens = o["itemListElement"]
+            for it in itens:
+                url = it.get("item", "")
+                if url.startswith(NOVO + "/#"):
+                    it["item"] = NOVO + SECAO + url[len(NOVO) + 1:]
+            if itens and itens[0].get("name") == GUIA:
+                itens[0]["name"] = MARCA
+                if not (len(itens) > 1 and itens[1].get("item") == NOVO + SECAO):
+                    itens.insert(1, {"@type": "ListItem", "position": 2, "name": GUIA, "item": NOVO + SECAO})
+            for i, it in enumerate(itens):
+                it["position"] = i + 1
+    return m.group(1) + json.dumps(dados, ensure_ascii=False, separators=(",", ":")) + m.group(3)
+
+
+def pagina_html(s, rel, modo):
+    s = dominio(s)
+    s = re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', lambda m: jsonld(m, modo), s, flags=re.S)
+
+    # imagem de compartilhamento da marca nas páginas gerais (as das cidades ficam)
+    geral = "%s/og/guia-de-guarnicoes.jpg" % NOVO
+    if modo == "site" and geral in s and os.path.exists(os.path.join(MARCA_DIR, "og-bizu.png")):
+        s = s.replace(geral, "%s/og-bizu.png" % NOVO)
+        s = re.sub(r'<meta property="og:image:alt" content="[^"]*">', '<meta property="og:image:alt" content="%s: %s">' % (MARCA, T["inicio_frase"]), s)
+
+    # marca no topo
+    logo = logo_topo()
+
+    def marca(m):
+        simbolo = logo or m.group(1)
+        return '<a class="brand" href="/">%s<b>%s</b></a>' % (simbolo, MARCA)
+
+    s = re.sub(r'<a class="brand" href="/">(<svg.*?</svg>)<b>%s</b></a>' % GUIA, marca, s, flags=re.S)
+    s = s.replace('<span class="eyebrow">Guia independente · não oficial</span>', '<span class="eyebrow">%s</span>' % T["selo_topo"])
+    s = s.replace('<p class="aviso">Guia independente · não oficial</p>', '<p class="aviso">%s</p>' % T["selo_topo"])
+    s = s.replace('<meta property="og:site_name" content="%s">' % GUIA, '<meta property="og:site_name" content="%s">' % MARCA)
+
+    # sufixo do título: "Página · Guia de Guarnições" -> "Página · Bizu da Tropa"
+    s = re.sub(r"( [·|] )%s(</title>)" % GUIA, r"\g<1>%s\g<2>" % MARCA, s)
+    s = re.sub(r'(<meta (?:property|name)="(?:og|twitter):title" content="[^"]*? [·|] )%s(")' % GUIA, r"\g<1>%s\g<2>" % MARCA, s)
+
+    # frases sobre a marca e o app
+    s = s.replace("Baixar o %s na App Store" % GUIA, "Baixar o %s na App Store" % MARCA)
+    s = s.replace("O app do %s para iPhone" % GUIA, "O app %s para iPhone" % MARCA)
+    s = s.replace("canal no YouTube, o %s" % GUIA, "canal no YouTube, o %s" % MARCA)
+    s = s.replace("Guia independente, feito por e para militares e suas famílias. Não é publicação oficial do Exército Brasileiro. Confirme prazos e procedimentos com a sua OM.", T["rodape"])
+    s = s.replace("encodeURIComponent('%s: '" % GUIA, "encodeURIComponent('%s: '" % MARCA)
+
+    if rel == "privacidade.html":
+        s = privacidade(s, rel)
+
+    if modo == "site":
+        s = adsense_no_head(s, rel)
+        # a lista de guarnições mudou de "/" para a seção
+        s = re.sub(r'href="/#(cm[a-z]*|todas|comandos)"', r'href="%s#\1"' % SECAO, s)
+        s = s.replace('<div class="cmds-list"><a href="%s#cma">' % SECAO,
+                      '<div class="cmds-list"><a href="%s">Todas · %s</a><a href="%s#cma">' % (SECAO, GUIA, SECAO))
+        s = s.replace('main a[href="/"]', 'main a[href="%s"]' % SECAO)
+        s = s.replace('<a href="/">← Ver todas as guarnições</a>', '<a href="%s">← Ver todas as guarnições</a>' % SECAO)
+        s = s.replace('<a href="/">Ver todas as guarnições</a>', '<a href="%s">Ver todas as guarnições</a>' % SECAO)
+        s = s.replace('<nav class="crumbs" aria-label="Caminho"><a href="/">Início</a>',
+                      '<nav class="crumbs" aria-label="Caminho"><a href="%s">Guarnições</a>' % SECAO)
+        s = s.replace('<nav class="crumbs-g"><a href="/">Início</a> › ',
+                      '<nav class="crumbs-g"><a href="/">Início</a> › <a href="%s">%s</a> › ' % (SECAO, GUIA))
+        if rel == "checklist-da-chegada.html":
+            s = trocar(s, '<a href="/">página inicial</a>', '<a href="%s">lista de guarnições</a>' % SECAO, rel)
+        if rel == "guias/index.html":
+            s = trocar(s, 'Veja as <a href="/">', 'Veja as <a href="%s">' % SECAO, rel)
+    return s
+
+
+def privacidade(s, rel):
+    """Mudança de texto legal aprovada pelo usuário em 04/12/2026: o nome passa a ser "Bizu da Tropa (antes Guia de Guarnições)"."""
+    novo = "%s (antes %s)" % (MARCA, GUIA)
+    s = trocar(s, "O %s é um site informativo" % GUIA, "O %s é um site informativo" % novo, rel)
+    s = trocar(s, "Como o %s usa" % GUIA, "Como o %s usa" % novo, rel)
+    s = trocar(s, "O app %s traz" % GUIA, "O app %s traz" % MARCA, rel)
+    return trocar(s, "Atualizada em novembro de 2026", "Atualizada em dezembro de 2026", rel)
+
+
+ADS_ID = "ca-pub-9825265249384205"
+ADS_HEAD = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>' % ADS_ID
+
+
+def adsense_no_head(s, rel):
+    """Site novo: código do AdSense direto no <head> (para a revisão do Google), sem carregar duas vezes."""
+    if "adsbygoogle" not in s:
+        return s
+    s, n = re.subn(r"var a=document\.createElement\('script'\);[^}]*?adsbygoogle[^}]*?document\.head\.appendChild\(a\);", "", s)
+    if n != 1:
+        raise SystemExit("gerar_bizu: carregador do AdSense diferente do esperado em %s" % rel)
+    return trocar(s, "</head>", ADS_HEAD + "\n</head>", rel)
+
+
+def script_js(s, rel, modo):
+    s = dominio(s)
+    s = s.replace("('%s: ' + titulo())" % GUIA, "('%s: ' + titulo())" % MARCA)
+    s = s.replace("encodeURIComponent('%s: '" % GUIA, "encodeURIComponent('%s: '" % MARCA)
+    s = s.replace("'Minha simulação no %s'" % GUIA, "'Minha simulação no %s'" % MARCA)
+    if modo == "site" and rel == "menu.js":
+        s = trocar(s, """e.target.closest('a[href^="/#cm"]')""", """e.target.closest('a[href^="%s#cm"]')""" % SECAO, rel)
+        s = trocar(s, "a.getAttribute('href').slice(1)", "'#'+a.getAttribute('href').split('#')[1]", rel)
+    if modo == "site" and rel == "abas.js":
+        s = trocar(s, r"""{ href: end('/'), t: 'Início', i: 'inicio', m: /^\/(index\.html)?$/ },""",
+                   r"""{ href: end('%s'), t: 'Guia', i: 'inicio', m: /^\/guia-de-guarnicoes/ },""" % SECAO, rel)
+    return s
+
+
+# ---------------------------------------------------------------- seções que abrem e fecham (telas iniciais)
+MARCA_DESCONTOS = "<!--bz-desc-->"
+# Sem JavaScript tudo fica aberto; com JavaScript as seções começam fechadas.
+SANFONA_CABECA = """<script>document.documentElement.classList.add('js')</script>
+<style id="css-sanfona">.bz-ac{padding-block:0 12px}.bz-ac-card{background:var(--surface);border:1px solid var(--line);border-radius:12px}.bz-ac h2{margin:0;scroll-margin-top:90px}
+.bz-ac-t{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px;padding:12px 16px;background:none;border:0;border-radius:12px;color:var(--ink);font:700 1.5rem/1.12 var(--display);text-transform:uppercase;text-align:left;cursor:pointer}
+.bz-ac-t .eyebrow{display:block;margin:0 0 2px}.bz-ac-t svg{flex:none;width:28px;height:28px;transition:transform .2s}.bz-ac-t[aria-expanded="true"] svg{transform:rotate(180deg)}
+.bz-ac-c{padding:2px 16px 18px}.bz-ac-c>p{max-width:62ch;margin:0 0 8px}.bz-ac-c .bz-grid a,.bz-ac-c .bz-cms a{background:var(--bg,transparent)}.bz-ac-solta .bz-ac-c{padding:2px 0 12px}.bz-ac-solta .bz-ac-c>p{padding-inline:16px}
+.bz-acoes{margin-top:14px}.bz-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:600 1rem var(--body);text-decoration:none;cursor:pointer}
+html.js .bz-ac:not(.aberta) .bz-ac-c{display:none}</style>
+"""
+SANFONA_SCRIPT = """<script>/* Seções fechadas: abrem no título; endereço com #âncora abre a seção certa; ao voltar, ficam como estavam. */
+(function(){
+  var secs=[].slice.call(document.querySelectorAll('.bz-ac')), K='bz-abertas:'+location.pathname, guardado='';
+  function por(s,v){ s.classList.toggle('aberta',v); s.querySelector('.bz-ac-t').setAttribute('aria-expanded',v?'true':'false'); }
+  function salvar(){ try{ sessionStorage.setItem(K,secs.filter(function(s){return s.classList.contains('aberta');}).map(function(s){return s.id;}).join(' ')); }catch(e){} }
+  try{ if(performance.getEntriesByType('navigation')[0].type==='back_forward') guardado=sessionStorage.getItem(K)||''; }catch(e){}
+  secs.forEach(function(s){
+    por(s,(' '+guardado+' ').indexOf(' '+s.id+' ')>-1);
+    s.querySelector('.bz-ac-t').addEventListener('click',function(){ por(s,!s.classList.contains('aberta')); salvar(); });
+  });
+  function abrirAncora(hash){
+    var el=hash&&document.getElementById(hash), s=el&&el.closest('.bz-ac');
+    if(!s) return;
+    por(s,true); salvar(); el.scrollIntoView();
+  }
+  addEventListener('hashchange',function(){ abrirAncora(location.hash.slice(1)); });
+  document.addEventListener('click',function(ev){
+    var a=ev.target.closest&&ev.target.closest('a[href*="#"]'); if(!a) return;
+    var h=a.getAttribute('href').split('#')[1]; setTimeout(function(){ abrirAncora(h); },0);
+  });
+  if(/[?&]q=/.test(location.search)){ var g=document.getElementById('bz-guia-sec'); if(g) por(g,true); }
+  abrirAncora(location.hash.slice(1));
+})();</script>
+"""
+
+
+def sanfona(ident, olho, titulo, conteudo, classe="", cartao=True):
+    olho = '<span class="eyebrow">%s</span>' % olho if olho else ""
+    return ('<section class="wrap bz-ac%s" id="%s-sec"><div%s><h2 id="%s"><button type="button" class="bz-ac-t" aria-expanded="true" aria-controls="%s-c">'
+            '<span>%s%s</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></h2>'
+            '<div class="bz-ac-c" id="%s-c">%s</div></div></section>\n'
+            % (classe, ident, ' class="bz-ac-card"' if cartao else "", ident, ident, olho, titulo, ident, conteudo))
+
+
+def app_inicio(s):
+    """Tela inicial do app: o guia (busca, Comandos e fichas) vira uma seção fechada, como no site."""
+    a = s.index('<main id="home">') + len('<main id="home">')
+    b = s.index('<section class="wrap soon"')
+    guia = s[a:b]
+    guia, n = re.subn(r'<p class="eyebrow">[^<]*Recebeu a movimentação\?</p>\s*<h1>Conheça a guarnição antes de chegar</h1>',
+                      '<p>Recebeu a movimentação? Conheça a guarnição antes de chegar.</p>', guia, count=1)
+    if n != 1:
+        raise SystemExit("gerar_bizu: abertura da lista do app não encontrada")
+    corpo = ('\n  <section class="wrap hero"><h1 style="font:700 1.9rem/1.1 var(--display);margin:0">%s</h1></section>\n' % T["inicio_frase"]
+             + sanfona("bz-guia", "Transferência", T["secao_nome"], guia, classe=" bz-ac-solta", cartao=False)
+             + MARCA_DESCONTOS + "\n  ")
+    s = s[:a] + corpo + s[b:]
+    s = trocar(s, "</head>", SANFONA_CABECA + "</head>", "index.html")
+    return trocar(s, "</body>", SANFONA_SCRIPT + "</body>", "index.html")
+
+
+# ---------------------------------------------------------------- páginas novas
+def secao_do_guia(base):
+    """A antiga página inicial, agora /guia-de-guarnicoes (título e conteúdo iguais, para o Google)."""
+    s = base
+    s = trocar(s, '<link rel="canonical" href="%s/">' % NOVO, '<link rel="canonical" href="%s%s">' % (NOVO, SECAO), "index.html")
+    s = trocar(s, '<meta property="og:url" content="%s/">' % NOVO, '<meta property="og:url" content="%s%s">' % (NOVO, SECAO), "index.html")
+    s, n = re.subn(r'<script type="application/ld\+json">\{"@context":"https://schema.org","@type":"(?:WebSite|Organization)".*?</script>\s*', "", s, flags=re.S)
+    if n != 2:
+        raise SystemExit("gerar_bizu: esperava 2 blocos WebSite/Organization na página inicial, achei %d" % n)
+    s = trocar(s, '<p class="eyebrow">Recebeu a movimentação?</p>', '<p class="eyebrow">%s · Recebeu a movimentação?</p>' % GUIA, "index.html")
+    # busca vinda da página inicial nova (?q=)
+    s = trocar(s, "lerHash(false); run();",
+               "var pq=new URLSearchParams(location.search).get('q'); if(pq){q.value=pq;}\n  lerHash(false); run();", "index.html")
+    return s
+
+
+def pagina_inicial(base):
+    """Nova página inicial do Bizu da Tropa, com a moldura (topo, estilo, rodapé) da página atual."""
+    s = base
+    e = lambda t: t.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
+    titulo, desc = e(T["inicio_titulo"]), e(T["inicio_descricao"])
+    s = re.sub(r"<title>.*?</title>", "<title>%s</title>" % titulo, s, count=1)
+    for attr in ('name="description"', 'property="og:description"'):
+        s = re.sub(r'<meta %s content="[^"]*">' % attr, '<meta %s content="%s">' % (attr, desc), s, count=1)
+    s = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="%s">' % titulo, s, count=1)
+
+    ids = re.search(r"Links antigos \(#id\)", s)
+    if not ids:
+        raise SystemExit("gerar_bizu: script de links antigos não encontrado")
+    # blocos estruturados e scripts próprios da lista saem; o da marca entra
+    s = re.sub(r'<script type="application/ld\+json">.*?</script>\s*', "", s, flags=re.S)
+    ld = [
+        {"@context": "https://schema.org", "@type": "WebSite", "name": MARCA, "alternateName": GUIA,
+         "url": NOVO + "/", "inLanguage": "pt-BR", "description": T["inicio_descricao"]},
+        {"@context": "https://schema.org", "@type": "Organization", "name": MARCA, "alternateName": GUIA,
+         "url": NOVO + "/", "sameAs": T["redes"]},
+    ]
+    blocos = "".join('<script type="application/ld+json">%s</script>\r\n' % json.dumps(o, ensure_ascii=False, separators=(",", ":")) for o in ld)
+    # links antigos (#cms, #manaus...) que chegarem em "/" seguem para a seção
+    blocos += "<script>(function(){var h=location.hash;if(h&&h!=='#topo'&&!/^#bz-/.test(h))location.replace('%s'+location.search+h);})();</script>\r\n" % SECAO
+    blocos += """<style id="css-bizu">#inicio .hero h1{font:700 2.1rem/1.08 var(--display);letter-spacing:.01em;margin:0;max-width:22ch}
+#inicio{padding-bottom:20px}
+.bz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:20px}.bz-grid a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.bz-grid b{display:block;font:700 1.25rem/1.15 var(--display);text-transform:uppercase}.bz-grid span{display:block;color:var(--muted);font-size:1rem;margin-top:4px}.bz-cms{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:0;list-style:none}.bz-cms a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;text-decoration:none;font-family:var(--mono)}</style>\r\n"""
+    s = trocar(s, "</head>", blocos + SANFONA_CABECA + "</head>", "index.html")
+
+    cartoes = [
+        ("/calculadora-de-transferencia", "Calculadora de Transferência", "Ajuda de custo, bagagem, veículos e passagens."),
+        ("/calculadora-de-ajuda-de-custo", "Calculadora de Ajuda de Custo", "Quanto a ajuda de custo rende na sua situação."),
+        ("/comparar", "Comparar guarnições", "Duas cidades lado a lado."),
+        ("/locais-de-servir", "Locais de servir", "Mapa das guarnições por arma."),
+        ("/planejamento-de-rota", "Planejamento de Rota", "O caminho de carro até a nova cidade."),
+        ("/checklist-da-chegada", "Checklist da chegada", "O que resolver ao chegar."),
+        ("/hoteis-de-transito", "Hotéis de Trânsito", "Onde ficar nos primeiros dias."),
+        ("/guias/", "Guias da mudança", "PNR, escola, FuSEx, pet, carro e mais."),
+    ]
+    cms = ["CMA", "CMAO", "CMNE", "CMP", "CML", "CMSE", "CMO", "CMS"]
+    guia = """<p>%s</p>
+    <form class="search" action="%s" method="get" role="search">
+      <label for="bz-q" hidden>Buscar</label>
+      <input id="bz-q" name="q" type="search" placeholder="Cidade, OM ou estado" autocomplete="off">
+      <button class="bz-btn" type="submit">Buscar</button>
+    </form>
+    <ul class="bz-cms" aria-label="Guarnições por Comando Militar de Área">%s</ul>
+    <p class="bz-acoes"><a class="bz-btn" href="%s">Ver todas as guarnições</a></p>
+    <div class="bz-grid">%s</div>""" % (e(T["secao_texto"]), SECAO,
+       "".join('<li><a href="%s#%s">%s</a></li>' % (SECAO, c.lower(), c) for c in cms), SECAO,
+       "".join('<a href="%s"><b>%s</b><span>%s</span></a>' % c for c in cartoes))
+    banner = re.search(r'<h2 id="app-bolso-t">.*?</h2>(.*?)</div>(<a class="app-selo".*?</a>)</section>', s, re.S)
+    if not banner:
+        raise SystemExit("gerar_bizu: banner do app não encontrado")
+    corpo = ("""<main id="inicio">
+  <section class="wrap hero">
+    <h1>%s</h1>
+    <p>%s</p>
+  </section>
+""" % (e(T["inicio_frase"]), e(T["inicio_intro"]))
+             + sanfona("bz-guia", "Transferência", e(T["secao_nome"]), guia)
+             + MARCA_DESCONTOS + "\n"
+             + sanfona("bz-app", "No iPhone", "Leve o %s no bolso" % MARCA, banner.group(1) + banner.group(2))
+             + SANFONA_SCRIPT + "</main>")
+    s, n = re.subn(r'<main id="home">.*?</main>', lambda m: corpo, s, count=1, flags=re.S)
+    if n != 1:
+        raise SystemExit("gerar_bizu: <main id=home> não encontrado")
+    # tira os scripts da lista (mapa de links antigos e filtro), mantém contador, menu e abas
+    s, n = re.subn(r'<script>\s*/\* Links antigos \(#id\).*?(?=<script src="/menu\.js)', "", s, flags=re.S)
+    if n != 1:
+        raise SystemExit("gerar_bizu: scripts da lista não encontrados")
+    return s
+
+
+def sitemap(s):
+    s = dominio(s)
+    nl = "\r\n" if "\r\n" in s else "\n"
+    s, n = re.subn(r"(<url><loc>%s/</loc><lastmod>)[^<]*(</lastmod>)" % NOVO, r"\g<1>%s\g<2>" % HOJE, s)
+    if n != 1:
+        raise SystemExit("gerar_bizu: página inicial não está no sitemap")
+    linha = "  <url><loc>%s%s</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>" % (NOVO, SECAO, HOJE)
+    return trocar(s, "</urlset>", linha + nl + "</urlset>", "sitemap.xml")
+
+
+# ---------------------------------------------------------------- geração
+def copiar_marca(destino, modo):
+    for pasta, _, nomes in os.walk(MARCA_DIR):
+        for nome in nomes:
+            rel = os.path.relpath(os.path.join(pasta, nome), MARCA_DIR).replace("\\", "/")
+            if rel == "LEIAME.md" or (modo == "app" and rel == "og-bizu.png"):
+                continue
+            os.makedirs(os.path.dirname(os.path.join(destino, rel)), exist_ok=True)
+            shutil.copyfile(os.path.join(pasta, nome), os.path.join(destino, rel))
+
+
+def gerar(modo):
+    destino = os.path.join(SAIDA, modo)
+    shutil.rmtree(destino, ignore_errors=True)
+    os.makedirs(destino)
+    lista = arquivos_do_site()
+    for rel in lista:
+        de, para = os.path.join(RAIZ, rel), os.path.join(destino, rel)
+        if not TEXTO.search(rel):
+            os.makedirs(os.path.dirname(para), exist_ok=True)
+            shutil.copyfile(de, para)
+            continue
+        s = ler(de)
+        if rel.endswith(".html"):
+            s = pagina_html(s, rel, modo)
+        elif rel.endswith(".js"):
+            s = script_js(s, rel, modo)
+        elif rel == "site.webmanifest":
+            m = json.loads(s)
+            m.update(name=MARCA, short_name="Bizu")
+            s = json.dumps(m, ensure_ascii=False, separators=(",", ":"))
+        elif rel == "sitemap.xml" and modo == "site":
+            s = sitemap(s)
+        else:
+            s = dominio(s)
+        gravar(para, s)
+
+    index = ler(os.path.join(destino, "index.html"))
+    if modo == "site":
+        gravar(os.path.join(destino, SECAO.strip("/") + ".html"), secao_do_guia(index))
+        gravar(os.path.join(destino, "index.html"), pagina_inicial(index))
+    else:
+        # no app a página inicial continua sendo o guia; só ganha o nome da seção
+        index = trocar(index, '<p class="eyebrow">Recebeu a movimentação?</p>', '<p class="eyebrow">%s · Recebeu a movimentação?</p>' % GUIA, "index.html")
+        gravar(os.path.join(destino, "index.html"), app_inicio(index))
+    copiar_marca(destino, modo)
+    if COM_DESCONTOS:
+        import descontos
+        descontos.gerar(sys.modules[__name__], destino, modo)
+    if modo == "site":
+        nota_app(destino)
+    return destino
+
+
+NOTA_APP = "Disponível para iPhone · na App Store ainda aparece como %s" % GUIA
+
+
+def nota_app(destino):
+    """Enquanto a versão 1.1 não sai, a loja mostra o nome antigo: avisar ao lado do selo.
+    Apagar esta função quando a 1.1 estiver publicada."""
+    total = 0
+    for pasta, _, nomes in os.walk(destino):
+        for nome in nomes:
+            if not nome.endswith(".html"):
+                continue
+            p = os.path.join(pasta, nome)
+            s = ler(p)
+            n = 0
+            for tag, abre in (("span", "<span>"), ("p", '<p class="app-nota">')):
+                de = "%sDisponível para iPhone</%s>" % (abre, tag)
+                n += s.count(de)
+                s = s.replace(de, "%s%s</%s>" % (abre, NOTA_APP, tag))
+            if n:
+                total += n
+                gravar(p, s)
+    if not total:
+        raise SystemExit("gerar_bizu: não achei o texto do selo do app (o site mudou? ajuste o gerador)")
+
+
+def conferir(destino, modo):
+    problemas, paginas = [], 0
+    existe = lambda p: os.path.isfile(os.path.join(destino, p.lstrip("/")))
+
+    def resolve(p):
+        if p == "/":
+            return existe("index.html")
+        if p.endswith("/"):
+            return existe(p + "index.html")
+        return existe(p) or existe(p + ".html") or existe(p + "/index.html")
+
+    for pasta, _, nomes in os.walk(destino):
+        for nome in nomes:
+            rel = os.path.relpath(os.path.join(pasta, nome), destino).replace("\\", "/")
+            if not TEXTO.search(rel):
+                continue
+            s = ler(os.path.join(pasta, nome))
+            for m in re.finditer(r"(?<![\w@.-])(?:https?://)?(?:www\.)?guiadeguarnicoes\.com", s):
+                problemas.append("%s: ainda aponta para o domínio antigo (%s)" % (rel, s[max(0, m.start() - 30):m.end() + 20]))
+            if not rel.endswith(".html"):
+                continue
+            paginas += 1
+            if re.search(r'<a class="brand"[^>]*>(?:(?!</a>).)*%s' % GUIA, s, re.S):
+                problemas.append("%s: topo ainda com a marca antiga" % rel)
+            for url in re.findall(r'(?:href|src)="(/[^"#?]*)', s):
+                if not url.startswith("//") and not resolve(url):
+                    problemas.append("%s: link quebrado %s" % (rel, url))
+            for bloco in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S):
+                json.loads(bloco)
+    if modo == "site":
+        locs = re.findall(r"<loc>%s([^<]*)</loc>" % NOVO, ler(os.path.join(destino, "sitemap.xml")))
+        problemas += ["sitemap: sem arquivo para %s" % u for u in locs if not resolve(u)]
+        print("sitemap: %d endereços" % len(locs))
+    print("%s: %d páginas, %d problema(s)" % (modo, paginas, len(problemas)))
+    for p in problemas[:25]:
+        print("  -", p[:200])
+    return len(problemas)
+
+
+if __name__ == "__main__":
+    alvos = [a for a in sys.argv[1:] if not a.startswith("--")] or ["site", "app"]
+    total = sum(conferir(gerar(m), m) for m in alvos)
+    sys.exit(1 if total else 0)
