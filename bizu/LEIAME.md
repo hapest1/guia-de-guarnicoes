@@ -35,3 +35,13 @@ Endereços, títulos, textos, AdSense e scripts não mudam. O app do iPhone não
 anterior, tirar a chamada `tema(destino)`.
 
 Ícones dos descontos: `bizu/icones/` (origem de cada um em `bizu/icones/ORIGEM.md`).
+
+## Bizu do futuro Soldado (só no site, desligado por padrão)
+```bash
+python bizu/futuro_soldado_importar.py <bizu-futuro-soldado-textos.md>   # grava bizu/futuro_soldado.json sem mudar palavra
+python bizu/gerar_bizu.py site --descontos --futuro-soldado
+```
+Cria `/bizu-do-futuro-soldado` (8 seções que abrem e fecham, fontes e data de conferência em cada uma, perguntas
+frequentes), o item "Futuro Soldado" no menu (com isso "Hotéis de Trânsito" passa para dentro de "Ferramentas") e um
+cartão na tela inicial. Sem a opção nada disso entra. Texto marcado `"provisorio": true` sai com aviso, sem indexação,
+fora do sitemap e sem o FAQ para o Google. O menu muda em todas as páginas: ao publicar, enviar todos os HTML.

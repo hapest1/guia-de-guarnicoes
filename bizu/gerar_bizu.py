@@ -12,6 +12,7 @@ inicial passa a existir em /guia-de-guarnicoes.
 Uso: python bizu/gerar_bizu.py            (os dois alvos)
      python bizu/gerar_bizu.py site | app
      python bizu/gerar_bizu.py --descontos   (inclui as páginas de descontos; desligado por padrão)
+    python bizu/gerar_bizu.py site --futuro-soldado   (inclui a página "Bizu do futuro Soldado"; só no site; desligado por padrão)
 Textos: bizu/textos.json. Logo e ícones: bizu/marca/ (ver LEIAME.md lá).
 """
 import datetime
@@ -39,6 +40,7 @@ HOJE = datetime.date.today().isoformat()
 # Não vão para o site novo
 FORA_PASTAS = ("app/", ".github/", "bizu/", "oba-food-park/", "videos/")
 COM_DESCONTOS = "--descontos" in sys.argv
+COM_FUTURO_SOLDADO = "--futuro-soldado" in sys.argv
 FORA_ARQ = re.compile(r"\.(py|md|tsv|yaml|yml)$|^(CNAME|\.gitignore)$|^dados/")
 TEXTO = re.compile(r"\.(html|js|css|xml|txt|webmanifest|svg|json)$|^\.htaccess$")
 
@@ -415,6 +417,9 @@ def gerar(modo):
         import descontos
         descontos.gerar(sys.modules[__name__], destino, modo)
     if modo == "site":
+        if COM_FUTURO_SOLDADO:
+            import futuro_soldado
+            futuro_soldado.gerar(sys.modules[__name__], destino)
         nota_app(destino)
         tema(destino)
     return destino
@@ -452,6 +457,8 @@ ICONES_INICIO = {
     "bz-app": '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
 }
 FONTE_MONO = "&family=IBM+Plex+Mono:wght@400;500"
+# links que saem da barra e entram em "Ferramentas"
+MENU_FERRAMENTAS = ["/comparar", "/planejamento-de-rota", "/checklist-da-chegada"]
 
 
 def menu_ferramentas(s, rel):
@@ -460,7 +467,7 @@ def menu_ferramentas(s, rel):
     if not m:
         return s
     menu, movidos = m.group(0), []
-    for href in ("/comparar", "/planejamento-de-rota", "/checklist-da-chegada"):
+    for href in MENU_FERRAMENTAS:
         achado = re.search(r'\r?\n[ \t]*(<a href="%s"[^>]*>[^<]*</a>)' % href, menu)
         if not achado:
             raise SystemExit("gerar_bizu: link %s não está no menu de %s" % (href, rel))
@@ -493,13 +500,16 @@ def inicio_cartoes(s):
     if COM_DESCONTOS:
         import descontos
         subs["bz-desc"] = "%d benefícios por cidade, com a fonte de cada um" % sum(map(len, descontos.carregar()[1].values()))
-    for ident, desenho in ICONES_INICIO.items():
-        if 'id="%s-sec"' % ident not in s:
-            continue
-        s, n = re.subn(r'(aria-controls="%s-c">)<span><span class="eyebrow">[^<]*</span>([^<]*)</span>' % ident,
+    return cartoes_com_icone(s, {i: (desenho, subs[i]) for i, desenho in ICONES_INICIO.items() if 'id="%s-sec"' % i in s})
+
+
+def cartoes_com_icone(s, itens):
+    """Põe ícone e linha de resumo no título de cada seção que abre e fecha. itens: {id: (desenho, resumo)}"""
+    for ident, (desenho, sub) in itens.items():
+        s, n = re.subn(r'(aria-controls="%s-c">)<span>(?:<span class="eyebrow">[^<]*</span>)?([^<]*)</span>' % ident,
                        lambda g: '%s<span class="bz-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
                                  'stroke-linecap="round" stroke-linejoin="round">%s</svg></span><span class="bz-tx">%s<span class="bz-sub">%s</span></span>'
-                                 % (g.group(1), desenho, g.group(2), subs[ident]), s, count=1)
+                                 % (g.group(1), desenho, g.group(2), sub), s, count=1)
         if n != 1:
             raise SystemExit("gerar_bizu: título da seção %s não encontrado" % ident)
     return s

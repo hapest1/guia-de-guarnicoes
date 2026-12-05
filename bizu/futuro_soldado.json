@@ -1,0 +1,448 @@
+{
+ "_nota": "Página /bizu-do-futuro-soldado. Pesquisa: Matheus. Textos: Leonardo, aprovados pela Júlia. Este arquivo é gravado por futuro_soldado_importar.py a partir do Markdown dos textos: para trocar um texto, corrija o Markdown e importe de novo. 'provisorio': true (aqui em cima ou numa seção) faz a página sair com o aviso TEXTO PROVISÓRIO, sem indexação, fora do sitemap e sem o FAQ para o Google. Seção final exige fonte e 'conferido' (AAAA-MM-DD). Em 'texto': frase = parágrafo; {\"lista\": [...]}; {\"sub\": \"...\"}; {\"tabela\": {\"cabeca\": [...], \"linhas\": [[...]]}}. No texto: **negrito** e [link](https://...).",
+ "provisorio": false,
+ "menu": "Futuro Soldado",
+ "h1": "Bizu do futuro Soldado",
+ "intro": "Vai entrar como soldado no Exército? Chegue sabendo o básico, você e sua família.",
+ "inicio_resumo": "Do alistamento aos primeiros dias, para o recruta e a família.",
+ "inicio_botao": "Ver os bizus",
+ "titulo": "Bizu do futuro Soldado: guia do recruta do Exército",
+ "descricao": "Alistamento, seleção, primeiros dias, soldo, TAF e dúvidas da família: bizus para quem vai entrar como soldado no Exército, com fontes.",
+ "aviso": "Página independente, não oficial. Datas e regras mudam: confirme com a sua Junta de Serviço Militar ou OM.",
+ "faq": [
+  {
+   "pergunta": "Quando me alisto?",
+   "resposta": "De 1º de janeiro a 30 de junho do ano em que fizer 18 anos."
+  },
+  {
+   "pergunta": "Onde me alisto?",
+   "resposta": "Em alistamento.eb.mil.br ou na Junta de Serviço Militar."
+  },
+  {
+   "pergunta": "Perdi o prazo. E agora?",
+   "resposta": "Procure a Junta, pague a multa e aliste-se. O valor da multa quem calcula é a Junta."
+  },
+  {
+   "pergunta": "Mulher pode se alistar?",
+   "resposta": "Sim, de forma voluntária, nos municípios contemplados."
+  },
+  {
+   "pergunta": "Quanto o recruta recebe?",
+   "resposta": "O soldo é de R$ 1.177,00, com adicional e complemento para não ficar abaixo do salário mínimo: R$ 1.621 brutos em 2026, antes dos descontos."
+  },
+  {
+   "pergunta": "Preciso atingir o índice do TAF para entrar?",
+   "resposta": "A tabela desta página é meta de quem já foi incorporado, não exigência de entrada. A seleção tem exames próprios."
+  },
+  {
+   "pergunta": "Dá para continuar depois dos 12 meses?",
+   "resposta": "Pode pedir a prorrogação, mas ela depende do interesse da Força e não é garantida."
+  },
+  {
+   "pergunta": "Dá para escolher FAB ou Marinha?",
+   "resposta": "O alistamento é o mesmo; a Força é definida na seleção."
+  }
+ ],
+ "secoes": [
+  {
+   "id": "alistamento",
+   "titulo": "Alistamento",
+   "resumo": "Quando, onde e o que acontece se perder o prazo.",
+   "provisorio": false,
+   "texto": [
+    {
+     "lista": [
+      "Homem: o alistamento é obrigatório no ano em que faz 18 anos, de 1º de janeiro a 30 de junho.",
+      "Mulher: é voluntário, no mesmo prazo, só em municípios contemplados. Confirme na Junta se o seu está na lista.",
+      "Faça em alistamento.eb.mil.br ou na Junta de Serviço Militar. Sem CPF, só na Junta.",
+      "Na Junta, leve certidão de nascimento (ou prova de naturalização/opção) e comprovante de residência ou declaração assinada. Convém levar documento com foto.",
+      "No prazo é de graça. Perdeu? Vá à Junta, pague a multa e aliste-se. O valor quem calcula é a Junta; o Correio Braziliense informa cobrança por ano de atraso. Quem comprovar que não pode pagar é isento.",
+      "Em débito, você fica impedido, entre outras coisas, de tirar ou renovar passaporte, se matricular em instituição de ensino, se inscrever em concurso e assumir cargo público.",
+      "Acompanhe a situação no site. Muita gente é dispensada por excesso de contingente.",
+      "Dispensado: peça o Certificado de Dispensa de Incorporação, pague a taxa (R$ 6,38 em 04/12/2026, reajustada a cada três meses) e faça o Juramento à Bandeira.",
+      "Arrimo de família pode pedir dispensa, com documentos, na Junta. Há serviço alternativo para objeção de consciência, e quem cursa Medicina, Farmácia, Odontologia ou Veterinária pode adiar.",
+      "FAB e Marinha: o alistamento é o mesmo; a Força é definida na seleção."
+     ]
+    }
+   ],
+   "bizu": "aliste-se logo no começo do prazo e guarde o comprovante. Dúvida, confirme na Junta.",
+   "fontes": [
+    {
+     "nome": "Perguntas frequentes do alistamento",
+     "url": "https://alistamento.eb.mil.br/help/faq"
+    },
+    {
+     "nome": "gov.br, Alistar-se",
+     "url": "https://www.gov.br/pt-br/servicos/alistar-se-no-servico-militar-obrigatorio"
+    },
+    {
+     "nome": "Lei 4.375/1964",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l4375.htm"
+    },
+    {
+     "nome": "Decreto 57.654/1966",
+     "url": "https://www.planalto.gov.br/ccivil_03/decreto/d57654.htm"
+    },
+    {
+     "nome": "Correio Braziliense, jul/2026",
+     "url": "https://www.correiobraziliense.com.br/cbradar/perdeu-o-prazo-do-alistamento-militar-a-multa-os-documentos-que-ficam-travados-e-o-passo-a-passo-para-regularizar/"
+    }
+   ],
+   "conferido": "2026-12-04"
+  },
+  {
+   "id": "selecao",
+   "titulo": "Seleção",
+   "resumo": "As etapas até a incorporação e o que levar.",
+   "provisorio": false,
+   "texto": [
+    {
+     "lista": [
+      "O caminho: alistamento → Seleção Geral → designação → Seleção Complementar na unidade → incorporação.",
+      "Seleção Geral: exames médicos e físicos, testes de conhecimentos gerais e psicológicos e entrevista. Em média, 4 horas.",
+      "Seleção Complementar: na organização militar designada. Em média, 8 horas.",
+      "Leve documento oficial com foto, certidão de nascimento, comprovante de residência e, se for o caso, comprovante de matrícula no ensino superior.",
+      "É de uma classe anterior? Leve o Certificado de Alistamento e o recibo da multa ou o comprovante médico.",
+      "Faltou à seleção ou saiu antes do fim: vira **refratário**. Foi designado e não se apresentou para incorporar: **insubmisso**, que é crime militar.",
+      "Quem incorpora em 2027, segundo as instruções da Marinha: resultado da distribuição a partir de 11/12/2026, no site ou na Junta; incorporação de 1º a 5/03/2027 e de 2 a 6/08/2027. As datas da Seleção Complementar do Exército, confirme na Junta ou na OM designada.",
+      "Dica de bom senso (nossa, não é regra): durma bem, leve laudos de qualquer problema de saúde, diga a verdade na entrevista e confira endereço e horário.",
+      "Critérios de saúde, altura e tatuagem: não use regra de concurso como se fosse a do recruta. Pergunte na Junta ou na OM."
+     ]
+    }
+   ],
+   "bizu": "separe os documentos numa pasta na véspera e reserve o dia inteiro.",
+   "fontes": [
+    {
+     "nome": "gov.br",
+     "url": "https://www.gov.br/pt-br/servicos/alistar-se-no-servico-militar-obrigatorio"
+    },
+    {
+     "nome": "Marinha, instruções de convocação 2027",
+     "url": "https://assets.marinha.mil.br/com5dn/sites/www.marinha.mil.br.com5dn/files/2026-04/ICC%202027.pdf"
+    },
+    {
+     "nome": "Lei 4.375/1964",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l4375.htm"
+    }
+   ],
+   "conferido": "2026-12-04"
+  },
+  {
+   "id": "incorporacao",
+   "titulo": "Incorporação e primeiros dias",
+   "resumo": "O que levar, como é a rotina e o que perguntar.",
+   "provisorio": false,
+   "texto": [
+    {
+     "lista": [
+      "A data é a marcada na designação. A incorporação é a sua entrada oficial na organização militar.",
+      "Sempre que possível, em unidade do município onde você mora.",
+      "O serviço dura 12 meses, e pode ser reduzido em até 2 ou ampliado em até 6.",
+      "A lista da sua unidade vale mais que qualquer lista da internet. Confirme antes de comprar.",
+      "Se for permitido, costumam ajudar (segundo Almox Militar e O Guia do Milico): itens de higiene, toalha, chinelo, aparelho de barbear, cadeado, itens de costura e canetas.",
+      "Pergunte antes: roupa da apresentação, regra de celular, itens proibidos e se dorme no quartel. Varia por OM.",
+      "Cabelo e barba, segundo uma cópia antiga do Regulamento de Uniformes do Exército publicada no SlideShare: cabo e soldado usam meia cabeleira curta (máquina nº 3 nas laterais e atrás, nº 2 na nuca), sem raspar a cabeça, e barba sempre raspada. Há exceções; confirme a regra atual na sua OM.",
+      "Na apresentação, ir de cabelo curto e barba feita é sugestão nossa. O que pedem pode variar por OM.",
+      "Tatuagem: a mesma cópia não recomenda que fique visível de farda e veda as que aludam a extremismo ou violência, entre outros casos.",
+      "Rotina de quem dorme no quartel, segundo o Ministério da Defesa: alvorada às 6h, arrumar o alojamento, rancho, formatura, TFM, almoço por volta de 11h30 e instrução à tarde. Quem não está de serviço sai perto das 17h. O Guia do Milico fala em alvorada geralmente às 5h. Varia por OM.",
+      "Serviço de escala: 2 horas de posto e 4 de descanso, até as 8h do dia seguinte, segundo o Ministério da Defesa.",
+      "Na instrução: ordem unida, armamento, TFM e marchas.",
+      "Segundo O Guia do Milico, no começo há um internato de adaptação; barba feita, farda impecável e coturno brilhando.",
+      "FAB: entra como soldado de segunda classe. Marinha: marinheiro-recruta.",
+      "Internato, período básico e Juramento à Bandeira: duração e datas variam por OM. Pergunte na sua."
+     ]
+    }
+   ],
+   "bizu": "na dúvida, pergunte antes de levar. E chegue cedo.",
+   "fontes": [
+    {
+     "nome": "Ministério da Defesa, rotina dos soldados",
+     "url": "https://www.gov.br/defesa/pt-br/centrais-de-conteudo/noticias/ultimas-noticias/dia-do-soldado-conheca-a-rotina-dos-jovens-que-sao-considerados-o-maior-patrimonio-do-exercito"
+    },
+    {
+     "nome": "Lei 4.375/1964",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l4375.htm"
+    },
+    {
+     "nome": "O Guia do Milico",
+     "url": "https://oguiadomilico.com.br/rotina-de-um-recruta-como-sobreviver-as-primeiras-semanas-no-exercito-brasileiro/",
+     "nota": "blog que também vende produtos"
+    },
+    {
+     "nome": "Almox Militar",
+     "url": "https://www.almoxmilitar.com.br/o-que-levar-para-o-quartel-checklist-recruta",
+     "nota": "loja"
+    },
+    {
+     "nome": "Regulamento de Uniformes, cópia no SlideShare",
+     "url": "https://pt.slideshare.net/slideshow/rue-captulo-ix-da-apresentao-pessoal/55875927",
+     "nota": "publicação antiga"
+    }
+   ],
+   "conferido": "2026-12-04"
+  },
+  {
+   "id": "dinheiro-e-direitos",
+   "titulo": "Dinheiro e direitos",
+   "resumo": "Quanto o recruta recebe, férias, saúde, transporte e emprego.",
+   "provisorio": false,
+   "texto": [
+    {
+     "lista": [
+      "Soldo do recruta: **R$ 1.177,00** desde 01/01/2026, a mesma tabela para FAB e Marinha. Soldo é só a parcela básica.",
+      "**O recruta não pode receber menos que o salário mínimo:** a diferença é paga como complemento (art. 18 da MP 2.215-10).",
+      "Na conta da Revista Sociedade Militar (06/11/2026): R$ 1.177,00 + R$ 58,85 de adicional + R$ 385,15 de complemento = **R$ 1.621 brutos** em 2026.",
+      "Isso é bruto, antes dos descontos. Há desconto de pensão militar (alíquota geral de 10,5%, segundo a mesma revista) e pode haver de saúde (FuSEx). O valor líquido, pergunte na sua OM.",
+      "O adicional de compensação por disponibilidade militar é de 5% para soldados, inclusive recruta.",
+      "Soldado do Exército engajado: soldo de R$ 1.927,00 desde 01/01/2026.",
+      "Alimentação para o militar em atividade e fardamento, roupa branca e roupa de cama para quem está abaixo de 3º sargento são previstos no Estatuto.",
+      "Assistência médico-hospitalar para o militar.",
+      "Quem é incorporado tem direito a férias, inclusive no serviço obrigatório. Quando tirar, pergunte na sua OM.",
+      "Segundo a Revista Sociedade Militar (03/10/2026), há decisões da Justiça que dão indenização, até proporcional, a quem sai sem ter gozado. Há decisões diferentes: não conte com isso como certo.",
+      "Auxílio-transporte: cobre o que passar de 6% do soldo em transporte coletivo e não é pago quando a unidade fornece o transporte. Segundo O Guia do Milico (fev/2026), quem mora no quartel não recebe e dias de serviço são descontados. Pedido e valor variam por OM.",
+      "Deixou um emprego para servir: a lei assegura o retorno nos 30 dias após o licenciamento, nas condições do artigo 60. Leia o artigo e confirme.",
+      "O tempo servido conta para aposentadoria."
+     ]
+    }
+   ],
+   "bizu": "antes de se apresentar, avise o empregador por escrito e guarde cópia (conselho nosso).",
+   "fontes": [
+    {
+     "nome": "Lei 15.167/2025",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15167.htm"
+    },
+    {
+     "nome": "Lei 13.954/2019",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/L13954.htm"
+    },
+    {
+     "nome": "Estatuto dos Militares, art. 50",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l6880.htm"
+    },
+    {
+     "nome": "Lei 4.375/1964, arts. 60, 63 e 63-A",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l4375.htm"
+    },
+    {
+     "nome": "MP 2.165-36",
+     "url": "https://www.planalto.gov.br/ccivil_03/mpv/2165-36.htm"
+    },
+    {
+     "nome": "MP 2.215-10, art. 18",
+     "url": "https://www.planalto.gov.br/ccivil_03/mpv/2215-10.htm"
+    },
+    {
+     "nome": "Revista Sociedade Militar, soldo e salário mínimo",
+     "url": "https://www.sociedademilitar.com.br/2026/11/recruta-das-forcas-armadas-soldo-salario-minimo-sumula-stf-ltrj.html"
+    },
+    {
+     "nome": "desconto de pensão",
+     "url": "https://www.sociedademilitar.com.br/2026/11/exercito-marinha-desconto-pensao-58774-recrutas-salario-minimo-deficit-militar-mgs.html"
+    },
+    {
+     "nome": "férias",
+     "url": "https://www.sociedademilitar.com.br/2026/10/mesmo-sem-completar-um-ano-militar-do-servico-obrigatorio-pode-ter-direito-a-indenizacao-proporcional-de-ferias-fixa-trf2-mjd.html"
+    },
+    {
+     "nome": "O Guia do Milico",
+     "url": "https://oguiadomilico.com.br/qual-o-salario-do-recruta-do-exercito-brasileiro-guia-completo-2026/"
+    }
+   ],
+   "conferido": "2026-12-04"
+  },
+  {
+   "id": "preparacao-fisica",
+   "titulo": "Preparação física",
+   "resumo": "Comece antes; os índices abaixo são meta depois de incorporado.",
+   "provisorio": false,
+   "texto": [
+    {
+     "lista": [
+      "**Atenção: os índices abaixo não são exigência para entrar.** São a meta do militar já incorporado: o temporário no primeiro ano deve atingir o mínimo até o 3º TAF para poder prorrogar.",
+      "TAF do Exército: corrida de 12 minutos, flexão de braços e abdominal supra; a linha bélica também faz barra fixa (e, em alguns padrões, pista de obstáculos).",
+      "Mínimo geral da linha bélica, de 18 a 21 anos (Portaria EME 850/2022):"
+     ]
+    },
+    {
+     "tabela": {
+      "cabeca": [
+       "Prova",
+       "Masculino",
+       "Feminino"
+      ],
+      "linhas": [
+       [
+        "Corrida 12 min",
+        "2.600 m",
+        "2.150 m"
+       ],
+       [
+        "Flexão de braços",
+        "22",
+        "11"
+       ],
+       [
+        "Abdominal supra",
+        "35",
+        "31"
+       ],
+       [
+        "Barra fixa",
+        "5",
+        "1"
+       ]
+      ]
+     }
+    },
+    {
+     "lista": [
+      "A tabela pode mudar, e os índices da Seleção podem ser outros: confirme na sua OM qual vale para você.",
+      "Segundo O Guia do Milico, treine corrida, flexão e barra antes de se apresentar.",
+      "Começo seguro (sugestão nossa, não é prescrição): passe por um médico; 3 dias por semana alternando caminhada e corrida leve; flexão (com apoio dos joelhos se precisar) e abdominal em séries curtas; aumente aos poucos. Pare se sentir dor no peito, tontura ou dor forte."
+     ]
+    }
+   ],
+   "bizu": "constância ganha de pressa. Comece leve e não pare.",
+   "fontes": [
+    {
+     "nome": "Portaria EME 850/2022",
+     "url": "https://ia601506.us.archive.org/2/items/boletim-do-exercito-numero-362022-de-9-de-setembro-de-2022-brasiliadf-brasil_202210/port_850-eme_dtz_avl_fis_eb.pdf",
+     "nota": "texto oficial em cópia no archive.org"
+    },
+    {
+     "nome": "O Guia do Milico",
+     "url": "https://oguiadomilico.com.br/rotina-de-um-recruta-como-sobreviver-as-primeiras-semanas-no-exercito-brasileiro/"
+    }
+   ],
+   "conferido": "2026-12-04"
+  },
+  {
+   "id": "hierarquia-e-conduta",
+   "titulo": "Hierarquia e conduta",
+   "resumo": "Quem é quem e as palavras do quartel.",
+   "provisorio": false,
+   "texto": [
+    {
+     "lista": [
+      "Praças, de baixo para cima: soldado → cabo → 3º sargento → 2º sargento → 1º sargento → subtenente.",
+      "Oficiais: aspirante (praça especial) → 2º tenente → 1º tenente → capitão → major → tenente-coronel → coronel → general de brigada → general de divisão → general de exército.",
+      "Hierarquia e disciplina são a base das Forças. No mesmo grau, vale a antiguidade.",
+      "Trate o superior por **\"Senhor\"** ou **\"Senhora\"**, e a continência individual é devida a qualquer hora (Portaria 660/MD, texto de 2009).",
+      "À paisana, fora do quartel, o subordinado cumprimenta o superior verbalmente (mesmo texto).",
+      "Há uma norma mais nova (GM-MD 1.143/2022): confirme o procedimento na instrução da sua OM.",
+      "Vocabulário: **rancho** (refeitório), **alvorada** (toque de acordar), **formatura** (tropa em forma), **ordem unida** (treino de marcha e movimentos), **TFM/TAF** (treino e teste físico), **engajamento** (primeira prorrogação), **reengajamento** (as seguintes), **licenciamento** (saída da ativa ao fim do tempo).",
+      "Gíria de uso corrente: bizu (dica), paisano (civil), faxina (limpeza)."
+     ]
+    }
+   ],
+   "bizu": "não sabe? Pergunte com respeito. Melhor que adivinhar.",
+   "fontes": [
+    {
+     "nome": "Estatuto dos Militares",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l6880.htm"
+    },
+    {
+     "nome": "Decreto 6.806/2009",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2009/decreto/d6806.htm"
+    },
+    {
+     "nome": "Decreto 57.654/1966",
+     "url": "https://www.planalto.gov.br/ccivil_03/decreto/d57654.htm"
+    },
+    {
+     "nome": "Ministério da Defesa",
+     "url": "https://www.gov.br/defesa/pt-br/centrais-de-conteudo/noticias/ultimas-noticias/dia-do-soldado-conheca-a-rotina-dos-jovens-que-sao-considerados-o-maior-patrimonio-do-exercito"
+    },
+    {
+     "nome": "Portaria 660/MD, de 2009",
+     "url": "https://www.gov.br/defesa/pt-br/arquivos/File/legislacao/emcfa/portarias/660a_2009.pdf"
+    }
+   ],
+   "conferido": "2026-12-04"
+  },
+  {
+   "id": "depois-do-servico",
+   "titulo": "Depois do serviço inicial",
+   "resumo": "Continuar, prestar concurso ou sair como reservista.",
+   "provisorio": false,
+   "texto": [
+    {
+     "lista": [
+      "Engajamento e reengajamento são pedidos pelo militar e dependem do interesse da Força, de vaga, boa conduta e robustez física, entre outros. Não é garantido.",
+      "Serviço temporário: 12 meses prorrogáveis, no máximo 96 meses somando as Forças. Para voluntários, a idade-limite de permanência é 45 anos.",
+      "Seleções de voluntários: sargento temporário pede ensino médio e curso técnico de interesse da Força; cabo temporário, ensino fundamental e qualificação profissional. Os editais são por Região Militar.",
+      "Concurso EsSA 2026 (inscrições encerradas): 17 a 24 anos (26 em Música e Saúde) em 31/12 do ano da matrícula, com ensino médio. Veja o edital do ano seguinte.",
+      "EsPCEx, edital 2026: segundo o Estratégia Militares, 17 a 22 anos, ensino médio e 440 vagas.",
+      "Se não ficar: o certificado de reservista é entregue na própria unidade.",
+      "Deveres do reservista: apresentar-se quando convocado, avisar mudança de endereço em até 60 dias e fazer a apresentação anual.",
+      "Curso de Formação de Cabos e idades dos editais de temporários: pergunte na sua OM e leia o edital da sua Região Militar. Pode variar."
+     ]
+    }
+   ],
+   "bizu": "não conte só com o engajamento. Estude e tenha um plano B desde o começo.",
+   "fontes": [
+    {
+     "nome": "Decreto 57.654/1966",
+     "url": "https://www.planalto.gov.br/ccivil_03/decreto/d57654.htm"
+    },
+    {
+     "nome": "Lei 4.375/1964",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l4375.htm"
+    },
+    {
+     "nome": "gov.br",
+     "url": "https://www.gov.br/pt-br/servicos/alistar-se-no-servico-militar-obrigatorio"
+    },
+    {
+     "nome": "Edital EsSA 2026",
+     "url": "https://arquivos.qconcursos.com/regulamento/arquivo/90437/essa-2026-sargento-edital-n-3-cfgs-decex-edital.pdf",
+     "nota": "cópia fora do site do Exército"
+    },
+    {
+     "nome": "Estratégia Militares",
+     "url": "https://militares.estrategia.com/portal/noticias/espcex-2026-edital-e-divulgado-com-440-vagas/"
+    }
+   ],
+   "conferido": "2026-12-04"
+  },
+  {
+   "id": "perguntas-da-familia",
+   "titulo": "Perguntas da família",
+   "resumo": "Onde dorme, celular, visita, saúde e emprego.",
+   "provisorio": false,
+   "texto": [
+    {
+     "lista": [
+      "**Vai dormir no quartel?** Depende da fase e da unidade. Há quem more no quartel e quem volte para casa no fim do dia; segundo O Guia do Milico, há internato no começo.",
+      "**Pode visitar e usar celular?** Varia por OM. Perguntem na apresentação.",
+      "**Como falar com a unidade?** No primeiro dia, anotem o telefone e o endereço oficiais e o contato da subunidade.",
+      "**E se adoecer?** O militar tem assistência médico-hospitalar. Nossa sugestão: em urgência, primeiro o socorro; depois, avisar a unidade assim que possível, pedir atestado e guardar cópia. Perguntem na OM o procedimento.",
+      "**A família tem plano de saúde (FuSEx)?** Não presumam: perguntem na OM quem é considerado dependente.",
+      "**Mudamos de endereço.** Antes da incorporação, avisem a Junta com comprovante e identidade. Depois, perguntem na unidade como avisar.",
+      "**Tinha emprego.** Vejam o retorno assegurado em \"Dinheiro e direitos\"."
+     ]
+    }
+   ],
+   "bizu": "deixem combinado em casa que a resposta pode demorar, principalmente no começo.",
+   "fontes": [
+    {
+     "nome": "Perguntas frequentes do alistamento",
+     "url": "https://alistamento.eb.mil.br/help/faq"
+    },
+    {
+     "nome": "Estatuto dos Militares",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l6880.htm"
+    },
+    {
+     "nome": "Ministério da Defesa",
+     "url": "https://www.gov.br/defesa/pt-br/centrais-de-conteudo/noticias/ultimas-noticias/dia-do-soldado-conheca-a-rotina-dos-jovens-que-sao-considerados-o-maior-patrimonio-do-exercito"
+    },
+    {
+     "nome": "O Guia do Milico",
+     "url": "https://oguiadomilico.com.br/rotina-de-um-recruta-como-sobreviver-as-primeiras-semanas-no-exercito-brasileiro/"
+    }
+   ],
+   "conferido": "2026-12-04"
+  }
+ ]
+}
