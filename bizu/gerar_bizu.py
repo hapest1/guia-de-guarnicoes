@@ -149,6 +149,7 @@ def pagina_html(s, rel, modo):
 
     if modo == "site":
         s = adsense_no_head(s, rel)
+        s = s.replace('src="/abas.js?v=1"', 'src="/abas.js?v=%d"' % VERSAO_ABAS)
         # a lista de guarnições mudou de "/" para a seção
         s = re.sub(r'href="/#(cm[a-z]*|todas|comandos)"', r'href="%s#\1"' % SECAO, s)
         s = s.replace('<div class="cmds-list"><a href="%s#cma">' % SECAO,
@@ -199,9 +200,23 @@ def script_js(s, rel, modo):
         s = trocar(s, """e.target.closest('a[href^="/#cm"]')""", """e.target.closest('a[href^="%s#cm"]')""" % SECAO, rel)
         s = trocar(s, "a.getAttribute('href').slice(1)", "'#'+a.getAttribute('href').split('#')[1]", rel)
     if modo == "site" and rel == "abas.js":
-        s = trocar(s, r"""{ href: end('/'), t: 'Início', i: 'inicio', m: /^\/(index\.html)?$/ },""",
-                   r"""{ href: end('%s'), t: 'Guia', i: 'inicio', m: /^\/guia-de-guarnicoes/ },""" % SECAO, rel)
+        s = abas_do_site(s, rel)
     return s
+
+
+# ao mudar a barra de abas do site, subir este número: as páginas pedem /abas.js?v=N e o navegador guarda o arquivo por 7 dias
+VERSAO_ABAS = 2
+ICONE_GUIA = '<path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2z"/><path d="M12 6.5v14"/>'
+
+
+def abas_do_site(s, rel):
+    """Barra de abas do celular, só no site: Início, Guia, Mapa, Calcular, Salvos (a Rota fica no menu "Ferramentas").
+    "Guia" fica marcada na lista de guarnições e nas fichas das cidades. O app do iPhone tem a barra dele e não muda."""
+    inicio = r"""{ href: end('/'), t: 'Início', i: 'inicio', m: /^\/(index\.html)?$/ },"""
+    s = trocar(s, inicio, inicio + r""" { href: end('%s'), t: 'Guia', i: 'guia', ficha: true, m: /^\/guia-de-guarnicoes/ },""" % SECAO, rel)
+    s = trocar(s, r"""    { href: end('/planejamento-de-rota'), t: 'Rota', i: 'rota', m: /^\/(planejamento-de-rota|postos-na-rota)/ },""", "", rel)
+    s = trocar(s, "    inicio: '", "    guia: '%s', inicio: '" % ICONE_GUIA, rel)
+    return trocar(s, "(a.m.test(caminho) ? ' aria-current=\"page\"' : '')", "((a.m.test(caminho) || (a.ficha && ehFicha())) ? ' aria-current=\"page\"' : '')", rel)
 
 
 # ---------------------------------------------------------------- seções que abrem e fecham (telas iniciais)

@@ -45,3 +45,9 @@ Cria `/bizu-do-futuro-soldado` (8 seções que abrem e fecham, fontes e data de 
 frequentes), o item "Futuro Soldado" no menu (com isso "Hotéis de Trânsito" passa para dentro de "Ferramentas") e um
 cartão na tela inicial. Sem a opção nada disso entra. Texto marcado `"provisorio": true` sai com aviso, sem indexação,
 fora do sitemap e sem o FAQ para o Google. O menu muda em todas as páginas: ao publicar, enviar todos os HTML.
+
+## Barra de abas do celular (só no site)
+`abas_do_site()` em `gerar_bizu.py` troca as abas do `abas.js`: Início, Guia, Mapa, Calcular, Salvos ("Guia" fica marcada
+na lista e nas fichas). Ao mudar as abas, subir `VERSAO_ABAS` (as páginas pedem `/abas.js?v=N`; o navegador guarda o
+arquivo por 7 dias) e reenviar o `abas.js` e todas as páginas HTML. O app do iPhone tem barra nativa, em
+`app/ios/App/App/SceneDelegate.swift`, e não usa esta.
