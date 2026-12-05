@@ -36,7 +36,7 @@ All city profiles, guides, calculators and tools are bundled inside the app and 
 - Wikimedia Commons (upload.wikimedia.org): city photos, credited with author and license.
 - YouTube: third-party city videos, credited and opened in the in-app Safari view (thumbnails from i.ytimg.com).
 - FormSubmit (formsubmit.co): delivers the optional "Contribua com o Guia" form by e-mail.
-No analytics or crash-reporting SDK, no Firebase, no maps SDK, no authentication service, payment processor or AI service is used. Links to Google Maps, the Army's transit-hotel system and other sources open outside the app content, in Safari.
+No analytics or crash-reporting SDK, no Firebase, no maps SDK, no authentication service, payment processor or AI service is used. Links to Google Maps, the Army's transit-hotel system and other sources open outside the app content, in Safari. The menu item "Missão Idiomas" opens the App Store page of Missão Idiomas, another app by the same developer. The app contains no links to external purchase or payment pages.
 
 **5. Regional differences**
 The app's features and content are identical in every country where it is available. The content is in Portuguese and refers to Brazilian cities; there are no region-locked features.
