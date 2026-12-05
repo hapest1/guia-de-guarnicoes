@@ -27,3 +27,11 @@ só até o TestFlight). Envio à Apple só com aprovação do usuário. Quando a
 ## Descontos
 Dados em `bizu/descontos.json`. `publicar: false` esconde (fonte não aberta); `validade` tira o item depois da data;
 sem conferência há mais de 90 dias aparece um aviso, e com mais de 180 dias o item sai (na próxima geração).
+
+## Visual (só no site)
+`bizu/tema.css` é embutido no fim do `<head>` de cada página por `tema()` em `gerar_bizu.py`, que também junta Comparar,
+Planejamento de Rota e Checklist no menu "Ferramentas" e põe ícone e linha de resumo nos três blocos da tela inicial.
+Endereços, títulos, textos, AdSense e scripts não mudam. O app do iPhone não usa o tema. Para voltar ao visual
+anterior, tirar a chamada `tema(destino)`.
+
+Ícones dos descontos: `bizu/icones/` (origem de cada um em `bizu/icones/ORIGEM.md`).

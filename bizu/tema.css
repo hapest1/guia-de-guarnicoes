@@ -1,0 +1,115 @@
+/* Tema Bizu da Tropa (só no site novo). O gerar_bizu.py embute este arquivo no fim do <head> de cada página,
+   por cima do estilo antigo: nenhum endereço, texto, anúncio ou script muda por causa dele.
+   Cores da marca: verde #11261A, dourado #DDB05A, névoa #ECEFE7. Raios: 10px controles, 16px cartões, pílula nos filtros. */
+:root{
+  --brand:#11261A; --brand-ink:#F4F6EF; --brand-muted:#B9C7B4; --gold:#DDB05A;
+  --bg:#F1F3EC; --line:#D8DECF; --r:10px; --r-card:16px;
+  --sombra:0 1px 2px rgba(17,38,26,.06),0 6px 20px rgba(17,38,26,.06);
+  --mono:var(--body);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F140D;--line:#2F3A2A;--sombra:0 1px 2px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#0F140D;--line:#2F3A2A;--sombra:0 1px 2px rgba(0,0,0,.35)}
+
+/* ---------- texto: menos caixa alta e letras espaçadas ---------- */
+.eyebrow,.kicker,.rc .rl,.cmp-k,th,.menu .aviso,.capa-sem small,.dc dt,.dc-quem b,.ad-house .ad-tag{font-family:var(--body); text-transform:none; letter-spacing:0}
+.eyebrow,.kicker{font-size:.9375rem; font-weight:600; color:var(--accent); line-height:1.4}
+.rc .rl,.cmp-k,th,.dc dt,.dc-quem b{font-size:.875rem; font-weight:600}
+.cmd-uf,.coord{letter-spacing:.02em}
+.tag{font-size:.875rem}
+
+/* ---------- topo ---------- */
+body::before{background:var(--brand)}
+.top{background:var(--brand); border-bottom:2px solid var(--gold)}
+.top .wrap{padding-block:8px}
+.brand{color:var(--brand-ink); min-height:46px}
+.brand img,.brand svg{width:34px; height:32px}
+.brand b{font-size:1.4rem; transform:translateY(-8px)}
+.top .eyebrow{display:block; position:absolute; left:calc(var(--gutter-l) + 44px); bottom:8px; margin:0; font-size:.75rem; font-weight:500; line-height:1.2; color:var(--brand-muted); pointer-events:none; white-space:nowrap}
+.top a:focus-visible,.top button:focus-visible,.top summary:focus-visible{outline-color:var(--gold)}
+.menu-btn{background:transparent; color:var(--brand-ink); border-color:rgba(244,246,239,.35); border-radius:var(--r); font-weight:600}
+@media (max-width:859px){
+  .menu.open{background:var(--surface); border-bottom:2px solid var(--gold); box-shadow:0 18px 40px rgba(0,0,0,.28)}
+  .menu a,.menu summary{padding:12px 4px}
+  .menu a.menu-idi{margin-top:10px; padding-inline:12px; border:1px solid var(--accent)}
+  .menu a.menu-calc,.menu summary.menu-calc{background:none; color:var(--ink)}
+  .menu summary.menu-calc:hover{color:var(--accent)}
+}
+@media (min-width:860px){
+  .top .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; padding-block:10px}
+  .top .eyebrow{top:44px; bottom:auto; font-size:.75rem; margin:0}
+  .brand{margin-bottom:2px}
+  .menu,.menu.open{flex-wrap:wrap; justify-content:flex-end; gap:2px; margin-left:auto}
+  .menu a,.menu summary{color:#E6ECE0; font-size:.9375rem; padding:9px 9px; border-radius:var(--r)}
+  .menu a:hover,.menu summary:hover{color:var(--gold); background:rgba(255,255,255,.07)}
+  .menu a[aria-current="page"]{color:var(--gold); font-weight:600}
+  .menu>a[href="/"]{display:none}
+  .menu a.menu-idi{color:var(--gold); border:1px solid rgba(221,176,90,.55); margin-left:4px}
+  .menu a.menu-idi:hover{background:var(--gold); color:var(--brand)}
+  .menu summary.menu-calc,.menu a.menu-calc{background:var(--gold); color:var(--brand)}
+  .menu summary.menu-calc:hover{background:#EBC47A; color:var(--brand)}
+  .cmds-list{border-radius:var(--r); border-color:var(--line)}
+  .menu .cmds-list a{color:var(--ink); white-space:normal}
+  .menu .cmds-list a:hover{color:var(--accent); background:var(--bg)}
+}
+@media (min-width:860px) and (max-width:1059px){.top .wrap{padding-bottom:6px}.menu,.menu.open{width:100%; justify-content:flex-start; margin:4px 0 0; padding-top:4px; border-top:1px solid rgba(255,255,255,.12)}}
+
+/* ---------- cartões, campos e botões ---------- */
+.card,.cmd-card,.rc,.place,.gg-item,.rel-guias,.ck-bar,.bz-grid a,.dc,.app-bolso{border-radius:var(--r-card)}
+.card,.cmd-card,.rc,.gg-item{box-shadow:var(--sombra)}
+.cmd-card{border-top:3px solid var(--gold)}
+.search input,.search select,.cmp-sel select,.bg-in,.dc-filtro select,.btn,.gg-btn,.bz-btn,.bz-cms a,.note,.capa,.yt{border-radius:var(--r)}
+.search input,.search select{min-height:48px}
+.capa{border-radius:var(--r-card)}
+
+/* ---------- barra de abas (celular) ---------- */
+.gg-tabs{background:var(--brand); -webkit-backdrop-filter:none; backdrop-filter:none; border-top:2px solid var(--gold)}
+.gg-tabs a{color:var(--brand-muted); font-size:.8125rem}
+.gg-tabs a[aria-current="page"]{color:var(--gold)}
+.gg-tabs a:focus-visible{outline-color:var(--gold); outline-offset:-4px}
+
+/* ---------- lista de guarnições ---------- */
+#home .hero h1{font:700 clamp(1.9rem,6vw,2.8rem)/1.08 var(--display); text-transform:none; letter-spacing:0; margin-top:4px}
+
+/* ---------- tela inicial ---------- */
+/* as curvas de nível ficam num ::before para não atrasar a pintura principal (LCP) */
+#inicio .hero{max-width:none; position:relative; overflow:hidden; isolation:isolate; background:var(--brand); color:var(--brand-ink); padding:28px max(var(--gutter-l),calc((100% - 1008px)/2)) 58px}
+#inicio .hero::before{content:""; position:absolute; inset:0; z-index:-1; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300' fill='none' stroke='%23DDB05A' stroke-opacity='.17' stroke-width='1.5'%3E%3Cpath d='M455 18c52 8 98 46 96 98s-40 62-52 104-40 66-92 60-52-48-96-66-86-30-82-84 62-48 96-78 78-42 130-34z'/%3E%3Cpath d='M452 48c38 8 70 36 68 72s-30 46-40 76-30 46-66 42-38-34-70-48-60-22-56-60 44-36 68-56 58-34 96-26z'/%3E%3Cpath d='M448 80c24 6 44 24 42 46s-20 30-26 48-20 28-42 26-24-20-44-30-36-14-34-38 28-22 44-36 36-22 60-16z'/%3E%3Cpath d='M444 112c10 4 20 12 18 22s-10 14-14 22-10 12-20 10-10-8-20-13-16-7-14-17 12-9 20-16 18-12 30-8z'/%3E%3Cpath d='M468-14c66 10 132 62 128 130s-54 78-68 132-54 88-122 80-70-62-126-86-112-40-106-110 82-62 126-100 100-56 168-46z'/%3E%3C/svg%3E") right top/auto 118% no-repeat}
+#inicio .hero h1{font:700 clamp(2.15rem,8.4vw,3.4rem)/1.02 var(--display); text-transform:none; letter-spacing:0; color:var(--brand-ink); max-width:17ch; margin:0}
+#inicio .hero p{color:var(--brand-muted); font-size:1.0625rem; max-width:38ch; margin:12px 0 0}
+#inicio .hero+.bz-ac{margin-top:-34px; position:relative}
+#inicio{padding-bottom:16px}
+.bz-ac-card{border-radius:var(--r-card); border-color:var(--line); box-shadow:var(--sombra)}
+.bz-ac-t{justify-content:flex-start; gap:14px; min-height:84px; padding:14px 16px; text-transform:none; border-radius:var(--r-card)}
+.bz-ic{flex:none; display:grid; place-items:center; width:52px; height:52px; border-radius:14px; background:var(--brand); color:var(--gold)}
+.bz-ac-t .bz-ic svg{width:28px; height:28px; transition:none; transform:none}
+.bz-tx{flex:1; min-width:0; font-size:1.45rem; line-height:1.1}
+.bz-sub{display:block; margin-top:4px; font:400 .9375rem/1.35 var(--body); color:var(--muted)}
+.bz-ac-t>svg{width:22px; height:22px; color:var(--muted)}
+.bz-ac-t:hover>svg{color:var(--accent)}
+.bz-ac-c{padding:4px 16px 18px}
+.bz-ac .bz-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:18px}
+@media (min-width:860px){.bz-ac .bz-grid{grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px}}
+.bz-ac .bz-grid a{background:var(--bg); border-color:var(--line); padding:12px}
+.bz-ac .bz-grid a:hover{border-color:var(--accent)}
+.bz-ac .bz-grid b{font-size:1.15rem; line-height:1.15; text-transform:none; overflow-wrap:break-word; hyphens:auto}
+.bz-ac .bz-grid span{font-size:.875rem; line-height:1.4; margin-top:4px}
+.bz-ac .bz-cms{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+@media (min-width:600px){.bz-ac .bz-cms{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.bz-ac .bz-cms a{justify-content:center; width:100%; padding:0; background:var(--bg); font-weight:600; font-size:.9375rem}
+.bz-ac .bz-acoes .bz-btn,.bz-ac .search .bz-btn{width:100%}
+@media (min-width:600px){.bz-ac .bz-acoes .bz-btn,.bz-ac .search .bz-btn{width:auto}}
+
+/* ---------- fichas e descontos ---------- */
+/* dourado mais escuro no claro: contraste 4,5:1 sobre o fundo */
+:root:not([data-theme="dark"]) :is(.fhead h1 span,.cmp-h b span,.cmd-sig){color:#8C6417}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.fhead h1 span,.cmp-h b span,.cmd-sig){color:var(--mark)}}
+.secnav a,.atalhos a,.related a{border-color:var(--line)}
+.dc-pag h1{text-transform:none; font-size:2.4rem; line-height:1.05}
+.dc-pag h2{text-transform:none}
+.dc-aviso,.dc-quem,.dc-conf{border-radius:var(--r)}
+.dc-chips a{border-color:var(--line)}
+
+/* ---------- rodapé ---------- */
+footer{background:var(--surface); border-top:2px solid var(--gold); margin-top:12px}
+
+@media print{.top{background:none; border-bottom:1px solid #999}.brand,.top .eyebrow{color:#000}}

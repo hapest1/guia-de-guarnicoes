@@ -416,6 +416,7 @@ def gerar(modo):
         descontos.gerar(sys.modules[__name__], destino, modo)
     if modo == "site":
         nota_app(destino)
+        tema(destino)
     return destino
 
 
@@ -442,6 +443,89 @@ def nota_app(destino):
                 gravar(p, s)
     if not total:
         raise SystemExit("gerar_bizu: não achei o texto do selo do app (o site mudou? ajuste o gerador)")
+
+
+# ---------------------------------------------------------------- tema visual (só no site)
+ICONES_INICIO = {
+    "bz-guia": '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6h-5z" fill="currentColor"/><path d="M12 18l-2.5-6h5z"/>',
+    "bz-desc": '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
+    "bz-app": '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+}
+FONTE_MONO = "&family=IBM+Plex+Mono:wght@400;500"
+
+
+def menu_ferramentas(s, rel):
+    """Menu mais curto: Comparar, Planejamento de Rota e Checklist vão para dentro de "Ferramentas" (mesmos links)."""
+    m = re.search(r'<nav class="menu" id="menu".*?</nav>', s, re.S)
+    if not m:
+        return s
+    menu, movidos = m.group(0), []
+    for href in ("/comparar", "/planejamento-de-rota", "/checklist-da-chegada"):
+        achado = re.search(r'\r?\n[ \t]*(<a href="%s"[^>]*>[^<]*</a>)' % href, menu)
+        if not achado:
+            raise SystemExit("gerar_bizu: link %s não está no menu de %s" % (href, rel))
+        movidos.append(achado.group(1))
+        menu = menu[:achado.start()] + menu[achado.end():]
+    bloco = re.search(r'\r?\n[ \t]*<details class="cmds menu-calcs">.*?</details>', menu, re.S)
+    if not bloco:
+        raise SystemExit("gerar_bizu: bloco de calculadoras não encontrado no menu de %s" % rel)
+    novo, n = re.subn(r'(<summary class="menu-calc">)Calculadoras(</summary><div class="cmds-list">.*?)(</div></details>)',
+                      lambda g: g.group(1) + "Ferramentas" + g.group(2) + "".join(movidos) + g.group(3), bloco.group(0), count=1, flags=re.S)
+    if n != 1:
+        raise SystemExit("gerar_bizu: lista de calculadoras diferente do esperado em %s" % rel)
+    # "Ferramentas" fica depois dos links diretos, antes do Missão Idiomas
+    menu = menu[:bloco.start()] + menu[bloco.end():]
+    onde = re.search(r'\r?\n[ \t]*<a class="menu-idi"', menu)
+    if not onde:
+        raise SystemExit("gerar_bizu: Missão Idiomas não encontrado no menu de %s" % rel)
+    menu = menu[:onde.start()] + novo + menu[onde.start():]
+    return s[:m.start()] + menu + s[m.end():]
+
+
+def inicio_cartoes(s):
+    """Os três blocos da tela inicial ganham ícone e uma linha que diz o que há dentro."""
+    guarnicoes = re.search(r"nas (\d+) cidades", s)
+    subs = {
+        "bz-guia": "%s cidades, calculadoras e guias da mudança" % guarnicoes.group(1) if guarnicoes else "Cidades, calculadoras e guias da mudança",
+        "bz-desc": "Benefícios por cidade, com a fonte de cada um",
+        "bz-app": "Fichas sem internet no seu iPhone",
+    }
+    if COM_DESCONTOS:
+        import descontos
+        subs["bz-desc"] = "%d benefícios por cidade, com a fonte de cada um" % sum(map(len, descontos.carregar()[1].values()))
+    for ident, desenho in ICONES_INICIO.items():
+        if 'id="%s-sec"' % ident not in s:
+            continue
+        s, n = re.subn(r'(aria-controls="%s-c">)<span><span class="eyebrow">[^<]*</span>([^<]*)</span>' % ident,
+                       lambda g: '%s<span class="bz-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+                                 'stroke-linecap="round" stroke-linejoin="round">%s</svg></span><span class="bz-tx">%s<span class="bz-sub">%s</span></span>'
+                                 % (g.group(1), desenho, g.group(2), subs[ident]), s, count=1)
+        if n != 1:
+            raise SystemExit("gerar_bizu: título da seção %s não encontrado" % ident)
+    return s
+
+
+def tema(destino):
+    """Aplica o visual da marca (bizu/tema.css) por cima das páginas já prontas. Não muda endereço, título, texto das
+    páginas, anúncio nem script."""
+    css = re.sub(r"/\*.*?\*/", "", ler(os.path.join(AQUI, "tema.css")), flags=re.S)
+    css = re.sub(r"\n\s*\n+", "\n", css.replace("\r", "")).strip()
+    estilo = '<style id="css-tema">%s</style>\n</head>' % css
+    for pasta, _, nomes in os.walk(destino):
+        for nome in nomes:
+            if not nome.endswith(".html"):
+                continue
+            p = os.path.join(pasta, nome)
+            rel = os.path.relpath(p, destino).replace("\\", "/")
+            s = ler(p)
+            if "</head>" not in s:
+                continue
+            s = menu_ferramentas(s, rel)
+            if rel == "index.html":
+                s = inicio_cartoes(s)
+            s = s.replace('<meta name="theme-color" content="#2C5A37">', '<meta name="theme-color" content="#11261A">')
+            s = s.replace(FONTE_MONO, "")  # o tema não usa a fonte monoespaçada: uma família a menos para baixar
+            gravar(p, trocar(s, "</head>", estilo, rel))
 
 
 def conferir(destino, modo):
