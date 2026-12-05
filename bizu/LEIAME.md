@@ -7,7 +7,7 @@ o `.htaccess` da raiz é o antigo e desligaria o redirecionamento.
 
 ## Site
 ```bash
-python bizu/gerar_bizu.py site --descontos
+python bizu/gerar_bizu.py site --descontos --futuro-soldado
 ```
 Enviar o conteúdo de `bizu/saida/site` para a `public_html` de bizudatropa.com e limpar o cache.
 Não envie para o GitHub nada de `bizu/saida` (está no `.gitignore`).
@@ -36,7 +36,7 @@ anterior, tirar a chamada `tema(destino)`.
 
 Ícones dos descontos: `bizu/icones/` (origem de cada um em `bizu/icones/ORIGEM.md`).
 
-## Bizu do futuro Soldado (só no site, desligado por padrão)
+## Bizu do futuro Soldado (só no site; no ar desde 04/12/2026, então publicar sempre com a opção)
 ```bash
 python bizu/futuro_soldado_importar.py <bizu-futuro-soldado-textos.md>   # grava bizu/futuro_soldado.json sem mudar palavra
 python bizu/gerar_bizu.py site --descontos --futuro-soldado
