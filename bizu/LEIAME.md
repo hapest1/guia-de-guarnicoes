@@ -46,6 +46,13 @@ frequentes), o item "Futuro Soldado" no menu (com isso "Hotéis de Trânsito" pa
 cartão na tela inicial. Sem a opção nada disso entra. Texto marcado `"provisorio": true` sai com aviso, sem indexação,
 fora do sitemap e sem o FAQ para o Google. O menu muda em todas as páginas: ao publicar, enviar todos os HTML.
 
+## Rodapé compacto e /avisos/ (só no site)
+`avisos()` em `gerar_bizu.py` deixa o rodapé só com "Visitas ao site", a linha "Avisos · Política de privacidade" e o
+"feito por". O que ficava nele (aviso de site independente, Google Analytics/AdSense, Contribua, Anuncie, selo da App
+Store com a nota do nome antigo e os links Sobre, Guias, Metodologia, Atualizações) vai, com o mesmo texto, para a
+página `/avisos/`, montada com a moldura da política de privacidade e sem o script de anúncios. Sobre, Metodologia,
+Atualizações, Contribua e Anuncie não estão no menu: o caminho até eles é rodapé > Avisos. O app não muda.
+
 ## Trilha das fichas (só no site)
 No celular os links da trilha ("Guarnições › CMA › Manaus") têm 44 px de altura. A regra `.crumbs{align-items:center}`
 em `tema.css` mantém o "›" e o nome da cidade na mesma altura dos links. O tema vai dentro de cada página: ao mudar
