@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Página "Bizu do futuro Soldado" (/bizu-do-futuro-soldado). Chamado por: gerar_bizu.py site --futuro-soldado
+"""Página "Bizu do futuro Soldado" (/bizu-do-futuro-soldado). Chamado por: gerar_bizu.py [site|app] --futuro-soldado
 
-Só no site (o app não recebe). Sem a opção, nada desta página entra: nem a página, nem o item do menu, nem o cartão
+No site e no app. Sem a opção, nada desta página entra: nem a página, nem o item do menu, nem o cartão
 da tela inicial. Textos: bizu/futuro_soldado.json, gravado por futuro_soldado_importar.py a partir do Markdown do Leonardo.
 
 Se houver texto marcado como provisório, a página sai com o aviso TEXTO PROVISÓRIO, com "noindex", fora do sitemap e
@@ -178,7 +178,7 @@ def menu(s, rotulo, atual):
     return s
 
 
-def gerar(g, destino):
+def gerar(g, destino, modo="site"):
     d = carregar()
     g.gravar(os.path.join(destino, CAMINHO.strip("/") + ".html"), pagina(g, g.ler(os.path.join(destino, "privacidade.html")), d))
 
@@ -197,7 +197,8 @@ def gerar(g, destino):
                 com_menu += 1
                 g.gravar(p, s)
 
-    # cartão na tela inicial, antes do cartão do app
+    # cartão na tela inicial: no site, antes do cartão do app; no app, depois dos descontos
+    ancora = '<section class="wrap bz-ac" id="bz-app-sec">' if modo == "site" else '<section class="wrap soon" id="sobre">'
     inicio = os.path.join(destino, "index.html")
     grade = "".join('<a href="%s#%s"><b>%s</b><span>%s</span></a>' % (CAMINHO, x["id"], e(x["titulo"]), e(x["resumo"])) for x in d["secoes"])
     cartao = g.sanfona("bz-soldado", "", e(d["h1"]),
@@ -205,9 +206,9 @@ def gerar(g, destino):
                        + '<div class="bz-grid" style="margin-top:4px">%s</div>' % grade
                        + '<p class="bz-acoes"><a class="bz-btn" href="%s">%s</a></p>' % (CAMINHO, e(d["inicio_botao"])))
     cartao = g.cartoes_com_icone(cartao, {"bz-soldado": (ICONE_INICIO, e(d["inicio_resumo"]))})
-    g.gravar(inicio, g.trocar(g.ler(inicio), '<section class="wrap bz-ac" id="bz-app-sec">', cartao + '<section class="wrap bz-ac" id="bz-app-sec">', "index.html"))
+    g.gravar(inicio, g.trocar(g.ler(inicio), ancora, cartao + ancora, "index.html"))
 
-    if not d["tem_provisorio"]:
+    if modo == "site" and not d["tem_provisorio"]:
         mapa = os.path.join(destino, "sitemap.xml")
         s = g.ler(mapa)
         nl = "\r\n" if "\r\n" in s else "\n"

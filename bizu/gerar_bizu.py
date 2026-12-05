@@ -12,7 +12,7 @@ inicial passa a existir em /guia-de-guarnicoes.
 Uso: python bizu/gerar_bizu.py            (os dois alvos)
      python bizu/gerar_bizu.py site | app
      python bizu/gerar_bizu.py --descontos   (inclui as páginas de descontos; desligado por padrão)
-    python bizu/gerar_bizu.py site --futuro-soldado   (inclui a página "Bizu do futuro Soldado"; só no site; desligado por padrão)
+     python bizu/gerar_bizu.py --futuro-soldado   (inclui a página "Bizu do futuro Soldado"; desligado por padrão)
 Textos: bizu/textos.json. Logo e ícones: bizu/marca/ (ver LEIAME.md lá).
 """
 import datetime
@@ -431,13 +431,13 @@ def gerar(modo):
     if COM_DESCONTOS:
         import descontos
         descontos.gerar(sys.modules[__name__], destino, modo)
+    if COM_FUTURO_SOLDADO:
+        import futuro_soldado
+        futuro_soldado.gerar(sys.modules[__name__], destino, modo)
     if modo == "site":
-        if COM_FUTURO_SOLDADO:
-            import futuro_soldado
-            futuro_soldado.gerar(sys.modules[__name__], destino)
         nota_app(destino)
-        tema(destino)
-        avisos(destino)
+    tema(destino, modo)
+    avisos(destino, modo)
     return destino
 
 
@@ -531,11 +531,20 @@ def cartoes_com_icone(s, itens):
     return s
 
 
-def tema(destino):
+# Só no app do iPhone: a faixa do relógio (acima do cabeçalho) fica da cor do cabeçalho; e a grade de atalhos dos
+# cartões da tela inicial ganha a base que, no site, vem do estilo da página inicial (css-bizu).
+TEMA_APP = ("\nbody::before{background:var(--brand)}"
+            "\n.bz-grid{display:grid}.bz-grid a{display:block;border:1px solid var(--line);text-decoration:none;color:var(--ink)}"
+            ".bz-grid b{display:block;font:700 1.15rem/1.15 var(--display)}.bz-grid span{display:block;color:var(--muted)}")
+
+
+def tema(destino, modo="site"):
     """Aplica o visual da marca (bizu/tema.css) por cima das páginas já prontas. Não muda endereço, título, texto das
-    páginas, anúncio nem script."""
+    páginas, anúncio nem script. No app entram também as regras de TEMA_APP."""
     css = re.sub(r"/\*.*?\*/", "", ler(os.path.join(AQUI, "tema.css")), flags=re.S)
     css = re.sub(r"\n\s*\n+", "\n", css.replace("\r", "")).strip()
+    if modo == "app":
+        css += TEMA_APP
     estilo = '<style id="css-tema">%s</style>\n</head>' % css
     for pasta, _, nomes in os.walk(destino):
         for nome in nomes:
@@ -562,12 +571,18 @@ AVISOS_TITULO = "Avisos · %s" % MARCA
 AVISOS_DESCRICAO = ("Avisos do %s: site independente e não oficial, uso do Google Analytics e do Google AdSense, como "
                     "contribuir ou anunciar e o app para iPhone." % MARCA)
 RODAPE_LINKS = '<p class="rodape-min"><a href="/avisos/">Avisos</a> · <a href="/privacidade">Política de privacidade</a></p>'
+# no app não há contador de visitas; o contato fica à mão no rodapé
+RODAPE_LINKS_APP = ('<p class="rodape-min"><a href="/avisos/">Avisos</a> · <a href="/privacidade">Política de privacidade</a>'
+                    ' · <a href="/sobre#contato">Contato</a></p>')
 
 
-def avisos(destino):
+def avisos(destino, modo="site"):
     """Rodapé compacto: ficam só "Visitas ao site", a linha "Avisos · Política de privacidade" e o "feito por".
     O resto que ficava nele (links do rodapé, aviso de site independente, Google Analytics/AdSense, Contribua, Anuncie
-    e o selo da App Store com a nota do nome antigo) vai, com o mesmo texto, para /avisos/."""
+    e o selo da App Store com a nota do nome antigo) vai, com o mesmo texto, para /avisos/.
+    No app: sem visitas, sem Anuncie e sem selo da App Store (não fazem sentido dentro do app); a linha do rodapé ganha
+    "Contato". A frase do Google Analytics/AdSense é trocada pela do AdMob no build do app (app/scripts/build-www.mjs)."""
+    site = modo == "site"
     partes, feitas = None, 0
     for pasta, _, nomes in os.walk(destino):
         for nome in nomes:
@@ -585,14 +600,17 @@ def avisos(destino):
             links = re.search(r'<nav class="rodape-links".*?</nav>', dentro, re.S)
             visitas = re.search(r'<p class="eyebrow"[^>]*id="visitas-wrap">.*?</p>', dentro, re.S)
             feito = re.search(r'<a class="feito".*?</a>', dentro, re.S)
-            selo = re.search(r'<div class="app-baixar app-rodape">(<a class="app-selo".*?</a>)<span>%s</span></div>' % re.escape(NOTA_APP), dentro, re.S)
+            selo = re.search(r'<div class="app-baixar app-rodape">(<a class="app-selo".*?</a>)<span>[^<]*</span></div>', dentro, re.S)
             outros = re.search(r'%s (<a href="/contribuir"[^>]*>[^<]*</a>) · (<a href="/anuncie"[^>]*>[^<]*</a>) · <a href="/privacidade"' % re.escape(AVISO_GOOGLE), dentro)
-            if not (links and visitas and feito and selo and outros and AVISO_INDEPENDENTE in dentro):
+            if not (links and visitas and feito and selo and outros and AVISO_INDEPENDENTE in dentro and (NOTA_APP in dentro or not site)):
                 raise SystemExit("gerar_bizu: faltou uma parte do rodapé em %s (o site mudou? ajuste o gerador)" % rel)
             if rel == "privacidade.html":
                 partes = (links.group(0), selo.group(1), outros.group(1), outros.group(2))
             nl = "\r\n" if "\r\n" in dentro else "\n"
-            novo = nl + "  " + visitas.group(0) + nl + "  " + RODAPE_LINKS + nl + feito.group(0) + nl
+            if site:
+                novo = nl + "  " + visitas.group(0) + nl + "  " + RODAPE_LINKS + nl + feito.group(0) + nl
+            else:
+                novo = nl + "  " + RODAPE_LINKS_APP + nl + feito.group(0) + nl
             gravar(p, s[:m.start(1)] + novo + s[m.end(1):])
             feitas += 1
     if not feitas or not partes:
@@ -607,28 +625,40 @@ def avisos(destino):
     s = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="%s">' % e(AVISOS_TITULO), s, count=1)
     s = trocar(s, '<link rel="canonical" href="%s/privacidade">' % NOVO, '<link rel="canonical" href="%s/avisos/">' % NOVO, "avisos")
     s = trocar(s, '<meta property="og:url" content="%s/privacidade">' % NOVO, '<meta property="og:url" content="%s/avisos/">' % NOVO, "avisos")
-    s, n = re.subn(r'<script async src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^>]*></script>\r?\n?', "", s)
-    if n != 1:
-        raise SystemExit("gerar_bizu: script de anúncios não encontrado na moldura de /avisos/")
+    if site:
+        s, n = re.subn(r'<script async src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^>]*></script>\r?\n?', "", s)
+        if n != 1:
+            raise SystemExit("gerar_bizu: script de anúncios não encontrado na moldura de /avisos/")
     limpo = lambda a: re.sub(r' style="[^"]*"', "", a)
     do_rodape = [limpo(a) for a in re.findall(r"<a .*?</a>", partes[0], re.S) if 'href="/contribuir"' not in a]
     h2 = '<h2 style="font-size:1.4rem;text-transform:uppercase;margin:24px 0 8px">%s</h2>'
     lista = lambda itens: '  <ul class="avisos-links">%s</ul>' % "".join("<li>%s</li>" % x for x in itens)
-    principal = "\n".join([
-        '<main class="wrap" style="max-width:720px;padding-block:32px 48px">',
-        '  <h1 style="font-size:2.4rem;text-transform:uppercase;margin-bottom:16px">Avisos</h1>',
-        "  " + h2 % "Site independente",
-        "  <p>%s</p>" % AVISO_INDEPENDENTE,
-        "  " + h2 % "Estatísticas e anúncios",
-        "  <p>%s</p>" % AVISO_GOOGLE,
-        "  " + h2 % "Contribua e anuncie",
-        lista([limpo(partes[2]), limpo(partes[3])]),
-        "  " + h2 % "App para iPhone",
-        '  <div class="app-baixar">%s<span>%s</span></div>' % (re.sub(r"ct=[a-z0-9-]+", "ct=site-avisos", partes[1]), NOTA_APP),
-        "  " + h2 % "Mais sobre o site",
-        lista(do_rodape + ['<a href="/privacidade">Política de privacidade</a>']),
-        "</main>",
-    ])
+    if site:
+        blocos = [
+            "  " + h2 % "Site independente",
+            "  <p>%s</p>" % AVISO_INDEPENDENTE,
+            "  " + h2 % "Estatísticas e anúncios",
+            "  <p>%s</p>" % AVISO_GOOGLE,
+            "  " + h2 % "Contribua e anuncie",
+            lista([limpo(partes[2]), limpo(partes[3])]),
+            "  " + h2 % "App para iPhone",
+            '  <div class="app-baixar">%s<span>%s</span></div>' % (re.sub(r"ct=[a-z0-9-]+", "ct=site-avisos", partes[1]), NOTA_APP),
+            "  " + h2 % "Mais sobre o site",
+            lista(do_rodape + ['<a href="/privacidade">Política de privacidade</a>']),
+        ]
+    else:
+        blocos = [
+            "  " + h2 % "Guia independente",
+            "  <p>%s</p>" % AVISO_INDEPENDENTE,
+            "  " + h2 % "Anúncios",
+            "  <p>%s</p>" % AVISO_GOOGLE,
+            "  " + h2 % "Contribua",
+            lista([limpo(partes[2])]),
+            "  " + h2 % "Mais informações",
+            lista(do_rodape + ['<a href="/privacidade">Política de privacidade</a>', '<a href="/sobre#contato">Contato</a>']),
+        ]
+    principal = "\n".join(['<main class="wrap" style="max-width:720px;padding-block:32px 48px">',
+                           '  <h1 style="font-size:2.4rem;text-transform:uppercase;margin-bottom:16px">Avisos</h1>'] + blocos + ["</main>"])
     s, n = re.subn(r"<main\b.*?</main>", lambda m: principal, s, count=1, flags=re.S)
     if n != 1:
         raise SystemExit("gerar_bizu: conteúdo da moldura de /avisos/ não encontrado")

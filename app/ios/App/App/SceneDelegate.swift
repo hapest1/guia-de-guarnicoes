@@ -71,6 +71,10 @@ final class GuiaContainerViewController: UIViewController {
     private let fundo = UIColor(red: 0.925, green: 0.937, blue: 0.906, alpha: 1)   // #ECEFE7
     private let verde = UIColor(red: 0.173, green: 0.353, blue: 0.216, alpha: 1)   // #2C5A37
     private let cinza = UIColor(red: 0.345, green: 0.384, blue: 0.310, alpha: 1)   // #58624F
+    // Barra de abas com as cores da marca Bizu da Tropa (iguais às do cabeçalho das páginas)
+    private let fundoBarra = UIColor(red: 0.067, green: 0.149, blue: 0.102, alpha: 1)   // #11261A
+    private let ouro = UIColor(red: 0.867, green: 0.690, blue: 0.353, alpha: 1)         // #DDB05A
+    private let apagado = UIColor(red: 0.725, green: 0.780, blue: 0.706, alpha: 1)      // #B9C7B4
 
     override var childForStatusBarStyle: UIViewController? { return bridgeVC }
     override var childForStatusBarHidden: UIViewController? { return bridgeVC }
@@ -85,12 +89,12 @@ final class GuiaContainerViewController: UIViewController {
         conteudo.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(conteudo)
 
-        barra.backgroundColor = fundo
+        barra.backgroundColor = fundoBarra
         barra.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(barra)
 
         let linha = UIView()
-        linha.backgroundColor = UIColor(red: 0.800, green: 0.827, blue: 0.765, alpha: 1)   // #CCD3C3
+        linha.backgroundColor = ouro
         linha.translatesAutoresizingMaskIntoConstraints = false
         barra.addSubview(linha)
 
@@ -155,7 +159,7 @@ final class GuiaContainerViewController: UIViewController {
     private func marcarAba(_ indice: Int) {
         abaAtual = indice
         for (i, botao) in botoes.enumerated() {
-            botao.tintColor = (i == indice) ? verde : cinza
+            botao.tintColor = (i == indice) ? ouro : apagado
             botao.accessibilityTraits = (i == indice) ? [.button, .selected] : [.button]
         }
     }
@@ -246,6 +250,10 @@ final class MaisViewController: UITableViewController {
     var aoEscolher: ((Acao) -> Void)?
 
     private let secoes: [Secao] = [
+        Secao(titulo: "Bizu da Tropa", rodape: nil, linhas: [
+            Linha(titulo: "Descontos para militares", icone: "tag", acao: .pagina("/descontos/index.html")),
+            Linha(titulo: "Bizu do futuro Soldado", icone: "person", acao: .pagina("/bizu-do-futuro-soldado.html"))
+        ]),
         Secao(titulo: "Ferramentas", rodape: nil, linhas: [
             Linha(titulo: "Calculadora de Transferência", icone: "plus.forwardslash.minus", acao: .pagina("/calculadora-de-transferencia.html")),
             Linha(titulo: "Calculadora de Ajuda de Custo", icone: "banknote", acao: .pagina("/calculadora-de-ajuda-de-custo.html")),

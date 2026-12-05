@@ -20,23 +20,27 @@ python bizu/testar_redirecionamento.py # confere no ar, só leitura
 Só muda quando entra, sai ou troca de nome uma página. Manter por 1 ano ou mais.
 
 ## App
-`python bizu/gerar_bizu.py app --descontos` e depois o build em `app/` (o Codemagic faz isso a cada envio para a `main`,
-só até o TestFlight). Envio à Apple só com aprovação do usuário. Quando a versão 1.1 estiver na loja, apagar
+`python bizu/gerar_bizu.py app --descontos --futuro-soldado` e depois o build em `app/` (o Codemagic faz isso a cada envio
+para a `main` sem `[skip ci]`, só até o TestFlight). O app recebe o mesmo visual, os descontos, o Bizu do futuro Soldado e
+o rodapé compacto com `/avisos/`. Não recebe: página inicial e barra de abas do site (o app abre no guia e tem barra
+nativa), Anuncie, selo da App Store, contador de visitas, Google Analytics e AdSense. Envio à Apple só com aprovação do usuário. Quando a versão 1.1 estiver na loja, apagar
 `nota_app` em `gerar_bizu.py` (o aviso ao lado do selo da App Store).
 
 ## Descontos
 Dados em `bizu/descontos.json`. `publicar: false` esconde (fonte não aberta); `validade` tira o item depois da data;
 sem conferência há mais de 90 dias aparece um aviso, e com mais de 180 dias o item sai (na próxima geração).
 
-## Visual (só no site)
+## Visual (site e app)
 `bizu/tema.css` é embutido no fim do `<head>` de cada página por `tema()` em `gerar_bizu.py`, que também junta Comparar,
 Planejamento de Rota e Checklist no menu "Ferramentas" e põe ícone e linha de resumo nos três blocos da tela inicial.
-Endereços, títulos, textos, AdSense e scripts não mudam. O app do iPhone não usa o tema. Para voltar ao visual
-anterior, tirar a chamada `tema(destino)`.
+Endereços, títulos, textos, AdSense e scripts não mudam. No app entram também as regras de `TEMA_APP` (faixa do relógio
+na cor do cabeçalho e base da grade dos cartões); as cores da barra de abas nativa ficam em
+`app/ios/App/App/SceneDelegate.swift` e o relógio claro em `app/capacitor.config.json` (StatusBar DARK). Para voltar ao
+visual anterior, tirar a chamada `tema(destino, modo)`.
 
 Ícones dos descontos: `bizu/icones/` (origem de cada um em `bizu/icones/ORIGEM.md`).
 
-## Bizu do futuro Soldado (só no site; no ar desde 04/12/2026, então publicar sempre com a opção)
+## Bizu do futuro Soldado (site e app; no ar desde 04/12/2026, então publicar sempre com a opção)
 ```bash
 python bizu/futuro_soldado_importar.py <bizu-futuro-soldado-textos.md>   # grava bizu/futuro_soldado.json sem mudar palavra
 python bizu/gerar_bizu.py site --descontos --futuro-soldado
@@ -45,13 +49,17 @@ Cria `/bizu-do-futuro-soldado` (8 seções que abrem e fecham, fontes e data de 
 frequentes), o item "Futuro Soldado" no menu (com isso "Hotéis de Trânsito" passa para dentro de "Ferramentas") e um
 cartão na tela inicial. Sem a opção nada disso entra. Texto marcado `"provisorio": true` sai com aviso, sem indexação,
 fora do sitemap e sem o FAQ para o Google. O menu muda em todas as páginas: ao publicar, enviar todos os HTML.
+No app: mesmo conteúdo, cartão na tela inicial depois dos descontos e linha própria na aba Mais (lista nativa).
 
-## Rodapé compacto e /avisos/ (só no site)
+## Rodapé compacto e /avisos/
 `avisos()` em `gerar_bizu.py` deixa o rodapé só com "Visitas ao site", a linha "Avisos · Política de privacidade" e o
 "feito por". O que ficava nele (aviso de site independente, Google Analytics/AdSense, Contribua, Anuncie, selo da App
 Store com a nota do nome antigo e os links Sobre, Guias, Metodologia, Atualizações) vai, com o mesmo texto, para a
 página `/avisos/`, montada com a moldura da política de privacidade e sem o script de anúncios. Sobre, Metodologia,
-Atualizações, Contribua e Anuncie não estão no menu: o caminho até eles é rodapé > Avisos. O app não muda.
+Atualizações, Contribua e Anuncie não estão no menu: o caminho até eles é rodapé > Avisos.
+No app: rodapé com "Avisos · Política de privacidade · Contato" e o "feito por" (sem visitas); a página de avisos
+traz o aviso de guia independente, a frase dos anúncios (AdMob, trocada no build do app), Contribua e os links Sobre,
+Guias, Metodologia, Atualizações, Política de privacidade e Contato. Sem Anuncie e sem selo da App Store.
 
 ## Trilha das fichas (só no site)
 No celular os links da trilha ("Guarnições › CMA › Manaus") têm 44 px de altura. A regra `.crumbs{align-items:center}`
