@@ -9,7 +9,8 @@ O app empacota o site inteiro (171 fichas, guias, calculadoras, mapa e comparado
 - botão **Salvar** nas fichas e uma página **Salvos**, com as guarnições salvas e as vistas recentemente, guardadas no aparelho;
 - **Checklist da chegada** com as marcações guardadas nas preferências do aparelho;
 - compartilhamento pelo menu do iOS, com o link público do site;
-- links externos e vídeos do YouTube abertos no Safari dentro do app;
+- links externos e vídeos do YouTube abertos no Safari dentro do app; links da App Store saem direto para a loja;
+- **nenhum link de venda fora da Apple**: o item "Missão Idiomas" do menu abre a página do app na App Store (no site ele abre missaoidiomas.com, que vende Premium). O `scripts/build-www.mjs` faz a troca e para o build se achar missaoidiomas.com ou um serviço de pagamento em qualquer arquivo do app;
 - avisos de sem conexão: as fichas continuam abrindo; foto, vídeo e rota mostram um aviso no lugar;
 - banner do **AdMob** acima das abas, com o pedido de rastreamento (ATT) e o consentimento do Google (UMP).
 

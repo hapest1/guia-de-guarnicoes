@@ -112,6 +112,10 @@ const CONFIG = {
   site: 'https://bizudatropa.com',
 };
 
+const MISSAO_APP_STORE = 'https://apps.apple.com/br/app/miss%C3%A3o-idiomas/id6834984819';
+// Endereços que não podem aparecer em nenhum arquivo do app: sites e serviços que vendem fora da Apple.
+const PROIBIDOS = /missaoidiomas\.com|mercadopago|mpago\.la|pagseguro|paypal\.com|stripe\.com|hotmart|kiwify|picpay/i;
+
 function transformar(rel, html) {
   const ehIndex = rel === 'index.html';
   // Analytics, AdSense e contador
@@ -129,6 +133,9 @@ function transformar(rel, html) {
   html = html.replace(/(<a href="\/privacidade" style="color:inherit">Política de privacidade<\/a>)(<\/p>\s*<\/div><\/footer>)/,
     '$1 · <a href="/sobre#contato" style="color:inherit">Contato</a>$2');
   html = html.replace(/<a href="\/anuncie"[^>]*>([\s\S]*?)<\/a>/g, '$1'); // demais menções viram texto
+  // Missão Idiomas: no app o link abre a página do app na App Store. O site missaoidiomas.com vende Premium fora da
+  // Apple, e dentro do app do iPhone não pode haver link para pagamento por fora.
+  html = html.replace(/href="https?:\/\/(?:www\.)?missaoidiomas\.com[^"]*"/g, `href="${MISSAO_APP_STORE}"`);
   // Fontes locais
   if (fontesLocais) {
     html = html.replace(/<link rel="preconnect" href="https:\/\/fonts\.(googleapis|gstatic)\.com"[^>]*>\s*/g, '');
@@ -186,5 +193,30 @@ let quebrados = 0;
   }
 })(OUT);
 
-console.log(`www gerado: ${Object.keys(cidades).length} fichas de cidade, ${quebrados} links internos quebrados.`);
+// Links da App Store saem do app direto para a loja (como os do WhatsApp), em vez de abrir no Safari de dentro do app
+{
+  const abas = path.join(OUT, 'abas.js'), antes = fs.readFileSync(abas, 'utf8');
+  const de = '!/(^|\\.)wa\\.me$|whatsapp\\.com$/.test(a.hostname)', para = '!/(^|\\.)wa\\.me$|whatsapp\\.com$|^apps\\.apple\\.com$/.test(a.hostname)';
+  if (!antes.includes(de)) { console.error('abas.js mudou: não achei a regra dos links externos (ajuste o build-www.mjs).'); process.exitCode = 1; }
+  else fs.writeFileSync(abas, antes.replace(de, para));
+}
+
+// Verificação: nenhum endereço de venda fora da Apple em arquivo nenhum do app
+let proibidos = 0;
+(function vigiar(dir, rel = '') {
+  for (const nome of fs.readdirSync(dir)) {
+    const abs = path.join(dir, nome), r = rel ? `${rel}/${nome}` : nome;
+    if (fs.statSync(abs).isDirectory()) { vigiar(abs, r); continue; }
+    if (!/\.(html|js|json|css)$/.test(nome)) continue;
+    // só endereços (href, src, url em script); texto corrido de notícia citada não conta
+    for (const m of fs.readFileSync(abs, 'utf8').matchAll(/(?:href|src|action)=["']([^"']+)["']|["'](https?:\/\/[^"']+)["']/g)) {
+      const url = m[1] || m[2];
+      let host = ''; try { host = new URL(url, 'https://app.local').hostname; } catch { /* não é endereço */ }
+      if (PROIBIDOS.test(host)) { proibidos++; if (proibidos <= 15) console.warn(`Endereço de venda fora da Apple em ${r}: ${url}`); }
+    }
+  }
+})(OUT);
+if (proibidos) process.exitCode = 1;
+
+console.log(`www gerado: ${Object.keys(cidades).length} fichas de cidade, ${quebrados} links internos quebrados, ${proibidos} links de venda fora da Apple.`);
 if (quebrados) process.exitCode = 1;
