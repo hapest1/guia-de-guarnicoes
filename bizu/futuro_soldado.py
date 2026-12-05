@@ -85,6 +85,12 @@ def carregar():
     return d
 
 
+def rel(url):
+    """Sites do governo (gov.br, mil.br, jus.br, leg.br): só noopener. Os outros (blogs, lojas, jornais, cópias): nofollow também."""
+    host = re.match(r"https?://([^/:]+)", url).group(1).lower()
+    return "noopener" if re.search(r"(^|[.])(gov|mil|jus|leg)[.]br$", host) else "nofollow noopener"
+
+
 def tabela(t):
     cabeca = "".join('<th scope="col">%s</th>' % e(c) for c in t["cabeca"])
     linhas = "".join("<tr>%s</tr>" % "".join('<td%s>%s</td>' % (' class="k"' if i == 0 else "", rico(c)) for i, c in enumerate(l)) for l in t["linhas"])
@@ -106,7 +112,7 @@ def corpo_secao(s):
             raise SystemExit("futuro soldado: bloco desconhecido na seção %s: %s" % (s["id"], b))
     if s.get("bizu"):
         partes.append('<p class="fs-bizu"><b>Bizu de ouro:</b> %s</p>' % rico(s["bizu"]))
-    fontes = " · ".join('<a href="%s" target="_blank" rel="noopener nofollow">%s</a>%s' % (e(f["url"]), e(f["nome"]), " (%s)" % e(f["nota"]) if f.get("nota") else "")
+    fontes = " · ".join('<a href="%s" target="_blank" rel="%s">%s</a>%s' % (e(f["url"]), rel(f["url"]), e(f["nome"]), " (%s)" % e(f["nota"]) if f.get("nota") else "")
                         for f in s.get("fontes", []))
     partes.append('<div class="fs-fontes"><p><b>Fontes:</b> %s</p><p>Conferido em %s.</p></div>'
                   % (fontes or "a incluir.", data_br(s["conferido"]) if s.get("conferido") else "(a preencher)"))
