@@ -9,7 +9,7 @@
 // - liga o modo app do abas.js (window.GG_APP: links com .html, compartilhar nativo, AdMob);
 //   a barra de abas, o Salvar e a página Salvos são os mesmos do site (abas.js, abas.css, salvos.html).
 //
-// Uso: python3 bizu/gerar_bizu.py app --descontos && node scripts/build-www.mjs   (variáveis opcionais: ADMOB_BANNER_ID_IOS, ADMOB_TESTING=0)
+// Uso: python3 bizu/gerar_bizu.py app --descontos --futuro-soldado && node scripts/build-www.mjs   (variáveis opcionais: ADMOB_BANNER_ID_IOS, ADMOB_TESTING=0)
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.resolve(APP, '..', 'bizu', 'saida', 'app');
 if (!fs.existsSync(path.join(SITE, 'index.html'))) {
-  console.error('Falta bizu/saida/app: rode antes "python3 bizu/gerar_bizu.py app --descontos" na raiz do repositório.');
+  console.error('Falta bizu/saida/app: rode antes "python3 bizu/gerar_bizu.py app --descontos --futuro-soldado" na raiz do repositório.');
   process.exit(1);
 }
 const OUT = path.join(APP, 'www');
@@ -125,7 +125,7 @@ function transformar(rel, html) {
   html = html.replace('são cobertos por anúncios do Google AdSense e por espaços de divulgação para empresas que atendem famílias em mudança (veja <a href="/anuncie">Anuncie</a>).',
     'são cobertos por anúncios (Google AdMob no app e Google AdSense no site).');
   html = html.replace(/ · <a href="\/anuncie"[^>]*>Anuncie<\/a>/g, '');
-  // Rodapé: atalho para o contato
+  // Rodapé antigo (o de hoje, com Avisos, Política de privacidade e Contato, já vem pronto do gerar_bizu.py)
   html = html.replace(/(<a href="\/privacidade" style="color:inherit">Política de privacidade<\/a>)(<\/p>\s*<\/div><\/footer>)/,
     '$1 · <a href="/sobre#contato" style="color:inherit">Contato</a>$2');
   html = html.replace(/<a href="\/anuncie"[^>]*>([\s\S]*?)<\/a>/g, '$1'); // demais menções viram texto
@@ -145,7 +145,8 @@ function transformar(rel, html) {
   html = html.replace("location.replace('/'+m[h])", "location.replace('/'+m[h]+'.html')");
   html = reescreverLinks(html, ehIndex);
   // Modo app do abas.js (as páginas do site já carregam abas.css e abas.js)
-  html = html.replace('</head>', `<script>window.GG_APP=${JSON.stringify(CONFIG)}</script>\n</head>`);
+  // O cabeçalho da marca é escuro: relógio e ícones do iPhone em claro (reforço do "style": "DARK" do capacitor.config.json)
+  html = html.replace('</head>', `<script>window.GG_APP=${JSON.stringify(CONFIG)};(function(){try{var S=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.StatusBar;if(S&&S.setStyle)S.setStyle({style:'DARK'});}catch(e){}})();</script>\n</head>`);
 
   // Ficha de cidade? (só para a contagem no fim)
   if (/<div class="fhead">/.test(html)) {

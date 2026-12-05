@@ -30,7 +30,7 @@ workflows:
         script: cd app && npm ci
       - name: Conteúdo do app (build do site)
         script: |
-          python3 bizu/gerar_bizu.py app --descontos
+          python3 bizu/gerar_bizu.py app --descontos --futuro-soldado
           cd app
           if [ -n "$ADMOB_BANNER_ID_IOS" ]; then export ADMOB_TESTING=0; else echo "Aviso: sem ADMOB_BANNER_ID_IOS, usando anúncios de teste"; fi
           npm run build
