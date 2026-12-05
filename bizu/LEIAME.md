@@ -46,6 +46,11 @@ frequentes), o item "Futuro Soldado" no menu (com isso "Hotéis de Trânsito" pa
 cartão na tela inicial. Sem a opção nada disso entra. Texto marcado `"provisorio": true` sai com aviso, sem indexação,
 fora do sitemap e sem o FAQ para o Google. O menu muda em todas as páginas: ao publicar, enviar todos os HTML.
 
+## Trilha das fichas (só no site)
+No celular os links da trilha ("Guarnições › CMA › Manaus") têm 44 px de altura. A regra `.crumbs{align-items:center}`
+em `tema.css` mantém o "›" e o nome da cidade na mesma altura dos links. O tema vai dentro de cada página: ao mudar
+`tema.css`, reenviar todas as páginas HTML.
+
 ## Barra de abas do celular (só no site)
 `abas_do_site()` em `gerar_bizu.py` troca as abas do `abas.js`: Início, Guia, Mapa, Calcular, Salvos ("Guia" fica marcada
 na lista e nas fichas). Ao mudar as abas, subir `VERSAO_ABAS` (as páginas pedem `/abas.js?v=N`; o navegador guarda o

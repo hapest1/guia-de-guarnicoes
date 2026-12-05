@@ -13,6 +13,8 @@
 /* ---------- texto: menos caixa alta e letras espaçadas ---------- */
 .eyebrow,.kicker,.rc .rl,.cmp-k,th,.menu .aviso,.capa-sem small,.dc dt,.dc-quem b,.ad-house .ad-tag{font-family:var(--body); text-transform:none; letter-spacing:0}
 .eyebrow,.kicker{font-size:.9375rem; font-weight:600; color:var(--accent); line-height:1.4}
+/* trilha (Guarnições › comando › cidade): os links têm 44 px de altura no celular; sem isto o "›" e o nome da cidade ficam mais altos que os links */
+.crumbs{align-items:center}
 .rc .rl,.cmp-k,th,.dc dt,.dc-quem b{font-size:.875rem; font-weight:600}
 .cmd-uf,.coord{letter-spacing:.02em}
 .tag{font-size:.875rem}
