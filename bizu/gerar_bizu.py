@@ -540,11 +540,10 @@ TEMA_APP = ("\nbody::before{background:var(--brand)}"
 
 def tema(destino, modo="site"):
     """Aplica o visual da marca (bizu/tema.css) por cima das páginas já prontas. Não muda endereço, título, texto das
-    páginas, anúncio nem script. No app entram também as regras de TEMA_APP."""
+    páginas, anúncio nem script. Entram também as regras de TEMA_APP (app) ou TEMA_SITE (site)."""
     css = re.sub(r"/\*.*?\*/", "", ler(os.path.join(AQUI, "tema.css")), flags=re.S)
     css = re.sub(r"\n\s*\n+", "\n", css.replace("\r", "")).strip()
-    if modo == "app":
-        css += TEMA_APP
+    css += TEMA_APP if modo == "app" else TEMA_SITE
     estilo = '<style id="css-tema">%s</style>\n</head>' % css
     for pasta, _, nomes in os.walk(destino):
         for nome in nomes:
@@ -574,6 +573,27 @@ RODAPE_LINKS = '<p class="rodape-min"><a href="/avisos/">Avisos</a> · <a href="
 # no app não há contador de visitas; o contato fica à mão no rodapé
 RODAPE_LINKS_APP = ('<p class="rodape-min"><a href="/avisos/">Avisos</a> · <a href="/privacidade">Política de privacidade</a>'
                     ' · <a href="/sobre#contato">Contato</a></p>')
+# "Sobre" e "Contribua" saíram do rodapé e ficam no menu do topo, antes do Missão Idiomas (só no site; no app estão na
+# aba Mais). No celular são dois links diretos; no computador, um item "Sobre" que abre os dois, para o menu continuar
+# numa linha ao lado da marca (regras em TEMA_SITE).
+MENU_SOBRE = (("/sobre", "Sobre", "Sobre o Guia"), ("/contribuir", "Contribua", "Contribua"))
+TEMA_SITE = ("\n.menu details.menu-sobre{display:none}"
+             "\n@media (min-width:860px){.menu a.menu-so{display:none}.menu details.menu-sobre{display:block}"
+             ".menu .menu-sobre .cmds-list{width:200px}.menu>a,.menu>details>summary{padding-inline:7px}}"
+             # ao lado da marca o menu nunca quebra de linha (uma letra mais larga noutro navegador não derruba o menu)
+             "\n@media (min-width:1060px){.top .wrap{flex-wrap:nowrap}.brand{flex-shrink:0}.menu,.menu.open{flex-wrap:nowrap}}")
+
+
+def menu_sobre(s, rel):
+    onde = re.search(r'(\r?\n[ \t]*)<a class="menu-idi"', s)
+    if not onde or s.count('<a class="menu-idi"') != 1:
+        raise SystemExit("gerar_bizu: Missão Idiomas não encontrado no menu de %s" % rel)
+    nl = onde.group(1)
+    atual = lambda href: ' aria-current="page"' if rel == href.strip("/") + ".html" else ""
+    diretos = "".join('%s<a class="menu-so" href="%s"%s>%s</a>' % (nl, href, atual(href), curto) for href, curto, _ in MENU_SOBRE)
+    lista = "".join('<a href="%s"%s>%s</a>' % (href, atual(href), longo) for href, _, longo in MENU_SOBRE)
+    novo = diretos + nl + '<details class="cmds menu-sobre"><summary>Sobre</summary><div class="cmds-list">%s</div></details>' % lista
+    return s[:onde.start()] + novo + s[onde.start():]
 
 
 def avisos(destino, modo="site"):
@@ -611,7 +631,10 @@ def avisos(destino, modo="site"):
                 novo = nl + "  " + visitas.group(0) + nl + "  " + RODAPE_LINKS + nl + feito.group(0) + nl
             else:
                 novo = nl + "  " + RODAPE_LINKS_APP + nl + feito.group(0) + nl
-            gravar(p, s[:m.start(1)] + novo + s[m.end(1):])
+            s = s[:m.start(1)] + novo + s[m.end(1):]
+            if site and '<nav class="menu" id="menu"' in s:
+                s = menu_sobre(s, rel)
+            gravar(p, s)
             feitas += 1
     if not feitas or not partes:
         raise SystemExit("gerar_bizu: rodapé não encontrado (o site mudou? ajuste o gerador)")
