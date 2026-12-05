@@ -112,6 +112,16 @@ body::before{background:var(--brand)}
 .dc-chips a{border-color:var(--line)}
 
 /* ---------- rodapé ---------- */
-footer{background:var(--surface); border-top:2px solid var(--gold); margin-top:12px}
+footer{background:var(--surface); border-top:2px solid var(--gold); margin-top:12px; padding-block:14px 16px; text-align:center}
+/* rodapé compacto: visitas, "Avisos · Política de privacidade" e "feito por"; o resto está em /avisos/ */
+.rodape-min{margin:2px 0 0; font-size:.875rem}
+.rodape-min a{color:inherit}
+footer .feito{margin-top:4px; min-height:56px; padding-block:10px}
+.avisos-links{list-style:none; margin:0; padding:0}
+@media (max-width:859px){.rodape-min a{display:inline-flex; align-items:center; min-height:44px; padding:0 4px}}
+/* início: sem a faixa vazia entre o último cartão e o rodapé (no tema escuro parecia uma barra preta); fica só o
+   mesmo espaço que separa os cartões */
+main#inicio{padding-bottom:0}
+main#inicio + footer{margin-top:0}
 
 @media print{.top{background:none; border-bottom:1px solid #999}.brand,.top .eyebrow{color:#000}}

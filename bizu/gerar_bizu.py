@@ -437,6 +437,7 @@ def gerar(modo):
             futuro_soldado.gerar(sys.modules[__name__], destino)
         nota_app(destino)
         tema(destino)
+        avisos(destino)
     return destino
 
 
@@ -551,6 +552,87 @@ def tema(destino):
             s = s.replace('<meta name="theme-color" content="#2C5A37">', '<meta name="theme-color" content="#11261A">')
             s = s.replace(FONTE_MONO, "")  # o tema não usa a fonte monoespaçada: uma família a menos para baixar
             gravar(p, trocar(s, "</head>", estilo, rel))
+
+
+# ---------------------------------------------------------------- avisos (só no site)
+AVISO_INDEPENDENTE = ("Bizu da Tropa é independente, feito por e para militares e suas famílias. Não é publicação oficial do "
+                      "Exército Brasileiro nem de nenhuma Força. Confirme prazos e procedimentos com a sua OM.")
+AVISO_GOOGLE = "Este site usa o Google Analytics para contar visitas e exibe anúncios do Google AdSense."
+AVISOS_TITULO = "Avisos · %s" % MARCA
+AVISOS_DESCRICAO = ("Avisos do %s: site independente e não oficial, uso do Google Analytics e do Google AdSense, como "
+                    "contribuir ou anunciar e o app para iPhone." % MARCA)
+RODAPE_LINKS = '<p class="rodape-min"><a href="/avisos/">Avisos</a> · <a href="/privacidade">Política de privacidade</a></p>'
+
+
+def avisos(destino):
+    """Rodapé compacto: ficam só "Visitas ao site", a linha "Avisos · Política de privacidade" e o "feito por".
+    O resto que ficava nele (links do rodapé, aviso de site independente, Google Analytics/AdSense, Contribua, Anuncie
+    e o selo da App Store com a nota do nome antigo) vai, com o mesmo texto, para /avisos/."""
+    partes, feitas = None, 0
+    for pasta, _, nomes in os.walk(destino):
+        for nome in nomes:
+            if not nome.endswith(".html"):
+                continue
+            p = os.path.join(pasta, nome)
+            rel = os.path.relpath(p, destino).replace("\\", "/")
+            s = ler(p)
+            if "<footer" not in s:
+                continue
+            m = re.search(r'<footer><div class="wrap">(.*?)</div></footer>', s, re.S)
+            if not m or s.count("<footer") != 1:
+                raise SystemExit("gerar_bizu: rodapé de %s fora do formato esperado (o site mudou? ajuste o gerador)" % rel)
+            dentro = m.group(1)
+            links = re.search(r'<nav class="rodape-links".*?</nav>', dentro, re.S)
+            visitas = re.search(r'<p class="eyebrow"[^>]*id="visitas-wrap">.*?</p>', dentro, re.S)
+            feito = re.search(r'<a class="feito".*?</a>', dentro, re.S)
+            selo = re.search(r'<div class="app-baixar app-rodape">(<a class="app-selo".*?</a>)<span>%s</span></div>' % re.escape(NOTA_APP), dentro, re.S)
+            outros = re.search(r'%s (<a href="/contribuir"[^>]*>[^<]*</a>) · (<a href="/anuncie"[^>]*>[^<]*</a>) · <a href="/privacidade"' % re.escape(AVISO_GOOGLE), dentro)
+            if not (links and visitas and feito and selo and outros and AVISO_INDEPENDENTE in dentro):
+                raise SystemExit("gerar_bizu: faltou uma parte do rodapé em %s (o site mudou? ajuste o gerador)" % rel)
+            if rel == "privacidade.html":
+                partes = (links.group(0), selo.group(1), outros.group(1), outros.group(2))
+            nl = "\r\n" if "\r\n" in dentro else "\n"
+            novo = nl + "  " + visitas.group(0) + nl + "  " + RODAPE_LINKS + nl + feito.group(0) + nl
+            gravar(p, s[:m.start(1)] + novo + s[m.end(1):])
+            feitas += 1
+    if not feitas or not partes:
+        raise SystemExit("gerar_bizu: rodapé não encontrado (o site mudou? ajuste o gerador)")
+
+    # a página nova usa a moldura (topo, estilo, rodapé) da política de privacidade, sem o script de anúncios
+    s = ler(os.path.join(destino, "privacidade.html"))
+    e = lambda t: t.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
+    s = re.sub(r"<title>.*?</title>", "<title>%s</title>" % e(AVISOS_TITULO), s, count=1)
+    for attr in ('name="description"', 'property="og:description"'):
+        s = re.sub(r'<meta %s content="[^"]*">' % attr, '<meta %s content="%s">' % (attr, e(AVISOS_DESCRICAO)), s, count=1)
+    s = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="%s">' % e(AVISOS_TITULO), s, count=1)
+    s = trocar(s, '<link rel="canonical" href="%s/privacidade">' % NOVO, '<link rel="canonical" href="%s/avisos/">' % NOVO, "avisos")
+    s = trocar(s, '<meta property="og:url" content="%s/privacidade">' % NOVO, '<meta property="og:url" content="%s/avisos/">' % NOVO, "avisos")
+    s, n = re.subn(r'<script async src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^>]*></script>\r?\n?', "", s)
+    if n != 1:
+        raise SystemExit("gerar_bizu: script de anúncios não encontrado na moldura de /avisos/")
+    limpo = lambda a: re.sub(r' style="[^"]*"', "", a)
+    do_rodape = [limpo(a) for a in re.findall(r"<a .*?</a>", partes[0], re.S) if 'href="/contribuir"' not in a]
+    h2 = '<h2 style="font-size:1.4rem;text-transform:uppercase;margin:24px 0 8px">%s</h2>'
+    lista = lambda itens: '  <ul class="avisos-links">%s</ul>' % "".join("<li>%s</li>" % x for x in itens)
+    principal = "\n".join([
+        '<main class="wrap" style="max-width:720px;padding-block:32px 48px">',
+        '  <h1 style="font-size:2.4rem;text-transform:uppercase;margin-bottom:16px">Avisos</h1>',
+        "  " + h2 % "Site independente",
+        "  <p>%s</p>" % AVISO_INDEPENDENTE,
+        "  " + h2 % "Estatísticas e anúncios",
+        "  <p>%s</p>" % AVISO_GOOGLE,
+        "  " + h2 % "Contribua e anuncie",
+        lista([limpo(partes[2]), limpo(partes[3])]),
+        "  " + h2 % "App para iPhone",
+        '  <div class="app-baixar">%s<span>%s</span></div>' % (re.sub(r"ct=[a-z0-9-]+", "ct=site-avisos", partes[1]), NOTA_APP),
+        "  " + h2 % "Mais sobre o site",
+        lista(do_rodape + ['<a href="/privacidade">Política de privacidade</a>']),
+        "</main>",
+    ])
+    s, n = re.subn(r"<main\b.*?</main>", lambda m: principal, s, count=1, flags=re.S)
+    if n != 1:
+        raise SystemExit("gerar_bizu: conteúdo da moldura de /avisos/ não encontrado")
+    gravar(os.path.join(destino, "avisos", "index.html"), s)
 
 
 def conferir(destino, modo):
