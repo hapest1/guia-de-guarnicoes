@@ -22,8 +22,8 @@ Só muda quando entra, sai ou troca de nome uma página. Manter por 1 ano ou mai
 ## App
 `python bizu/gerar_bizu.py app --descontos --futuro-soldado` e depois o build em `app/` (o Codemagic faz isso a cada envio
 para a `main` sem `[skip ci]`, só até o TestFlight). O app recebe o mesmo visual, os descontos, o Bizu do futuro Soldado e
-o rodapé compacto com `/avisos/`. Não recebe: página inicial e barra de abas do site (o app abre no guia e tem barra
-nativa), Anuncie, selo da App Store, contador de visitas, Google Analytics e AdSense. Envio à Apple só com aprovação do usuário. Quando a versão 1.1 estiver na loja, apagar
+o rodapé compacto com `/avisos/`. Não recebe: barra de abas do site (o app tem barra nativa), "Sobre" e "Contribua" no menu
+(ficam na aba Mais), Anuncie, selo da App Store, contador de visitas, Google Analytics e AdSense. Envio à Apple só com aprovação do usuário. Quando a versão 1.1 estiver na loja, apagar
 `nota_app` em `gerar_bizu.py` (o aviso ao lado do selo da App Store).
 
 ## Descontos
@@ -55,11 +55,19 @@ No app: mesmo conteúdo, cartão na tela inicial depois dos descontos e linha pr
 `avisos()` em `gerar_bizu.py` deixa o rodapé só com "Visitas ao site", a linha "Avisos · Política de privacidade" e o
 "feito por". O que ficava nele (aviso de site independente, Google Analytics/AdSense, Contribua, Anuncie, selo da App
 Store com a nota do nome antigo e os links Sobre, Guias, Metodologia, Atualizações) vai, com o mesmo texto, para a
-página `/avisos/`, montada com a moldura da política de privacidade e sem o script de anúncios. Sobre, Metodologia,
-Atualizações, Contribua e Anuncie não estão no menu: o caminho até eles é rodapé > Avisos.
+página `/avisos/`, montada com a moldura da política de privacidade e sem o script de anúncios.
+Metodologia, Atualizações e Anuncie não estão no menu: o caminho até eles é rodapé > Avisos.
 No app: rodapé com "Avisos · Política de privacidade · Contato" e o "feito por" (sem visitas); a página de avisos
 traz o aviso de guia independente, a frase dos anúncios (AdMob, trocada no build do app), Contribua e os links Sobre,
 Guias, Metodologia, Atualizações, Política de privacidade e Contato. Sem Anuncie e sem selo da App Store.
+
+## "Sobre" e "Contribua" no menu do topo (só no site)
+`menu_sobre()` em `gerar_bizu.py` (chamado por `avisos()`) põe os dois antes de "Missão Idiomas". No celular são dois
+links diretos (`a.menu-so`). No computador (860 px ou mais) vira um item só, "Sobre", que abre "Sobre o Guia" e
+"Contribua" (`details.menu-sobre`): com os dois soltos o menu não cabia ao lado da marca e o cabeçalho passava de 70
+para 120 px. As regras ficam em `TEMA_SITE` (só no site): quem aparece em cada largura, 7 px de espaço lateral nos
+itens e, a partir de 1060 px, menu sem quebra de linha. Ao pôr mais um item no menu, medir a folga ao lado da marca
+(hoje 7 px em 1060 px ou mais; 17 px em 860 px). No app os dois ficam na aba Mais e na página de avisos.
 
 ## Trilha das fichas (só no site)
 No celular os links da trilha ("Guarnições › CMA › Manaus") têm 44 px de altura. A regra `.crumbs{align-items:center}`
