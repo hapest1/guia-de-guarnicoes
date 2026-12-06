@@ -474,7 +474,9 @@ main a[href="/"]{display:inline-flex;align-items:center;min-height:44px}
 h1 span,.fhead h1 span,.place .km{color:var(--mark-ink)}
 
 /* ===== Assinatura "feito por Fazedora" no rodapé (centralizada, clicável; logo clara ou escura conforme o tema) ===== */
-.feito{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:100%;min-height:64px;margin:22px auto 0;padding:16px 24px;text-decoration:none;color:var(--muted);opacity:.9;cursor:pointer;position:relative;z-index:60;touch-action:manipulation;-webkit-tap-highlight-color:rgba(127,127,127,.25)}
+.feito{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:100%;min-height:64px;margin:22px auto 0;padding:16px 24px;text-decoration:none;color:var(--muted);opacity:.9;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(127,127,127,.25)}
+/* sem z-index aqui: com z-index:60 o rodapé passava por cima da barra de abas do celular (.gg-tabs, z-index:40,
+   em abas.css) e tocar em Guia, Mapa ou Calcular abria fazedora.com */
 .feito:hover,.feito:focus-visible{opacity:1}
 .feito span{font-size:1rem;line-height:1}
 .feito img{display:block;height:32px;width:auto}
