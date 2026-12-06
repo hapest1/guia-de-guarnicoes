@@ -277,7 +277,6 @@ final class MaisViewController: UITableViewController {
               linhas: [
             Linha(titulo: "Sobre o Guia", icone: "info.circle", acao: .pagina("/sobre.html")),
             Linha(titulo: "Fale conosco por e-mail", icone: "envelope", acao: .email(MaisViewController.emailSuporte)),
-            Linha(titulo: "Site bizudatropa.com", icone: "safari", acao: .externo("https://bizudatropa.com/")),
             Linha(titulo: "Contribua com o Guia", icone: "square.and.pencil", acao: .pagina("/contribuir.html")),
             Linha(titulo: "Política de privacidade", icone: "hand.raised", acao: .pagina("/privacidade.html")),
             Linha(titulo: "Permissões do app", icone: "gearshape", acao: .ajustes)
