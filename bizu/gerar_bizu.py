@@ -127,7 +127,7 @@ def jsonld(m, modo, rel=""):
     return m.group(1) + json.dumps(dados, ensure_ascii=False, separators=(",", ":")) + m.group(3)
 
 
-VERSAO_OG = 3  # subir ao mudar o desenho das imagens de compartilhamento das cidades
+VERSAO_OG = 4  # subir ao mudar o desenho das imagens de compartilhamento das cidades
 # O nome antigo usado como marca vira "Bizu da Tropa". "Guia de Guarnições" continua como nome da seção das fichas.
 NOME_ANTIGO = (
     (">Leve o Guia no bolso<", ">Leve o %s no bolso<" % MARCA),
@@ -269,7 +269,7 @@ def abas_do_site(s, rel):
 
 # ---------------------------------------------------------------- seções que abrem e fecham (telas iniciais)
 MARCA_DESCONTOS = "<!--bz-desc-->"
-VERSAO_BUSCA = 2  # ao mudar busca-guarnicao.js ou comparar-dados.js, subir este número aqui e nas páginas da raiz
+VERSAO_BUSCA = 3  # ao mudar busca-guarnicao.js ou comparar-dados.js, subir este número aqui e nas páginas da raiz
 BUSCA_NA_LISTA = '<script src="/busca-guarnicao.js?v=%d"></script>' % VERSAO_BUSCA
 # "Para onde você vai?": o campo fica na faixa do alto, com sugestões ao digitar; escolher abre a ficha.
 ONDE = """<form class="bz-onde" id="bz-onde" action="%s" method="get" role="search">
@@ -502,6 +502,9 @@ def gerar(modo):
     if COM_FUTURO_SOLDADO:
         import futuro_soldado
         futuro_soldado.gerar(sys.modules[__name__], destino, modo)
+    # relatos de quem já serviu: só os aprovados em bizu/relatos.json; sem nenhum, as fichas não mudam
+    import relatos
+    relatos.gerar(sys.modules[__name__], destino, modo)
     if modo == "site":
         nota_app(destino)
     tema(destino, modo)
