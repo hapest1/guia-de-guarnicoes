@@ -102,3 +102,34 @@ arquivo por 7 dias) e reenviar o `abas.js` e todas as páginas HTML. O app do iP
   `VERSAO_OG` em `gerar_bizu.py`: o endereço da imagem muda e o WhatsApp busca a nova.
 - **Nome antigo**: as trocas de "o Guia" (como marca) por "Bizu da Tropa" ficam em `NOME_ANTIGO`, em `gerar_bizu.py`.
   "Guia de Guarnições" continua sendo o nome da seção das fichas.
+
+## Prazos, aluguel por mês, relatos e avaliação (P2 de 06/12/2026)
+- **Checklist com prazos** (`checklist.js`, na raiz; a página é `checklist-da-chegada.html`): a pessoa informa a data de
+  apresentação e cada bloco ganha um prazo sugerido: "Assim que sair a movimentação" = o quanto antes; "Família e
+  documentos" = até 30 dias antes; "Casa e contas" = até 15 dias antes; "Carro e viagem" = até 7 dias antes; "Na primeira
+  semana" = do dia da apresentação até 7 dias depois (o item do Detran conta neste bloco, por `data-fase`). Os dias ficam
+  em `FASES`, no começo do arquivo. São sugestões para se organizar, não prazos oficiais, e a página diz isso.
+  A data fica só no aparelho (`gg_checklist_data_v1`). No site, o botão "Pôr os prazos no calendário" baixa um arquivo
+  `.ics` com um evento por bloco em aberto; no app o botão não aparece (a tela do app não baixa arquivos).
+  Testes: `node --test bizu/testes/`. Ao mudar o arquivo, subir o `?v=` em `checklist-da-chegada.html`.
+- **Aluguel por mês** (`python acertar_dados.py aluguel`): nas 28 cidades do índice FipeZAP, que só tinham R$/m², o
+  resumo, o Comparar e a imagem de compartilhamento mostram quanto dá por mês num apartamento de 60 m² (m² × 60,
+  arredondado para R$ 50; se a ficha já faz essa conta no texto, vale o número do texto). O m² e a fonte ficam na linha de
+  baixo. Ao atualizar o índice: trocar o valor do m² no texto da ficha, rodar o passo, refazer as imagens
+  (`node bizu/og_cidades.cjs og <cidades>`) e subir `VERSAO_OG` e `VERSAO_BUSCA`. As outras fichas não mudam: a mediana
+  de anúncios já é em reais por mês.
+- **Relatos de quem já serviu** (`bizu/relatos.py` e `bizu/relatos.json`): a seção "Quem já serviu conta" só aparece na
+  ficha que tem relato aprovado; sem relato, a ficha não muda. Passo a passo de quem modera:
+  1. o relato chega por e-mail, pelo formulário Contribua ("Minha vivência"); só serve se a pessoa marcou a autorização;
+  2. escolher um trecho que fale só da cidade (moradia, bairros, custo, escola, saúde, clima, lazer), tirar nomes de
+     pessoas e qualquer assunto de serviço, sem mudar o sentido do que a pessoa disse;
+  3. copiar para `relatos` em `bizu/relatos.json` (campos explicados no próprio arquivo), com `"publicar": true`;
+  4. gerar o site. O gerador confere de novo e para, dizendo o motivo, se o relato tiver e-mail, telefone, link, @,
+     nome de pessoa com posto, assunto de serviço, texto fora de 60 a 700 caracteres ou vier sem autorização.
+  Nome de lugar que parece pessoa ("Cabo Frio") entra em `"aceitar"` no relato. No máximo 6 por cidade, o mais recente
+  primeiro. Para tirar um relato do ar: `"publicar": false` e gerar de novo. Testes:
+  `python -m unittest discover -s bizu/testes -p "test_*.py"`.
+- **Pedido de avaliação no app** (`PedidoDeAvaliacao`, em `app/ios/App/App/SceneDelegate.swift`): a folha de estrelas do
+  próprio iOS, sem sair do app. O app tenta a partir do 4º dia de uso, com 7 dias ou mais desde a primeira abertura, uma
+  vez por versão e com 120 dias ou mais entre um pedido e outro; o iOS decide se mostra (no máximo 3 vezes por ano) e
+  não mostra em build do TestFlight. A contagem fica num arquivo do app e não sai do aparelho.

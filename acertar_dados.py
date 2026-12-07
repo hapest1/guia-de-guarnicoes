@@ -7,7 +7,9 @@
   python acertar_dados.py populacao  Resumo com rótulo "Censo 2022" e número diferente do Censo citado no texto da
                                      mesma ficha: passa a usar o número do texto.
   python acertar_dados.py cesta      Cesta básica do mês de dados/cesta.json no resumo, no texto e no Comparar.
-  python acertar_dados.py            Os três.
+  python acertar_dados.py aluguel    Fichas com aluguel só em R$/m² (índice FipeZAP): o resumo e o Comparar passam a mostrar
+                                     quanto dá por mês num apartamento de 60 m² (o m² e a fonte ficam na linha de baixo).
+  python acertar_dados.py            Os quatro.
   --conferir                         Não grava nada; sai com erro se houver algo a acertar.
 
 Depois: python bizu/gerar_bizu.py site --descontos --futuro-soldado
@@ -219,12 +221,67 @@ def passo_cesta():
     print("cesta: %s em %d fichas (tabela de %d capitais)" % (mes, feitas, len(T["capitais"])))
 
 
+# ---------------------------------------------------------------- aluguel por mês
+AREA = 60  # m²: o mesmo apartamento que as fichas já usam de exemplo ("um apartamento de 60 m² sairia por…")
+ROTULO_MES = "Aluguel %d m², por mês" % AREA
+ALU_RESUMO = re.compile(r'(<span class="rl">)(Aluguel por m²|%s)(</span><span class="rv num">)([^<]*)(</span><span class="rs">)([^<]*)(</span>)' % re.escape(ROTULO_MES))
+ALU_M2 = re.compile(r'<b class="num">R\$ (\d+,\d\d) por m²</b>')
+ALU_JA_DIZ = re.compile(r"apartamento de %d m² (?:sai|sairia) por (?:volta|cerca) de R\$ ([\d.]+)" % AREA)
+ALU_FRASE = " Na conta do m², um apartamento de %d m² sairia por cerca de %%s por mês, sem condomínio." % AREA
+ALU_FRASE_RE = re.compile(re.escape(ALU_FRASE).replace("%s", r"R\$ [\d.]+"))
+
+
+def passo_aluguel():
+    s, a, b, dados = ler_cmp()
+    feitas, frases, origem = 0, 0, 0
+    for g in dados:
+        rel = g["s"] + ".html"
+        h = antigo = ler(rel)
+        card = ALU_RESUMO.search(h)
+        if not card:
+            continue
+        m2 = ALU_M2.search(h)
+        if not m2:
+            raise SystemExit("acertar_dados: %s tem o resumo do aluguel por m², mas o texto não traz o valor do m²" % rel)
+        fonte = card.group(6).split(" · ")[-1]  # "FipeZAP, fev/2026"
+        visivel = texto(re.sub(r"<script.*?</script>", "", ALU_FRASE_RE.sub("", h), flags=re.S))
+        ja = ALU_JA_DIZ.search(visivel)
+        if ja:   # a ficha já faz a conta no texto: o resumo usa o mesmo número
+            mes = int(ja.group(1).replace(".", ""))
+        else:    # m² × 60, arredondado para R$ 50 (é uma ordem de grandeza, não um preço)
+            mes = int(round(float(m2.group(1).replace(",", ".")) * AREA / 50.0)) * 50
+        valor, linha = "~" + reais(mes, False), "R$ %s/m² · %s" % (m2.group(1), fonte)
+        h = h[:card.start()] + card.group(1) + ROTULO_MES + card.group(3) + valor + card.group(5) + html.escape(linha, quote=False) + card.group(7) + h[card.end():]
+        if not ja:
+            h = ALU_FRASE_RE.sub("", h)
+            par = re.search(r'<p>(?:(?!</p>).)*?' + re.escape(m2.group(0)) + r'(?:(?!</p>).)*?</p>', h, re.S)
+            if not par:
+                raise SystemExit("acertar_dados: parágrafo do aluguel não encontrado em %s" % rel)
+            h = h[:par.end() - 4] + ALU_FRASE % reais(mes, False) + h[par.end() - 4:]
+            frases += 1
+        if gravar(rel, h, antigo):
+            feitas += 1
+        g["alu"] = {"v": valor, "s": "%d m² · %s" % (AREA, linha)}
+        # dados de origem (dados/*.js), no mesmo formato do Comparar
+        for js in sorted(os.listdir(os.path.join(RAIZ, "dados"))):
+            if not re.match(r"cm[a-z]*\.js$", js):
+                continue
+            d = ler("dados/" + js)
+            bloco = re.search(r'cidade:"%s"(?:(?!\nS\(|\naddG\().)*?(\["Aluguel","R\$ \d+/m²","[^"]*"\])' % re.escape(g["c"]), d, re.S)
+            if bloco:
+                gravar("dados/" + js, d[:bloco.start(1)] + '["Aluguel","%s","%s"]' % (valor, g["alu"]["s"]) + d[bloco.end(1):], d)
+                origem += 1
+    gravar_cmp(s, a, b, dados)
+    total = sum(1 for g in dados if g.get("alu") and g["alu"]["s"].startswith("%d m² · " % AREA))
+    print("aluguel: %d fichas com o valor por mês (%d m²); %d gravadas agora, %d com a frase nova no texto, %d acertos em dados/*.js" % (total, AREA, feitas, frases, origem))
+
+
 if __name__ == "__main__":
-    passos = {"om": passo_om, "populacao": passo_populacao, "cesta": passo_cesta}
+    passos = {"om": passo_om, "populacao": passo_populacao, "cesta": passo_cesta, "aluguel": passo_aluguel}
     pedidos = [p for p in sys.argv[1:] if not p.startswith("--")] or list(passos)
     for p in pedidos:
         if p not in passos:
-            raise SystemExit("acertar_dados: passo desconhecido %r (use om, populacao ou cesta)" % p)
+            raise SystemExit("acertar_dados: passo desconhecido %r (use om, populacao, cesta ou aluguel)" % p)
         passos[p]()
     if CONFERIR:
         print("a acertar: %s" % (", ".join(sorted(set(mudou))) or "nada"))

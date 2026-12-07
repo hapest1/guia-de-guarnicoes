@@ -26,7 +26,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 function fichas(g) {
   const f = [['Comando', g.cmd]];
   if (g.pop && g.pop.v) f.push(['População', g.pop.v.replace(/^~/, '')]);
-  if (g.alu && g.alu.v && !/sem amostra/i.test(g.alu.v)) f.push(['Aluguel', g.alu.v]);
+  if (g.alu && g.alu.v && !/sem amostra/i.test(g.alu.v)) f.push([/^60 m²/.test(g.alu.s || '') ? 'Aluguel 60 m²' : 'Aluguel', g.alu.v]);
   else if (g.dist && g.dist.v) f.push([(g.dist.s || 'Distância').split(' · ')[0], g.dist.v]);
   return f;
 }
