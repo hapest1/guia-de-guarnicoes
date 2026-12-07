@@ -275,9 +275,9 @@ final class MaisViewController: UITableViewController {
         Secao(titulo: "Sobre e contato",
               rodape: "Bizu da Tropa é independente, feito por e para militares e suas famílias. Não é publicação oficial do Exército Brasileiro nem de nenhuma Força.",
               linhas: [
-            Linha(titulo: "Sobre o Guia", icone: "info.circle", acao: .pagina("/sobre.html")),
+            Linha(titulo: "Sobre o Bizu da Tropa", icone: "info.circle", acao: .pagina("/sobre.html")),
             Linha(titulo: "Fale conosco por e-mail", icone: "envelope", acao: .email(MaisViewController.emailSuporte)),
-            Linha(titulo: "Contribua com o Guia", icone: "square.and.pencil", acao: .pagina("/contribuir.html")),
+            Linha(titulo: "Contribua", icone: "square.and.pencil", acao: .pagina("/contribuir.html")),
             Linha(titulo: "Política de privacidade", icone: "hand.raised", acao: .pagina("/privacidade.html")),
             Linha(titulo: "Permissões do app", icone: "gearshape", acao: .ajustes)
         ])

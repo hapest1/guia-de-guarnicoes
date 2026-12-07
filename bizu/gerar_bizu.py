@@ -85,13 +85,29 @@ def logo_topo():
     return None  # provisório: mantém a bússola
 
 
-def jsonld(m, modo):
+def datas_do_sitemap():
+    """Data de cada página no sitemap da raiz (a mesma que o Google lê em <lastmod>)."""
+    s = ler(os.path.join(RAIZ, "sitemap.xml"))
+    return {u.strip("/"): d for u, d in re.findall(r"<loc>%s/([^<]*)</loc><lastmod>(\d{4}-\d\d-\d\d)</lastmod>" % re.escape(ANTIGO), s)}
+
+
+LASTMOD = None
+
+
+def jsonld(m, modo, rel=""):
+    global LASTMOD
+    if LASTMOD is None:
+        LASTMOD = datas_do_sitemap()
     dados = json.loads(m.group(2))
     org = lambda o: o.update(name=MARCA) if isinstance(o, dict) and o.get("name") == GUIA else None
     for o in dados if isinstance(dados, list) else [dados]:
         tipo = o.get("@type")
         for chave in ("author", "publisher", "isPartOf"):
             org(o.get(chave))
+        # a data de atualização é uma só: a do sitemap, que acompanha o "Ficha atualizada em" da página
+        no_sitemap = LASTMOD.get(re.sub(r"\.html$", "", rel))
+        if "dateModified" in o and no_sitemap and no_sitemap > o["dateModified"]:
+            o["dateModified"] = no_sitemap
         if tipo == "Organization":
             org(o)
             o["alternateName"] = GUIA
@@ -111,15 +127,41 @@ def jsonld(m, modo):
     return m.group(1) + json.dumps(dados, ensure_ascii=False, separators=(",", ":")) + m.group(3)
 
 
+VERSAO_OG = 3  # subir ao mudar o desenho das imagens de compartilhamento das cidades
+# O nome antigo usado como marca vira "Bizu da Tropa". "Guia de Guarnições" continua como nome da seção das fichas.
+NOME_ANTIGO = (
+    (">Leve o Guia no bolso<", ">Leve o %s no bolso<" % MARCA),
+    (">Sobre o Guia<", ">Sobre o %s<" % MARCA),
+    ("<title>Sobre o Guia · ", "<title>Sobre · "),
+    ('<meta property="og:title" content="Sobre o Guia · ', '<meta property="og:title" content="Sobre · '),
+    ("<h1>Sobre o %s</h1>" % GUIA, "<h1>Sobre o %s</h1>" % MARCA),
+    ("Quem faz o %s, para quem ele é" % GUIA, "Quem faz o %s, para quem ele é" % MARCA),
+    (">Contribua com o Guia<", ">Contribua<"),
+    ('"name":"Contribua com o Guia"', '"name":"Contribua"'),
+    ("Contribua com o Guia: conte sua vivência", "Contribua: conte sua vivência"),
+    ("<h1>Contribua com o %s</h1>" % GUIA, "<h1>Contribua com o %s</h1>" % MARCA),
+    ('content="Contribua com o %s"' % GUIA, 'content="Contribua com o %s"' % MARCA),
+    (">Conte para o guia<", ">Conte para o %s<" % MARCA),
+    (">Avise o guia<", ">Avise o %s<" % MARCA),
+    ("com ficha no Guia.", "com ficha no %s." % GUIA),
+    ("com ficha no guia.", "com ficha no %s." % GUIA),
+)
+
+
 def pagina_html(s, rel, modo):
     s = dominio(s)
-    s = re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', lambda m: jsonld(m, modo), s, flags=re.S)
+    s = re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', lambda m: jsonld(m, modo, rel), s, flags=re.S)
 
     # imagem de compartilhamento da marca nas páginas gerais (as das cidades ficam)
     geral = "%s/og/guia-de-guarnicoes.jpg" % NOVO
     if modo == "site" and geral in s and os.path.exists(os.path.join(MARCA_DIR, "og-bizu.png")):
         s = s.replace(geral, "%s/og-bizu.png" % NOVO)
         s = re.sub(r'<meta property="og:image:alt" content="[^"]*">', '<meta property="og:image:alt" content="%s: %s">' % (MARCA, T["inicio_frase"]), s)
+
+    # imagens das cidades (og/<cidade>.jpg, feitas por bizu/og_cidades.cjs): o endereço leva a versão do desenho,
+    # porque o WhatsApp e o Facebook guardam a imagem antiga pelo endereço
+    s = re.sub(r'(<meta (?:property|name)="(?:og|twitter):image" content="%s/og/[a-z0-9-]+\.jpg)(?:\?v=\d+)?"' % re.escape(NOVO),
+               r'\g<1>?v=%d"' % VERSAO_OG, s)
 
     # marca no topo
     logo = logo_topo()
@@ -143,6 +185,8 @@ def pagina_html(s, rel, modo):
     s = s.replace("canal no YouTube, o %s" % GUIA, "canal no YouTube, o %s" % MARCA)
     s = s.replace("Guia independente, feito por e para militares e suas famílias. Não é publicação oficial do Exército Brasileiro. Confirme prazos e procedimentos com a sua OM.", T["rodape"])
     s = s.replace("encodeURIComponent('%s: '" % GUIA, "encodeURIComponent('%s: '" % MARCA)
+    for de, para in NOME_ANTIGO:
+        s = s.replace(de, para)
 
     if rel == "privacidade.html":
         s = privacidade(s, rel)
@@ -196,6 +240,10 @@ def script_js(s, rel, modo):
     s = s.replace("('%s: ' + titulo())" % GUIA, "('%s: ' + titulo())" % MARCA)
     s = s.replace("encodeURIComponent('%s: '" % GUIA, "encodeURIComponent('%s: '" % MARCA)
     s = s.replace("'Minha simulação no %s'" % GUIA, "'Minha simulação no %s'" % MARCA)
+    s = s.replace('Formulário "Contribua com o Guia"', 'Formulário "Contribua"')
+    if rel == "locais.js":
+        s = trocar(s, "'com ficha no Guia'", "'com ficha no %s'" % GUIA, rel)
+        s = trocar(s, "ainda não tem ficha no Guia.", "ainda não tem ficha no %s." % GUIA, rel)
     if modo == "site" and rel == "menu.js":
         s = trocar(s, """e.target.closest('a[href^="/#cm"]')""", """e.target.closest('a[href^="%s#cm"]')""" % SECAO, rel)
         s = trocar(s, "a.getAttribute('href').slice(1)", "'#'+a.getAttribute('href').split('#')[1]", rel)
@@ -221,6 +269,28 @@ def abas_do_site(s, rel):
 
 # ---------------------------------------------------------------- seções que abrem e fecham (telas iniciais)
 MARCA_DESCONTOS = "<!--bz-desc-->"
+VERSAO_BUSCA = 2  # ao mudar busca-guarnicao.js ou comparar-dados.js, subir este número aqui e nas páginas da raiz
+BUSCA_NA_LISTA = '<script src="/busca-guarnicao.js?v=%d"></script>' % VERSAO_BUSCA
+# "Para onde você vai?": o campo fica na faixa do alto, com sugestões ao digitar; escolher abre a ficha.
+ONDE = """<form class="bz-onde" id="bz-onde" action="%s" method="get" role="search">
+      <label for="bz-q">Para onde você vai?</label>
+      <div class="bg"><input id="bz-q" name="q" type="search" data-busca-ir placeholder="Cidade, OM ou estado" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="bz-btn" type="submit">Buscar</button></div>
+    </form>"""
+# No site, a lista das 171 cidades só é baixada quando a pessoa toca no campo (a primeira tela não fica mais pesada).
+ONDE_SITE = """<script>/* Para onde você vai? As sugestões carregam no primeiro toque no campo. */
+(function(){var i=document.getElementById('bz-q'),ok=0;if(!i)return;
+  function por(src,depois){var s=document.createElement('script');s.src=src;s.onload=depois;document.head.appendChild(s);}
+  function carregar(){if(ok)return;ok=1;por('/comparar-dados.js?v=%d',function(){por('/busca-guarnicao.js?v=%d');});}
+  ['focus','input','pointerdown'].forEach(function(e){i.addEventListener(e,carregar);});
+  if(document.activeElement===i||i.value)carregar();
+})();</script>
+""" % (VERSAO_BUSCA, VERSAO_BUSCA)
+# No app a lista está na própria tela: sem escolher uma sugestão, "Buscar" filtra a lista e abre a seção.
+ONDE_APP = """<script>(function(){var f=document.getElementById('bz-onde'),i=document.getElementById('bz-q');if(!f)return;
+  f.addEventListener('submit',function(e){e.preventDefault();var q=document.getElementById('q'),s=document.getElementById('bz-guia-sec');if(!q||!s)return;
+    q.value=i.value;q.dispatchEvent(new Event('input'));if(!s.classList.contains('aberta'))s.querySelector('.bz-ac-t').click();i.blur();s.scrollIntoView();});
+})();</script>
+"""
 # Sem JavaScript tudo fica aberto; com JavaScript as seções começam fechadas.
 SANFONA_CABECA = """<script>document.documentElement.classList.add('js')</script>
 <style id="css-sanfona">.bz-ac{padding-block:0 12px}.bz-ac-card{background:var(--surface);border:1px solid var(--line);border-radius:12px}.bz-ac h2{margin:0;scroll-margin-top:90px}
@@ -273,12 +343,14 @@ def app_inicio(s):
                       '<p>Recebeu a movimentação? Conheça a guarnição antes de chegar.</p>', guia, count=1)
     if n != 1:
         raise SystemExit("gerar_bizu: abertura da lista do app não encontrada")
-    corpo = ('\n  <section class="wrap hero"><h1 style="font:700 1.9rem/1.1 var(--display);margin:0">%s</h1></section>\n' % T["inicio_frase"]
+    corpo = ('\n  <section class="wrap hero bz-hero-app"><h1 style="font:700 1.9rem/1.1 var(--display);margin:0">%s</h1>\n    %s\n  </section>\n'
+             % (T["inicio_frase"], ONDE % "/index.html")
              + sanfona("bz-guia", "Transferência", T["secao_nome"], guia, classe=" bz-ac-solta", cartao=False)
              + MARCA_DESCONTOS + "\n  ")
     s = s[:a] + corpo + s[b:]
+    s = trocar(s, BUSCA_NA_LISTA, '<script src="/comparar-dados.js?v=%d"></script>\n%s' % (VERSAO_BUSCA, BUSCA_NA_LISTA), "index.html")
     s = trocar(s, "</head>", SANFONA_CABECA + "</head>", "index.html")
-    return trocar(s, "</body>", SANFONA_SCRIPT + "</body>", "index.html")
+    return trocar(s, "</body>", SANFONA_SCRIPT + ONDE_APP + "</body>", "index.html")
 
 
 # ---------------------------------------------------------------- páginas novas
@@ -339,14 +411,9 @@ def pagina_inicial(base):
     ]
     cms = ["CMA", "CMAO", "CMNE", "CMP", "CML", "CMSE", "CMO", "CMS"]
     guia = """<p>%s</p>
-    <form class="search" action="%s" method="get" role="search">
-      <label for="bz-q" hidden>Buscar</label>
-      <input id="bz-q" name="q" type="search" placeholder="Cidade, OM ou estado" autocomplete="off">
-      <button class="bz-btn" type="submit">Buscar</button>
-    </form>
     <ul class="bz-cms" aria-label="Guarnições por Comando Militar de Área">%s</ul>
     <p class="bz-acoes"><a class="bz-btn" href="%s">Ver todas as guarnições</a></p>
-    <div class="bz-grid">%s</div>""" % (e(T["secao_texto"]), SECAO,
+    <div class="bz-grid">%s</div>""" % (e(T["secao_texto"]),
        "".join('<li><a href="%s#%s">%s</a></li>' % (SECAO, c.lower(), c) for c in cms), SECAO,
        "".join('<a href="%s"><b>%s</b><span>%s</span></a>' % c for c in cartoes))
     banner = re.search(r'<h2 id="app-bolso-t">.*?</h2>(.*?)</div>(<a class="app-selo".*?</a>)</section>', s, re.S)
@@ -356,12 +423,13 @@ def pagina_inicial(base):
   <section class="wrap hero">
     <h1>%s</h1>
     <p>%s</p>
+    %s
   </section>
-""" % (e(T["inicio_frase"]), e(T["inicio_intro"]))
+""" % (e(T["inicio_frase"]), e(T["inicio_intro"]), ONDE % SECAO)
              + sanfona("bz-guia", "Transferência", e(T["secao_nome"]), guia)
              + MARCA_DESCONTOS + "\n"
              + sanfona("bz-app", "No iPhone", "Leve o %s no bolso" % MARCA, banner.group(1) + banner.group(2))
-             + SANFONA_SCRIPT + "</main>")
+             + SANFONA_SCRIPT + ONDE_SITE + "</main>")
     s, n = re.subn(r'<main id="home">.*?</main>', lambda m: corpo, s, count=1, flags=re.S)
     if n != 1:
         raise SystemExit("gerar_bizu: <main id=home> não encontrado")
@@ -369,7 +437,7 @@ def pagina_inicial(base):
     s, n = re.subn(r'<script>\s*/\* Links antigos \(#id\).*?(?=<script src="/menu\.js)', "", s, flags=re.S)
     if n != 1:
         raise SystemExit("gerar_bizu: scripts da lista não encontrados")
-    return s
+    return trocar(s, BUSCA_NA_LISTA, "", "index.html")
 
 
 def sitemap(s):
@@ -576,7 +644,7 @@ RODAPE_LINKS_APP = ('<p class="rodape-min"><a href="/avisos/">Avisos</a> · <a h
 # "Sobre" e "Contribua" saíram do rodapé e ficam no menu do topo, antes do Missão Idiomas (só no site; no app estão na
 # aba Mais). No celular são dois links diretos; no computador, um item "Sobre" que abre os dois, para o menu continuar
 # numa linha ao lado da marca (regras em TEMA_SITE).
-MENU_SOBRE = (("/sobre", "Sobre", "Sobre o Guia"), ("/contribuir", "Contribua", "Contribua"))
+MENU_SOBRE = (("/sobre", "Sobre", "Sobre o %s" % MARCA), ("/contribuir", "Contribua", "Contribua"))
 TEMA_SITE = ("\n.menu details.menu-sobre{display:none}"
              "\n@media (min-width:860px){.menu a.menu-so{display:none}.menu details.menu-sobre{display:block}"
              ".menu .menu-sobre .cmds-list{width:200px}.menu>a,.menu>details>summary{padding-inline:7px}}"

@@ -10,4 +10,4 @@ Kit da Helena aplicado em 04/12/2026 (logo escolhida pelo usuário). Origem: `Sh
 
 Ícone do app e tela de abertura ficam em `app/assets/` e em `app/ios/App/App/Assets.xcassets/` (já atualizados).
 
-As 171 imagens de compartilhamento das cidades (`og/<cidade>.jpg`) continuam com a marca "Guia de Guarnições", que segue sendo o nome da seção.
+As 171 imagens de compartilhamento das cidades (`og/<cidade>.jpg`) usam a marca Bizu da Tropa desde 06/12/2026 e são feitas por `bizu/og_cidades.cjs` ("Guia da guarnição" continua como linha de apoio).
