@@ -1,5 +1,6 @@
 import UIKit
 import WebKit
+import StoreKit
 import Capacitor
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
@@ -146,6 +147,26 @@ final class GuiaContainerViewController: UIViewController {
             let caminho = webView.url?.path ?? ""
             DispatchQueue.main.async { self?.sincronizarAba(caminho: caminho) }
         }
+
+        // Pedido de avaliação: conta os dias de uso e, na hora certa, deixa o iOS mostrar a folha de estrelas
+        NotificationCenter.default.addObserver(self, selector: #selector(appFicouAtivo),
+                                               name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    @objc private func appFicouAtivo() {
+        PedidoDeAvaliacao.registrarUso()
+        NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(pedirAvaliacao), object: nil)
+        perform(#selector(pedirAvaliacao), with: nil, afterDelay: 4)
+    }
+
+    /// Roda 4 s depois de o app ficar ativo, para o pedido não cair em cima da abertura nem de um menu aberto.
+    @objc private func pedirAvaliacao() {
+        guard presentedViewController == nil,
+              UIApplication.shared.applicationState == .active,
+              let cena = view.window?.windowScene,
+              PedidoDeAvaliacao.estaNaHora() else { return }
+        PedidoDeAvaliacao.marcarPedido()
+        SKStoreReviewController.requestReview(in: cena)
     }
 
     private func sincronizarAba(caminho: String) {
@@ -275,10 +296,9 @@ final class MaisViewController: UITableViewController {
         Secao(titulo: "Sobre e contato",
               rodape: "Bizu da Tropa é independente, feito por e para militares e suas famílias. Não é publicação oficial do Exército Brasileiro nem de nenhuma Força.",
               linhas: [
-            Linha(titulo: "Sobre o Guia", icone: "info.circle", acao: .pagina("/sobre.html")),
+            Linha(titulo: "Sobre o Bizu da Tropa", icone: "info.circle", acao: .pagina("/sobre.html")),
             Linha(titulo: "Fale conosco por e-mail", icone: "envelope", acao: .email(MaisViewController.emailSuporte)),
-            Linha(titulo: "Site bizudatropa.com", icone: "safari", acao: .externo("https://bizudatropa.com/")),
-            Linha(titulo: "Contribua com o Guia", icone: "square.and.pencil", acao: .pagina("/contribuir.html")),
+            Linha(titulo: "Contribua", icone: "square.and.pencil", acao: .pagina("/contribuir.html")),
             Linha(titulo: "Política de privacidade", icone: "hand.raised", acao: .pagina("/privacidade.html")),
             Linha(titulo: "Permissões do app", icone: "gearshape", acao: .ajustes)
         ])
@@ -330,5 +350,85 @@ final class MaisViewController: UITableViewController {
         let acao = secoes[indexPath.section].linhas[indexPath.row].acao
         let escolher = aoEscolher
         dismiss(animated: true) { escolher?(acao) }
+    }
+}
+
+// MARK: - Pedido de avaliação na App Store
+
+/// Quando pedir a avaliação (a folha de estrelas do próprio iOS, sem sair do app).
+/// O iOS decide se a folha aparece e limita a 3 vezes por ano. Aqui fica só a regra de quando tentar:
+/// a partir do 4º dia de uso, com 7 dias ou mais desde a primeira abertura, uma vez por versão do app
+/// e com 120 dias ou mais entre um pedido e outro.
+/// A contagem fica num arquivo pequeno do próprio app (Application Support) e não sai do aparelho.
+enum PedidoDeAvaliacao {
+    static let diasDeUsoMinimos = 4
+    static let diasDesdeOInicio = 7
+    static let diasEntrePedidos = 120
+
+    private struct Registro: Codable {
+        var diasDeUso: Int = 0
+        var ultimoDia: String = ""
+        var primeiroUso: Date?
+        var ultimoPedido: Date?
+        var versaoDoPedido: String = ""
+    }
+
+    private static var versao: String {
+        return (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? ""
+    }
+
+    private static var arquivo: URL? {
+        guard let pasta = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
+        return pasta.appendingPathComponent("avaliacao.json")
+    }
+
+    private static func ler() -> Registro {
+        guard let url = arquivo,
+              let dados = try? Data(contentsOf: url),
+              let registro = try? JSONDecoder().decode(Registro.self, from: dados) else { return Registro() }
+        return registro
+    }
+
+    private static func gravar(_ registro: Registro) {
+        guard let url = arquivo, let dados = try? JSONEncoder().encode(registro) else { return }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: nil)
+        try? dados.write(to: url, options: .atomic)
+    }
+
+    private static func dia(_ data: Date) -> String {
+        let partes = Calendar.current.dateComponents([.year, .month, .day], from: data)
+        return String(format: "%04d-%02d-%02d", partes.year ?? 0, partes.month ?? 0, partes.day ?? 0)
+    }
+
+    /// Conta um dia de uso (uma vez por dia) e guarda a data da primeira abertura.
+    static func registrarUso(agora: Date = Date()) {
+        var registro = ler()
+        let hoje = dia(agora)
+        if registro.primeiroUso != nil && registro.ultimoDia == hoje { return }
+        if registro.primeiroUso == nil { registro.primeiroUso = agora }
+        if registro.ultimoDia != hoje {
+            registro.ultimoDia = hoje
+            registro.diasDeUso += 1
+        }
+        gravar(registro)
+    }
+
+    static func estaNaHora(agora: Date = Date()) -> Bool {
+        let registro = ler()
+        guard registro.diasDeUso >= diasDeUsoMinimos,
+              let inicio = registro.primeiroUso,
+              agora.timeIntervalSince(inicio) >= Double(diasDesdeOInicio) * 86_400,
+              registro.versaoDoPedido != versao else { return false }
+        if let ultimo = registro.ultimoPedido, agora.timeIntervalSince(ultimo) < Double(diasEntrePedidos) * 86_400 {
+            return false
+        }
+        return true
+    }
+
+    static func marcarPedido(agora: Date = Date()) {
+        var registro = ler()
+        registro.ultimoPedido = agora
+        registro.versaoDoPedido = versao
+        gravar(registro)
     }
 }

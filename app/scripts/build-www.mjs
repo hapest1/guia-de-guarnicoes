@@ -115,6 +115,8 @@ const CONFIG = {
 const MISSAO_APP_STORE = 'https://apps.apple.com/br/app/miss%C3%A3o-idiomas/id6834984819';
 // Endereços que não podem aparecer em nenhum arquivo do app: sites e serviços que vendem fora da Apple.
 const PROIBIDOS = /missaoidiomas\.com|mercadopago|mpago\.la|pagseguro|paypal\.com|stripe\.com|hotmart|kiwify|picpay/i;
+// Link clicável para a versão web (o site do Bizu, novo ou antigo): também não pode existir no app.
+const LINK_SITE = /<a\b[^>]*href="https?:\/\/(?:www\.)?(?:bizudatropa|guiadeguarnicoes)\.com[^"]*"[^>]*>([\s\S]*?)<\/a>/g;
 
 function transformar(rel, html) {
   const ehIndex = rel === 'index.html';
@@ -136,6 +138,8 @@ function transformar(rel, html) {
   // Missão Idiomas: no app o link abre a página do app na App Store. O site missaoidiomas.com vende Premium fora da
   // Apple, e dentro do app do iPhone não pode haver link para pagamento por fora.
   html = html.replace(/href="https?:\/\/(?:www\.)?missaoidiomas\.com[^"]*"/g, `href="${MISSAO_APP_STORE}"`);
+  // Versão web: dentro do app do iPhone não há link para o site (regra fixa). O endereço fica como texto simples.
+  html = html.replace(LINK_SITE, '$1');
   // Fontes locais
   if (fontesLocais) {
     html = html.replace(/<link rel="preconnect" href="https:\/\/fonts\.(googleapis|gstatic)\.com"[^>]*>\s*/g, '');
@@ -218,5 +222,26 @@ let proibidos = 0;
 })(OUT);
 if (proibidos) process.exitCode = 1;
 
-console.log(`www gerado: ${Object.keys(cidades).length} fichas de cidade, ${quebrados} links internos quebrados, ${proibidos} links de venda fora da Apple.`);
+// Verificação: nenhum link para a versão web, nem nas páginas nem nos menus nativos (Swift)
+let linksWeb = 0;
+(function vigiarSite(dir, rel = '') {
+  for (const nome of fs.readdirSync(dir)) {
+    const abs = path.join(dir, nome), r = rel ? `${rel}/${nome}` : nome;
+    if (fs.statSync(abs).isDirectory()) { vigiarSite(abs, r); continue; }
+    if (!/\.html$/.test(nome)) continue;
+    const n = (fs.readFileSync(abs, 'utf8').match(LINK_SITE) || []).length;
+    if (n) { linksWeb += n; console.warn(`Link para a versão web em ${r}`); }
+  }
+})(OUT);
+{
+  const swift = path.join(path.dirname(OUT), 'ios', 'App', 'App');
+  if (fs.existsSync(swift)) for (const nome of fs.readdirSync(swift)) {
+    if (!nome.endsWith('.swift')) continue;
+    const n = (fs.readFileSync(path.join(swift, nome), 'utf8').match(/\.externo\(\s*"https?:\/\/(?:www\.)?(?:bizudatropa|guiadeguarnicoes)\.com/g) || []).length;
+    if (n) { linksWeb += n; console.warn(`Link para a versão web em ios/App/App/${nome}`); }
+  }
+}
+if (linksWeb) process.exitCode = 1;
+
+console.log(`www gerado: ${Object.keys(cidades).length} fichas de cidade, ${quebrados} links internos quebrados, ${proibidos} links de venda fora da Apple, ${linksWeb} links para a versão web.`);
 if (quebrados) process.exitCode = 1;

@@ -64,13 +64,13 @@ window.GUARNICOES = (window.GUARNICOES || []).concat([
     id:"custo", titulo:"Custo de vida e moradia",
     html:`
 <h3>Alimentação</h3>
-<p>Pela pesquisa nacional do DIEESE, a cesta básica em Boa Vista custou <b class="num">R$ 698,04</b> em agosto de 2026, valor que permite comparar com as outras capitais deste guia. A pesquisa estadual da Secretaria de Planejamento de Roraima, que usa outra cesta, apontou R$ 603,46 em fevereiro de 2026.</p>
+<p>Pela pesquisa nacional do DIEESE, a cesta básica em Boa Vista custou <b class="num">R$ 701,73</b> em outubro de 2026, valor que permite comparar com as outras capitais deste guia. A pesquisa estadual da Secretaria de Planejamento de Roraima, que usa outra cesta, apontou R$ 603,46 em fevereiro de 2026.</p>
 <h3>Aluguel</h3>
 <p>Corretores locais citam valores entre <b class="num">R$ 1.500 e R$ 2.000</b> para uma casa simples de 2 quartos nas áreas mais procuradas. As zonas Norte e Leste concentram os bairros considerados nobres. Aparecida (Norte) e Cidade Satélite (Oeste) estão entre os bairros com mais imóveis alugados, e na zona Oeste os valores costumam ser menores.</p>
 <div class="note"><b>Valor indicativo:</b> os preços de aluguel vêm de reportagens locais e podem estar defasados. Use como ponto de partida e confira em imobiliárias e com militares que já estão na guarnição.</div>
 <h3>Energia elétrica</h3>
 <p>Roraima foi o último estado fora do sistema elétrico nacional. O Linhão de Tucuruí foi energizado em setembro de 2025, e a interligação efetiva começou em 1º de janeiro de 2026. Antes disso o estado dependia de termelétricas e de energia importada da Venezuela, com quedas frequentes. Como o ar-condicionado é praticamente obrigatório, inclua a conta de luz no orçamento.</p>
-<div class="src">Fontes: <a href="https://www.dieese.org.br/analisecestabasica/2026/202608cestabasica.pdf">DIEESE</a> · <a href="https://seplan.rr.gov.br/wp-content/uploads/2026/04/Cesta-Basica-fevereiro-2026-Versao-1-26.02.2026.pdf">SEPLAN-RR</a> · <a href="https://www.folhabv.com.br/?p=55401">Folha BV</a> · <a href="https://www.folhabv.com.br/?p=24384">Folha BV</a> · <a href="https://www.poder360.com.br/poder-energia/roraima-sera-ligada-ao-sistema-nacional-de-energia-em-janeiro/">Poder360</a> · conferido em out/2026</div>`
+<div class="src">Fontes: <a href="https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf">DIEESE</a> · <a href="https://seplan.rr.gov.br/wp-content/uploads/2026/04/Cesta-Basica-fevereiro-2026-Versao-1-26.02.2026.pdf">SEPLAN-RR</a> · <a href="https://www.folhabv.com.br/?p=55401">Folha BV</a> · <a href="https://www.folhabv.com.br/?p=24384">Folha BV</a> · <a href="https://www.poder360.com.br/poder-energia/roraima-sera-ligada-ao-sistema-nacional-de-energia-em-janeiro/">Poder360</a> · conferido em out/2026</div>`
   },
   {
     id:"saude", titulo:"Saúde",
@@ -204,9 +204,9 @@ window.GUARNICOES = (window.GUARNICOES || []).concat([
 </tbody></table></div>
 <p>A reportagem que analisou o índice cita a chegada de militares, servidores e empresas do Polo Industrial entre os motivos da alta, junto com a migração de imóveis para aluguel por temporada.</p>
 <h3>Alimentação</h3>
-<p>A cesta básica custou <b class="num">R$ 666,02</b> em agosto de 2026, segundo o DIEESE.</p>
+<p>A cesta básica custou <b class="num">R$ 687,46</b> em outubro de 2026, segundo o DIEESE.</p>
 <div class="note"><b>Na prática:</b> o aluguel subiu mais rápido que os salários. Se houver PNR disponível, a diferença no orçamento é grande.</div>
-<div class="src">Fontes: <a href="https://portas.com.br/dados-inteligencia/por-que-manaus-lidera-a-alta-do-aluguel-no-brasil-em-2026/">Portas / FipeZAP</a> · <a href="https://www.dieese.org.br/analisecestabasica/2026/202608cestabasica.pdf">DIEESE</a> · conferido em out/2026</div>`
+<div class="src">Fontes: <a href="https://portas.com.br/dados-inteligencia/por-que-manaus-lidera-a-alta-do-aluguel-no-brasil-em-2026/">Portas / FipeZAP</a> · <a href="https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf">DIEESE</a> · conferido em out/2026</div>`
   },
   {
     id:"saude", titulo:"Saúde",
@@ -313,10 +313,10 @@ window.GUARNICOES = (window.GUARNICOES || []).concat([
   {
     id:"custo", titulo:"Custo de vida e moradia",
     html:`
-<p>A cesta básica custou <b class="num">R$ 664,79</b> em agosto de 2026, segundo o DIEESE, praticamente o mesmo valor de Manaus.</p>
+<p>A cesta básica custou <b class="num">R$ 698,97</b> em outubro de 2026, segundo o DIEESE, praticamente o mesmo valor de Manaus.</p>
 <p>Porto Velho não entra nos índices nacionais de aluguel, como o FipeZAP. Para ter referência, consulte anúncios recentes e converse com militares da guarnição antes de fechar contrato.</p>
 <div class="note"><b>Dado pendente:</b> esta seção ainda não tem um valor de aluguel confiável. Se você serve em Porto Velho, sua informação ajuda a completar a ficha.</div>
-<div class="src">Fontes: <a href="https://www.dieese.org.br/analisecestabasica/2026/202608cestabasica.pdf">DIEESE</a> · <a href="https://www.datazap.com.br/wp-content/uploads/2026/03/fipezap-202602-residencial-locacao.pdf">FipeZAP</a> · conferido em out/2026</div>`
+<div class="src">Fontes: <a href="https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf">DIEESE</a> · <a href="https://www.datazap.com.br/wp-content/uploads/2026/03/fipezap-202602-residencial-locacao.pdf">FipeZAP</a> · conferido em out/2026</div>`
   },
   {
     id:"saude", titulo:"Saúde",
@@ -409,9 +409,9 @@ window.GUARNICOES = (window.GUARNICOES || []).concat([
     id:"custo", titulo:"Custo de vida e moradia",
     html:`
 <p>Um apartamento de 3 quartos custa de <b class="num">R$ 1.200</b>, nas áreas mais acessíveis, a cerca de <b class="num">R$ 2.025</b>, nas mais valorizadas. Uma quitinete fica entre R$ 667 e R$ 800. A mesma fonte estima que a cidade é cerca de 18% mais barata que Manaus.</p>
-<p>A cesta básica custou <b class="num">R$ 659,66</b> em agosto de 2026, segundo o DIEESE. Mensalidade média em escola particular: cerca de R$ 1.030 no ensino fundamental e R$ 1.330 no médio.</p>
+<p>A cesta básica custou <b class="num">R$ 710,92</b> em outubro de 2026, segundo o DIEESE. Mensalidade média em escola particular: cerca de R$ 1.030 no ensino fundamental e R$ 1.330 no médio.</p>
 <div class="note"><b>Valor indicativo:</b> os preços de aluguel vêm de levantamento atualizado em janeiro de 2026. Confira em imobiliárias antes de fechar.</div>
-<div class="src">Fontes: <a href="https://seucreditodigital.com.br/custo-de-vida-em-rio-branco-quanto-custa/">Seu Crédito Digital</a> · <a href="https://www.dieese.org.br/analisecestabasica/2026/202608cestabasica.pdf">DIEESE</a> · conferido em out/2026</div>`
+<div class="src">Fontes: <a href="https://seucreditodigital.com.br/custo-de-vida-em-rio-branco-quanto-custa/">Seu Crédito Digital</a> · <a href="https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf">DIEESE</a> · conferido em out/2026</div>`
   },
   {
     id:"saude", titulo:"Saúde",
