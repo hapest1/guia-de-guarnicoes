@@ -1,0 +1,14 @@
+{
+  "_como_usar": "Relatos de quem já serviu, mostrados na ficha da cidade. Só entra aqui o que chegou pelo formulário Contribua com a autorização marcada e foi lido pela equipe. Regras e passo a passo em bizu/LEIAME.md (Relatos de quem já serviu). O gerador confere tudo de novo e para se algo fugir das regras.",
+  "_campos": {
+    "cidade": "endereço da ficha, por exemplo manaus-am",
+    "texto": "trecho do relato, só sobre a cidade, de 60 a 700 caracteres, sem nomes de pessoas",
+    "quem": "Militar | Cônjuge ou familiar | Outro (como veio no formulário)",
+    "periodo": "opcional: 2022 a 2024 | desde 2023 | 2021",
+    "autorizado": "true só se a pessoa marcou a autorização no formulário",
+    "recebido_em": "AAAA-MM-DD (data do e-mail; não aparece no site)",
+    "aprovado_em": "AAAA-MM-DD (dia em que a equipe aprovou)",
+    "publicar": "true mostra; false guarda sem mostrar"
+  },
+  "relatos": []
+}

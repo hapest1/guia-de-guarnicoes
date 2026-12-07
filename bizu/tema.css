@@ -80,6 +80,22 @@ body::before{background:var(--brand)}
 #inicio .hero p,.bz-hero p{color:var(--brand-muted); font-size:1.0625rem; max-width:38ch; margin:12px 0 0}
 #inicio .hero+.bz-ac,.bz-hero+.bz-ac{margin-top:-34px; position:relative}
 #inicio{padding-bottom:16px}
+/* "Para onde você vai?" na faixa do alto. A lista de sugestões sai da faixa e fica por cima dos cartões: por isso
+   a faixa da tela inicial não corta o conteúdo, e as curvas de nível ficam atrás do texto sem isolar a faixa. */
+#inicio .hero{overflow:visible; isolation:auto}
+#inicio .hero::before{z-index:0}
+#inicio .hero>*{position:relative; z-index:1}
+#inicio .hero>.bz-onde{z-index:3}
+.bz-onde{margin-top:18px; max-width:560px}
+.bz-onde label{display:block; margin-bottom:8px; font:700 1.3rem/1.15 var(--display)}
+.bz-onde .bg{display:flex; gap:8px}
+.bz-onde input{flex:1 1 auto; min-width:0; min-height:48px; padding:10px 14px; font:inherit; font-size:1rem; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:var(--r)}
+.bz-onde input:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+.bz-onde .bz-btn{flex:none}
+.bz-onde .bg-lista{color:var(--ink); text-align:left}
+#inicio .bz-onde label{color:var(--brand-ink)}
+#inicio .bz-onde input{border-color:transparent}
+#inicio .bz-onde .bz-btn{background:var(--gold); border-color:var(--gold); color:var(--brand)}
 .bz-ac-card{border-radius:var(--r-card); border-color:var(--line); box-shadow:var(--sombra)}
 .bz-ac-t{justify-content:flex-start; gap:14px; min-height:84px; padding:14px 16px; text-transform:none; border-radius:var(--r-card)}
 .bz-ic{flex:none; display:grid; place-items:center; width:52px; height:52px; border-radius:14px; background:var(--brand); color:var(--gold)}

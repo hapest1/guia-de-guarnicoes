@@ -94,7 +94,11 @@ def resumo(x, fatos=None):
     s = x["s"]
     r = {}
     a = x["alu"]
-    if a and a["v"] != "Sem amostra":
+    if a and a["s"].startswith("60 m² · "):
+        # capitais do índice FipeZAP: valor por mês num apartamento de 60 m² (acertar_dados.py aluguel)
+        r["alu"] = (a["v"], a["s"][len("60 m² · "):])
+        r["alu_rot"] = "Aluguel 60 m², por mês"
+    elif a and a["v"] != "Sem amostra":
         r["alu"] = (a["v"], re.sub(r"^2 quartos · ", "", a["s"]))
     elif a:
         r["alu"] = ("Sem amostra", a["s"])
@@ -171,7 +175,7 @@ def bloco_resumo(r, html_ficha):
         if not r.get(k):
             continue
         v, s = r[k]
-        rot = "Aluguel por m²" if k == "alu" and "/m²" in v else ROTULO[k]
+        rot = (r.get("alu_rot") or ("Aluguel por m²" if "/m²" in v else ROTULO[k])) if k == "alu" else ROTULO[k]
         inner = (f'{ICONES[k]}<span class="rl">{rot}</span>'
                  f'<span class="rv num">{H.escape(v)}</span><span class="rs">{H.escape(s)}</span>')
         alvo = LINK.get(k)

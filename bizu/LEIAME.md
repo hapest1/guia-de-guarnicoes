@@ -63,7 +63,7 @@ Guias, Metodologia, Atualizações, Política de privacidade e Contato. Sem Anun
 
 ## "Sobre" e "Contribua" no menu do topo (só no site)
 `menu_sobre()` em `gerar_bizu.py` (chamado por `avisos()`) põe os dois antes de "Missão Idiomas". No celular são dois
-links diretos (`a.menu-so`). No computador (860 px ou mais) vira um item só, "Sobre", que abre "Sobre o Guia" e
+links diretos (`a.menu-so`). No computador (860 px ou mais) vira um item só, "Sobre", que abre "Sobre o Bizu da Tropa" e
 "Contribua" (`details.menu-sobre`): com os dois soltos o menu não cabia ao lado da marca e o cabeçalho passava de 70
 para 120 px. As regras ficam em `TEMA_SITE` (só no site): quem aparece em cada largura, 7 px de espaço lateral nos
 itens e, a partir de 1060 px, menu sem quebra de linha. Ao pôr mais um item no menu, medir a folga ao lado da marca
@@ -79,3 +79,57 @@ em `tema.css` mantém o "›" e o nome da cidade na mesma altura dos links. O te
 na lista e nas fichas). Ao mudar as abas, subir `VERSAO_ABAS` (as páginas pedem `/abas.js?v=N`; o navegador guarda o
 arquivo por 7 dias) e reenviar o `abas.js` e todas as páginas HTML. O app do iPhone tem barra nativa, em
 `app/ios/App/App/SceneDelegate.swift`, e não usa esta.
+
+## Busca, números e imagens (P1 de 06/12/2026)
+- **Busca de guarnição** (`busca-guarnicao.js`, na raiz): uma só para a lista (`/guia-de-guarnicoes`), o Comparar, as
+  calculadoras, o Contribua e o campo "Para onde você vai?" da tela inicial. Ordem do resultado: nome da cidade, UF,
+  palavra do nome, OM (a sigla casa como palavra inteira: "1º BIS" não traz o 61º BIS), depois estado e Comando.
+  Apelidos (BH, POA, Sampa, CMPA, CMRJ…) ficam em `APELIDOS`, no começo do arquivo. Sem resultado, sugere o nome
+  parecido ("você quis dizer"). Testes: `node --test bizu/testes/`. Ao mudar o arquivo ou o `comparar-dados.js`, subir
+  `VERSAO_BUSCA` em `gerar_bizu.py` e o `?v=` nas páginas da raiz que carregam os dois.
+- **Tela inicial**: o campo fica na faixa do alto (`ONDE` em `gerar_bizu.py`). No site, a lista das cidades só é
+  baixada no primeiro toque no campo; no app ela já está na tela.
+- **OM, população e cesta básica** (`python acertar_dados.py`, na raiz; pode rodar sempre):
+  `om` tira as OM da tabela "OM sediadas" de cada ficha e leva para o Comparar e para a busca da lista;
+  `populacao` acerta o resumo que diz "Censo 2022" com número diferente do Censo citado no texto;
+  `cesta` aplica a tabela única `dados/cesta.json` (DIEESE, um mês para todas as capitais) no resumo, no texto e no
+  Comparar. Todo mês: atualizar `dados/cesta.json` e rodar `python acertar_dados.py cesta`.
+  `python acertar_dados.py --conferir` não grava nada e avisa se algo saiu do lugar.
+- **Data de atualização**: o `dateModified` de cada página sai do `lastmod` do `sitemap.xml` da raiz (`jsonld()` em
+  `gerar_bizu.py`). Ao atualizar uma ficha, mudar a data na página ("Ficha atualizada em…") e no sitemap; o resto acompanha.
+- **Imagens de compartilhamento das cidades** (`og/<cidade>.jpg`): `node bizu/og_cidades.cjs` (precisa do Playwright)
+  refaz as 171 e a de Locais de servir com a marca e os números do `comparar-dados.js`. Ao mudar o desenho, subir
+  `VERSAO_OG` em `gerar_bizu.py`: o endereço da imagem muda e o WhatsApp busca a nova.
+- **Nome antigo**: as trocas de "o Guia" (como marca) por "Bizu da Tropa" ficam em `NOME_ANTIGO`, em `gerar_bizu.py`.
+  "Guia de Guarnições" continua sendo o nome da seção das fichas.
+
+## Prazos, aluguel por mês, relatos e avaliação (P2 de 06/12/2026)
+- **Checklist com prazos** (`checklist.js`, na raiz; a página é `checklist-da-chegada.html`): a pessoa informa a data de
+  apresentação e cada bloco ganha um prazo sugerido: "Assim que sair a movimentação" = o quanto antes; "Família e
+  documentos" = até 30 dias antes; "Casa e contas" = até 15 dias antes; "Carro e viagem" = até 7 dias antes; "Na primeira
+  semana" = do dia da apresentação até 7 dias depois (o item do Detran conta neste bloco, por `data-fase`). Os dias ficam
+  em `FASES`, no começo do arquivo. São sugestões para se organizar, não prazos oficiais, e a página diz isso.
+  A data fica só no aparelho (`gg_checklist_data_v1`). No site, o botão "Pôr os prazos no calendário" baixa um arquivo
+  `.ics` com um evento por bloco em aberto; no app o botão não aparece (a tela do app não baixa arquivos).
+  Testes: `node --test bizu/testes/`. Ao mudar o arquivo, subir o `?v=` em `checklist-da-chegada.html`.
+- **Aluguel por mês** (`python acertar_dados.py aluguel`): nas 28 cidades do índice FipeZAP, que só tinham R$/m², o
+  resumo, o Comparar e a imagem de compartilhamento mostram quanto dá por mês num apartamento de 60 m² (m² × 60,
+  arredondado para R$ 50; se a ficha já faz essa conta no texto, vale o número do texto). O m² e a fonte ficam na linha de
+  baixo. Ao atualizar o índice: trocar o valor do m² no texto da ficha, rodar o passo, refazer as imagens
+  (`node bizu/og_cidades.cjs og <cidades>`) e subir `VERSAO_OG` e `VERSAO_BUSCA`. As outras fichas não mudam: a mediana
+  de anúncios já é em reais por mês.
+- **Relatos de quem já serviu** (`bizu/relatos.py` e `bizu/relatos.json`): a seção "Quem já serviu conta" só aparece na
+  ficha que tem relato aprovado; sem relato, a ficha não muda. Passo a passo de quem modera:
+  1. o relato chega por e-mail, pelo formulário Contribua ("Minha vivência"); só serve se a pessoa marcou a autorização;
+  2. escolher um trecho que fale só da cidade (moradia, bairros, custo, escola, saúde, clima, lazer), tirar nomes de
+     pessoas e qualquer assunto de serviço, sem mudar o sentido do que a pessoa disse;
+  3. copiar para `relatos` em `bizu/relatos.json` (campos explicados no próprio arquivo), com `"publicar": true`;
+  4. gerar o site. O gerador confere de novo e para, dizendo o motivo, se o relato tiver e-mail, telefone, link, @,
+     nome de pessoa com posto, assunto de serviço, texto fora de 60 a 700 caracteres ou vier sem autorização.
+  Nome de lugar que parece pessoa ("Cabo Frio") entra em `"aceitar"` no relato. No máximo 6 por cidade, o mais recente
+  primeiro. Para tirar um relato do ar: `"publicar": false` e gerar de novo. Testes:
+  `python -m unittest discover -s bizu/testes -p "test_*.py"`.
+- **Pedido de avaliação no app** (`PedidoDeAvaliacao`, em `app/ios/App/App/SceneDelegate.swift`): a folha de estrelas do
+  próprio iOS, sem sair do app. O app tenta a partir do 4º dia de uso, com 7 dias ou mais desde a primeira abertura, uma
+  vez por versão e com 120 dias ou mais entre um pedido e outro; o iOS decide se mostra (no máximo 3 vezes por ano) e
+  não mostra em build do TestFlight. A contagem fica num arquivo do app e não sai do aparelho.
