@@ -13,6 +13,7 @@ Uso: python bizu/gerar_bizu.py            (os dois alvos)
      python bizu/gerar_bizu.py site | app
      python bizu/gerar_bizu.py --descontos   (inclui as páginas de descontos; desligado por padrão)
      python bizu/gerar_bizu.py --futuro-soldado   (inclui a página "Bizu do futuro Soldado"; desligado por padrão)
+     python bizu/gerar_bizu.py site --planilha   (inclui a página de vendas da planilha, /planilha/; só no site; desligado por padrão)
 Textos: bizu/textos.json. Logo e ícones: bizu/marca/ (ver LEIAME.md lá).
 """
 import datetime
@@ -41,6 +42,7 @@ HOJE = datetime.date.today().isoformat()
 FORA_PASTAS = ("app/", ".github/", "bizu/", "oba-food-park/", "videos/")
 COM_DESCONTOS = "--descontos" in sys.argv
 COM_FUTURO_SOLDADO = "--futuro-soldado" in sys.argv
+COM_PLANILHA = "--planilha" in sys.argv
 FORA_ARQ = re.compile(r"\.(py|md|tsv|yaml|yml)$|^(CNAME|\.gitignore)$|^dados/")
 TEXTO = re.compile(r"\.(html|js|css|xml|txt|webmanifest|svg|json)$|^\.htaccess$")
 
@@ -502,6 +504,9 @@ def gerar(modo):
     if COM_FUTURO_SOLDADO:
         import futuro_soldado
         futuro_soldado.gerar(sys.modules[__name__], destino, modo)
+    if COM_PLANILHA:
+        import planilha
+        planilha.gerar(sys.modules[__name__], destino, modo)
     # relatos de quem já serviu: só os aprovados em bizu/relatos.json; sem nenhum, as fichas não mudam
     import relatos
     relatos.gerar(sys.modules[__name__], destino, modo)

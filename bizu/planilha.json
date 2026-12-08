@@ -1,0 +1,7 @@
+{
+ "nota": "Página de vendas /planilha/ (ver bizu/planilha.py). TROCAR AQUI: 'checkout' = link do checkout da Kiwify; 'preco' = texto do preço, como R$ 00,00 (só com o ok do dono); 'indexar' = true só depois que o dono aprovar a página. Vazio = marcador: a página sai como pendente.",
+ "checkout": "https://pay.kiwify.com.br/LkXHsPU",
+ "preco": "R$ 27,00",
+ "preco_nota": "",
+ "indexar": false
+}

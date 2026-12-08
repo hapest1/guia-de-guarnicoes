@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Página de vendas da "Planilha Virada Financeira da Tropa" (/planilha/). Chamado por: gerar_bizu.py site --planilha
+
+Só no site: no app do iPhone a página não entra (ali não pode haver link de pagamento por fora).
+Textos e imagens ficam aqui; o que muda sem mexer no código fica em bizu/planilha.json:
+  "checkout"  link do checkout da Kiwify. Vazio = venda ainda não aberta: os botões levam ao fim da página
+              e a página sai marcada como pendente (não publicar assim).
+  "preco"     texto do preço, como "R$ 00,00". Vazio = nenhum preço aparece. Só preencher com o ok do dono.
+  "preco_nota" texto curto ao lado do preço (opcional).
+  "indexar"   false = "noindex" e fora do sitemap (até o dono aprovar a página); true = entra no Google e no sitemap.
+Não há texto de garantia nem promessa de resultado: só entram com o ok do dono.
+
+Imagens: bizu/planilha/img/, gravadas por
+  python bizu/planilha.py importar <pasta com os arquivos 03-pagina-01 a 03-pagina-05 da Helena>
+Todas são da versão EXEMPLO da planilha, com o selo.
+"""
+import io
+import json
+import os
+import re
+import shutil
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+CAMINHO = "/planilha/"
+CONFIG = os.path.join(AQUI, "planilha.json")
+IMG = os.path.join(AQUI, "planilha", "img")
+PRODUTO = "Planilha Virada Financeira da Tropa"
+TITULO = "Organize seu soldo e saia do vermelho, do Soldado ao General"
+SUBTITULO = ("Escolha sua Força e seu posto: a planilha monta a estimativa do seu contracheque pela lei "
+             "e mostra para onde vai cada real.")
+DESCRICAO = ("Planilha de Excel para militares do Exército, da Marinha e da Aeronáutica, do Soldado ao General: estimativa do "
+             "contracheque pela lei, com imposto de renda, outras receitas, orçamento, gastos, painel com gráficos, dívidas e metas.")
+BOTAO = "Quero a planilha"
+
+# arquivo da Helena (começo do nome) -> nome na página
+ORIGEM = (("03-pagina-01", "abertura"), ("03-pagina-02", "meu-perfil"), ("03-pagina-03", "contracheque"),
+          ("03-pagina-04", "dividas"), ("03-pagina-05", "desafio"))
+LARGURAS = (1600, 800)
+
+DORES = (
+    ('<path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/>', "O salário cai na conta e some antes do fim do mês."),
+    ('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>', "Consignado e cartão comem o soldo, e ninguém soma quanto."),
+    ('<path d="M3 17h13V7H3zM16 10h3l2 3v4h-5"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>', "A transferência sai e pega a família sem reserva."),
+)
+
+# (id, título, texto, pontos, imagem ou None), na ordem das abas da planilha
+ABAS = (
+    ("meu-perfil", "Meu Perfil",
+     "Você escolhe a Força, o posto ou a graduação, o curso e a sua turma de formação, e a planilha monta a estimativa do contracheque.",
+     ("Exército, Marinha e Aeronáutica, com os nomes de cada Força.",
+      "Do Soldado-Recruta ao General de Exército, e os postos equivalentes na Marinha e na Aeronáutica.",
+      "Soldo de 2026 e adicionais calculados pela lei.",
+      "Pela turma de formação, calcula o adicional de tempo de serviço, o adicional de permanência e a pensão militar.",
+      "Calcula até o imposto de renda, pela tabela de 2026, com os seus dependentes."),
+     ("meu-perfil", "Aba Meu Perfil da planilha, versão de exemplo: escolha da Força, do posto e da turma de formação, e os valores calculados pela lei.")),
+    ("contracheque", "Contracheque mês a mês",
+     "Já vem preenchido pelo seu perfil, inclusive o imposto de renda. Você confere com o contracheque e ajusta o que for diferente.",
+     ("Proventos, descontos e o líquido que cai na conta, de janeiro a dezembro.",
+      "Espaço para auxílios e consignados.",
+      "Mostra quanto do bruto vai embora em descontos."),
+     ("contracheque", "Aba Contracheque da planilha, versão de exemplo: proventos, descontos e líquido de cada mês.")),
+    ("outras-receitas", "Outras Receitas",
+     "Todo dinheiro que entra fora do contracheque: bico, venda, restituição do IR, aluguel.",
+     ("Entrada que se repete: você lança uma vez e informa por quantos meses.",), None),
+    ("orcamento", "Orçamento planejado x realizado",
+     "Você define quanto planeja gastar em cada categoria, mês a mês, e compara com o que gastou.",
+     ("14 categorias, com PNR, fardamento, cursos e concursos, transferência e mudança.",), None),
+    ("gastos", "Gastos",
+     "Um gasto por linha: data, descrição, categoria e valor.",
+     ("Compra parcelada: você digita o valor total e o número de parcelas, e a planilha divide pelos meses.",), None),
+    ("painel", "Painel com gráficos",
+     "Você escolhe o mês e vê o resultado em uma tela só. É o painel da imagem no alto desta página.",
+     ("Quanto sobrou no mês.", "Gastos por categoria.", "Saldo acumulado no ano."), None),
+    ("dividas", "Mapa das dívidas",
+     "Você lista cartão, consignado e financiamentos e vê tudo o que deve em um lugar.",
+     ("Total que falta pagar e mês previsto de quitação.",
+      "Ordem de prioridade pela taxa de juros.",
+      "Quanto do líquido vai em parcelas."),
+     ("dividas", "Aba Mapa das Dívidas da planilha, versão de exemplo: lista de dívidas com parcela, juros e quitação prevista.")),
+    ("desafio", "Desafio de metas",
+     "Você anota as metas e acompanha a barra de cada uma encher.",
+     ("Reserva de emergência e reserva para a próxima transferência.",
+      "Quanto guardar por mês para chegar no prazo."),
+     ("desafio", "Aba Desafio da planilha, versão de exemplo: metas com valor guardado, barra de progresso e prazo.")),
+)
+NUMERO = {7: "Sete", 8: "Oito", 9: "Nove"}[len(ABAS)]
+
+MILITAR = (
+    ("Soldos de 2026 pela lei", "A tabela de soldos vem do Anexo VI da Lei 13.954/2019, na redação da Lei 15.167/2025."),
+    ("Calcula até o imposto de renda", "Pela tabela de 2026, já com a redução para quem ganha até R$ 7.350 (Lei 15.270/2025) "
+     "e a dedução por dependentes. O valor vai sozinho para o Contracheque."),
+    ("Adicionais com o percentual ao lado", "Na lista de cursos, o adicional de habilitação aparece junto do nome: "
+     "Formação (12%), Especialização (27%), Aperfeiçoamento (45%), Altos Estudos – Categoria II (68%) e Categoria I (73%). "
+     "O adicional militar e o de compensação por disponibilidade militar entram conforme o posto."),
+    ("A sua turma conta", "Com o ano em que você entrou, a planilha calcula o adicional de tempo de serviço "
+     "(1% por ano até 2000) e o adicional de permanência."),
+    ("As três Forças", "Os postos e as graduações aparecem com o nome usado em cada Força, como Capitão-Tenente, "
+     "Suboficial e Brigadeiro."),
+    ("Descontos de militar", "Pensão militar (10,5%, mais 1,5% para quem já servia em 2000) e fundo de saúde "
+     "(FUSEx, FUSMA ou FUNSA, estimado em 3,5%) já entram na estimativa."),
+)
+
+FAQ = (
+    ("Em qual programa a planilha funciona?",
+     "No Excel e no LibreOffice. No Google Planilhas ela não foi testada."),
+    ("Como eu recebo a planilha?",
+     "Na hora, no e-mail informado na compra. O envio é feito pela Kiwify."),
+    ("O valor que a planilha mostra é o do meu contracheque?",
+     "É uma estimativa feita pela lei. Vale sempre o seu contracheque oficial: se algum valor for diferente, você digita por cima."),
+    ("A planilha é oficial?",
+     "Não. O Bizu da Tropa é independente e não tem ligação com as Forças Armadas."),
+)
+
+ESTILO = """<style id="css-planilha">
+.pv{padding-bottom:0}.pv h2{font:700 clamp(1.7rem,6vw,2.3rem)/1.08 var(--display);margin:0 0 6px}.pv section{scroll-margin-top:12px}
+.bz-hero.pv-hero{display:grid;gap:22px;padding-bottom:34px}.bz-hero.pv-hero h1{max-width:21ch;font-size:clamp(2rem,7.6vw,3rem)}.bz-hero.pv-hero p{max-width:46ch;text-wrap:pretty}
+.pv-olho{margin:0 0 8px!important;font:600 .9375rem/1.3 var(--body);color:var(--gold)!important}
+.pv-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:20px 0 0!important}
+.pv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 26px;border-radius:var(--r);background:var(--gold);color:#11261A;font:700 1.125rem/1.2 var(--body);text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.pv-btn:hover{background:#EBC47A}.pv-btn:focus-visible{outline:3px solid var(--brand-ink);outline-offset:3px}
+.pv-preco{font:700 1.5rem/1.1 var(--display);color:var(--brand-ink)}.pv-preco small{display:block;font:400 .875rem/1.3 var(--body);color:var(--brand-muted)}
+.pv-fmt{margin:14px 0 0!important;font-size:.9375rem!important}
+.pv-foto{display:block;border-radius:var(--r-card);overflow:hidden;line-height:0;border:1px solid var(--line);background:var(--surface);box-shadow:var(--sombra)}
+.pv-foto img{width:100%;height:auto}.pv-hero .pv-foto{border-color:rgba(221,176,90,.35);background:#11261A;box-shadow:none}
+.pv-dor{display:grid;gap:10px;padding-block:26px 6px;list-style:none;margin:0 auto}
+.pv-dor li{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:14px 16px;font:600 1.0625rem/1.35 var(--body)}
+.pv-dor svg{flex:none;width:28px;height:28px;color:var(--mark);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pv-dentro{padding-block:30px 8px}.pv-dentro>p{margin:0 0 18px;color:var(--muted);max-width:60ch}
+.pv-aba{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--sombra);padding:18px 16px;margin-bottom:14px}
+.pv-aba h3{font:700 1.5rem/1.1 var(--display);margin:0 0 6px}.pv-aba p{margin:0;max-width:52ch}
+.pv-num{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;border-radius:50%;background:var(--brand);color:var(--gold);font:700 1rem/1 var(--display);vertical-align:3px}
+.pv ul.pv-pontos{list-style:none;margin:10px 0 0;padding:0}.pv-pontos li{position:relative;padding-left:24px;margin-bottom:6px;max-width:52ch}
+.pv-pontos li::before{content:"";position:absolute;left:4px;top:.5em;width:9px;height:5px;border-left:2px solid var(--mark);border-bottom:2px solid var(--mark);transform:rotate(-45deg)}
+.pv-trio{display:grid;gap:14px;margin-bottom:14px}.pv-trio .pv-aba{margin-bottom:0}
+.pv-mil{background:var(--brand);color:var(--brand-ink);margin-top:20px;padding-block:32px 34px}.pv-mil h2{color:var(--brand-ink)}.pv-mil>.wrap>p{margin:0 0 18px;color:var(--brand-muted);max-width:60ch}
+.pv-mil dl{display:grid;gap:12px;margin:0}.pv-mil dl>div{border:1px solid rgba(221,176,90,.35);border-radius:var(--r-card);padding:14px 16px}
+.pv-mil dt{font:700 1.25rem/1.15 var(--display);color:var(--gold);margin-bottom:4px}.pv-mil dd{margin:0;color:var(--brand-ink)}
+.pv-faq{padding-block:30px 10px}.pv-faq>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--sombra);padding:6px 16px}
+.pv-q{padding:14px 0;border-bottom:1px solid var(--line)}.pv-q:last-child{border-bottom:0}.pv-faq h3{font:700 1.2rem/1.2 var(--display);margin:0 0 4px}.pv-faq p{margin:0;max-width:70ch}
+.pv-fim{background:var(--brand);color:var(--brand-ink);margin-top:22px;padding-block:36px 40px;text-align:center}.pv-fim h2{color:var(--brand-ink);margin-bottom:8px}
+.pv-fim p{margin:0 auto;max-width:52ch;color:var(--brand-muted)}.pv-fim .pv-cta{justify-content:center}.pv-fim .pv-nota{margin-top:18px;font-size:.9375rem}
+main.pv+footer{margin-top:0}
+@media (min-width:720px){.pv-dor{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pv-dor li{flex-direction:column;align-items:flex-start}
+  .pv-trio{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-mil dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px){.bz-hero.pv-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:36px;padding-block:40px 48px}
+  .pv-aba.com-foto{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:28px;padding:24px}
+  .pv-aba.com-foto.inv .pv-foto{order:-1}.pv-aba.com-foto.inv{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+</style>
+"""
+
+CLIQUE = ("<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-compra]');"
+          "if(a&&window.gtag)gtag('event','planilha_botao',{local:a.getAttribute('data-compra')});});</script>")
+
+
+def e(t):
+    return str(t).replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def carregar(arquivo=CONFIG):
+    with io.open(arquivo, encoding="utf-8") as f:
+        d = json.load(f)
+    c = {"checkout": str(d.get("checkout") or "").strip(), "preco": str(d.get("preco") or "").strip(),
+         "preco_nota": str(d.get("preco_nota") or "").strip(), "indexar": d.get("indexar") is True}
+    for p in problemas(c):
+        raise SystemExit("planilha: %s (bizu/planilha.json)" % p)
+    return c
+
+
+def problemas(c):
+    """Regras do que pode ir na página. Devolve a lista do que está errado."""
+    falhas = []
+    link = c.get("checkout", "")
+    if link and not re.match(r"https://(pay\.kiwify\.com\.br|kiwify\.app|pay\.kiwify\.com)/[\w./?=&%-]+$", link):
+        falhas.append('"checkout" tem de ser um link https da Kiwify')
+    preco = c.get("preco", "")
+    if preco and not re.match(r"R\$ \d{1,3}(\.\d{3})*,\d{2}$", preco):
+        falhas.append('"preco" tem de estar no formato "R$ 00,00"')
+    if c.get("preco_nota") and not preco:
+        falhas.append('"preco_nota" sem "preco"')
+    if re.search(r"garant|reembols|devolu", c.get("preco_nota", ""), re.I):
+        falhas.append('"preco_nota" fala de garantia: isso só entra com o ok do dono, e no texto da página')
+    if c.get("indexar") and not link:
+        falhas.append('"indexar" ligado sem link de checkout')
+    return falhas
+
+
+def pendencias(c):
+    return [n for n, v in (("checkout", c["checkout"]), ("preco", c["preco"])) if not v]
+
+
+def tamanho(nome):
+    """Largura e altura da imagem maior, lidas do cabeçalho do WebP (sem depender de biblioteca)."""
+    with open(os.path.join(IMG, "%s-%d.webp" % (nome, LARGURAS[0])), "rb") as f:
+        b = f.read(40)
+    if b[12:16] == b"VP8 ":
+        return int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
+    if b[12:16] == b"VP8L":
+        n = int.from_bytes(b[21:25], "little")
+        return (n & 0x3FFF) + 1, ((n >> 14) & 0x3FFF) + 1
+    if b[12:16] == b"VP8X":
+        return int.from_bytes(b[24:27], "little") + 1, int.from_bytes(b[27:30], "little") + 1
+    raise SystemExit("planilha: %s não é WebP" % nome)
+
+
+def foto(nome, alt, primeira=False):
+    w, h = tamanho(nome)
+    base = CAMINHO + "img/" + nome
+    return ('<a class="pv-foto" href="%s-%d.webp" aria-label="Ampliar a imagem"><img src="%s-%d.webp" srcset="%s" sizes="%s" width="%d" height="%d" alt="%s"%s></a>'
+            % (base, LARGURAS[0], base, LARGURAS[1], ", ".join("%s-%d.webp %dw" % (base, x, x) for x in reversed(LARGURAS)),
+               "(min-width:1040px) 560px, (min-width:900px) 55vw, 100vw", w, h, e(alt),
+               ' fetchpriority="high" decoding="async"' if primeira else ' loading="lazy" decoding="async"'))
+
+
+def botao(c, local):
+    link = c["checkout"] or "#comprar"
+    extra = ' rel="noopener"' if c["checkout"] else ' data-pendente="checkout"'
+    preco = ""
+    if c["preco"]:
+        preco = '<span class="pv-preco">%s%s</span>' % (e(c["preco"]), "<small>%s</small>" % e(c["preco_nota"]) if c["preco_nota"] else "")
+    return '<p class="pv-cta"><a class="pv-btn" href="%s" data-compra="%s"%s>%s</a>%s</p>' % (e(link), local, extra, BOTAO, preco)
+
+
+def principal(c):
+    svg = '<svg viewBox="0 0 24 24" aria-hidden="true">%s</svg>'
+    dores = "".join("<li>%s<span>%s</span></li>" % (svg % d, e(t)) for d, t in DORES)
+
+    def cartao(i, aba):
+        ident, titulo, texto, pontos, img = aba
+        corpo = ('<div><h3 id="aba-%s"><span class="pv-num" aria-hidden="true">%d</span>%s</h3><p>%s</p><ul class="pv-pontos">%s</ul></div>'
+                 % (ident, i, e(titulo), e(texto), "".join("<li>%s</li>" % e(p) for p in pontos)))
+        classe = "pv-aba"
+        if img:
+            classe += " com-foto" + (" inv" if img[0] in ("contracheque", "desafio") else "")
+            corpo += foto(*img)
+        return '<article class="%s" aria-labelledby="aba-%s">%s</article>' % (classe, ident, corpo)
+
+    cartoes, trio = [], []
+    for i, aba in enumerate(ABAS, 1):
+        if aba[4]:
+            if trio:
+                cartoes.append('<div class="pv-trio">%s</div>' % "".join(trio)); trio = []
+            cartoes.append(cartao(i, aba))
+        else:
+            trio.append(cartao(i, aba))
+    if trio:
+        cartoes.append('<div class="pv-trio">%s</div>' % "".join(trio))
+
+    militar = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (e(t), e(x)) for t, x in MILITAR)
+    faq = "".join('<div class="pv-q"><h3>%s</h3><p>%s</p></div>' % (e(p), e(r)) for p, r in FAQ)
+    return "\n".join([
+        '<main id="planilha" class="pv">',
+        '<section class="bz-hero pv-hero"><div><p class="pv-olho">%s</p><h1>%s</h1><p>%s</p>%s'
+        '<p class="pv-fmt">Planilha de Excel · Exército, Marinha e Aeronáutica</p></div>%s</section>'
+        % (PRODUTO, e(TITULO), e(SUBTITULO), botao(c, "topo"),
+           foto("abertura", "Planilha Virada Financeira da Tropa, versão de exemplo: painel do mês no computador e no celular.", True)),
+        '<ul class="wrap pv-dor" aria-label="O que a planilha ajuda a resolver">%s</ul>' % dores,
+        '<section class="wrap pv-dentro" aria-labelledby="dentro"><h2 id="dentro">O que tem dentro</h2>'
+        '<p>%s abas, uma para cada parte do seu dinheiro. As imagens são da versão de exemplo, com valores fictícios.</p>%s</section>'
+        % (NUMERO, "".join(cartoes)),
+        '<section class="pv-mil" aria-labelledby="militar"><div class="wrap"><h2 id="militar">Feita para militar</h2>'
+        '<p>Nada de planilha genérica adaptada: os números de partida saem da lei de remuneração dos militares.</p><dl>%s</dl></div></section>' % militar,
+        '<section class="wrap pv-faq" aria-labelledby="perguntas"><h2 id="perguntas">Perguntas frequentes</h2><div>%s</div></section>' % faq,
+        '<section class="pv-fim" id="comprar" aria-labelledby="comprar-t"><div class="wrap"><h2 id="comprar-t">Veja para onde vai o seu soldo</h2>'
+        '<p>Comece pelo seu perfil e acompanhe o mês inteiro em um painel.</p>%s'
+        '<p class="pv-nota">A planilha faz uma estimativa pela lei: vale o seu contracheque oficial. '
+        'O Bizu da Tropa é independente e não tem ligação com as Forças Armadas.</p></div></section>' % botao(c, "final"),
+        CLIQUE + "</main>"])
+
+
+def pagina(g, base, c):
+    """Usa a página de privacidade gerada como moldura (topo, estilo, rodapé e Analytics), sem os anúncios."""
+    url = g.NOVO + CAMINHO
+    titulo = "%s · %s" % (PRODUTO, g.MARCA)
+    s = base
+    s = re.sub(r"<title>.*?</title>", lambda m: "<title>%s</title>" % e(titulo), s, count=1)
+    for attr, valor in (('name="description"', DESCRICAO), ('property="og:description"', DESCRICAO), ('property="og:title"', titulo),
+                        ('property="og:image:alt"', "%s: do Soldado ao General." % PRODUTO)):
+        s, n = re.subn(r'<meta %s content="[^"]*">' % attr, lambda m: '<meta %s content="%s">' % (attr, e(valor)), s, count=1)
+        if n != 1:
+            raise SystemExit("planilha: a moldura mudou (privacidade.html, %s)" % attr)
+    s = g.trocar(s, '<link rel="canonical" href="%s/privacidade">' % g.NOVO, '<link rel="canonical" href="%s">' % url, "privacidade.html")
+    s = g.trocar(s, '<meta property="og:url" content="%s/privacidade">' % g.NOVO, '<meta property="og:url" content="%s">' % url, "privacidade.html")
+    s = g.trocar(s, '<meta property="og:image" content="%s/og-bizu.png">' % g.NOVO, '<meta property="og:image" content="%simg/og.jpg">' % url, "privacidade.html")
+    s = g.trocar(s, '<meta property="og:image:height" content="630">', '<meta property="og:image:height" content="855">', "privacidade.html")
+    if not c["indexar"]:
+        s = g.trocar(s, '<meta name="robots" content="index,follow,max-image-preview:large">', '<meta name="robots" content="noindex,follow">', "privacidade.html")
+    s, n = re.subn(r'<script async src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^>]*></script>\r?\n?', "", s)
+    if n != 1:
+        raise SystemExit("planilha: script de anúncios não encontrado na moldura")
+    s = re.sub(r'<script type="application/ld\+json">.*?</script>\s*', "", s, flags=re.S)
+    ld = [{"@context": "https://schema.org", "@type": "WebPage", "name": PRODUTO, "headline": TITULO, "description": DESCRICAO,
+           "url": url, "inLanguage": "pt-BR", "dateModified": g.HOJE,
+           "isPartOf": {"@type": "WebSite", "name": g.MARCA, "url": g.NOVO + "/"},
+           "publisher": {"@type": "Organization", "name": g.MARCA, "url": g.NOVO + "/"}}]
+    if c["indexar"]:
+        ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": p, "acceptedAnswer": {"@type": "Answer", "text": r}} for p, r in FAQ]})
+    cabeca = "".join('<script type="application/ld+json">%s</script>\n' % json.dumps(o, ensure_ascii=False, separators=(",", ":")) for o in ld)
+    pend = pendencias(c)
+    if pend:
+        cabeca += '<meta name="bizu-pendente" content="%s">\n' % " ".join(pend)
+    cabeca += ('<link rel="preload" as="image" href="%simg/abertura-%d.webp" imagesrcset="%s" imagesizes="(min-width:1040px) 560px, (min-width:900px) 55vw, 100vw" fetchpriority="high">\n'
+               % (CAMINHO, LARGURAS[1], ", ".join("%simg/abertura-%d.webp %dw" % (CAMINHO, x, x) for x in reversed(LARGURAS))))
+    s = g.trocar(s, "</head>", cabeca + ESTILO + "</head>", "privacidade.html")
+    corpo = principal(c)
+    s, n = re.subn(r"<main\b.*?</main>", lambda m: corpo, s, count=1, flags=re.S)
+    if n != 1:
+        raise SystemExit("planilha: a moldura mudou (privacidade.html)")
+    return s
+
+
+def gerar(g, destino, modo="site"):
+    if modo != "site":
+        print("planilha: fora do app (página de vendas só existe no site)")
+        return
+    c = carregar()
+    pasta = os.path.join(destino, CAMINHO.strip("/"))
+    os.makedirs(os.path.join(pasta, "img"), exist_ok=True)
+    nomes = sorted(n for n in os.listdir(IMG) if n.endswith((".webp", ".jpg")))
+    faltam = [n for n in ["og.jpg"] + ["%s-%d.webp" % (nome, x) for _, nome in ORIGEM for x in LARGURAS] if n not in nomes]
+    if faltam:
+        raise SystemExit("planilha: faltam imagens em bizu/planilha/img: %s" % ", ".join(faltam))
+    for n in nomes:
+        shutil.copyfile(os.path.join(IMG, n), os.path.join(pasta, "img", n))
+    g.gravar(os.path.join(pasta, "index.html"), pagina(g, g.ler(os.path.join(destino, "privacidade.html")), c))
+    if c["indexar"]:
+        mapa = os.path.join(destino, "sitemap.xml")
+        s = g.ler(mapa)
+        nl = "\r\n" if "\r\n" in s else "\n"
+        linha = "  <url><loc>%s%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>%s" % (g.NOVO, CAMINHO, g.HOJE, nl)
+        g.gravar(mapa, g.trocar(s, "</urlset>", linha + "</urlset>", "sitemap.xml"))
+    pend = pendencias(c)
+    print("planilha: página em %s, %d imagens, %s, %s" % (
+        CAMINHO, len(nomes), "no Google e no sitemap" if c["indexar"] else "noindex e fora do sitemap",
+        "PENDENTE: %s (não publicar assim)" % " e ".join(pend) if pend else "checkout e preço preenchidos"))
+
+
+def importar(origem):
+    """Converte as imagens da Helena (PNG de 1600 px) para WebP em duas larguras e monta a imagem de compartilhamento."""
+    from PIL import Image
+    os.makedirs(IMG, exist_ok=True)
+    arquivos = sorted(os.listdir(origem))
+    for comeco, nome in ORIGEM:
+        achados = [a for a in arquivos if a.startswith(comeco) and a.lower().endswith((".png", ".jpg", ".jpeg"))]
+        if len(achados) != 1:
+            raise SystemExit("planilha: esperava 1 arquivo começando com %s, achei %d" % (comeco, len(achados)))
+        im = Image.open(os.path.join(origem, achados[0])).convert("RGB")
+        if im.width < LARGURAS[0]:
+            raise SystemExit("planilha: %s tem %d px de largura; o mínimo é %d" % (achados[0], im.width, LARGURAS[0]))
+        for larg in LARGURAS:
+            menor = im if im.width == larg else im.resize((larg, round(im.height * larg / im.width)), Image.LANCZOS)
+            saida = os.path.join(IMG, "%s-%d.webp" % (nome, larg))
+            menor.save(saida, "WEBP", quality=86, method=6)
+            print("  %s  %dx%d  %d KB" % (os.path.basename(saida), menor.width, menor.height, os.path.getsize(saida) // 1024))
+        if nome == "abertura":
+            og = im.resize((1200, round(im.height * 1200 / im.width)), Image.LANCZOS)
+            if og.size != (1200, 855):
+                raise SystemExit("planilha: a imagem de abertura mudou de proporção (og %dx%d); ajuste og:image:height" % og.size)
+            og.save(os.path.join(IMG, "og.jpg"), "JPEG", quality=86, optimize=True, progressive=True)
+            print("  og.jpg  %dx%d  %d KB" % (og.width, og.height, os.path.getsize(os.path.join(IMG, "og.jpg")) // 1024))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "importar":
+        importar(sys.argv[2])
+    else:
+        sys.exit(__doc__)
