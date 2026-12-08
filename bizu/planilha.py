@@ -159,8 +159,28 @@ main.pv+footer{margin-top:0}
 </style>
 """
 
-CLIQUE = ("<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-compra]');"
-          "if(a&&window.gtag)gtag('event','planilha_botao',{local:a.getAttribute('data-compra')});});</script>")
+# Medição da origem (pedido de 08/12/2026: teste de textos da mensagem automática do Instagram). Nada visível muda.
+# 1. Os parâmetros utm_* da URL da página passam para os botões que levam à Kiwify; sem utm, o link fica como está.
+# 2. Com utm_content na URL (ex.: texto-a), conta uma visita e um clique no botão de compra por sessão do navegador,
+#    em um contador simples (o mesmo serviço do contador de visitas do site): sem cookie, sem dado pessoal, só o nome do texto.
+#    Ler: https://abacus.jasoncameron.dev/get/bizudatropa-planilha/visita-texto-a (e clique-texto-a). 404 = ainda zero.
+# Quem chega sem utm_content não é contado e a página não chama o contador.
+MEDIR_CONTADOR = "https://abacus.jasoncameron.dev/hit/bizudatropa-planilha/"
+CLIQUE = ("<script>(function(){var q=null,par=[],texto='';try{q=new URLSearchParams(location.search)}catch(e){}"
+          "if(q)['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){"
+          "var v=(q.get(k)||'').slice(0,80);if(v)par.push([k,v])});"
+          "if(par.length)[].forEach.call(document.querySelectorAll('a[data-compra]'),function(a){"
+          "var h=a.getAttribute('href')||'';if(h.indexOf('https://pay.kiwify.com.br/')!==0)return;"
+          "try{var u=new URL(h);par.forEach(function(p){u.searchParams.set(p[0],p[1])});a.setAttribute('href',u.href)}catch(e){}});"
+          "var t=q?(q.get('utm_content')||'').toLowerCase():'';if(/^[a-z0-9-]{1,30}$/.test(t))texto=t;"
+          "var feito={};function conta(tipo){if(!texto)return;var k='bz_pl_'+tipo+'_'+texto;"
+          "try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){if(feito[k])return;feito[k]=1}"
+          "try{fetch('" + MEDIR_CONTADOR + "'+tipo+'-'+texto,{keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'})"
+          ".catch(function(){})}catch(e){}}"
+          "conta('visita');"
+          "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-compra]');if(!a)return;"
+          "conta('clique');if(window.gtag)gtag('event','planilha_botao',{local:a.getAttribute('data-compra'),texto:texto||'(sem)'});});"
+          "})();</script>")
 
 
 def e(t):
