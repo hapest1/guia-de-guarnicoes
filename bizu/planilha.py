@@ -54,7 +54,7 @@ ABAS = (
       "Soldo de 2026 e adicionais calculados pela lei.",
       "Pela turma de formação, calcula o adicional de tempo de serviço, o adicional de permanência e a pensão militar.",
       "Calcula até o imposto de renda, pela tabela de 2026, com os seus dependentes."),
-     ("meu-perfil", "Aba Meu Perfil da planilha, versão de exemplo: escolha da Força e do posto e a estimativa do contracheque.")),
+     ("meu-perfil", "Aba Meu Perfil da planilha, versão de exemplo: escolha da Força, do posto e da turma de formação, e os valores calculados pela lei.")),
     ("contracheque", "Contracheque mês a mês",
      "Já vem preenchido pelo seu perfil, inclusive o imposto de renda. Você confere com o contracheque e ajusta o que for diferente.",
      ("Proventos, descontos e o líquido que cai na conta, de janeiro a dezembro.",
