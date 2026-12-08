@@ -3,6 +3,8 @@
 """Página de vendas da "Planilha Virada Financeira da Tropa" (/planilha/). Chamado por: gerar_bizu.py site --planilha
 
 Só no site: no app do iPhone a página não entra (ali não pode haver link de pagamento por fora).
+Página isolada (pedido do dono, 08/12/2026): sem o topo com o menu do site, sem a barra de abas do celular, sem a faixa
+do app no iPhone e sem o contador de visitas. A marca aparece dentro da abertura, sem link; o rodapé continua. Ver isolar().
 Textos e imagens ficam aqui; o que muda sem mexer no código fica em bizu/planilha.json:
   "checkout"  link do checkout da Kiwify. Vazio = venda ainda não aberta: os botões levam ao fim da página
               e a página sai marcada como pendente (não publicar assim).
@@ -116,6 +118,9 @@ FAQ = (
 ESTILO = """<style id="css-planilha">
 .pv{padding-bottom:0}.pv h2{font:700 clamp(1.7rem,6vw,2.3rem)/1.08 var(--display);margin:0 0 6px}.pv section{scroll-margin-top:12px}
 .bz-hero.pv-hero{display:grid;gap:22px;padding-bottom:34px}.bz-hero.pv-hero h1{max-width:21ch;font-size:clamp(2rem,7.6vw,3rem)}.bz-hero.pv-hero p{max-width:46ch;text-wrap:pretty}
+.bz-hero.pv-hero .pv-marca{grid-column:1/-1;display:flex;align-items:center;gap:10px;max-width:none;margin:0 0 2px;color:var(--brand-ink)}
+.pv-marca img{flex:none;width:34px;height:32px}.pv-marca span{display:grid;gap:3px}.pv-marca b{font:700 1.4rem/1 var(--display);text-transform:uppercase}
+.pv-marca small{font:500 .75rem/1.2 var(--body);color:var(--brand-muted)}
 .pv-olho{margin:0 0 8px!important;font:600 .9375rem/1.3 var(--body);color:var(--gold)!important}
 .pv-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:20px 0 0!important}
 .pv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 26px;border-radius:var(--r);background:var(--gold);color:#11261A;font:700 1.125rem/1.2 var(--body);text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
@@ -251,7 +256,8 @@ def principal(c):
     faq = "".join('<div class="pv-q"><h3>%s</h3><p>%s</p></div>' % (e(p), e(r)) for p, r in FAQ)
     return "\n".join([
         '<main id="planilha" class="pv">',
-        '<section class="bz-hero pv-hero"><div><p class="pv-olho">%s</p><h1>%s</h1><p>%s</p>%s'
+        '<section class="bz-hero pv-hero"><p class="pv-marca"><img src="/logo-bizu.svg" width="30" height="28" alt=""><span><b>Bizu da Tropa</b>'
+        '<small>Independente · não oficial</small></span></p><div><p class="pv-olho">%s</p><h1>%s</h1><p>%s</p>%s'
         '<p class="pv-fmt">Planilha de Excel · Exército, Marinha e Aeronáutica</p></div>%s</section>'
         % (PRODUTO, e(TITULO), e(SUBTITULO), botao(c, "topo"),
            foto("abertura", "Planilha Virada Financeira da Tropa, versão de exemplo: painel do mês no computador e no celular.", True)),
@@ -335,6 +341,25 @@ def gerar(g, destino, modo="site"):
     print("planilha: página em %s, %d imagens, %s, %s" % (
         CAMINHO, len(nomes), "no Google e no sitemap" if c["indexar"] else "noindex e fora do sitemap",
         "PENDENTE: %s (não publicar assim)" % " e ".join(pend) if pend else "checkout e preço preenchidos"))
+
+
+def isolar(g, destino):
+    """Tira da página o que é navegação do site. Roda no fim da geração, depois do tema e do rodapé
+    (que contam com o topo em todas as páginas)."""
+    arq = os.path.join(destino, CAMINHO.strip("/"), "index.html")
+    s = g.ler(arq)
+    for nome, padrao in (("o topo com o menu", r'<header class="top".*?</header>\s*'),
+                         ("a faixa do app no iPhone", r'<meta name="apple-itunes-app"[^>]*>\s*'),
+                         ("o estilo da barra de abas", r'<link rel="stylesheet" href="/abas\.css[^"]*">\s*'),
+                         ("o contador de visitas", r'<script src="/contador\.js[^"]*"[^>]*></script>\s*'),
+                         ("o script do menu", r'<script src="/menu\.js[^"]*"[^>]*></script>\s*'),
+                         ("o script da barra de abas", r'<script src="/abas\.js[^"]*"[^>]*></script>\s*'),
+                         ("a linha de visitas do rodapé", r'\s*<p class="eyebrow"[^>]*id="visitas-wrap">.*?</p>')):
+        s, n = re.subn(padrao, "", s, count=1, flags=re.S)
+        if n != 1:
+            raise SystemExit("planilha: não achei %s para tirar da página (a moldura mudou)" % nome)
+    g.gravar(arq, s)
+    print("planilha: página isolada (sem topo, sem barra de abas, sem faixa do app, sem contador)")
 
 
 def importar(origem):
