@@ -3,5 +3,7 @@
  "checkout": "https://pay.kiwify.com.br/LkXHsPU",
  "preco": "R$ 27,00",
  "preco_nota": "",
- "indexar": false
+ "indexar": false,
+ "banner_inicio": true,
+ "banner_dias": 7
 }

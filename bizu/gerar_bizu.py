@@ -516,6 +516,7 @@ def gerar(modo):
     avisos(destino, modo)
     if COM_PLANILHA and modo == "site":
         planilha.isolar(sys.modules[__name__], destino)
+        planilha.faixa_inicio(sys.modules[__name__], destino)
     return destino
 
 
