@@ -29,6 +29,16 @@ body::before{background:var(--brand)}
 .top .eyebrow{display:block; position:absolute; left:calc(var(--gutter-l) + 44px); bottom:8px; margin:0; font-size:.75rem; font-weight:500; line-height:1.2; color:var(--brand-muted); pointer-events:none; white-space:nowrap}
 .top a:focus-visible,.top button:focus-visible,.top summary:focus-visible{outline-color:var(--gold)}
 .menu-btn{background:transparent; color:var(--brand-ink); border-color:rgba(244,246,239,.35); border-radius:var(--r); font-weight:600}
+/* telas estreitas (até 359 px, como o iPhone SE antigo): a marca e o botão Menu cabem sem passar da tela */
+@media (max-width:359px){
+  .top .wrap{column-gap:8px}
+  .brand img,.brand svg{width:30px; height:28px}
+  .brand b{font-size:clamp(1rem,5.6vw,1.4rem)}
+  .top .eyebrow{left:calc(var(--gutter-l) + 40px)}
+  .menu-btn{padding-inline:10px}
+}
+/* endereço comprido escrito no texto (como na política de privacidade) quebra a linha em vez de passar da tela */
+main p a,main li a{overflow-wrap:anywhere}
 @media (max-width:859px){
   .menu.open{background:var(--surface); border-bottom:2px solid var(--gold); box-shadow:0 18px 40px rgba(0,0,0,.28)}
   .menu a,.menu summary{padding:12px 4px}

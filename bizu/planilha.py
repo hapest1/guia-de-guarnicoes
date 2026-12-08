@@ -30,8 +30,8 @@ PRODUTO = "Planilha Virada Financeira da Tropa"
 TITULO = "Organize seu soldo e saia do vermelho, do Soldado ao General"
 SUBTITULO = ("Escolha sua Força e seu posto: a planilha monta a estimativa do seu contracheque pela lei "
              "e mostra para onde vai cada real.")
-DESCRICAO = ("Planilha de Excel para militares do Exército, da Marinha e da Aeronáutica, do Soldado ao General: "
-             "estimativa do contracheque pela lei, orçamento, lançamentos, painel com gráficos, dívidas e metas.")
+DESCRICAO = ("Planilha de Excel para militares do Exército, da Marinha e da Aeronáutica, do Soldado ao General: estimativa do "
+             "contracheque pela lei, com imposto de renda, outras receitas, orçamento, gastos, painel com gráficos, dívidas e metas.")
 BOTAO = "Quero a planilha"
 
 # arquivo da Helena (começo do nome) -> nome na página
@@ -45,26 +45,31 @@ DORES = (
     ('<path d="M3 17h13V7H3zM16 10h3l2 3v4h-5"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>', "A transferência sai e pega a família sem reserva."),
 )
 
-# (id, título, texto, pontos, imagem ou None)
+# (id, título, texto, pontos, imagem ou None), na ordem das abas da planilha
 ABAS = (
     ("meu-perfil", "Meu Perfil",
-     "Você escolhe a Força e o posto ou a graduação, e a planilha monta a estimativa do contracheque.",
+     "Você escolhe a Força, o posto ou a graduação, o curso e a sua turma de formação, e a planilha monta a estimativa do contracheque.",
      ("Exército, Marinha e Aeronáutica, com os nomes de cada Força.",
       "Do Soldado-Recruta ao General de Exército, e os postos equivalentes na Marinha e na Aeronáutica.",
-      "Soldo de 2026 e adicionais calculados pela lei."),
+      "Soldo de 2026 e adicionais calculados pela lei.",
+      "Pela turma de formação, calcula o adicional de tempo de serviço, o adicional de permanência e a pensão militar.",
+      "Calcula até o imposto de renda, pela tabela de 2026, com os seus dependentes."),
      ("meu-perfil", "Aba Meu Perfil da planilha, versão de exemplo: escolha da Força e do posto e a estimativa do contracheque.")),
     ("contracheque", "Contracheque mês a mês",
-     "Já vem preenchido pelo seu perfil. Você confere com o contracheque e ajusta o que for diferente.",
+     "Já vem preenchido pelo seu perfil, inclusive o imposto de renda. Você confere com o contracheque e ajusta o que for diferente.",
      ("Proventos, descontos e o líquido que cai na conta, de janeiro a dezembro.",
-      "Espaço para imposto de renda, consignados e auxílios.",
+      "Espaço para auxílios e consignados.",
       "Mostra quanto do bruto vai embora em descontos."),
      ("contracheque", "Aba Contracheque da planilha, versão de exemplo: proventos, descontos e líquido de cada mês.")),
+    ("outras-receitas", "Outras Receitas",
+     "Todo dinheiro que entra fora do contracheque: bico, venda, restituição do IR, aluguel.",
+     ("Entrada que se repete: você lança uma vez e informa por quantos meses.",), None),
     ("orcamento", "Orçamento planejado x realizado",
      "Você define quanto planeja gastar em cada categoria, mês a mês, e compara com o que gastou.",
      ("14 categorias, com PNR, fardamento, cursos e concursos, transferência e mudança.",), None),
-    ("lancamentos", "Lançamentos",
+    ("gastos", "Gastos",
      "Um gasto por linha: data, descrição, categoria e valor.",
-     ("Outras rendas também entram aqui, como receita.",), None),
+     ("Compra parcelada: você digita o valor total e o número de parcelas, e a planilha divide pelos meses.",), None),
     ("painel", "Painel com gráficos",
      "Você escolhe o mês e vê o resultado em uma tela só. É o painel da imagem no alto desta página.",
      ("Quanto sobrou no mês.", "Gastos por categoria.", "Saldo acumulado no ano."), None),
@@ -80,15 +85,21 @@ ABAS = (
       "Quanto guardar por mês para chegar no prazo."),
      ("desafio", "Aba Desafio da planilha, versão de exemplo: metas com valor guardado, barra de progresso e prazo.")),
 )
+NUMERO = {7: "Sete", 8: "Oito", 9: "Nove"}[len(ABAS)]
 
 MILITAR = (
     ("Soldos de 2026 pela lei", "A tabela de soldos vem do Anexo VI da Lei 13.954/2019, na redação da Lei 15.167/2025."),
+    ("Calcula até o imposto de renda", "Pela tabela de 2026, já com a redução para quem ganha até R$ 7.350 (Lei 15.270/2025) "
+     "e a dedução por dependentes. O valor vai sozinho para o Contracheque."),
     ("Adicionais com o percentual ao lado", "Na lista de cursos, o adicional de habilitação aparece junto do nome: "
      "Formação (12%), Especialização (27%), Aperfeiçoamento (45%), Altos Estudos – Categoria II (68%) e Categoria I (73%). "
      "O adicional militar e o de compensação por disponibilidade militar entram conforme o posto."),
+    ("A sua turma conta", "Com o ano em que você entrou, a planilha calcula o adicional de tempo de serviço "
+     "(1% por ano até 2000) e o adicional de permanência."),
     ("As três Forças", "Os postos e as graduações aparecem com o nome usado em cada Força, como Capitão-Tenente, "
      "Suboficial e Brigadeiro."),
-    ("Descontos de militar", "Pensão militar e fundo de saúde (FUSEx, FUSMA ou FUNSA) já entram na estimativa."),
+    ("Descontos de militar", "Pensão militar (10,5%, mais 1,5% para quem já servia em 2000) e fundo de saúde "
+     "(FUSEx, FUSMA ou FUNSA, estimado em 3,5%) já entram na estimativa."),
 )
 
 FAQ = (
@@ -122,7 +133,7 @@ ESTILO = """<style id="css-planilha">
 .pv-num{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;border-radius:50%;background:var(--brand);color:var(--gold);font:700 1rem/1 var(--display);vertical-align:3px}
 .pv ul.pv-pontos{list-style:none;margin:10px 0 0;padding:0}.pv-pontos li{position:relative;padding-left:24px;margin-bottom:6px;max-width:52ch}
 .pv-pontos li::before{content:"";position:absolute;left:4px;top:.5em;width:9px;height:5px;border-left:2px solid var(--mark);border-bottom:2px solid var(--mark);transform:rotate(-45deg)}
-.pv-trio{display:grid;gap:14px}.pv-trio .pv-aba{margin-bottom:0}
+.pv-trio{display:grid;gap:14px;margin-bottom:14px}.pv-trio .pv-aba{margin-bottom:0}
 .pv-mil{background:var(--brand);color:var(--brand-ink);margin-top:20px;padding-block:32px 34px}.pv-mil h2{color:var(--brand-ink)}.pv-mil>.wrap>p{margin:0 0 18px;color:var(--brand-muted);max-width:60ch}
 .pv-mil dl{display:grid;gap:12px;margin:0}.pv-mil dl>div{border:1px solid rgba(221,176,90,.35);border-radius:var(--r-card);padding:14px 16px}
 .pv-mil dt{font:700 1.25rem/1.15 var(--display);color:var(--gold);margin-bottom:4px}.pv-mil dd{margin:0;color:var(--brand-ink)}
@@ -132,7 +143,7 @@ ESTILO = """<style id="css-planilha">
 .pv-fim p{margin:0 auto;max-width:52ch;color:var(--brand-muted)}.pv-fim .pv-cta{justify-content:center}.pv-fim .pv-nota{margin-top:18px;font-size:.9375rem}
 main.pv+footer{margin-top:0}
 @media (min-width:720px){.pv-dor{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pv-dor li{flex-direction:column;align-items:flex-start}
-  .pv-trio{grid-template-columns:repeat(3,minmax(0,1fr))}.pv-mil dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .pv-trio{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-mil dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:900px){.bz-hero.pv-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:36px;padding-block:40px 48px}
   .pv-aba.com-foto{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:28px;padding:24px}
   .pv-aba.com-foto.inv .pv-foto{order:-1}.pv-aba.com-foto.inv{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
@@ -246,8 +257,8 @@ def principal(c):
            foto("abertura", "Planilha Virada Financeira da Tropa, versão de exemplo: painel do mês no computador e no celular.", True)),
         '<ul class="wrap pv-dor" aria-label="O que a planilha ajuda a resolver">%s</ul>' % dores,
         '<section class="wrap pv-dentro" aria-labelledby="dentro"><h2 id="dentro">O que tem dentro</h2>'
-        '<p>Sete abas, uma para cada parte do seu dinheiro. As imagens são da versão de exemplo, com valores fictícios.</p>%s</section>'
-        % "".join(cartoes),
+        '<p>%s abas, uma para cada parte do seu dinheiro. As imagens são da versão de exemplo, com valores fictícios.</p>%s</section>'
+        % (NUMERO, "".join(cartoes)),
         '<section class="pv-mil" aria-labelledby="militar"><div class="wrap"><h2 id="militar">Feita para militar</h2>'
         '<p>Nada de planilha genérica adaptada: os números de partida saem da lei de remuneração dos militares.</p><dl>%s</dl></div></section>' % militar,
         '<section class="wrap pv-faq" aria-labelledby="perguntas"><h2 id="perguntas">Perguntas frequentes</h2><div>%s</div></section>' % faq,
