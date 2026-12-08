@@ -11,6 +11,9 @@ Textos e imagens ficam aqui; o que muda sem mexer no código fica em bizu/planil
   "preco"     texto do preço, como "R$ 00,00". Vazio = nenhum preço aparece. Só preencher com o ok do dono.
   "preco_nota" texto curto ao lado do preço (opcional).
   "indexar"   false = "noindex" e fora do sitemap (até o dono aprovar a página); true = entra no Google e no sitemap.
+  "banner_inicio"  true = a página inicial do site ganha, no alto, um aviso da planilha com botão para /planilha/
+              (só no site, nunca no app; só sai com o checkout preenchido). Ver faixa_inicio().
+  "banner_dias"    por quantos dias o aviso fica escondido no aparelho de quem fechou no X (padrão 7).
 Não há texto de garantia nem promessa de resultado: só entram com o ok do dono.
 
 Imagens: bizu/planilha/img/, gravadas por
@@ -167,7 +170,8 @@ def carregar(arquivo=CONFIG):
     with io.open(arquivo, encoding="utf-8") as f:
         d = json.load(f)
     c = {"checkout": str(d.get("checkout") or "").strip(), "preco": str(d.get("preco") or "").strip(),
-         "preco_nota": str(d.get("preco_nota") or "").strip(), "indexar": d.get("indexar") is True}
+         "preco_nota": str(d.get("preco_nota") or "").strip(), "indexar": d.get("indexar") is True,
+         "banner_inicio": d.get("banner_inicio") is True, "banner_dias": d.get("banner_dias", 7)}
     for p in problemas(c):
         raise SystemExit("planilha: %s (bizu/planilha.json)" % p)
     return c
@@ -188,6 +192,11 @@ def problemas(c):
         falhas.append('"preco_nota" fala de garantia: isso só entra com o ok do dono, e no texto da página')
     if c.get("indexar") and not link:
         falhas.append('"indexar" ligado sem link de checkout')
+    if c.get("banner_inicio") and not link:
+        falhas.append('"banner_inicio" ligado sem link de checkout')
+    dias = c.get("banner_dias", 7)
+    if not (isinstance(dias, int) and not isinstance(dias, bool) and 1 <= dias <= 60):
+        falhas.append('"banner_dias" tem de ser um número inteiro de 1 a 60')
     return falhas
 
 
@@ -360,6 +369,65 @@ def isolar(g, destino):
             raise SystemExit("planilha: não achei %s para tirar da página (a moldura mudou)" % nome)
     g.gravar(arq, s)
     print("planilha: página isolada (sem topo, sem barra de abas, sem faixa do app, sem contador)")
+
+
+FAIXA_CHAVE = "bz_faixa_planilha"   # no aparelho: até quando o aviso fica escondido (data em milissegundos)
+FAIXA_LINK = CAMINHO + "?utm_source=site&amp;utm_medium=banner&amp;utm_campaign=planilha"
+FAIXA_TITULO = PRODUTO
+FAIXA_APOIO = "Seu contracheque estimado pela turma (com IR 2026), gastos, parcelas e dívidas num lugar só."
+FAIXA_BOTAO = "Ver a planilha"
+FAIXA_ESTILO = """<style id="css-faixa-planilha">
+.pl-faixa{background:var(--brand);color:var(--brand-ink);padding:12px max(var(--gutter-l),calc((100% - 1008px)/2)) 0}
+.pl-faixa-c{position:relative;display:grid;gap:6px;border:1px solid rgba(221,176,90,.6);border-radius:var(--r-card);background:#183223;padding:10px 14px 12px}
+.pl-faixa p{margin:0}.pl-faixa-t{font:700 1.3rem/1.12 var(--display);padding-right:38px}
+.pl-novo{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:6px;background:var(--gold);color:#11261A;font:700 .75rem/1.4 var(--body);letter-spacing:.06em;text-transform:uppercase;vertical-align:3px}
+.pl-faixa-s{color:var(--brand-muted);font-size:.9375rem;line-height:1.4;max-width:62ch}
+.pl-faixa-a{display:flex;align-items:center;gap:12px;margin-top:2px!important}
+.pl-faixa-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:var(--r);background:var(--gold);color:#11261A;font:700 1rem/1.2 var(--body);text-decoration:none;white-space:nowrap}
+.pl-faixa-btn:hover{background:#EBC47A}.pl-faixa-btn:focus-visible,.pl-faixa-x:focus-visible{outline:3px solid var(--brand-ink);outline-offset:2px}
+.pl-faixa-p{font:700 1.25rem/1 var(--display);white-space:nowrap}
+.pl-faixa-x{position:absolute;top:2px;right:2px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:var(--r);background:none;color:var(--brand-muted);font:400 1.6rem/1 var(--body);cursor:pointer}
+.pl-faixa-x:hover{color:var(--brand-ink)}
+.sem-faixa-planilha .pl-faixa,html.app .pl-faixa,html.nativo .pl-faixa{display:none}
+@media (min-width:760px){.pl-faixa{padding-top:16px}.pl-faixa-c{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:24px;padding:14px 60px 14px 20px}.pl-faixa-t{padding-right:0}.pl-faixa-s{max-width:none}
+  .pl-faixa-t,.pl-faixa-s{grid-column:1}.pl-faixa-a{grid-column:2;grid-row:1/span 2;margin-top:0!important}.pl-faixa-x{top:50%;right:8px;transform:translateY(-50%)}}
+@media print{.pl-faixa{display:none}}
+</style>
+"""
+# antes de a página aparecer: quem fechou há pouco, ou está dentro do app, não vê o aviso (e a página não dá salto)
+FAIXA_CABECA = ("<script>try{if(window.GG_APP||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())"
+                "||+localStorage.getItem('%s')>Date.now())document.documentElement.classList.add('sem-faixa-planilha')}catch(e){}</script>\n" % FAIXA_CHAVE)
+FAIXA_SCRIPT = ("<script>(function(){var f=document.getElementById('pl-faixa');if(!f)return;"
+                "f.addEventListener('click',function(e){var t=e.target;"
+                "if(t.closest('.pl-faixa-x')){try{localStorage.setItem('%s',String(Date.now()+%d*864e5))}catch(x){}"
+                "document.documentElement.classList.add('sem-faixa-planilha');if(window.gtag)gtag('event','planilha_banner_fechar');}"
+                "else if(t.closest('a')&&window.gtag)gtag('event','planilha_banner');});})();</script>")
+
+
+def faixa(c):
+    preco = c["preco"][:-3] if c["preco"].endswith(",00") else c["preco"]
+    return ('<aside class="pl-faixa" id="pl-faixa" aria-label="Novidade do Bizu da Tropa"><div class="pl-faixa-c">'
+            '<p class="pl-faixa-t"><span class="pl-novo">Novo</span>%s</p><p class="pl-faixa-s">%s</p>'
+            '<p class="pl-faixa-a"><a class="pl-faixa-btn" href="%s">%s</a>%s</p>'
+            '<button class="pl-faixa-x" type="button" aria-label="Fechar o aviso da planilha">&times;</button></div></aside>\n'
+            % (e(FAIXA_TITULO), e(FAIXA_APOIO), FAIXA_LINK, FAIXA_BOTAO,
+               '<span class="pl-faixa-p">%s</span>' % e(preco) if preco else "")
+            + FAIXA_SCRIPT % (FAIXA_CHAVE, c["banner_dias"]) + "\n")
+
+
+def faixa_inicio(g, destino):
+    """Aviso da planilha no alto da página inicial do site. Só no site: o app do iPhone não recebe o aviso
+    (regra da Apple: nada de link de pagamento por fora dentro do app) e, por garantia, o estilo e o script o escondem lá."""
+    c = carregar()
+    if not c["banner_inicio"]:
+        print("planilha: sem aviso na página inicial (banner_inicio desligado)")
+        return
+    arq = os.path.join(destino, "index.html")
+    s = g.ler(arq)
+    s = g.trocar(s, "</head>", FAIXA_ESTILO + FAIXA_CABECA + "</head>", "index.html")
+    s = g.trocar(s, '<main id="inicio">', '<main id="inicio">\n' + faixa(c), "index.html")
+    g.gravar(arq, s)
+    print("planilha: aviso na página inicial do site (some por %d dias para quem fecha)" % c["banner_dias"])
 
 
 def importar(origem):
