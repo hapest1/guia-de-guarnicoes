@@ -14,6 +14,7 @@ Textos e imagens ficam aqui; o que muda sem mexer no código fica em bizu/planil
   "banner_inicio"  true = a página inicial do site ganha, no alto, um aviso da planilha com botão para /planilha/
               (só no site, nunca no app; só sai com o checkout preenchido). Ver faixa_inicio().
   "banner_dias"    por quantos dias o aviso fica escondido no aparelho de quem fechou no X (padrão 7).
+  "banner_preco"   true = o aviso mostra o preço ao lado do botão. Padrão false: o dono pediu o aviso sem valor (08/12/2026).
 Não há texto de garantia nem promessa de resultado: só entram com o ok do dono.
 
 Imagens: bizu/planilha/img/, gravadas por
@@ -171,7 +172,8 @@ def carregar(arquivo=CONFIG):
         d = json.load(f)
     c = {"checkout": str(d.get("checkout") or "").strip(), "preco": str(d.get("preco") or "").strip(),
          "preco_nota": str(d.get("preco_nota") or "").strip(), "indexar": d.get("indexar") is True,
-         "banner_inicio": d.get("banner_inicio") is True, "banner_dias": d.get("banner_dias", 7)}
+         "banner_inicio": d.get("banner_inicio") is True, "banner_dias": d.get("banner_dias", 7),
+         "banner_preco": d.get("banner_preco") is True}
     for p in problemas(c):
         raise SystemExit("planilha: %s (bizu/planilha.json)" % p)
     return c
@@ -405,7 +407,8 @@ FAIXA_SCRIPT = ("<script>(function(){var f=document.getElementById('pl-faixa');i
 
 
 def faixa(c):
-    preco = c["preco"][:-3] if c["preco"].endswith(",00") else c["preco"]
+    preco = c["preco"] if c.get("banner_preco") else ""
+    preco = preco[:-3] if preco.endswith(",00") else preco
     return ('<aside class="pl-faixa" id="pl-faixa" aria-label="Novidade do Bizu da Tropa"><div class="pl-faixa-c">'
             '<p class="pl-faixa-t"><span class="pl-novo">Novo</span>%s</p><p class="pl-faixa-s">%s</p>'
             '<p class="pl-faixa-a"><a class="pl-faixa-btn" href="%s">%s</a>%s</p>'
