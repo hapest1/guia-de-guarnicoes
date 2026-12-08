@@ -5,5 +5,6 @@
  "preco_nota": "",
  "indexar": false,
  "banner_inicio": true,
- "banner_dias": 7
+ "banner_dias": 7,
+ "banner_preco": false
 }
