@@ -106,7 +106,7 @@ MILITAR = (
 
 FAQ = (
     ("Em qual programa a planilha funciona?",
-     "No Excel e no LibreOffice. No Google Planilhas ela não foi testada."),
+     "No Excel e no LibreOffice."),
     ("Como eu recebo a planilha?",
      "Na hora, no e-mail informado na compra. O envio é feito pela Kiwify."),
     ("O valor que a planilha mostra é o do meu contracheque?",
