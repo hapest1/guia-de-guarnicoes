@@ -15,7 +15,8 @@ Textos e imagens ficam aqui; o que muda sem mexer no código fica em bizu/planil
               (só no site, nunca no app; só sai com o checkout preenchido). Ver faixa_inicio().
   "banner_dias"    por quantos dias o aviso fica escondido no aparelho de quem fechou no X (padrão 7).
   "banner_preco"   true = o aviso mostra o preço ao lado do botão. Padrão false: o dono pediu o aviso sem valor (08/12/2026).
-Não há texto de garantia nem promessa de resultado: só entram com o ok do dono.
+Garantia e pagamento: o dono aprovou em 08/12/2026 exatamente as duas linhas de GARANTIA e PAGAMENTO (junto do botão do alto
+e do botão do fim). Outro texto de garantia, e qualquer promessa de resultado, só entram com o ok dele.
 
 Imagens: bizu/planilha/img/, gravadas por
   python bizu/planilha.py importar <pasta com os arquivos 03-pagina-01 a 03-pagina-05 da Helena>
@@ -40,7 +41,11 @@ SUBTITULO = ("A planilha estima o seu contracheque pela lei, já com o IR de 202
 # Linhas curtas junto do botão do alto: o que acontece depois da compra e para quem serve.
 # Só fatos já aprovados na página (entrega e programas vêm das perguntas frequentes).
 # Entrega: nunca "na hora" (no boleto só sai depois da compensação); é "assim que o pagamento é aprovado".
-CERTEZAS = ("Você recebe no e-mail assim que o pagamento é aprovado.",
+# Texto aprovado pelo dono em 08/12/2026; não mudar sem o ok dele. O checkout da Kiwify mostra Pix, cartão e boleto, sem assinatura.
+GARANTIA = "7 dias de garantia: não gostou, devolvemos seu dinheiro."
+PAGAMENTO = "Pagamento único · Pix, cartão ou boleto."
+CERTEZAS = (GARANTIA, PAGAMENTO,
+            "Você recebe no e-mail assim que o pagamento é aprovado.",
             "Funciona no Excel e no LibreOffice.",
             "Do Soldado ao General, nas três Forças.")
 # Como funciona: é uma sequência de verdade (a aba Início da planilha traz a mesma ordem).
@@ -173,7 +178,7 @@ ESTILO = """<style id="css-planilha">
 .pv-fim p{margin:0 auto;max-width:52ch;color:var(--brand-muted)}.pv-fim .pv-cta{justify-content:center}.pv-fim .pv-nota{margin-top:18px;font-size:.9375rem}
 main.pv+footer{margin-top:0}
 .pv ul.pv-ok{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px;color:var(--brand-muted);font-size:.9375rem;line-height:1.35}
-.pv-ok li{position:relative;padding-left:24px}
+.pv-ok li{position:relative;padding-left:24px}.pv-fim ul.pv-ok{display:inline-grid;text-align:left;margin-top:18px}
 .pv-ok li::before{content:"";position:absolute;left:4px;top:.42em;width:9px;height:5px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
 .pv-como{padding-block:28px 4px}.pv ol.pv-passos{list-style:none;margin:12px 0 0;padding:0;counter-reset:passo}
 .pv-passos li{counter-increment:passo;position:relative;padding:14px 0 14px 50px;border-top:1px solid var(--line)}
@@ -354,6 +359,7 @@ def principal(c):
     militar = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (e(t), e(x)) for t, x in MILITAR)
     faq = "".join('<div class="pv-q"><h3>%s</h3><p>%s</p></div>' % (e(p), e(r)) for p, r in FAQ)
     certezas = "".join("<li>%s</li>" % e(t) for t in CERTEZAS)
+    certezas_fim = "".join("<li>%s</li>" % e(t) for t in (GARANTIA, PAGAMENTO))
     passos = "".join("<li><b>%s</b><span>%s</span></li>" % (e(t), e(x)) for t, x in PASSOS)
     # barra de compra do celular: só com o checkout aberto (sem ele, o botão levaria ao fim da página, onde ela some)
     fixo = ""
@@ -380,8 +386,9 @@ def principal(c):
         '<section class="wrap pv-faq" aria-labelledby="perguntas"><h2 id="perguntas">Perguntas frequentes</h2><div>%s</div></section>' % faq,
         '<section class="pv-fim" id="comprar" aria-labelledby="comprar-t"><div class="wrap"><h2 id="comprar-t">Comece pelo seu perfil</h2>'
         '<p>Você recebe a planilha no e-mail, escolhe Força, posto e turma e já vê a estimativa do seu contracheque.</p>%s'
+        '<ul class="pv-ok">%s</ul>'
         '<p class="pv-nota">A planilha faz uma estimativa pela lei: vale o seu contracheque oficial. '
-        'O Bizu da Tropa é independente e não tem ligação com as Forças Armadas.</p></div></section>' % botao(c, "final"),
+        'O Bizu da Tropa é independente e não tem ligação com as Forças Armadas.</p></div></section>' % (botao(c, "final"), certezas_fim),
         fixo + ZOOM + CLIQUE + EXTRAS + "</main>"])
 
 
