@@ -50,7 +50,7 @@ CERTEZAS = (GARANTIA, PAGAMENTO,
             "Do Soldado ao General, nas três Forças.")
 # Como funciona: é uma sequência de verdade (a aba Início da planilha traz a mesma ordem).
 PASSOS = (
-    ("Escolha Força, posto, curso e turma", "Na aba Meu Perfil, é só escolher nas listas."),
+    ("Escolha Força, posto ou graduação, curso e turma","Na aba Meu Perfil, é só escolher nas listas."),
     ("A planilha monta o contracheque estimado", "Soldo de 2026, adicionais, pensão militar, fundo de saúde e imposto de renda, "
      "de janeiro a dezembro. Se algum valor for diferente do seu contracheque, você digita por cima."),
     ("Lance os gastos e abra o painel", "Você vê quanto sobrou no mês, os gastos por categoria e o saldo acumulado no ano."),
@@ -136,7 +136,7 @@ FAQ = (
     ("Preciso entender de Excel?",
      "Não. Você escolhe nas listas e digita nos campos, e as fórmulas já vêm prontas. "
      "A aba Início explica o que fazer em cada aba, na ordem."),
-    ("Serve para a minha Força e o meu posto?",
+    ("Serve para a minha Força e o meu posto ou graduação?",
      "A planilha traz os postos e as graduações do Exército, da Marinha e da Aeronáutica, "
      "do Soldado-Recruta ao General de Exército e os equivalentes nas outras Forças."),
     ("O valor que a planilha mostra é o do meu contracheque?",
@@ -385,7 +385,7 @@ def principal(c):
         'Os números de partida saem da lei de remuneração dos militares.</p><dl>%s</dl></div></section>' % militar,
         '<section class="wrap pv-faq" aria-labelledby="perguntas"><h2 id="perguntas">Perguntas frequentes</h2><div>%s</div></section>' % faq,
         '<section class="pv-fim" id="comprar" aria-labelledby="comprar-t"><div class="wrap"><h2 id="comprar-t">Comece pelo seu perfil</h2>'
-        '<p>Você recebe a planilha no e-mail, escolhe Força, posto e turma e já vê a estimativa do seu contracheque.</p>%s'
+        '<p>Você recebe a planilha no e-mail, escolhe Força, posto ou graduação e turma e já vê a estimativa do seu contracheque.</p>%s'
         '<ul class="pv-ok">%s</ul>'
         '<p class="pv-nota">A planilha faz uma estimativa pela lei: vale o seu contracheque oficial. '
         'O Bizu da Tropa é independente e não tem ligação com as Forças Armadas.</p></div></section>' % (botao(c, "final"), certezas_fim),
