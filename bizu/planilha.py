@@ -208,11 +208,24 @@ main.pv+footer{margin-top:0}
 .pv-fixo{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--brand);border-top:1px solid rgba(221,176,90,.5);box-shadow:0 -6px 18px rgba(0,0,0,.22);transform:translateY(110%);visibility:hidden;transition:transform .2s ease,visibility .2s}
 .pv-fixo.on{transform:none;visibility:visible}.pv-fixo-p{font:700 1.5rem/1 var(--display);color:var(--brand-ink);white-space:nowrap}
 .pv-fixo .pv-btn{flex:1;min-height:48px;padding:10px 20px;font-size:1.0625rem;box-shadow:none}
+/* Alinhamento (pedido do dono, 08/12/2026): títulos, botões, listas e blocos centralizados; parágrafos corridos
+   justificados, com hifenização em português (a página é lang="pt-BR") e a última linha centralizada.
+   Texto de uma linha só fica centralizado (a última linha é a única). Listas com ✓ ficam como bloco centralizado. */
+.pv{text-align:center}.pv-zoom{text-align:left}
+.bz-hero.pv-hero h1,.bz-hero.pv-hero p{margin-left:auto;margin-right:auto}.pv-olho{margin:0 auto 8px!important}
+.bz-hero.pv-hero .pv-marca{justify-content:center}.pv-marca span{text-align:left}
+.pv-cta{justify-content:center}
+.pv ul.pv-ok,.pv ul.pv-pontos{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;text-align:left}
+.pv-dor li{flex-direction:column;align-items:center;gap:8px;text-align:center}
+.pv-dentro>p,.pv-aba p,.pv-mil>.wrap>p,.pv-faq p,.pv-passos span,.pv-como>p{margin-left:auto;margin-right:auto}
+.pv-dentro>p,.pv-aba p,.pv-mil>.wrap>p,.pv-mil dd,.pv-faq p{text-align:justify;text-align-last:center;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 2;-webkit-hyphenate-limit-before:3;-webkit-hyphenate-limit-after:2}
+.pv-passos li{padding:16px 0}.pv-passos li::before{position:static;display:block;margin-bottom:4px}
+.pv .pv-centro{text-align:center!important;text-align-last:auto!important}
 @media (min-width:720px){.pv-fixo{display:none}
-  .pv ol.pv-passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}.pv-passos li{padding:54px 0 16px}.pv-passos li::before{left:0;top:10px}}
+  .pv ol.pv-passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}}
 @media (prefers-reduced-motion:reduce){.pv-fixo{transition:none}}
 @media print{.pv-fixo,.pv-lupa{display:none}}
-@media (min-width:720px){.pv-dor{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pv-dor li{flex-direction:column;align-items:flex-start}
+@media (min-width:720px){.pv-dor{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
   .pv-trio{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-mil dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:900px){.bz-hero.pv-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:36px;padding-block:40px 48px}
   .pv-aba.com-foto{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:28px;padding:24px}
@@ -264,6 +277,29 @@ EXTRAS = ("<script>(function(){var d=document,z=d.getElementById('pv-zoom');"
           "var algum=false;for(var k in na)if(na[k])algum=true;f.classList.toggle('on',!algum&&window.scrollY>200);});"
           "[].forEach.call(d.querySelectorAll('main.pv .pv-cta,main.pv+footer'),function(el){el.setAttribute('data-fx','b'+(n++));io.observe(el)});}"
           "})();</script>")
+
+# Justificado sem buracos: o celular nem sempre hifeniza em português, e numa coluna estreita o justificado abre espaços
+# grandes entre as palavras. Depois de desenhar (e de novo quando a letra carrega ou a largura muda), cada parágrafo
+# justificado, e cada um de novo quando chega perto da tela, mede o maior espaço de cada linha (menos a última, que é centralizada); se passar de JUSTIFICA_LIMITE vezes
+# o espaço normal da letra, o parágrafo fica centralizado (classe pv-centro). Centralizar não muda a quebra das linhas,
+# então a página não pula. Sem JavaScript, fica o justificado com hifenização.
+JUSTIFICADOS = ".pv-dentro>p,.pv-aba p,.pv-mil>.wrap>p,.pv-mil dd,.pv-faq p"
+JUSTIFICA_LIMITE = 2.5
+JUSTIFICA = ("<script>(function(){var d=document,c=d.createElement('canvas').getContext('2d'),L=%s,S='%s',w=0,t;"
+             "function mede(el){el.classList.remove('pv-centro');var s=getComputedStyle(el);if(s.textAlign!=='justify')return;"
+             "c.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;var e=c.measureText(' ').width,g=[],tw=d.createTreeWalker(el,4),"
+             "rg=d.createRange(),re=/\\S+/g,n,m,a=null,u=0;"
+             "while((n=tw.nextNode())){re.lastIndex=0;while((m=re.exec(n.data))){rg.setStart(n,m.index);rg.setEnd(n,m.index+m[0].length);"
+             "var r=[].filter.call(rg.getClientRects(),function(x){return x.width>0});if(!r.length)continue;if(a&&Math.abs(a.top-r[0].top)<3)g.push([r[0].top,r[0].left-a.right]);"
+             "a=r[r.length-1];u=a.top}}"
+             "for(var i=0;i<g.length;i++)if(Math.abs(g[i][0]-u)>=3&&g[i][1]>L*e){el.classList.add('pv-centro');return}}"
+             "function todos(){w=innerWidth;[].forEach.call(d.querySelectorAll(S),mede)}"
+             "todos();addEventListener('load',todos);if(d.fonts){if(d.fonts.ready)d.fonts.ready.then(todos);"
+             "if(d.fonts.addEventListener)d.fonts.addEventListener('loadingdone',todos)}setTimeout(todos,1500);"
+             "if(window.IntersectionObserver){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting)mede(x.target)})},"
+             "{rootMargin:'300px 0px'});[].forEach.call(d.querySelectorAll(S),function(el){io.observe(el)})}"
+             "addEventListener('resize',function(){if(innerWidth===w)return;clearTimeout(t);t=setTimeout(todos,150)});"
+             "})();</script>") % (JUSTIFICA_LIMITE, JUSTIFICADOS)
 
 
 def e(t):
@@ -408,7 +444,7 @@ def principal(c):
         '<ul class="pv-ok">%s</ul>'
         '<p class="pv-nota">A planilha faz uma estimativa pela lei: vale o seu contracheque oficial. '
         'O Bizu da Tropa é independente e não tem ligação com as Forças Armadas.</p></div></section>' % (botao(c, "final"), certezas_fim),
-        fixo + ZOOM + CLIQUE + EXTRAS + "</main>"])
+        fixo + ZOOM + CLIQUE + EXTRAS + JUSTIFICA + "</main>"])
 
 
 def pagina(g, base, c):
