@@ -34,12 +34,13 @@ CONFIG = os.path.join(AQUI, "planilha.json")
 IMG = os.path.join(AQUI, "planilha", "img")
 PRODUTO = "Planilha Virada Financeira da Tropa"
 # Título sem promessa de resultado (nada de "saia do vermelho"): diz o que a pessoa faz e o que vê.
-TITULO = "Escolha o seu posto e veja para onde vai o seu soldo"
+TITULO = "Escolha seu posto ou graduação e veja para onde vai o seu dinheiro"
 SUBTITULO = ("A planilha estima o seu contracheque pela lei, já com o IR de 2026. "
              "Você lança os gastos e vê quanto sobrou no mês.")
 # Linhas curtas junto do botão do alto: o que acontece depois da compra e para quem serve.
 # Só fatos já aprovados na página (entrega e programas vêm das perguntas frequentes).
-CERTEZAS = ("Você recebe na hora, no e-mail da compra.",
+# Entrega: nunca "na hora" (no boleto só sai depois da compensação); é "assim que o pagamento é aprovado".
+CERTEZAS = ("Você recebe no e-mail assim que o pagamento é aprovado.",
             "Funciona no Excel e no LibreOffice.",
             "Do Soldado ao General, nas três Forças.")
 # Como funciona: é uma sequência de verdade (a aba Início da planilha traz a mesma ordem).
@@ -124,7 +125,7 @@ MILITAR = (
 # Na ordem das dúvidas de quem está para comprar. A resposta dos programas é fixa (pedido do dono).
 FAQ = (
     ("Como eu recebo a planilha?",
-     "Na hora, no e-mail informado na compra. O envio é feito pela Kiwify."),
+     "No e-mail informado na compra, assim que o pagamento é aprovado. O envio é feito pela Kiwify."),
     ("Em qual programa a planilha funciona?",
      "No Excel e no LibreOffice."),
     ("Preciso entender de Excel?",
