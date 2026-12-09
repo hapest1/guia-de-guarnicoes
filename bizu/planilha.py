@@ -15,8 +15,9 @@ Textos e imagens ficam aqui; o que muda sem mexer no código fica em bizu/planil
               (só no site, nunca no app; só sai com o checkout preenchido). Ver faixa_inicio().
   "banner_dias"    por quantos dias o aviso fica escondido no aparelho de quem fechou no X (padrão 7).
   "banner_preco"   true = o aviso mostra o preço ao lado do botão. Padrão false: o dono pediu o aviso sem valor (08/12/2026).
-Garantia e pagamento: o dono aprovou em 08/12/2026 exatamente as duas linhas de GARANTIA e PAGAMENTO (junto do botão do alto
-e do botão do fim). Outro texto de garantia, e qualquer promessa de resultado, só entram com o ok dele.
+Garantia e pagamento: o dono aprovou em 08/12/2026 exatamente as linhas de GARANTIA e PAGAMENTO. Também pediu (08/12/2026)
+o preço fora do início: preço, pagamento e parcelamento ficam só no bloco de oferta do meio (oferta()); o alto, o fim e a
+barra do celular têm só o botão (e a garantia). Outro texto de garantia, e qualquer promessa de resultado, só entram com o ok dele.
 
 Imagens: bizu/planilha/img/, gravadas por
   python bizu/planilha.py importar <pasta com os arquivos 03-pagina-01 a 03-pagina-05 da Helena>
@@ -44,7 +45,10 @@ SUBTITULO = ("A planilha estima o seu contracheque pela lei, já com o IR de 202
 # Texto aprovado pelo dono em 08/12/2026; não mudar sem o ok dele. O checkout da Kiwify mostra Pix, cartão e boleto, sem assinatura.
 GARANTIA = "7 dias de garantia: não gostou, devolvemos seu dinheiro."
 PAGAMENTO = "Pagamento único · Pix, cartão ou boleto."
-CERTEZAS = (GARANTIA, PAGAMENTO,
+# Conferido no checkout da Kiwify em 08/12/2026: "3x de R$ 9,64" e "*Parcelamento com acréscimo." Se a Kiwify mudar, mudar aqui.
+PARCELAS = "ou em até 3x no cartão, com acréscimo"
+# Sem preço e sem pagamento no alto (pedido do dono, 08/12/2026): eles ficam no bloco de oferta do meio.
+CERTEZAS = (GARANTIA,
             "Você recebe no e-mail assim que o pagamento é aprovado.",
             "Funciona no Excel e no LibreOffice.",
             "Do Soldado ao General, nas três Forças.")
@@ -185,7 +189,13 @@ main.pv+footer{margin-top:0}
 .pv-passos li::before{content:counter(passo);position:absolute;left:4px;top:10px;font:700 2.5rem/1 var(--display);color:var(--mark)}
 .pv-passos b{display:block;font:700 1.35rem/1.15 var(--display)}.pv-passos span{display:block;margin-top:4px;max-width:52ch}
 .pv ol.pv-passos{border-bottom:1px solid var(--line)}.pv-como>p{margin:12px 0 0;color:var(--muted);max-width:60ch}
-.pv-meio{padding-block:10px 4px;text-align:center}.pv-meio p{margin:0 auto;max-width:48ch}.pv-meio .pv-cta,.pv-fim .pv-cta{max-width:none}.pv-meio .pv-cta{justify-content:center;margin-top:14px!important}.pv-meio .pv-preco{color:inherit}
+.pv-meio{padding-block:10px 4px;text-align:center}.pv-meio p{margin:0 auto;max-width:48ch}.pv-meio .pv-cta,.pv-fim .pv-cta{max-width:none}.pv-meio .pv-cta{justify-content:center;margin-top:14px!important}
+.pv-oferta{max-width:440px;margin:18px auto 0;padding:24px 20px 20px;border-radius:var(--r-card);background:var(--brand);color:var(--brand-ink);border:1px solid rgba(221,176,90,.6);box-shadow:var(--sombra);text-align:center}
+.pv-oferta .pv-preco{display:block;font:700 3rem/1 var(--display);color:var(--brand-ink)}.pv-oferta .pv-preco small{margin-top:6px}
+.pv .pv-oferta p.pv-oferta-x{margin:8px 0 0;color:var(--brand-muted);font-size:.9375rem}
+.pv .pv-oferta p.pv-oferta-p{margin:4px 0 0;color:var(--brand-ink);font:600 1rem/1.35 var(--body)}
+.pv .pv-oferta .pv-cta{margin-top:18px!important}.pv-oferta .pv-btn{width:100%}
+.pv .pv-oferta p.pv-oferta-g{margin:12px 0 0;color:var(--brand-muted);font-size:.9375rem}
 .pv-foto{position:relative}
 .pv-lupa{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(17,38,26,.92);color:#F4F6EF;font:600 .875rem/1 var(--body);pointer-events:none}
 .pv-lupa svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -197,7 +207,7 @@ main.pv+footer{margin-top:0}
 .pv-zoom-r{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.pv-zoom-r img{display:block;width:max(100%,1000px);max-width:1600px;height:auto;margin:0 auto}
 .pv-fixo{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--brand);border-top:1px solid rgba(221,176,90,.5);box-shadow:0 -6px 18px rgba(0,0,0,.22);transform:translateY(110%);visibility:hidden;transition:transform .2s ease,visibility .2s}
 .pv-fixo.on{transform:none;visibility:visible}.pv-fixo-p{font:700 1.5rem/1 var(--display);color:var(--brand-ink);white-space:nowrap}
-.pv-fixo .pv-btn{min-height:48px;padding:10px 20px;font-size:1.0625rem;box-shadow:none}
+.pv-fixo .pv-btn{flex:1;min-height:48px;padding:10px 20px;font-size:1.0625rem;box-shadow:none}
 @media (min-width:720px){.pv-fixo{display:none}
   .pv ol.pv-passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}.pv-passos li{padding:54px 0 16px}.pv-passos li::before{left:0;top:10px}}
 @media (prefers-reduced-motion:reduce){.pv-fixo{transition:none}}
@@ -323,12 +333,21 @@ def foto(nome, alt, primeira=False):
 
 
 def botao(c, local):
+    """Botão de compra, sem preço: o preço só aparece no bloco de oferta do meio (oferta())."""
     link = c["checkout"] or "#comprar"
     extra = ' rel="noopener"' if c["checkout"] else ' data-pendente="checkout"'
+    return '<p class="pv-cta"><a class="pv-btn" href="%s" data-compra="%s"%s>%s</a></p>' % (e(link), local, extra, BOTAO)
+
+
+def oferta(c):
+    """Bloco de oferta do meio: preço, parcelamento, forma de pagamento, botão e garantia.
+    Sem preço preenchido, mostra só o botão e a garantia."""
     preco = ""
     if c["preco"]:
-        preco = '<span class="pv-preco">%s%s</span>' % (e(c["preco"]), "<small>%s</small>" % e(c["preco_nota"]) if c["preco_nota"] else "")
-    return '<p class="pv-cta"><a class="pv-btn" href="%s" data-compra="%s"%s>%s</a>%s</p>' % (e(link), local, extra, BOTAO, preco)
+        preco = ('<p class="pv-preco">%s%s</p><p class="pv-oferta-x">%s</p><p class="pv-oferta-p">%s</p>'
+                 % (e(c["preco"]), "<small>%s</small>" % e(c["preco_nota"]) if c["preco_nota"] else "", e(PARCELAS), e(PAGAMENTO)))
+    return ('<div class="pv-oferta" role="group" aria-label="Preço e formas de pagamento">%s%s<p class="pv-oferta-g">%s</p></div>'
+            % (preco, botao(c, "meio"), e(GARANTIA)))
 
 
 def principal(c):
@@ -359,13 +378,13 @@ def principal(c):
     militar = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (e(t), e(x)) for t, x in MILITAR)
     faq = "".join('<div class="pv-q"><h3>%s</h3><p>%s</p></div>' % (e(p), e(r)) for p, r in FAQ)
     certezas = "".join("<li>%s</li>" % e(t) for t in CERTEZAS)
-    certezas_fim = "".join("<li>%s</li>" % e(t) for t in (GARANTIA, PAGAMENTO))
+    certezas_fim = "<li>%s</li>" % e(GARANTIA)
     passos = "".join("<li><b>%s</b><span>%s</span></li>" % (e(t), e(x)) for t, x in PASSOS)
     # barra de compra do celular: só com o checkout aberto (sem ele, o botão levaria ao fim da página, onde ela some)
     fixo = ""
     if c["checkout"]:
-        fixo = ('<div class="pv-fixo" id="pv-fixo">%s<a class="pv-btn" href="%s" data-compra="fixo" rel="noopener">%s</a></div>'
-                % ('<span class="pv-fixo-p">%s</span>' % e(c["preco"]) if c["preco"] else "<span></span>", e(c["checkout"]), BOTAO))
+        fixo = ('<div class="pv-fixo" id="pv-fixo"><a class="pv-btn" href="%s" data-compra="fixo" rel="noopener">%s</a></div>'
+                % (e(c["checkout"]), BOTAO))
     return "\n".join([
         '<main id="planilha" class="pv">',
         '<section class="bz-hero pv-hero"><p class="pv-marca"><img src="/logo-bizu.svg" width="30" height="28" alt=""><span><b>Bizu da Tropa</b>'
@@ -379,7 +398,7 @@ def principal(c):
         '<section class="wrap pv-dentro" aria-labelledby="dentro"><h2 id="dentro">O que tem dentro</h2>'
         '<p>%s abas, uma para cada parte do seu dinheiro. As imagens são da versão de exemplo, com valores fictícios.</p>%s'
         '<div class="pv-meio"><p>As abas são ligadas: o que você escolhe no perfil aparece no contracheque e no painel.</p>%s</div></section>'
-        % (NUMERO, "".join(cartoes), botao(c, "meio")),
+        % (NUMERO, "".join(cartoes), oferta(c)),
         '<section class="pv-mil" aria-labelledby="militar"><div class="wrap"><h2 id="militar">Feita para militar</h2>'
         '<p>Quem faz é o Bizu da Tropa, o site do Guia de Guarnições e das calculadoras para militares. '
         'Os números de partida saem da lei de remuneração dos militares.</p><dl>%s</dl></div></section>' % militar,
