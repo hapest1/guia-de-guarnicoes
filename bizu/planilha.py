@@ -33,9 +33,23 @@ CAMINHO = "/planilha/"
 CONFIG = os.path.join(AQUI, "planilha.json")
 IMG = os.path.join(AQUI, "planilha", "img")
 PRODUTO = "Planilha Virada Financeira da Tropa"
-TITULO = "Organize seu soldo e saia do vermelho, do Soldado ao General"
-SUBTITULO = ("Escolha sua Força e seu posto: a planilha monta a estimativa do seu contracheque pela lei "
-             "e mostra para onde vai cada real.")
+# Título sem promessa de resultado (nada de "saia do vermelho"): diz o que a pessoa faz e o que vê.
+TITULO = "Escolha seu posto ou graduação e veja para onde vai o seu dinheiro"
+SUBTITULO = ("A planilha estima o seu contracheque pela lei, já com o IR de 2026. "
+             "Você lança os gastos e vê quanto sobrou no mês.")
+# Linhas curtas junto do botão do alto: o que acontece depois da compra e para quem serve.
+# Só fatos já aprovados na página (entrega e programas vêm das perguntas frequentes).
+# Entrega: nunca "na hora" (no boleto só sai depois da compensação); é "assim que o pagamento é aprovado".
+CERTEZAS = ("Você recebe no e-mail assim que o pagamento é aprovado.",
+            "Funciona no Excel e no LibreOffice.",
+            "Do Soldado ao General, nas três Forças.")
+# Como funciona: é uma sequência de verdade (a aba Início da planilha traz a mesma ordem).
+PASSOS = (
+    ("Escolha Força, posto, curso e turma", "Na aba Meu Perfil, é só escolher nas listas."),
+    ("A planilha monta o contracheque estimado", "Soldo de 2026, adicionais, pensão militar, fundo de saúde e imposto de renda, "
+     "de janeiro a dezembro. Se algum valor for diferente do seu contracheque, você digita por cima."),
+    ("Lance os gastos e abra o painel", "Você vê quanto sobrou no mês, os gastos por categoria e o saldo acumulado no ano."),
+)
 DESCRICAO = ("Planilha de Excel para militares do Exército, da Marinha e da Aeronáutica, do Soldado ao General: estimativa do "
              "contracheque pela lei, com imposto de renda, outras receitas, orçamento, gastos, painel com gráficos, dívidas e metas.")
 BOTAO = "Quero a planilha"
@@ -108,11 +122,18 @@ MILITAR = (
      "(FUSEx, FUSMA ou FUNSA, estimado em 3,5%) já entram na estimativa."),
 )
 
+# Na ordem das dúvidas de quem está para comprar. A resposta dos programas é fixa (pedido do dono).
 FAQ = (
+    ("Como eu recebo a planilha?",
+     "No e-mail informado na compra, assim que o pagamento é aprovado. O envio é feito pela Kiwify."),
     ("Em qual programa a planilha funciona?",
      "No Excel e no LibreOffice."),
-    ("Como eu recebo a planilha?",
-     "Na hora, no e-mail informado na compra. O envio é feito pela Kiwify."),
+    ("Preciso entender de Excel?",
+     "Não. Você escolhe nas listas e digita nos campos, e as fórmulas já vêm prontas. "
+     "A aba Início explica o que fazer em cada aba, na ordem."),
+    ("Serve para a minha Força e o meu posto?",
+     "A planilha traz os postos e as graduações do Exército, da Marinha e da Aeronáutica, "
+     "do Soldado-Recruta ao General de Exército e os equivalentes nas outras Forças."),
     ("O valor que a planilha mostra é o do meu contracheque?",
      "É uma estimativa feita pela lei. Vale sempre o seu contracheque oficial: se algum valor for diferente, você digita por cima."),
     ("A planilha é oficial?",
@@ -151,6 +172,31 @@ ESTILO = """<style id="css-planilha">
 .pv-fim{background:var(--brand);color:var(--brand-ink);margin-top:22px;padding-block:36px 40px;text-align:center}.pv-fim h2{color:var(--brand-ink);margin-bottom:8px}
 .pv-fim p{margin:0 auto;max-width:52ch;color:var(--brand-muted)}.pv-fim .pv-cta{justify-content:center}.pv-fim .pv-nota{margin-top:18px;font-size:.9375rem}
 main.pv+footer{margin-top:0}
+.pv ul.pv-ok{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px;color:var(--brand-muted);font-size:.9375rem;line-height:1.35}
+.pv-ok li{position:relative;padding-left:24px}
+.pv-ok li::before{content:"";position:absolute;left:4px;top:.42em;width:9px;height:5px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
+.pv-como{padding-block:28px 4px}.pv ol.pv-passos{list-style:none;margin:12px 0 0;padding:0;counter-reset:passo}
+.pv-passos li{counter-increment:passo;position:relative;padding:14px 0 14px 50px;border-top:1px solid var(--line)}
+.pv-passos li::before{content:counter(passo);position:absolute;left:4px;top:10px;font:700 2.5rem/1 var(--display);color:var(--mark)}
+.pv-passos b{display:block;font:700 1.35rem/1.15 var(--display)}.pv-passos span{display:block;margin-top:4px;max-width:52ch}
+.pv ol.pv-passos{border-bottom:1px solid var(--line)}.pv-como>p{margin:12px 0 0;color:var(--muted);max-width:60ch}
+.pv-meio{padding-block:10px 4px;text-align:center}.pv-meio p{margin:0 auto;max-width:48ch}.pv-meio .pv-cta,.pv-fim .pv-cta{max-width:none}.pv-meio .pv-cta{justify-content:center;margin-top:14px!important}.pv-meio .pv-preco{color:inherit}
+.pv-foto{position:relative}
+.pv-lupa{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(17,38,26,.92);color:#F4F6EF;font:600 .875rem/1 var(--body);pointer-events:none}
+.pv-lupa svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pv-zoom{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:#0C1A12;color:#F4F6EF;overflow:hidden}
+.pv-zoom[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}.pv-zoom::backdrop{background:#0C1A12}
+.pv-zoom-t{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 16px;font:500 .9375rem/1.3 var(--body);color:#B9C7B4}
+.pv-zoom-x{flex:none;width:48px;height:48px;border:0;border-radius:var(--r);background:none;color:#F4F6EF;font:400 2rem/1 var(--body);cursor:pointer}
+.pv-zoom-x:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.pv-zoom-r{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.pv-zoom-r img{display:block;width:max(100%,1000px);max-width:1600px;height:auto;margin:0 auto}
+.pv-fixo{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--brand);border-top:1px solid rgba(221,176,90,.5);box-shadow:0 -6px 18px rgba(0,0,0,.22);transform:translateY(110%);visibility:hidden;transition:transform .2s ease,visibility .2s}
+.pv-fixo.on{transform:none;visibility:visible}.pv-fixo-p{font:700 1.5rem/1 var(--display);color:var(--brand-ink);white-space:nowrap}
+.pv-fixo .pv-btn{min-height:48px;padding:10px 20px;font-size:1.0625rem;box-shadow:none}
+@media (min-width:720px){.pv-fixo{display:none}
+  .pv ol.pv-passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}.pv-passos li{padding:54px 0 16px}.pv-passos li::before{left:0;top:10px}}
+@media (prefers-reduced-motion:reduce){.pv-fixo{transition:none}}
+@media print{.pv-fixo,.pv-lupa{display:none}}
 @media (min-width:720px){.pv-dor{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pv-dor li{flex-direction:column;align-items:flex-start}
   .pv-trio{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-mil dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:900px){.bz-hero.pv-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:36px;padding-block:40px 48px}
@@ -180,6 +226,28 @@ CLIQUE = ("<script>(function(){var q=null,par=[],texto='';try{q=new URLSearchPar
           "conta('visita');"
           "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-compra]');if(!a)return;"
           "conta('clique');if(window.gtag)gtag('event','planilha_botao',{local:a.getAttribute('data-compra'),texto:texto||'(sem)'});});"
+          "})();</script>")
+
+
+# Ampliar a imagem sem sair da página (no navegador de dentro do Instagram, abrir o arquivo da imagem tirava a pessoa
+# da página). Sem JavaScript ou sem <dialog>, o link continua abrindo a imagem grande, como antes.
+LUPA = ('<span class="pv-lupa" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/>'
+        '<path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/></svg>Ampliar</span>')
+ZOOM = ('<dialog class="pv-zoom" id="pv-zoom" aria-label="Imagem ampliada"><div class="pv-zoom-t"><span>Versão de exemplo, com valores fictícios. '
+        'Arraste para ver os detalhes.</span><button type="button" class="pv-zoom-x" aria-label="Fechar a imagem">&times;</button></div>'
+        '<div class="pv-zoom-r"><img alt="" width="1600" height="1000"></div></dialog>')
+# Barra de compra do celular: aparece só quando nenhum botão de compra está na tela, e some perto do fim e do rodapé.
+EXTRAS = ("<script>(function(){var d=document,z=d.getElementById('pv-zoom');"
+          "if(z&&z.showModal){var zi=z.querySelector('img'),zr=z.querySelector('.pv-zoom-r');"
+          "d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.pv-foto');if(!a)return;"
+          "var i=a.querySelector('img');e.preventDefault();zi.src=a.getAttribute('href');zi.alt=i?i.alt:'';"
+          "if(i&&i.naturalWidth){zi.width=i.naturalWidth;zi.height=i.naturalHeight}"
+          "z.showModal();zr.scrollTop=0;zr.scrollLeft=0;if(window.gtag)gtag('event','planilha_ampliar');});"
+          "z.addEventListener('click',function(e){if(e.target===z||e.target.closest('.pv-zoom-x'))z.close();});}"
+          "var f=d.getElementById('pv-fixo');if(f&&'IntersectionObserver' in window){var na={},n=0;"
+          "var io=new IntersectionObserver(function(es){es.forEach(function(x){na[x.target.getAttribute('data-fx')]=x.isIntersecting});"
+          "var algum=false;for(var k in na)if(na[k])algum=true;f.classList.toggle('on',!algum&&window.scrollY>200);});"
+          "[].forEach.call(d.querySelectorAll('main.pv .pv-cta,main.pv+footer'),function(el){el.setAttribute('data-fx','b'+(n++));io.observe(el)});}"
           "})();</script>")
 
 
@@ -243,10 +311,10 @@ def tamanho(nome):
 def foto(nome, alt, primeira=False):
     w, h = tamanho(nome)
     base = CAMINHO + "img/" + nome
-    return ('<a class="pv-foto" href="%s-%d.webp" aria-label="Ampliar a imagem"><img src="%s-%d.webp" srcset="%s" sizes="%s" width="%d" height="%d" alt="%s"%s></a>'
+    return ('<a class="pv-foto" href="%s-%d.webp" aria-label="Ampliar a imagem"><img src="%s-%d.webp" srcset="%s" sizes="%s" width="%d" height="%d" alt="%s"%s>%s</a>'
             % (base, LARGURAS[0], base, LARGURAS[1], ", ".join("%s-%d.webp %dw" % (base, x, x) for x in reversed(LARGURAS)),
                "(min-width:1040px) 560px, (min-width:900px) 55vw, 100vw", w, h, e(alt),
-               ' fetchpriority="high" decoding="async"' if primeira else ' loading="lazy" decoding="async"'))
+               ' fetchpriority="high" decoding="async"' if primeira else ' loading="lazy" decoding="async"', LUPA))
 
 
 def botao(c, local):
@@ -285,25 +353,36 @@ def principal(c):
 
     militar = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (e(t), e(x)) for t, x in MILITAR)
     faq = "".join('<div class="pv-q"><h3>%s</h3><p>%s</p></div>' % (e(p), e(r)) for p, r in FAQ)
+    certezas = "".join("<li>%s</li>" % e(t) for t in CERTEZAS)
+    passos = "".join("<li><b>%s</b><span>%s</span></li>" % (e(t), e(x)) for t, x in PASSOS)
+    # barra de compra do celular: só com o checkout aberto (sem ele, o botão levaria ao fim da página, onde ela some)
+    fixo = ""
+    if c["checkout"]:
+        fixo = ('<div class="pv-fixo" id="pv-fixo">%s<a class="pv-btn" href="%s" data-compra="fixo" rel="noopener">%s</a></div>'
+                % ('<span class="pv-fixo-p">%s</span>' % e(c["preco"]) if c["preco"] else "<span></span>", e(c["checkout"]), BOTAO))
     return "\n".join([
         '<main id="planilha" class="pv">',
         '<section class="bz-hero pv-hero"><p class="pv-marca"><img src="/logo-bizu.svg" width="30" height="28" alt=""><span><b>Bizu da Tropa</b>'
         '<small>Independente · não oficial</small></span></p><div><p class="pv-olho">%s</p><h1>%s</h1><p>%s</p>%s'
-        '<p class="pv-fmt">Planilha de Excel · Exército, Marinha e Aeronáutica</p></div>%s</section>'
-        % (PRODUTO, e(TITULO), e(SUBTITULO), botao(c, "topo"),
+        '<ul class="pv-ok">%s</ul></div>%s</section>'
+        % (PRODUTO, e(TITULO), e(SUBTITULO), botao(c, "topo"), certezas,
            foto("abertura", "Planilha Virada Financeira da Tropa, versão de exemplo: painel do mês no computador e no celular.", True)),
         '<ul class="wrap pv-dor" aria-label="O que a planilha ajuda a resolver">%s</ul>' % dores,
+        '<section class="wrap pv-como" aria-labelledby="como"><h2 id="como">Como funciona</h2><ol class="pv-passos">%s</ol>'
+        '<p>A aba Início da planilha traz esse passo a passo.</p></section>' % passos,
         '<section class="wrap pv-dentro" aria-labelledby="dentro"><h2 id="dentro">O que tem dentro</h2>'
-        '<p>%s abas, uma para cada parte do seu dinheiro. As imagens são da versão de exemplo, com valores fictícios.</p>%s</section>'
-        % (NUMERO, "".join(cartoes)),
+        '<p>%s abas, uma para cada parte do seu dinheiro. As imagens são da versão de exemplo, com valores fictícios.</p>%s'
+        '<div class="pv-meio"><p>As abas são ligadas: o que você escolhe no perfil aparece no contracheque e no painel.</p>%s</div></section>'
+        % (NUMERO, "".join(cartoes), botao(c, "meio")),
         '<section class="pv-mil" aria-labelledby="militar"><div class="wrap"><h2 id="militar">Feita para militar</h2>'
-        '<p>Nada de planilha genérica adaptada: os números de partida saem da lei de remuneração dos militares.</p><dl>%s</dl></div></section>' % militar,
+        '<p>Quem faz é o Bizu da Tropa, o site do Guia de Guarnições e das calculadoras para militares. '
+        'Os números de partida saem da lei de remuneração dos militares.</p><dl>%s</dl></div></section>' % militar,
         '<section class="wrap pv-faq" aria-labelledby="perguntas"><h2 id="perguntas">Perguntas frequentes</h2><div>%s</div></section>' % faq,
-        '<section class="pv-fim" id="comprar" aria-labelledby="comprar-t"><div class="wrap"><h2 id="comprar-t">Veja para onde vai o seu soldo</h2>'
-        '<p>Comece pelo seu perfil e acompanhe o mês inteiro em um painel.</p>%s'
+        '<section class="pv-fim" id="comprar" aria-labelledby="comprar-t"><div class="wrap"><h2 id="comprar-t">Comece pelo seu perfil</h2>'
+        '<p>Você recebe a planilha no e-mail, escolhe Força, posto e turma e já vê a estimativa do seu contracheque.</p>%s'
         '<p class="pv-nota">A planilha faz uma estimativa pela lei: vale o seu contracheque oficial. '
         'O Bizu da Tropa é independente e não tem ligação com as Forças Armadas.</p></div></section>' % botao(c, "final"),
-        CLIQUE + "</main>"])
+        fixo + ZOOM + CLIQUE + EXTRAS + "</main>"])
 
 
 def pagina(g, base, c):
