@@ -520,6 +520,9 @@ def gerar(modo):
     # pedido 5 (10/12/2026): tela inicial em ícones, Menu enxuto, aviso no rodapé e barra de baixo nova (site)
     import icones
     icones.gerar(sys.modules[__name__], destino, modo)
+    # pedido 7 (10/12/2026): Pixel da Meta e eventos do GA4 (só no site; ver bizu/medicao.py)
+    import medicao
+    medicao.gerar(sys.modules[__name__], destino, modo)
     return destino
 
 
