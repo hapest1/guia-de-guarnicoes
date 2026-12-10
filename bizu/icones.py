@@ -86,6 +86,10 @@ html.abas .gg-tabs.bz-qbar{display:block}
 @media (min-width:900px){.bz-apps ul{grid-template-columns:repeat(6,1fr);gap:22px 12px}.bz-apps .ic{width:72px;height:72px;border-radius:20px}
   .bz-apps .ic svg{width:32px;height:32px}.bz-apps .t{font-size:13px;max-width:120px}}
 @media print{.bz-apps,.bz-qbar{display:none}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bz-apps ul li>a,:root:not([data-theme="light"]) .menu a.bz-row svg{color:#DDB05A}
+  :root:not([data-theme="light"]) .bz-apps h2{color:var(--muted)}}
+:root[data-theme="dark"] .bz-apps ul li>a,:root[data-theme="dark"] .menu a.bz-row svg{color:#DDB05A}
+:root[data-theme="dark"] .bz-apps h2{color:var(--muted)}
 </style>
 """
 
