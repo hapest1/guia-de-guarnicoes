@@ -255,7 +255,7 @@ def script_js(s, rel, modo):
 
 
 # ao mudar a barra de abas do site, subir este número: as páginas pedem /abas.js?v=N e o navegador guarda o arquivo por 7 dias
-VERSAO_ABAS = 2
+VERSAO_ABAS = 3
 ICONE_GUIA = '<path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2z"/><path d="M12 6.5v14"/>'
 
 
@@ -517,6 +517,9 @@ def gerar(modo):
     if COM_PLANILHA and modo == "site":
         planilha.isolar(sys.modules[__name__], destino)
         planilha.faixa_inicio(sys.modules[__name__], destino)
+    # pedido 5 (10/12/2026): tela inicial em ícones, Menu enxuto, aviso no rodapé e barra de baixo nova (site)
+    import icones
+    icones.gerar(sys.modules[__name__], destino, modo)
     return destino
 
 
