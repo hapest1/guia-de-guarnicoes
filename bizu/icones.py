@@ -93,6 +93,89 @@ html.abas .gg-tabs.bz-qbar{display:block}
 </style>
 """
 
+# 10/12/2026 (pedido do dono): página inicial do site só com topo, planilha, grade e rodapé. Sai o bloco escuro
+# "O bizu que acompanha a tropa e a família." (com a busca "Para onde você vai?") e os 4 cartões que abrem.
+# O h1 fica, escondido na tela, para leitores de tela e para o Google. No computador a barra fixa de busca
+# não aparece, então a mesma busca entra logo depois da grade; no celular ela some quando a barra fixa está na tela.
+CSS_INICIO = """<style id="css-inicio-enxuto">
+.bz-vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#inicio{padding-bottom:8px}
+.bz-qpc{max-width:1100px;margin:22px auto 30px;padding:0 16px}
+.bz-qpc form{background:linear-gradient(160deg,#1E4129,#11261A);border:1px solid #2C5A37;border-radius:16px;padding:16px 18px}
+.bz-qpc label{display:block;font:700 1.15rem/1.1 var(--display);color:#DDB05A;margin:0 0 8px 2px}
+.bz-qpc div{display:flex;gap:8px;max-width:640px}
+.bz-qpc input{flex:1;min-width:0;height:46px;font:400 16px var(--body);padding:0 12px;border:1px solid #3E6B49;border-radius:10px;background:#F4F6EF;color:#11261A}
+.bz-qpc button{flex:none;height:46px;font:600 15px var(--body);padding:0 20px;border:0;border-radius:10px;background:#DDB05A;color:#11261A;cursor:pointer}
+.bz-qpc input:focus-visible,.bz-qpc button:focus-visible{outline:3px solid #DDB05A;outline-offset:2px}
+html.abas.bz-busca .bz-qpc{display:none}
+@media print{.bz-qpc{display:none}}
+</style>
+"""
+BUSCA_PC = ('<section class="bz-qpc" aria-label="Buscar guarnição"><form action="/guia-de-guarnicoes" method="get" role="search">'
+            '<label for="bz-qp">Onde você vai servir?</label><div><input id="bz-qp" name="q" type="search" placeholder="Cidade, OM ou estado" '
+            'autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" required><button type="submit">Buscar</button></div>'
+            '</form></section>\n')
+# os quatro cartões que abriam e fechavam: se algum sumir ou mudar de nome, o gerador para
+CARTOES_FORA = ("bz-guia-sec", "bz-desc-sec", "bz-soldado-sec", "bz-app-sec")
+
+
+def inicio_enxuto(g, s):
+    a = s.find('  <section class="wrap hero">')
+    b = s.find("</main>", a)
+    if a < 0 or b < 0 or s.count('<section class="wrap hero">') != 1:
+        raise SystemExit("icones: bloco de abertura da página inicial não encontrado")
+    fora = s[a:b]
+    for ident in CARTOES_FORA:
+        if 'id="%s"' % ident not in fora:
+            raise SystemExit("icones: cartão %s não está onde devia na página inicial" % ident)
+    h1 = re.search(r"<h1>([^<]+)</h1>", fora)
+    if not h1 or s.count("<h1") != 1:
+        raise SystemExit("icones: h1 da página inicial não encontrado")
+    s = s[:a] + s[b:]
+    s = g.trocar(s, '<main id="inicio">\n', '<main id="inicio">\n<h1 class="bz-vh">%s</h1>\n' % h1.group(1), "index.html")
+    c = s.find('<section class="bz-apps"')
+    d = s.find("</section>\n", c)
+    if c < 0 or d < 0:
+        raise SystemExit("icones: grade de ferramentas não encontrada na página inicial")
+    d += len("</section>\n")
+    s = s[:d] + BUSCA_PC + s[d:]
+    return g.trocar(s, "</head>", CSS_INICIO + "</head>", "index.html")
+
+
+# 10/12/2026 (pedido do dono): botão de modo claro/escuro ao lado da marca, em todas as páginas do site.
+# Primeira visita: segue o aparelho. Depois do toque, a escolha fica guardada (localStorage "bz-tema") e o script do
+# <head> aplica antes de a página aparecer. As cores do site já respondem a data-theme="light|dark" na raiz.
+TEMA_CABECA = """<script>try{var bzT=localStorage.getItem('bz-tema');if(bzT==='dark'||bzT==='light')document.documentElement.setAttribute('data-theme',bzT)}catch(e){}</script>
+"""
+SOL = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+LUA = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'
+TEMA_BOTAO = ('\n  <button class="bz-tema" id="bz-tema" type="button" aria-label="Trocar para modo escuro">'
+              '<svg class="sol" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>'
+              '<svg class="lua" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg></button>'
+              """<script>(function(){var b=document.getElementById('bz-tema'),r=document.documentElement,m=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;if(!b)return;
+  function escuro(){var t=r.getAttribute('data-theme');return t?t==='dark':!!(m&&m.matches);}
+  function rotulo(){var x='Trocar para modo '+(escuro()?'claro':'escuro');b.setAttribute('aria-label',x);b.title=x;}
+  b.addEventListener('click',function(){var n=escuro()?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('bz-tema',n);}catch(e){}rotulo();});
+  if(m){if(m.addEventListener)m.addEventListener('change',rotulo);else if(m.addListener)m.addListener(rotulo);}rotulo();})();</script>""") % (SOL, LUA)
+CSS_TEMA = """<style id="css-bz-tema">
+.bz-tema{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;margin:0 auto 0 2px;padding:0;background:transparent;color:var(--brand-ink,#F4F6EF);border:1px solid rgba(244,246,239,.35);border-radius:var(--r,10px);cursor:pointer}
+.bz-tema:hover{border-color:#DDB05A;color:#DDB05A}.bz-tema:focus-visible{outline:3px solid #DDB05A;outline-offset:2px}
+.bz-tema .sol{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bz-tema .sol{display:block}:root:not([data-theme="light"]) .bz-tema .lua{display:none}}
+:root[data-theme="dark"] .bz-tema .sol{display:block}:root[data-theme="dark"] .bz-tema .lua{display:none}
+@media print{.bz-tema{display:none}}
+</style>
+"""
+BRAND = re.compile(r'(<a class="brand" href="/">.*?</a>)')
+
+
+def botao_tema(g, s, rel):
+    s, n = BRAND.subn(lambda m: m.group(1) + TEMA_BOTAO, s, count=1)
+    if n != 1:
+        raise SystemExit("icones: marca do topo não encontrada em %s" % rel)
+    s = g.trocar(s, '<meta charset="utf-8">', '<meta charset="utf-8">\n' + TEMA_CABECA.rstrip("\n"), rel)
+    return g.trocar(s, "</head>", CSS_TEMA + "</head>", rel)
+
 
 def grade(modo):
     itens = []
@@ -115,9 +198,11 @@ def menu(rel):
 NAV = re.compile(r'(<nav class="menu" id="menu" aria-label="Menu principal">)\r?\n.*?\r?\n(  </nav>)', re.S)
 
 
-def pagina(g, s, rel):
+def pagina(g, s, rel, modo="site"):
     if '<header class="top"' not in s:
         return s
+    if modo == "site":
+        s = botao_tema(g, s, rel)
     s, n = re.subn(r'\r?\n  <span class="eyebrow">%s</span>' % re.escape(g.T["selo_topo"]), "", s, count=1)
     if n != 1:
         raise SystemExit("icones: não achei o selo do topo em %s" % rel)
@@ -184,7 +269,7 @@ def gerar(g, destino, modo):
             if rel.startswith("planilha/"):
                 continue
             s = g.ler(arq)
-            novo = pagina(g, s, rel)
+            novo = pagina(g, s, rel, modo)
             if novo != s:
                 g.gravar(arq, novo)
                 n += 1
@@ -192,6 +277,7 @@ def gerar(g, destino, modo):
     s = g.ler(arq)
     if modo == "site":
         s = g.trocar(s, '\n  <section class="wrap hero">', "\n" + grade(modo) + '  <section class="wrap hero">', "index.html")
+        s = inicio_enxuto(g, s)
     else:
         s = g.trocar(s, '<main id="home">\n', '<main id="home">\n' + grade(modo), "index.html")
     g.gravar(arq, s)
