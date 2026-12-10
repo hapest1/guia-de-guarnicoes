@@ -587,7 +587,7 @@ def menu_ferramentas(s, rel):
     return s[:m.start()] + menu + s[m.end():]
 
 
-def inicio_cartoes(s):
+def inicio_cartoes(s, modo="site"):
     """Os três blocos da tela inicial ganham ícone e uma linha que diz o que há dentro."""
     guarnicoes = re.search(r"nas (\d+) cidades", s)
     subs = {
@@ -598,6 +598,9 @@ def inicio_cartoes(s):
     if COM_DESCONTOS:
         import descontos
         subs["bz-desc"] = "%d benefícios por cidade, com a fonte de cada um" % sum(map(len, descontos.carregar()[1].values()))
+        if modo == "site":
+            # 10/12/2026 (Júlia/Matheus): o total dava a entender 80 em cada cidade; no app a troca entra na próxima versão
+            subs["bz-desc"] = "Benefícios em várias cidades, com a fonte de cada um"
     return cartoes_com_icone(s, {i: (desenho, subs[i]) for i, desenho in ICONES_INICIO.items() if 'id="%s-sec"' % i in s})
 
 
@@ -638,7 +641,7 @@ def tema(destino, modo="site"):
                 continue
             s = menu_ferramentas(s, rel)
             if rel == "index.html":
-                s = inicio_cartoes(s)
+                s = inicio_cartoes(s, modo)
             s = s.replace('<meta name="theme-color" content="#2C5A37">', '<meta name="theme-color" content="#11261A">')
             s = s.replace(FONTE_MONO, "")  # o tema não usa a fonte monoespaçada: uma família a menos para baixar
             gravar(p, trocar(s, "</head>", estilo, rel))
