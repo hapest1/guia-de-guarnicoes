@@ -13,8 +13,8 @@ Textos e imagens ficam aqui; o que muda sem mexer no código fica em bizu/planil
   "indexar"   false = "noindex" e fora do sitemap (até o dono aprovar a página); true = entra no Google e no sitemap.
   "banner_inicio"  true = a página inicial do site ganha, no alto, um aviso da planilha com botão para /planilha/
               (só no site, nunca no app; só sai com o checkout preenchido). Ver faixa_inicio().
-  "banner_dias"    por quantos dias o aviso fica escondido no aparelho de quem fechou no X (padrão 7).
-  "banner_preco"   true = o aviso mostra o preço ao lado do botão. Padrão false: o dono pediu o aviso sem valor (08/12/2026).
+  "banner_dias"    (sem uso desde o pedido 5, 10/12/2026: o cartão não tem mais o X de fechar) dias que o aviso antigo ficava escondido.
+  "banner_preco"   (sem uso desde o pedido 5: o cartão da página inicial não mostra preço).
 Garantia e pagamento: o dono aprovou em 08/12/2026 exatamente as linhas de GARANTIA e PAGAMENTO. Também pediu (08/12/2026)
 o preço fora do início: preço, pagamento e parcelamento ficam só no bloco de oferta do meio (oferta()); o alto, o fim e a
 barra do celular têm só o botão (e a garantia). Outro texto de garantia, e qualquer promessa de resultado, só entram com o ok dele.
@@ -537,61 +537,54 @@ def isolar(g, destino):
 FAIXA_CHAVE = "bz_faixa_planilha"   # no aparelho: até quando o aviso fica escondido (data em milissegundos)
 FAIXA_LINK = CAMINHO + "?utm_source=site&amp;utm_medium=banner&amp;utm_campaign=planilha"
 FAIXA_TITULO = PRODUTO
-FAIXA_APOIO = "Seu contracheque estimado pela turma (com IR 2026), gastos, parcelas e dívidas num lugar só."
-FAIXA_BOTAO = "Ver a planilha"
+# pedido 5 (10/12/2026): o aviso virou um cartão fixo no alto da tela inicial, acima dos ícones, sem botão de fechar
+FAIXA_APOIO = "Consignado, cartão e parcelas comendo o contracheque? Veja tudo num lugar só e monte o plano para sair."
+FAIXA_BOTAO = "Ver ›"
+FAIXA_ICONE = ('<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" '
+               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/>'
+               '<path d="M3 9h18M3 15h18M9 3v18"/></svg>')
 FAIXA_ESTILO = """<style id="css-faixa-planilha">
-.pl-faixa{background:var(--brand);color:var(--brand-ink);padding:12px max(var(--gutter-l),calc((100% - 1008px)/2)) 0}
-.pl-faixa-c{position:relative;display:grid;gap:6px;border:1px solid rgba(221,176,90,.6);border-radius:var(--r-card);background:#183223;padding:10px 14px 12px}
-.pl-faixa p{margin:0}.pl-faixa-t{font:700 1.3rem/1.12 var(--display);padding-right:38px}
-.pl-novo{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:6px;background:var(--gold);color:#11261A;font:700 .75rem/1.4 var(--body);letter-spacing:.06em;text-transform:uppercase;vertical-align:3px}
-.pl-faixa-s{color:var(--brand-muted);font-size:.9375rem;line-height:1.4;max-width:62ch}
-.pl-faixa-a{display:flex;align-items:center;gap:12px;margin-top:2px!important}
-.pl-faixa-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:var(--r);background:var(--gold);color:#11261A;font:700 1rem/1.2 var(--body);text-decoration:none;white-space:nowrap}
-.pl-faixa-btn:hover{background:#EBC47A}.pl-faixa-btn:focus-visible,.pl-faixa-x:focus-visible{outline:3px solid var(--brand-ink);outline-offset:2px}
-.pl-faixa-p{font:700 1.25rem/1 var(--display);white-space:nowrap}
-.pl-faixa-x{position:absolute;top:2px;right:2px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:var(--r);background:none;color:var(--brand-muted);font:400 1.6rem/1 var(--body);cursor:pointer}
-.pl-faixa-x:hover{color:var(--brand-ink)}
-.sem-faixa-planilha .pl-faixa,html.app .pl-faixa,html.nativo .pl-faixa{display:none}
-@media (min-width:760px){.pl-faixa{padding-top:16px}.pl-faixa-c{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:24px;padding:14px 60px 14px 20px}.pl-faixa-t{padding-right:0}.pl-faixa-s{max-width:none}
-  .pl-faixa-t,.pl-faixa-s{grid-column:1}.pl-faixa-a{grid-column:2;grid-row:1/span 2;margin-top:0!important}.pl-faixa-x{top:50%;right:8px;transform:translateY(-50%)}}
+.pl-faixa{max-width:1100px;margin:16px auto 0;padding:0 16px}
+.pl-faixa a.pl-w{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(160deg,#2C5A37,#11261A);color:#F4F6EF;text-decoration:none;box-shadow:0 4px 12px rgba(17,38,26,.22)}
+.pl-ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#DDB05A;color:#11261A}
+.pl-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.pl-tg{display:inline-block;padding:2px 8px;border-radius:6px;background:#DDB05A;color:#11261A;font:700 10px/1.4 var(--body);letter-spacing:.08em;text-transform:uppercase}
+.pl-w b{font:700 18px/1.12 var(--display);color:#F4F6EF}
+.pl-w small{font:400 12.5px/1.35 var(--body);color:#B9C7B4}
+.pl-go{flex:none;font:600 14px/1 var(--body);color:#DDB05A;white-space:nowrap}
+.pl-faixa a.pl-w:hover .pl-go{color:#EBC47A}.pl-faixa a.pl-w:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+html.app .pl-faixa,html.nativo .pl-faixa{display:none}
+@media (min-width:900px){.pl-faixa a.pl-w{padding:18px 24px;gap:20px}.pl-w b{font-size:24px}.pl-w small{font-size:14px}
+  .pl-ic{width:64px;height:64px;border-radius:18px}.pl-go{padding:10px 18px;border-radius:12px;background:#DDB05A;color:#11261A}
+  .pl-faixa a.pl-w:hover .pl-go{background:#EBC47A;color:#11261A}}
 @media print{.pl-faixa{display:none}}
 </style>
 """
-# antes de a página aparecer: quem fechou há pouco, ou está dentro do app, não vê o aviso (e a página não dá salto)
-FAIXA_CABECA = ("<script>try{if(window.GG_APP||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())"
-                "||+localStorage.getItem('%s')>Date.now())document.documentElement.classList.add('sem-faixa-planilha')}catch(e){}</script>\n" % FAIXA_CHAVE)
 FAIXA_SCRIPT = ("<script>(function(){var f=document.getElementById('pl-faixa');if(!f)return;"
-                "f.addEventListener('click',function(e){var t=e.target;"
-                "if(t.closest('.pl-faixa-x')){try{localStorage.setItem('%s',String(Date.now()+%d*864e5))}catch(x){}"
-                "document.documentElement.classList.add('sem-faixa-planilha');if(window.gtag)gtag('event','planilha_banner_fechar');}"
-                "else if(t.closest('a')&&window.gtag)gtag('event','planilha_banner');});})();</script>")
+                "f.addEventListener('click',function(e){if(e.target.closest('a')&&window.gtag)gtag('event','planilha_banner');});})();</script>")
 
 
 def faixa(c):
-    preco = c["preco"] if c.get("banner_preco") else ""
-    preco = preco[:-3] if preco.endswith(",00") else preco
-    return ('<aside class="pl-faixa" id="pl-faixa" aria-label="Novidade do Bizu da Tropa"><div class="pl-faixa-c">'
-            '<p class="pl-faixa-t"><span class="pl-novo">Novo</span>%s</p><p class="pl-faixa-s">%s</p>'
-            '<p class="pl-faixa-a"><a class="pl-faixa-btn" href="%s">%s</a>%s</p>'
-            '<button class="pl-faixa-x" type="button" aria-label="Fechar o aviso da planilha">&times;</button></div></aside>\n'
-            % (e(FAIXA_TITULO), e(FAIXA_APOIO), FAIXA_LINK, FAIXA_BOTAO,
-               '<span class="pl-faixa-p">%s</span>' % e(preco) if preco else "")
-            + FAIXA_SCRIPT % (FAIXA_CHAVE, c["banner_dias"]) + "\n")
+    return ('<aside class="pl-faixa" id="pl-faixa" aria-label="Novidade do Bizu da Tropa"><a class="pl-w" href="%s">'
+            '<span class="pl-ic">%s</span><span class="pl-tx"><span class="pl-tg">Novo</span><b>%s</b><small>%s</small></span>'
+            '<span class="pl-go" aria-hidden="true">%s</span></a></aside>\n'
+            % (FAIXA_LINK, FAIXA_ICONE, e(FAIXA_TITULO), e(FAIXA_APOIO), FAIXA_BOTAO)
+            + FAIXA_SCRIPT + "\n")
 
 
 def faixa_inicio(g, destino):
-    """Aviso da planilha no alto da página inicial do site. Só no site: o app do iPhone não recebe o aviso
-    (regra da Apple: nada de link de pagamento por fora dentro do app) e, por garantia, o estilo e o script o escondem lá."""
+    """Cartão da planilha no alto da página inicial do site, acima dos ícones. Só no site: o app do iPhone não recebe o cartão
+    (regra da Apple: nada de link de pagamento por fora dentro do app) e, por garantia, o estilo o esconde lá."""
     c = carregar()
     if not c["banner_inicio"]:
         print("planilha: sem aviso na página inicial (banner_inicio desligado)")
         return
     arq = os.path.join(destino, "index.html")
     s = g.ler(arq)
-    s = g.trocar(s, "</head>", FAIXA_ESTILO + FAIXA_CABECA + "</head>", "index.html")
+    s = g.trocar(s, "</head>", FAIXA_ESTILO + "</head>", "index.html")
     s = g.trocar(s, '<main id="inicio">', '<main id="inicio">\n' + faixa(c), "index.html")
     g.gravar(arq, s)
-    print("planilha: aviso na página inicial do site (some por %d dias para quem fecha)" % c["banner_dias"])
+    print("planilha: cartão na página inicial do site")
 
 
 def importar(origem):

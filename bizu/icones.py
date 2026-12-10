@@ -1,0 +1,196 @@
+# -*- coding: utf-8 -*-
+"""Pedido 5 do Bizu da Tropa (aprovado pelo dono em 10/12/2026): tela inicial em ícones, Menu enxuto,
+"Independente · não oficial" no rodapé e, só no site, a barra de baixo nova do celular.
+
+Roda no fim de gerar_bizu.gerar(), depois de tudo (tema, avisos e cartão da planilha):
+  * todas as páginas com o topo: sai o selo do alto e do fim do Menu; o Menu fica com 4 itens
+    (Início, Salvos, Contato, Contribua com o guia), com ícone no celular e em linha no computador;
+  * rodapé: "Independente · não oficial" entre as visitas e "Avisos · Política de privacidade";
+  * página inicial: título "Ferramentas" e grade de 12 ícones (no site, logo abaixo do cartão da planilha;
+    no app, no alto da tela, sem o cartão da planilha);
+  * só no site, abas.js: na página inicial a barra de baixo vira a busca "Onde você vai servir?";
+    nas fichas das cidades, 5 atalhos da cidade (Hotéis, Rota, Transferência, Comparar, Descontos).
+    O app do iPhone tem a barra de abas nativa e ela não muda.
+A página /planilha/ fica de fora (é isolada, sem topo nem rodapé do site)."""
+import os
+import re
+
+
+def svg(d, tam=28):
+    return ('<svg viewBox="0 0 24 24" width="%d" height="%d" fill="none" stroke="currentColor" stroke-width="1.9" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>' % (tam, tam, d))
+
+
+IC = {
+    "guarnicoes": '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+    "hoteis": '<path d="M2 20V8M2 16h20v4M22 16v-4a3 3 0 0 0-3-3h-8v7"/><circle cx="7" cy="12" r="2"/>',
+    "rota": '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/>',
+    "transferencia": '<path d="M1 4h13v12H1zM14 9h4l4 4v3h-8z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/>',
+    "ajuda": '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+    "comparar": '<path d="M12 3v18M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0zM5 7h14M8 21h8"/>',
+    "checklist": '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 13l2 2 4-4"/>',
+    "locais": '<path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><path d="M12 6l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/>',
+    "descontos": '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    "guias": '<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
+    "soldado": '<path d="M4 10l8-5 8 5M4 15l8-5 8 5M4 20l8-5 8 5"/>',
+    "idiomas": '<circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/><path d="M9 10h6v3.5h-3l-2 1.5v-1.5H9z"/>',
+    "casa": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+    "salvo": '<path d="M6 3h12v18l-6-4-6 4z"/>',
+    "msg": '<path d="M4 5h16v11H8l-4 4z"/>',
+    "coracao": '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+}
+
+# (título, endereço no site, endereço no app, ícone). No app a página inicial já é o guia: "Guarnições" abre a seção dele.
+ICONES = [
+    ("Guarnições", "/guia-de-guarnicoes", "#bz-guia", "guarnicoes"),
+    ("Hotéis de Trânsito", "/hoteis-de-transito", None, "hoteis"),
+    ("Planejamento de Rota", "/planejamento-de-rota", None, "rota"),
+    ("Calculadora de Transferência", "/calculadora-de-transferencia", None, "transferencia"),
+    ("Ajuda de Custo", "/calculadora-de-ajuda-de-custo", None, "ajuda"),
+    ("Comparar Guarnições", "/comparar", None, "comparar"),
+    ("Checklist da chegada", "/checklist-da-chegada", None, "checklist"),
+    ("Locais de servir", "/locais-de-servir", None, "locais"),
+    ("Descontos para Militares", "/descontos/", None, "descontos"),
+    ("Guias do Milico", "/guias/", None, "guias"),
+    ("Bizu para o Futuro Soldado", "/bizu-do-futuro-soldado", None, "soldado"),
+    # no app, o build troca este endereço pelo do Missão Idiomas na App Store (app/scripts/build-www.mjs)
+    ("Missão Idiomas", "https://missaoidiomas.com/", None, "idiomas"),
+]
+
+MENU = [("/", "Início", "casa", ("index.html",)), ("/salvos", "Salvos", "salvo", ("salvos.html",)),
+        ("/sobre#contato", "Contato", "msg", ()), ("/contribuir", "Contribua com o guia", "coracao", ("contribuir.html",))]
+
+CSS = """<style id="css-icones">
+.brand b{transform:none}
+.menu a.bz-row{display:flex;align-items:center;gap:12px;padding:11px 4px;font-weight:500}
+.menu a.bz-row svg{flex:none;width:22px;height:22px;color:#2C5A37}
+.bz-indep{margin:4px 0 0;font:500 .8125rem/1.4 var(--body);color:var(--muted);text-align:center}
+.bz-apps{max-width:1100px;margin:16px auto 8px;padding:0 16px}
+.bz-apps h2{font:600 13px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:#58624F;margin:0 0 12px 2px}
+.bz-apps ul{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;list-style:none;margin:0;padding:0}
+.bz-apps li{margin:0;padding:0}
+.bz-apps ul li>a{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:#172015}
+.bz-apps .ic{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(160deg,#2C5A37,#11261A);color:#DDB05A;box-shadow:0 3px 8px rgba(17,38,26,.25);transition:transform .15s}
+.bz-apps a:hover .ic{transform:translateY(-2px)}.bz-apps a:active .ic{transform:scale(.95)}
+.bz-apps a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:12px}
+.bz-apps .t{font:500 11.5px/1.2 var(--body);text-align:center;max-width:82px}
+html.bz-busca{--tabs-h:84px}
+.gg-tabs.bz-qbar{display:none;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));align-content:start}
+html.abas .gg-tabs.bz-qbar{display:block}
+.bz-qbar label{display:block;font:700 15px/1.1 var(--display);color:#DDB05A;margin:0 0 6px 2px}
+.bz-qbar div{display:flex;gap:8px}
+.bz-qbar input{flex:1;min-width:0;height:44px;font:400 16px var(--body);padding:0 12px;border:1px solid #3E6B49;border-radius:10px;background:#F4F6EF;color:#11261A}
+.bz-qbar button{flex:none;height:44px;font:600 14px var(--body);padding:0 16px;border:0;border-radius:10px;background:#DDB05A;color:#11261A;cursor:pointer}
+.gg-tabs.bz-cid a{color:#DDB05A;font-size:.75rem;font-weight:600;letter-spacing:0;white-space:nowrap}
+@media (min-width:860px){.menu>a.bz-row{display:inline-flex}.menu a.bz-row svg{display:none}}
+@media (min-width:900px){.bz-apps ul{grid-template-columns:repeat(6,1fr);gap:22px 12px}.bz-apps .ic{width:72px;height:72px;border-radius:20px}
+  .bz-apps .ic svg{width:32px;height:32px}.bz-apps .t{font-size:13px;max-width:120px}}
+@media print{.bz-apps,.bz-qbar{display:none}}
+</style>
+"""
+
+
+def grade(modo):
+    itens = []
+    for titulo, site, app, ic in ICONES:
+        href = (app or site) if modo == "app" else site
+        fora = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
+        itens.append('<li><a href="%s"%s><span class="ic">%s</span><span class="t">%s</span></a></li>' % (href, fora, svg(IC[ic]), titulo))
+    return ('<section class="bz-apps" aria-labelledby="bz-apps-t"><h2 id="bz-apps-t">Ferramentas</h2><ul>%s</ul></section>\n'
+            % "".join(itens))
+
+
+def menu(rel):
+    linhas = []
+    for href, titulo, ic, paginas in MENU:
+        atual = ' aria-current="page"' if rel.replace("\\", "/") in paginas else ""
+        linhas.append('    <a class="bz-row" href="%s"%s>%s%s</a>' % (href, atual, svg(IC[ic], 22), titulo))
+    return "\n".join(linhas)
+
+
+NAV = re.compile(r'(<nav class="menu" id="menu" aria-label="Menu principal">)\r?\n.*?\r?\n(  </nav>)', re.S)
+
+
+def pagina(g, s, rel):
+    if '<header class="top"' not in s:
+        return s
+    s, n = re.subn(r'\r?\n  <span class="eyebrow">%s</span>' % re.escape(g.T["selo_topo"]), "", s, count=1)
+    if n != 1:
+        raise SystemExit("icones: não achei o selo do topo em %s" % rel)
+    s, n = NAV.subn(lambda m: m.group(1) + "\n" + menu(rel) + "\n" + m.group(2), s, count=1)
+    if n != 1:
+        raise SystemExit("icones: não achei o Menu em %s" % rel)
+    if '<p class="rodape-min">' in s:
+        s = g.trocar(s, '<p class="rodape-min">', '<p class="bz-indep">%s</p>\n  <p class="rodape-min">' % g.T["selo_topo"], rel)
+    return g.trocar(s, "</head>", CSS + "</head>", rel)
+
+
+# ---------------------------------------------------------------- barra de baixo do site (abas.js)
+ABAS_ICONES = ("hoteis", "rota", "transferencia", "comparar", "descontos")
+ABAS_CODIGO = r"""
+  /* Pedido 5 (10/12/2026): na página inicial, a barra vira a busca; nas fichas das cidades, 5 atalhos da cidade. */
+  var BZ_DESC = %s;
+  function montarBarraBizu() {
+    if (/^\/(index\.html)?$/.test(caminho)) {
+      var f = document.createElement('form');
+      f.className = 'gg-tabs bz-qbar'; f.action = '/guia-de-guarnicoes'; f.method = 'get'; f.setAttribute('role', 'search');
+      f.innerHTML = '<label for="bz-qb">Onde você vai servir?</label><div><input id="bz-qb" name="q" type="search" placeholder="Cidade, OM ou estado" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" required><button type="submit">Buscar</button></div>';
+      root.classList.add('bz-busca');
+      document.body.appendChild(f);
+      return true;
+    }
+    if (ehFicha() && slug && slug.indexOf('/') < 0) {
+      var c = encodeURIComponent(slug);
+      var L = [['/hoteis-de-transito?c=' + c, 'Hotéis', 'hoteis'], ['/planejamento-de-rota', 'Rota', 'rota'],
+        ['/calculadora-de-transferencia', 'Transferência', 'transferencia'], ['/comparar?a=' + c, 'Comparar', 'comparar'],
+        [BZ_DESC.indexOf(slug) >= 0 ? '/descontos/' + slug : '/descontos/', 'Descontos', 'descontos']];
+      var nav = document.createElement('nav');
+      nav.className = 'gg-tabs bz-cid'; nav.setAttribute('aria-label', 'Atalhos desta cidade');
+      nav.innerHTML = L.map(function (a) { return '<a href="' + a[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON['bz_' + a[2]] + '</svg>' + a[1] + '</a>'; }).join('');
+      document.body.appendChild(nav);
+      return true;
+    }
+    return false;
+  }
+"""
+
+
+def barra_do_site(g, destino):
+    """Cidades com página própria de descontos (as outras levam para /descontos/)."""
+    pasta = os.path.join(destino, "descontos")
+    cidades = sorted(n[:-5] for n in os.listdir(pasta) if re.match(r"^[a-z-]+-[a-z]{2}\.html$", n)) if os.path.isdir(pasta) else []
+    arq = os.path.join(destino, "abas.js")
+    s = g.ler(arq).replace("\r\n", "\n")
+    icones = "".join("    bz_%s: '%s',\n" % (k, IC[k]) for k in ABAS_ICONES)
+    s = g.trocar(s, "  var ICON = {\n", "  var ICON = {\n" + icones, "abas.js")
+    s = g.trocar(s, "  function montarAbas() {\n", ABAS_CODIGO % ("[" + ",".join("'%s'" % c for c in cidades) + "]") +
+                 "  function montarAbas() {\n    if (montarBarraBizu()) return;\n", "abas.js")
+    g.gravar(arq, s)
+    return len(cidades)
+
+
+def gerar(g, destino, modo):
+    n = 0
+    for pasta, _, nomes in os.walk(destino):
+        for nome in nomes:
+            if not nome.endswith(".html"):
+                continue
+            arq = os.path.join(pasta, nome)
+            rel = os.path.relpath(arq, destino).replace("\\", "/")
+            if rel.startswith("planilha/"):
+                continue
+            s = g.ler(arq)
+            novo = pagina(g, s, rel)
+            if novo != s:
+                g.gravar(arq, novo)
+                n += 1
+    arq = os.path.join(destino, "index.html")
+    s = g.ler(arq)
+    if modo == "site":
+        s = g.trocar(s, '\n  <section class="wrap hero">', "\n" + grade(modo) + '  <section class="wrap hero">', "index.html")
+    else:
+        s = g.trocar(s, '<main id="home">\n', '<main id="home">\n' + grade(modo), "index.html")
+    g.gravar(arq, s)
+    print("icones: %d páginas com Menu enxuto e aviso no rodapé; 12 ícones na página inicial" % n)
+    if modo == "site":
+        print("icones: barra de baixo nova no site (%d cidades com página de descontos)" % barra_do_site(g, destino))
