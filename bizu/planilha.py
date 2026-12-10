@@ -253,7 +253,7 @@ CLIQUE = ("<script>(function(){var q=null,par=[],texto='';try{q=new URLSearchPar
           ".catch(function(){})}catch(e){}}"
           "conta('visita');"
           "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-compra]');if(!a)return;"
-          "conta('clique');if(window.gtag)gtag('event','planilha_botao',{local:a.getAttribute('data-compra'),texto:texto||'(sem)'});});"
+          "conta('clique');if(window.gtag)gtag('event','planilha_botao',{local:a.getAttribute('data-compra'),texto:texto||'(sem)',transport_type:'beacon'});});"
           "})();</script>")
 
 
@@ -560,8 +560,8 @@ html.app .pl-faixa,html.nativo .pl-faixa{display:none}
 @media print{.pl-faixa{display:none}}
 </style>
 """
-FAIXA_SCRIPT = ("<script>(function(){var f=document.getElementById('pl-faixa');if(!f)return;"
-                "f.addEventListener('click',function(e){if(e.target.closest('a')&&window.gtag)gtag('event','planilha_banner');});})();</script>")
+# O clique no cartão (GA4 planilha_banner e pixel CliqueBannerPlanilha) é medido em bizu/medicao.py, para todo o site.
+FAIXA_SCRIPT = ""
 
 
 def faixa(c):
@@ -569,7 +569,7 @@ def faixa(c):
             '<span class="pl-ic">%s</span><span class="pl-tx"><span class="pl-tg">Novo</span><b>%s</b><small>%s</small></span>'
             '<span class="pl-go" aria-hidden="true">%s</span></a></aside>\n'
             % (FAIXA_LINK, FAIXA_ICONE, e(FAIXA_TITULO), e(FAIXA_APOIO), FAIXA_BOTAO)
-            + FAIXA_SCRIPT + "\n")
+            + (FAIXA_SCRIPT + "\n" if FAIXA_SCRIPT else ""))
 
 
 def faixa_inicio(g, destino):
