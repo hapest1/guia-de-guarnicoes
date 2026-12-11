@@ -142,6 +142,45 @@ def inicio_enxuto(g, s):
     return g.trocar(s, "</head>", CSS_INICIO + "</head>", "index.html")
 
 
+# 10/12/2026 (pedido do dono, depois do print do TestFlight): a tela inicial do APP igual à do site, em ícones.
+# No app a lista das guarnições mora na própria tela inicial (não há /guia-de-guarnicoes): ela fica escondida e
+# abre pelo ícone Guarnições (#bz-guia) ou pela busca. Saem o título grande (fica escondido na tela, para leitores
+# de tela), os cartões Descontos e Futuro Soldado (já estão na grade), os textos "Todas as guarnições" e o
+# "Leve o Bizu da Tropa no bolso". A busca fica logo depois da grade, no mesmo painel verde do site.
+CSS_INICIO_APP = """<style id="css-inicio-enxuto-app">
+.bz-vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#home .bz-hero-app{max-width:1100px;margin:22px auto 30px;padding:0 16px;background:none}
+#home .bz-hero-app .bz-onde{margin:0;max-width:none;background:linear-gradient(160deg,#1E4129,#11261A);border:1px solid #2C5A37;border-radius:16px;padding:16px 18px}
+#home .bz-hero-app .bz-onde label{font:700 1.15rem/1.1 var(--display);color:#DDB05A;margin:0 0 8px 2px}
+#home .bz-hero-app .bz-onde .bg{max-width:640px}
+#home .bz-hero-app .bz-onde input{height:46px;min-height:46px;font-size:16px;padding:0 12px;border:1px solid #3E6B49;border-radius:10px;background:#F4F6EF;color:#11261A}
+#home .bz-hero-app .bz-onde .bz-btn{height:46px;min-height:46px;padding:0 20px;border:0;border-radius:10px;background:#DDB05A;color:#11261A}
+#home .bz-hero-app .bz-onde input:focus-visible,#home .bz-hero-app .bz-onde .bz-btn:focus-visible{outline:3px solid #DDB05A;outline-offset:2px}
+html.js #bz-guia-sec:not(.aberta){display:none}
+#bz-guia-sec{margin-top:0}
+</style>
+"""
+H1_APP = '<h1 style="font:700 1.9rem/1.1 var(--display);margin:0">'
+
+
+def inicio_enxuto_app(g, s):
+    a = s.find('<section class="wrap bz-ac" id="bz-desc-sec">')
+    b = s.find("</main>", a)
+    if a < 0 or b < 0:
+        raise SystemExit("icones: cartões da tela inicial do app não encontrados")
+    for ident in ("bz-desc-sec", "bz-soldado-sec"):
+        if 'id="%s"' % ident not in s[a:b]:
+            raise SystemExit("icones: cartão %s não está onde devia na tela inicial do app" % ident)
+    if 'id="bz-guia-sec"' in s[a:b]:
+        raise SystemExit("icones: a lista das guarnições do app ficou dentro do trecho que sai")
+    s = s[:a] + s[b:]
+    if s.count(H1_APP) != 1:
+        raise SystemExit("icones: título da tela inicial do app não encontrado")
+    s = s.replace(H1_APP, '<h1 class="bz-vh">', 1)
+    s = g.trocar(s, '<label for="bz-q">Para onde você vai?</label>', '<label for="bz-q">Onde você vai servir?</label>', "index.html")
+    return g.trocar(s, "</head>", CSS_INICIO_APP + "</head>", "index.html")
+
+
 # 10/12/2026 (pedido do dono): botão de modo claro/escuro ao lado da marca, em todas as páginas do site.
 # Primeira visita: segue o aparelho. Depois do toque, a escolha fica guardada (localStorage "bz-tema") e o script do
 # <head> aplica antes de a página aparecer. As cores do site já respondem a data-theme="light|dark" na raiz.
@@ -280,6 +319,7 @@ def gerar(g, destino, modo):
         s = inicio_enxuto(g, s)
     else:
         s = g.trocar(s, '<main id="home">\n', '<main id="home">\n' + grade(modo), "index.html")
+        s = inicio_enxuto_app(g, s)
     g.gravar(arq, s)
     print("icones: %d páginas com Menu enxuto e aviso no rodapé; 12 ícones na página inicial" % n)
     if modo == "site":
