@@ -51,6 +51,11 @@ cartão na tela inicial. Sem a opção nada disso entra. Texto marcado `"proviso
 fora do sitemap e sem o FAQ para o Google. O menu muda em todas as páginas: ao publicar, enviar todos os HTML.
 No app: mesmo conteúdo, cartão na tela inicial depois dos descontos e linha própria na aba Mais (lista nativa).
 
+## Selo da App Store na página inicial (só no site, só no iPhone e iPad)
+`inicio_enxuto()` em `bizu/icones.py` põe o selo "Baixar na App Store" logo abaixo da grade de ícones (`#bz-ios`). Ele vem
+escondido e um script curto o mostra só em iPhone, iPad e iPod; em Android e computador a página não muda. Sem ele a
+página inicial fica sem nenhum caminho para o app (o do rodapé foi para `/avisos/`). O link usa `ct=site-inicio`.
+
 ## Rodapé compacto e /avisos/
 `avisos()` em `gerar_bizu.py` deixa o rodapé só com "Visitas ao site", a linha "Avisos · Política de privacidade" e o
 "feito por". O que ficava nele (aviso de site independente, Google Analytics/AdSense, Contribua, Anuncie, selo da App
