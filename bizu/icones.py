@@ -108,9 +108,18 @@ CSS_INICIO = """<style id="css-inicio-enxuto">
 .bz-qpc button{flex:none;height:46px;font:600 15px var(--body);padding:0 20px;border:0;border-radius:10px;background:#DDB05A;color:#11261A;cursor:pointer}
 .bz-qpc input:focus-visible,.bz-qpc button:focus-visible{outline:3px solid #DDB05A;outline-offset:2px}
 html.abas.bz-busca .bz-qpc{display:none}
-@media print{.bz-qpc{display:none}}
+#bz-ios{display:none;max-width:1100px;margin:20px auto 6px;padding:0 16px;justify-content:center;text-align:center}
+html.bz-ios #bz-ios{display:flex}
+html.app #bz-ios{display:none}
+@media print{.bz-qpc,#bz-ios{display:none}}
 </style>
 """
+# 11/12/2026: ao enxugar a página inicial saiu o cartão "Leve o Bizu da Tropa no bolso", que era o único lugar dela
+# com o selo da App Store (o do rodapé já tinha ido para /avisos/). O selo volta logo abaixo da grade, só para quem
+# abre no iPhone ou iPad; em Android e computador a página fica como estava.
+SELO_IOS = ('<div class="app-baixar" id="bz-ios">%s<span>%s</span></div>'
+            "<script>(function(){var n=navigator;if(/iPhone|iPad|iPod/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoints>1))"
+            "document.documentElement.classList.add('bz-ios');})();</script>\n")
 BUSCA_PC = ('<section class="bz-qpc" aria-label="Buscar guarnição"><form action="/guia-de-guarnicoes" method="get" role="search">'
             '<label for="bz-qp">Onde você vai servir?</label><div><input id="bz-qp" name="q" type="search" placeholder="Cidade, OM ou estado" '
             'autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" required><button type="submit">Buscar</button></div>'
@@ -128,6 +137,10 @@ def inicio_enxuto(g, s):
     for ident in CARTOES_FORA:
         if 'id="%s"' % ident not in fora:
             raise SystemExit("icones: cartão %s não está onde devia na página inicial" % ident)
+    selo = re.search(r'<a class="app-selo".*?</a>', fora, re.S)
+    if not selo or g.NOTA_APP not in fora:
+        raise SystemExit("icones: selo da App Store não encontrado na página inicial")
+    selo = re.sub(r"ct=[a-z0-9-]+", "ct=site-inicio", selo.group(0)).replace(' loading="lazy"', "")
     h1 = re.search(r"<h1>([^<]+)</h1>", fora)
     if not h1 or s.count("<h1") != 1:
         raise SystemExit("icones: h1 da página inicial não encontrado")
@@ -138,7 +151,7 @@ def inicio_enxuto(g, s):
     if c < 0 or d < 0:
         raise SystemExit("icones: grade de ferramentas não encontrada na página inicial")
     d += len("</section>\n")
-    s = s[:d] + BUSCA_PC + s[d:]
+    s = s[:d] + SELO_IOS % (selo, g.NOTA_APP) + BUSCA_PC + s[d:]
     return g.trocar(s, "</head>", CSS_INICIO + "</head>", "index.html")
 
 
