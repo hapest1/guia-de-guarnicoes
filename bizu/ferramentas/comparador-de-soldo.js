@@ -37,7 +37,7 @@
     $('cs-ano').innerHTML = a + (ip && ano === U && D.parcial ? ' <small>(inflação até ' + D.parcial + ')</small>' : '');
     $('cs-itens').innerHTML = linhas(ip
       ? [['Soldo', rs(soldo(ano)), 's'], ['Soldo de ' + A0 + ' corrigido', rs(corr(ano)), 'c'], ['Diferença', pct(dif(ano))]]
-      : [['Soldo', rs(soldo(ano))], ['Salário mínimo', rs(D.minimo[ano])], ['O soldo valia', f2.format(min(ano)) + ' mínimos', 's']]);
+      : [['Soldo', rs(soldo(ano))], ['Salário mínimo', rs(D.minimo[ano])], ['O soldo ' + (ano === U ? 'vale' : 'valia'), f2.format(min(ano)) + ' mínimos', 's']]);
     var b = $('cs-barra');
     b.value = a;
     b.setAttribute('aria-valuetext', a + ': ' + (ip ? 'soldo ' + rs(soldo(ano)) + ', soldo de ' + A0 + ' corrigido ' + rs(corr(ano)) : f2.format(min(ano)) + ' salários mínimos'));
