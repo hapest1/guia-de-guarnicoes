@@ -511,7 +511,7 @@ def gerar(modo):
     import relatos
     relatos.gerar(sys.modules[__name__], destino, modo)
     if modo == "site":
-        nota_app(destino)
+        loja_app(destino)
     tema(destino, modo)
     avisos(destino, modo)
     if COM_PLANILHA and modo == "site":
@@ -526,29 +526,25 @@ def gerar(modo):
     return destino
 
 
-NOTA_APP = "Disponível para iPhone · na App Store ainda aparece como %s" % GUIA
+NOTA_APP = "Disponível para iPhone"
+# 13/12/2026: a versão 1.1 está na App Store como "Bizu da Tropa"; as páginas do guia ainda trazem o endereço antigo da loja
+LOJA_ANTIGA = "https://apps.apple.com/br/app/guia-de-guarni%C3%A7%C3%B5es/id6838861486"
+LOJA = "https://apps.apple.com/br/app/bizu-da-tropa/id6838861486"
 
 
-def nota_app(destino):
-    """Enquanto a versão 1.1 não sai, a loja mostra o nome antigo: avisar ao lado do selo.
-    Apagar esta função quando a 1.1 estiver publicada."""
+def loja_app(destino):
+    """Troca o endereço antigo da loja pelo atual em todas as páginas (o ct= de cada lugar continua)."""
     total = 0
     for pasta, _, nomes in os.walk(destino):
         for nome in nomes:
-            if not nome.endswith(".html"):
-                continue
-            p = os.path.join(pasta, nome)
-            s = ler(p)
-            n = 0
-            for tag, abre in (("span", "<span>"), ("p", '<p class="app-nota">')):
-                de = "%sDisponível para iPhone</%s>" % (abre, tag)
-                n += s.count(de)
-                s = s.replace(de, "%s%s</%s>" % (abre, NOTA_APP, tag))
-            if n:
-                total += n
-                gravar(p, s)
+            if nome.endswith((".html", ".js")):
+                p = os.path.join(pasta, nome)
+                s = ler(p)
+                if LOJA_ANTIGA in s:
+                    total += 1
+                    gravar(p, s.replace(LOJA_ANTIGA, LOJA))
     if not total:
-        raise SystemExit("gerar_bizu: não achei o texto do selo do app (o site mudou? ajuste o gerador)")
+        raise SystemExit("gerar_bizu: não achei o link do app (o site mudou? ajuste o gerador)")
 
 
 # ---------------------------------------------------------------- tema visual (só no site)
