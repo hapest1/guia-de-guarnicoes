@@ -20,7 +20,7 @@ if(P.Preferences)P.Preferences.set({key:'gg_recentes',value:'[]'}).then(function
 function rola(){var h=document.querySelector('header.top').getBoundingClientRect().bottom,e;
 if(faz.indexOf('topo:')===0){e=document.querySelector(faz.slice(5));scrollTo({top:e.getBoundingClientRect().top+scrollY-h-16,behavior:'instant'})}
 else if(faz==='aviso'){e=[].filter.call(document.querySelectorAll('#res *,#res ~ *'),function(x){return x.offsetHeight&&/^\\s*Estimativa n/.test(x.textContent)})[0];scrollTo({top:e.getBoundingClientRect().top+scrollY-innerHeight-2,behavior:'instant'})}
-else if(faz.indexOf('busca:')===0){var i=document.getElementById('bz-q');i.focus();i.value=faz.slice(6);i.dispatchEvent(new Event('input',{bubbles:true}))}}
+else if(faz.indexOf('busca:')===0){var i=document.getElementById('bz-q');i.value=faz.slice(6);i.dispatchEvent(new Event('input',{bubbles:true}))}}
 if(faz)addEventListener('load',function(){[1500,4000,7000].forEach(function(t){setTimeout(rola,t)})})})();"""
 disp = json.loads(run("xcrun", "simctl", "list", "devices", "available", "-j"))["devices"]
 todos = [(r, d["name"], d["udid"]) for r, l in disp.items() for d in l]
@@ -28,7 +28,7 @@ print("\n".join(sorted({n for _, n, _ in todos})))
 def acha(padrao):
     c = sorted((r, n, u) for r, n, u in todos if re.search(padrao, n))
     return c[-1]
-for rot, padrao in (("iphone", r"iPhone 1\d Pro Max"), ("ipad", r"iPad Pro 13")):
+for rot, padrao in (("iphone", r"iPhone 1\d Pro Max"), ) if os.environ.get("SO_INICIO") else (("iphone", r"iPhone 1\d Pro Max"), ("ipad", r"iPad Pro 13")):
     r, n, u = acha(padrao); print(rot, r, n)
     run("xcrun", "simctl", "boot", u); run("xcrun", "simctl", "bootstatus", u, "-b")
     run("xcrun", "simctl", "spawn", u, "defaults", "write", "-g", "AppleLanguages", "-array", "pt-BR")
@@ -39,6 +39,7 @@ for rot, padrao in (("iphone", r"iPhone 1\d Pro Max"), ("ipad", r"iPad Pro 13"))
     run("xcrun", "simctl", "install", u, APP)
     ident = run("/usr/libexec/PlistBuddy", "-c", "Print CFBundleIdentifier", APP + "/Info.plist").strip()
     for i, (nome, (pag, sel)) in enumerate(CENAS.items()):
+        if os.environ.get("SO_INICIO") and not nome.startswith("1-"): continue
         js = JS % (json.dumps(pag), json.dumps(sel), json.dumps(SALVOS[rot]))
         env = dict(os.environ, SIMCTL_CHILD_CENA_JS=base64.b64encode(js.encode()).decode())
         subprocess.run(["xcrun", "simctl", "terminate", u, ident], capture_output=True)

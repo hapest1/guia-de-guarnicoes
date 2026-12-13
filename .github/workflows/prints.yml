@@ -37,7 +37,7 @@ jobs:
           xcodebuild -version
           xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > xc.log 2>&1 || { tail -60 xc.log; exit 1; }
       - name: Prints
-        run: python3 .github/prints.py
+        run: SO_INICIO=1 python3 .github/prints.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: prints, path: saida-prints}
