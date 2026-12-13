@@ -13,7 +13,7 @@ import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SITE, PREVIA = os.path.join(AQUI, "saida", "site"), os.path.join(AQUI, "saida", "previa")
-FORA = (r'<script id="terceiros">.*?</script>', r'<script async src="https://pagead2[^>]*></script>', r'<meta name="google-adsense-account"[^>]*>',
+FORA = (r'<script id="terceiros">.*?</script>', r'<script async src="https://pagead2[^>]*></script>', r'<script id="bz-anuncios">.*?</script>', r'<meta name="google-adsense-account"[^>]*>',
         r'<meta name="apple-itunes-app"[^>]*>', r'<script src="/contador\.js"[^>]*></script>')
 host, paginas = sys.argv[1], ["index"] + sys.argv[2:]
 shutil.rmtree(PREVIA, ignore_errors=True)  # servidor local aberto nesta pasta trava a limpeza no Windows
@@ -34,7 +34,7 @@ for nome in paginas:
     if n != 1:
         raise SystemExit("prévia: etiqueta robots não encontrada em %s" % nome)
     grava(nome + ".html", s)
-    for arq in set(re.findall(r'(?:href|src)="/([\w.-]+\.(?:css|js|svg|png|webp|ico|webmanifest))(?:\?[^"]*)?"', s)):
+    for arq in set(re.findall(r'(?:href|src)=\\?"/([\w.-]+\.(?:css|js|svg|png|webp|ico|webmanifest))(?:\?[^"]*)?\\?"', s)):
         shutil.copyfile(os.path.join(SITE, arq), os.path.join(PREVIA, arq))
 grava("robots.txt", "User-agent: *\nDisallow: /\n")
 grava(".htaccess", """Options -Indexes
