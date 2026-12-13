@@ -23,8 +23,8 @@ Só muda quando entra, sai ou troca de nome uma página. Manter por 1 ano ou mai
 `python bizu/gerar_bizu.py app --descontos --futuro-soldado` e depois o build em `app/` (o Codemagic faz isso a cada envio
 para a `main` sem `[skip ci]`, só até o TestFlight). O app recebe o mesmo visual, os descontos, o Bizu do futuro Soldado e
 o rodapé compacto com `/avisos/`. Não recebe: barra de abas do site (o app tem barra nativa), "Sobre" e "Contribua" no menu
-(ficam na aba Mais), Anuncie, selo da App Store, contador de visitas, Google Analytics e AdSense. Envio à Apple só com aprovação do usuário. Quando a versão 1.1 estiver na loja, apagar
-`nota_app` em `gerar_bizu.py` (o aviso ao lado do selo da App Store).
+(ficam na aba Mais), Anuncie, selo da App Store, contador de visitas, Google Analytics e AdSense. Envio à Apple só com aprovação do usuário.
+O texto e o endereço da loja ficam em `NOTA_APP` e `LOJA`, em `gerar_bizu.py`.
 
 ## Descontos
 Dados em `bizu/descontos.json`. `publicar: false` esconde (fonte não aberta); `validade` tira o item depois da data;
@@ -50,6 +50,13 @@ frequentes), o item "Futuro Soldado" no menu (com isso "Hotéis de Trânsito" pa
 cartão na tela inicial. Sem a opção nada disso entra. Texto marcado `"provisorio": true` sai com aviso, sem indexação,
 fora do sitemap e sem o FAQ para o Google. O menu muda em todas as páginas: ao publicar, enviar todos os HTML.
 No app: mesmo conteúdo, cartão na tela inicial depois dos descontos e linha própria na aba Mais (lista nativa).
+
+## Comparador de Soldo (só no site, com `--comparador-soldo`)
+`bizu/comparador_soldo.py` cria `/comparador-de-soldo`, a linha no sitemap e o ícone na grade de Ferramentas. Sem a opção nada disso entra.
+- Números: `bizu/ferramentas/comparador-de-soldo.json` (soldo por posto, salário mínimo, índice do IPCA, leis e links). Só dados brutos; as contas são feitas na geração e na página.
+- Em janeiro: trocar o IPCA do último ano (era até novembro) pelo índice de dezembro, incluir o ano novo com mínimo, soldos e norma, e gerar de novo.
+- Seletor de posto para outras ferramentas: `bizu/posto.py` + `bizu/ferramentas/posto.js` + `postos.json`. Na página: `posto.campo()`, `posto.CSS`, `posto.script()`; no script: `bzPosto.liga(select, aoMudar)`. A escolha fica salva no aparelho e vale para todas.
+- Prévia: `python bizu/previa_ferramenta.py <subdominio> comparador-de-soldo` grava `bizu/saida/previa` (sem busca, medição nem anúncios). Nunca enviar essa pasta para bizudatropa.com.
 
 ## Selo da App Store na página inicial (só no site, só no iPhone e iPad)
 `inicio_enxuto()` em `bizu/icones.py` põe o selo "Baixar na App Store" logo abaixo da grade de ícones (`#bz-ios`). Ele vem

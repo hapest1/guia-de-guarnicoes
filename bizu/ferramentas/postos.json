@@ -1,0 +1,32 @@
+{
+ "leia": "Postos e graduações das ferramentas de cálculo (bizu/posto.py). O id é a chave nos arquivos de números: não mudar. O campo padrao é o que abre na primeira visita.",
+ "padrao": "3sgt",
+ "postos": [
+  {"id": "alm4", "nome": "Almirante de Esquadra / General de Exército / Tenente-Brigadeiro", "grupo": "Oficiais-generais"},
+  {"id": "alm3", "nome": "Vice-Almirante / General de Divisão / Major-Brigadeiro", "grupo": "Oficiais-generais"},
+  {"id": "alm2", "nome": "Contra-Almirante / General de Brigada / Brigadeiro", "grupo": "Oficiais-generais"},
+  {"id": "cel", "nome": "Capitão de Mar e Guerra / Coronel", "grupo": "Oficiais superiores"},
+  {"id": "tencel", "nome": "Capitão de Fragata / Tenente-Coronel", "grupo": "Oficiais superiores"},
+  {"id": "maj", "nome": "Capitão de Corveta / Major", "grupo": "Oficiais superiores"},
+  {"id": "cap", "nome": "Capitão-Tenente / Capitão", "grupo": "Oficiais intermediários e subalternos"},
+  {"id": "1ten", "nome": "Primeiro-Tenente", "grupo": "Oficiais intermediários e subalternos"},
+  {"id": "2ten", "nome": "Segundo-Tenente", "grupo": "Oficiais intermediários e subalternos"},
+  {"id": "aspof", "nome": "Guarda-Marinha / Aspirante a Oficial", "grupo": "Praças especiais"},
+  {"id": "cadult", "nome": "Aspirante, Cadete e aluno de instituto militar (último ano)", "grupo": "Praças especiais"},
+  {"id": "caddem", "nome": "Aspirante e Cadete (demais anos) / aluno de CFOAer e de órgão de formação de oficiais da reserva", "grupo": "Praças especiais"},
+  {"id": "alult", "nome": "Aluno de Colégio Naval ou Escola Preparatória (último ano) / Aluno de Escola de Formação de Sargentos", "grupo": "Praças especiais"},
+  {"id": "aldem", "nome": "Aluno de Colégio Naval ou Escola Preparatória (demais anos) / Grumete", "grupo": "Praças especiais"},
+  {"id": "aprmn", "nome": "Aprendiz-Marinheiro (e Aprendiz-Fuzileiro Naval)", "grupo": "Praças especiais"},
+  {"id": "sub", "nome": "Suboficial / Subtenente", "grupo": "Suboficiais, subtenentes e sargentos"},
+  {"id": "1sgt", "nome": "Primeiro-Sargento", "grupo": "Suboficiais, subtenentes e sargentos"},
+  {"id": "2sgt", "nome": "Segundo-Sargento", "grupo": "Suboficiais, subtenentes e sargentos"},
+  {"id": "3sgt", "nome": "Terceiro-Sargento", "grupo": "Suboficiais, subtenentes e sargentos"},
+  {"id": "cbeng", "nome": "Cabo (engajado) / Taifeiro-Mor", "grupo": "Cabos, taifeiros, marinheiros e soldados"},
+  {"id": "cbne", "nome": "Cabo (não engajado)", "grupo": "Cabos, taifeiros, marinheiros e soldados"},
+  {"id": "taif1", "nome": "Taifeiro de 1ª Classe", "grupo": "Cabos, taifeiros, marinheiros e soldados"},
+  {"id": "taif2", "nome": "Taifeiro de 2ª Classe", "grupo": "Cabos, taifeiros, marinheiros e soldados"},
+  {"id": "sdesp", "nome": "Marinheiro/Soldado especializado ou engajado de 1ª classe; Soldado Paraquedista (engajado)", "grupo": "Cabos, taifeiros, marinheiros e soldados"},
+  {"id": "sdex", "nome": "Soldado do Exército / Marinheiro e Soldado não especializado; Soldado de 2ª Classe (engajado)", "grupo": "Cabos, taifeiros, marinheiros e soldados"},
+  {"id": "sdrec", "nome": "Recruta / Soldado não engajado", "grupo": "Cabos, taifeiros, marinheiros e soldados"}
+ ]
+}
