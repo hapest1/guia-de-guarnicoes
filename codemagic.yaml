@@ -22,7 +22,7 @@ workflows:
       events:
         - push
       branch_patterns:
-        - pattern: main
+        - pattern: versao-1.1.1
           include: true
       cancel_previous_builds: true   # vários commits seguidos: fica só o build do mais recente
     scripts:
