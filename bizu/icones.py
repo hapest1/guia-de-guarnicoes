@@ -34,6 +34,7 @@ IC = {
     "guias": '<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
     "soldado": '<path d="M4 10l8-5 8 5M4 15l8-5 8 5M4 20l8-5 8 5"/>',
     "idiomas": '<circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/><path d="M9 10h6v3.5h-3l-2 1.5v-1.5H9z"/>',
+    "soldo": '<path d="M4 3v17h17"/><path d="M7.5 8l4 4 3-2.5 5 5.5"/><path d="M19.5 11v4h-4"/>',
     "casa": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     "salvo": '<path d="M6 3h12v18l-6-4-6 4z"/>',
     "msg": '<path d="M4 5h16v11H8l-4 4z"/>',
@@ -229,9 +230,18 @@ def botao_tema(g, s, rel):
     return g.trocar(s, "</head>", CSS_TEMA + "</head>", rel)
 
 
-def grade(modo):
+# ferramentas novas, só no site e só quando a opção do gerador está ligada; entram depois de "Ajuda de Custo"
+COMPARADOR = ("Comparador de Soldo", "/comparador-de-soldo", None, "soldo")
+
+
+def lista(g, modo):
+    i = [x[0] for x in ICONES].index("Ajuda de Custo") + 1
+    return ICONES[:i] + ([COMPARADOR] if modo == "site" and g.COM_COMPARADOR else []) + ICONES[i:]
+
+
+def grade(g, modo):
     itens = []
-    for titulo, site, app, ic in ICONES:
+    for titulo, site, app, ic in lista(g, modo):
         href = (app or site) if modo == "app" else site
         fora = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
         itens.append('<li><a href="%s"%s><span class="ic">%s</span><span class="t">%s</span></a></li>' % (href, fora, svg(IC[ic]), titulo))
@@ -328,12 +338,12 @@ def gerar(g, destino, modo):
     arq = os.path.join(destino, "index.html")
     s = g.ler(arq)
     if modo == "site":
-        s = g.trocar(s, '\n  <section class="wrap hero">', "\n" + grade(modo) + '  <section class="wrap hero">', "index.html")
+        s = g.trocar(s, '\n  <section class="wrap hero">', "\n" + grade(g, modo) + '  <section class="wrap hero">', "index.html")
         s = inicio_enxuto(g, s)
     else:
-        s = g.trocar(s, '<main id="home">\n', '<main id="home">\n' + grade(modo), "index.html")
+        s = g.trocar(s, '<main id="home">\n', '<main id="home">\n' + grade(g, modo), "index.html")
         s = inicio_enxuto_app(g, s)
     g.gravar(arq, s)
-    print("icones: %d páginas com Menu enxuto e aviso no rodapé; 12 ícones na página inicial" % n)
+    print("icones: %d páginas com Menu enxuto e aviso no rodapé; %d ícones na página inicial" % (n, len(lista(g, modo))))
     if modo == "site":
         print("icones: barra de baixo nova no site (%d cidades com página de descontos)" % barra_do_site(g, destino))
