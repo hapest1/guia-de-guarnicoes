@@ -15,6 +15,7 @@ Uso: python bizu/gerar_bizu.py            (os dois alvos)
      python bizu/gerar_bizu.py --futuro-soldado   (inclui a página "Bizu do futuro Soldado"; desligado por padrão)
      python bizu/gerar_bizu.py site --planilha   (inclui a página de vendas da planilha, /planilha/; só no site; desligado por padrão)
      python bizu/gerar_bizu.py site --comparador-soldo   (inclui o Comparador de Soldo e o ícone dele na grade; só no site; desligado por padrão)
+     python bizu/gerar_bizu.py site --soldo-liquido   (inclui o Soldo Líquido e o ícone dele na grade; só no site; desligado por padrão)
      python bizu/gerar_bizu.py site --convite-app   (convite do app em tela cheia no iPhone; textos e páginas sem convite em bizu/convite-app.json)
 Textos: bizu/textos.json. Logo e ícones: bizu/marca/ (ver LEIAME.md lá).
 """
@@ -46,6 +47,7 @@ COM_DESCONTOS = "--descontos" in sys.argv
 COM_FUTURO_SOLDADO = "--futuro-soldado" in sys.argv
 COM_PLANILHA = "--planilha" in sys.argv
 COM_COMPARADOR = "--comparador-soldo" in sys.argv
+COM_LIQUIDO = "--soldo-liquido" in sys.argv
 COM_CONVITE = "--convite-app" in sys.argv
 FORA_ARQ = re.compile(r"\.(py|md|tsv|yaml|yml)$|^(CNAME|\.gitignore)$|^dados/")
 TEXTO = re.compile(r"\.(html|js|css|xml|txt|webmanifest|svg|json)$|^\.htaccess$")
@@ -514,6 +516,9 @@ def gerar(modo):
     if COM_COMPARADOR and modo == "site":
         import comparador_soldo
         comparador_soldo.gerar(sys.modules[__name__], destino)
+    if COM_LIQUIDO and modo == "site":
+        import soldo_liquido
+        soldo_liquido.gerar(sys.modules[__name__], destino)
     # relatos de quem já serviu: só os aprovados em bizu/relatos.json; sem nenhum, as fichas não mudam
     import relatos
     relatos.gerar(sys.modules[__name__], destino, modo)

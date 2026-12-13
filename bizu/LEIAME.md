@@ -67,6 +67,13 @@ No app: mesmo conteúdo, cartão na tela inicial depois dos descontos e linha pr
 - Seletor de posto para outras ferramentas: `bizu/posto.py` + `bizu/ferramentas/posto.js` + `postos.json`. Na página: `posto.campo()`, `posto.CSS`, `posto.script()`; no script: `bzPosto.liga(select, aoMudar)`. A escolha fica salva no aparelho e vale para todas.
 - Prévia: `python bizu/previa_ferramenta.py <subdominio> comparador-de-soldo` grava `bizu/saida/previa` (sem busca, medição nem anúncios). Nunca enviar essa pasta para bizudatropa.com.
 
+## Soldo Líquido (só no site, com `--soldo-liquido`)
+`bizu/soldo_liquido.py` cria `/soldo-liquido`, a linha no sitemap e o ícone na grade de Ferramentas. Sem a opção nada disso entra.
+- Números: `bizu/ferramentas/soldo-liquido.json` (soldo e percentuais por posto, salário mínimo, pensão, teto do fundo de saúde, Imposto de Renda, leis e links). A conta é feita em centavos em `soldo-liquido.js`.
+- Em janeiro: conferir soldos, salário mínimo, tabela e redução do IR, mudar `vigencia` e `atualizado_em`, gerar de novo e rodar `node --test bizu/testes/soldo-liquido.test.mjs` (os casos têm valores de 2026: refazer à mão os que mudarem).
+- A moldura da página (título, endereço, sitemap) é `bizu/ferramenta.py`, comum ao Comparador de Soldo.
+- Prévia: igual à do Comparador, com `soldo-liquido` no lugar.
+
 ## Selo da App Store na página inicial (só no site, só no iPhone e iPad)
 `inicio_enxuto()` em `bizu/icones.py` põe o selo "Baixar na App Store" logo abaixo da grade de ícones (`#bz-ios`). Ele vem
 escondido e um script curto o mostra só em iPhone, iPad e iPod; em Android e computador a página não muda. Sem ele a

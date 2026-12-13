@@ -4,22 +4,21 @@
 
 Só no site (o app não muda). Com a opção entram a página, a linha no sitemap e o ícone na grade "Ferramentas" (icones.py).
 Números em bizu/ferramentas/comparador-de-soldo.json: só os dados das fontes; as contas são feitas aqui e no navegador.
-Escolha do posto: bizu/posto.py, comum às próximas ferramentas. Prévia: bizu/previa_ferramenta.py.
+Escolha do posto: bizu/posto.py; moldura da página: bizu/ferramenta.py (comuns às ferramentas). Prévia: bizu/previa_ferramenta.py.
 """
-import html
 import io
 import json
 import os
 import re
 
 import posto
+from ferramenta import e, link, moeda, pagina
 
 CAMINHO = "/comparador-de-soldo"
 NOME = "Comparador de Soldo"
 DESCRICAO = ("Escolha o posto ou a graduação e veja quantos salários mínimos o soldo valia em cada ano desde 2001 "
              "e como ele ficou em relação à inflação (IPCA).")
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
-e = html.escape
 
 ESTILO = """<style id="css-comparador">POSTO
 .cs{--soldo:#2F7A45;--corr:#B8862A;display:grid;gap:16px;margin-top:-34px;position:relative;padding-bottom:28px}.cs>*{min-width:0}
@@ -59,10 +58,6 @@ ESTILO = """<style id="css-comparador">POSTO
 """.replace("POSTO", posto.CSS)
 
 
-def moeda(v):
-    return "{:,.2f}".format(v).replace(",", "_").replace(".", ",").replace("_", ".")
-
-
 def sinal(v):
     return ("+" if v > 0 else "−" if v < 0 else "") + ("%.1f" % abs(v)).replace(".", ",") + "%"
 
@@ -85,10 +80,6 @@ def carregar():
                "fator": [round(a["ipca_indice"] / d["ipca_base"]["indice"], 7) for a in d["anos"]],
                "parcial": "" if mes == "12" else nome,
                "soldos": {i: [v[i] for v in vigente] for i in ids}}, "%s de %s" % (nome, ano)
-
-
-def link(url, nome):
-    return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(url), e(nome))
 
 
 CORPO = """<main id="comparador">
@@ -148,31 +139,6 @@ def corpo(d, c, ate):
 
 
 def gerar(g, destino):
-    """Usa a página de privacidade gerada como moldura, como o Bizu do futuro Soldado."""
     d, c, ate = carregar()
-    url, titulo, onde = g.NOVO + CAMINHO, "%s: salário mínimo e inflação · %s" % (NOME, g.MARCA), "privacidade.html"
-    s = g.ler(os.path.join(destino, onde))
-    s = re.sub(r"<title>.*?</title>", lambda m: "<title>%s</title>" % e(titulo), s, count=1)
-    for attr, valor in (('name="description"', DESCRICAO), ('property="og:description"', DESCRICAO), ('property="og:title"', titulo)):
-        s, n = re.subn(r'<meta %s content="[^"]*">' % attr, lambda m: '<meta %s content="%s">' % (attr, e(valor)), s, count=1)
-        if n != 1:
-            raise SystemExit("comparador: não achei %s em %s" % (attr, onde))
-    s = g.trocar(s, '<link rel="canonical" href="%s/privacidade">' % g.NOVO, '<link rel="canonical" href="%s">' % url, onde)
-    s = g.trocar(s, '<meta property="og:url" content="%s/privacidade">' % g.NOVO, '<meta property="og:url" content="%s">' % url, onde)
-    s = re.sub(r'<script type="application/ld\+json">.*?</script>\s*', "", s, flags=re.S)
-    ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "WebPage", "name": NOME, "description": DESCRICAO, "url": url, "inLanguage": "pt-BR", "dateModified": d["atualizado_em"],
-         "isPartOf": {"@type": "WebSite", "name": g.MARCA, "url": g.NOVO + "/"}},
-        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": g.NOVO + "/"},
-                                                        {"@type": "ListItem", "position": 2, "name": NOME, "item": url}]}]}
-    s = g.trocar(s, "</head>", '<script type="application/ld+json">%s</script>\n%s</head>' % (json.dumps(ld, ensure_ascii=False), ESTILO), onde)
-    s, n = re.subn(r"<main\b.*?</main>", lambda m: corpo(d, c, ate), s, count=1, flags=re.S)
-    if n != 1:
-        raise SystemExit("comparador: a moldura mudou (privacidade.html)")
-    dados = '<script type="application/json" id="cs-dados">%s</script>\n' % json.dumps(c, ensure_ascii=False, separators=(",", ":"))
-    s = g.trocar(s, "</body>", dados + posto.script(g, destino) + posto.arquivo(g, destino, "comparador-de-soldo.js") + "</body>", onde)
-    g.gravar(os.path.join(destino, CAMINHO.strip("/") + ".html"), s)
-    mapa = os.path.join(destino, "sitemap.xml")
-    linha = "  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n" % (url, d["atualizado_em"])
-    g.gravar(mapa, g.trocar(g.ler(mapa), "</urlset>", linha + "</urlset>", "sitemap.xml"))
+    pagina(g, destino, CAMINHO, NOME, "salário mínimo e inflação", DESCRICAO, d["atualizado_em"], ESTILO, corpo(d, c, ate), "cs-dados", c, "comparador-de-soldo.js")
     print("comparador de soldo: %d postos, %d anos, IPCA até %s" % (len(c["soldos"]), len(c["anos"]), ate))
