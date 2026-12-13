@@ -11,6 +11,7 @@ Como funciona:
     páginas do site e este módulo só roda no modo site; mesmo assim o script confere);
   * qualquer um dos dois botões grava a data em localStorage "bz-convite" e o convite some por N dias. Se o aparelho não
     deixa gravar, o convite não aparece e o site abre normalmente;
+  * os anúncios do AdSense só carregam depois que o convite fecha; para quem não vê o convite, carregam na hora;
   * na visita em que o convite apareceu, o selo da App Store da página fica escondido (sessionStorage "bz-convite-v");
   * GA4: convite_app_exibido, convite_app_baixar e convite_app_continuar, com {pagina}. Usam o gtag que já existe e
     seguem a mesma regra dele: o código do Google só carrega no primeiro toque ou 4 s depois de a página abrir."""
@@ -34,13 +35,14 @@ x.innerHTML=%(corpo)s;
 b.insertBefore(x,b.firstChild);
 function ev(e){try{gtag('event',e,{pagina:location.pathname,transport_type:'beacon'})}catch(z){}}
 function sai(e){ev(e);try{L.setItem(K,String(Date.now()))}catch(z){}}
-function fecha(){r.classList.remove('bz-cv');if(x.parentNode)x.parentNode.removeChild(x);d.removeEventListener('keydown',tecla);var m=d.querySelector('main');if(m){if(!m.hasAttribute('tabindex'))m.setAttribute('tabindex','-1');m.style.outline='none';m.focus({preventScroll:true})}}
+function fecha(){r.classList.remove('bz-cv');if(x.parentNode)x.parentNode.removeChild(x);d.removeEventListener('keydown',tecla);var m=d.querySelector('main');if(m){if(!m.hasAttribute('tabindex'))m.setAttribute('tabindex','-1');m.style.outline='none';m.focus({preventScroll:true})}anuncios()}
+function anuncios(){var f=w.bzAnuncios;w.bzAnuncios=null;if(f)f()}
 function segue(){sai('convite_app_continuar');fecha()}
 function tecla(e){if(e.key==='Escape')segue();else if(e.key==='Tab'){var f=[x.querySelector('.cv-b'),x.querySelector('.cv-c')],i=f.indexOf(d.activeElement);e.preventDefault();f[i===0?1:0].focus()}}
 x.querySelector('.cv-b').addEventListener('click',function(){sai('convite_app_baixar');setTimeout(fecha,600)});
 x.querySelector('.cv-c').addEventListener('click',segue);d.addEventListener('keydown',tecla);
 x.querySelector('h2').focus({preventScroll:true});
-try{S.setItem(K+'-v','1')}catch(z){}r.classList.add('bz-cv-visto');ev('convite_app_exibido')}catch(z){r.classList.remove('bz-cv')}}
+try{S.setItem(K+'-v','1')}catch(z){}r.classList.add('bz-cv-visto');ev('convite_app_exibido')}catch(z){r.classList.remove('bz-cv');var f=w.bzAnuncios;w.bzAnuncios=null;if(f)f()}}
 }catch(z){r.classList.remove('bz-cv')}})(window,document,document.documentElement)</script>
 """
 
@@ -63,6 +65,12 @@ html.bz-cv{overflow:hidden}html.bz-cv body>*:not(#bz-cv){visibility:hidden!impor
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #bz-cv{ESCURO}}:root[data-theme="dark"] #bz-cv{ESCURO}
 </style>
 """.replace("ESCURO", "--f:#11261A;--t:#F4F6EF;--s:#B9C7B4;--l:#2C4A36;--i:#1E4129;--v:#DDB05A;--bt:#DDB05A;--bi:#11261A;--b:1px solid #3C5C46")
+# AdSense: com o convite aberto o código do Google espera (window.bzAnuncios) e só carrega quando a pessoa fecha o convite.
+# Para quem não vê o convite, carrega na hora, como o <script async> que ele substitui.
+ANUNCIO = re.compile(r'<script async src="(https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js\?client=[\w-]+)" crossorigin="anonymous"></script>\r?\n?')
+ANUNCIO_ESPERA = """<script id="bz-anuncios">(function(w,d){function f(){var a=d.createElement('script');a.async=true;a.crossOrigin='anonymous';a.src='%s';d.head.appendChild(a)}
+if(d.documentElement.classList.contains('bz-cv'))w.bzAnuncios=f;else f()})(window,document)</script>
+"""
 GANCHO = "<script>window.bzConvite&&bzConvite()</script>"
 CORPO = re.compile(r"<body[^>]*>")
 
@@ -106,7 +114,11 @@ def gerar(g, destino, modo):
                 continue
             if len(CORPO.findall(s)) != 1 or s.count("</head>") != 1:
                 raise SystemExit("convite_app: <body> ou </head> fora do esperado em %s" % rel)
-            s = s.replace("</head>", cabeca + "</head>", 1)
+            ads = ANUNCIO.findall(s)
+            if len(ads) != s.count("googlesyndication.com/pagead") or len(ads) > 1:
+                raise SystemExit("convite_app: código do AdSense fora do esperado em %s" % rel)
+            s = ANUNCIO.sub("", s)
+            s = s.replace("</head>", cabeca + (ANUNCIO_ESPERA % ads[0] if ads else "") + "</head>", 1)
             g.gravar(arq, CORPO.sub(lambda m: m.group(0) + GANCHO, s, count=1))
             n += 1
     print("convite_app: convite do iPhone em %d páginas; sem convite: %s" % (n, ", ".join(sem) or "nenhuma"))

@@ -2,7 +2,7 @@
   "ligado": true,
   "ferramentas": 11,
   "dias_sem_repetir": 7,
-  "paginas_sem_convite": ["/planilha/"],
+  "paginas_sem_convite": ["/planilha/", "/privacidade", "/avisos/"],
   "titulo": "Baixe o app do Bizu da Tropa",
   "frase": "Tenha {ferramentas} ferramentas no seu bolso, com muito mais facilidade.",
   "linhas": [

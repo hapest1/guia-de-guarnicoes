@@ -56,6 +56,7 @@ No app: mesmo conteúdo, cartão na tela inicial depois dos descontos e linha pr
 - Configuração: `bizu/convite-app.json`. `ligado`, `ferramentas` (quantas existem no app que está na loja, contadas na grade; hoje 11), `dias_sem_repetir`, `paginas_sem_convite` e os textos. Mude e gere de novo.
 - `paginas_sem_convite`: com `/` no fim vale para a pasta toda (`/planilha/`); sem `/` vale só para a página (`/privacidade`).
 - Não aparece em iPad, Android, computador, robôs, dentro do app, nem quando o aparelho não deixa gravar dados.
+- Com o convite aberto, o AdSense espera; carrega quando a pessoa fecha (`bz-anuncios`). Quem não vê o convite recebe os anúncios na hora.
 - Eventos no GA4: `convite_app_exibido`, `convite_app_baixar`, `convite_app_continuar`.
 - Ao publicar: subir todas as páginas geradas (menos `planilha/index.html`) e `convite-icone.png`.
 
