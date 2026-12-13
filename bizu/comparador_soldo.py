@@ -50,6 +50,8 @@ ESTILO = """<style id="css-comparador">POSTO
 .cs table{width:100%;min-width:0;border-collapse:collapse;font-size:.875rem;line-height:1.35;font-variant-numeric:tabular-nums;margin-bottom:12px}
 .cs th,.cs td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:normal;background:none;color:var(--ink)}.cs th:first-child{text-align:left;padding-left:0}.cs tbody th{font-weight:400}.cs thead th{font-weight:600;color:var(--muted)}
 .cs-como p,.cs-como li{max-width:68ch}.cs-como ol,.cs-como ul{margin:10px 0;padding-left:22px}.cs-como li{margin:6px 0}.cs-como details li{padding:3px 0}
+.cs th,.cs td{overflow-wrap:anywhere;hyphens:auto}#comparador .crumbs-g a{color:#DDB05A}
+@media (max-width:374px){.cs table{font-size:.8125rem}.cs th,.cs td{padding:8px 3px}.cs-c{padding:16px 12px}}
 @media (min-width:900px){.cs{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}.cs-como{grid-column:1/-1}.cs-c{padding:24px}
  #cs-itens{display:flex;gap:28px}#cs-itens div{display:block}#cs-itens dt{font-size:.9375rem}}
 @media print{.cs-comp,.cs-tg,.cs-dica,#cs-barra{display:none}}

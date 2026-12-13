@@ -38,7 +38,10 @@ def campo(ident="posto", rotulo="Posto ou graduação"):
 
 CSS = (".bz-posto{display:block;margin:0 0 6px;font:700 1.25rem/1.15 var(--display)}"
        ".bz-posto-l{display:block;width:100%;min-height:50px;padding:10px 12px;font:600 1rem/1.3 var(--body);color:var(--ink);background:var(--bg);"
-       "border:1px solid var(--line);border-radius:var(--r);text-overflow:ellipsis}")
+       "border:1px solid var(--line);border-radius:var(--r);text-overflow:ellipsis;"
+       "-webkit-appearance:none;appearance:none;padding-right:40px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),"
+       "linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:right 21px center,right 15px center;"
+       "background-size:6px 6px;background-repeat:no-repeat}")
 
 
 def arquivo(g, destino, nome):

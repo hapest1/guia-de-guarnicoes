@@ -16,8 +16,8 @@ SITE, PREVIA = os.path.join(AQUI, "saida", "site"), os.path.join(AQUI, "saida", 
 FORA = (r'<script id="terceiros">.*?</script>', r'<script async src="https://pagead2[^>]*></script>', r'<meta name="google-adsense-account"[^>]*>',
         r'<meta name="apple-itunes-app"[^>]*>', r'<script src="/contador\.js"[^>]*></script>')
 host, paginas = sys.argv[1], ["index"] + sys.argv[2:]
-shutil.rmtree(PREVIA, ignore_errors=True)
-os.makedirs(PREVIA)
+shutil.rmtree(PREVIA, ignore_errors=True)  # servidor local aberto nesta pasta trava a limpeza no Windows
+os.makedirs(PREVIA, exist_ok=True)
 
 
 def grava(nome, s):
