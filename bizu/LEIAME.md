@@ -51,6 +51,14 @@ cartão na tela inicial. Sem a opção nada disso entra. Texto marcado `"proviso
 fora do sitemap e sem o FAQ para o Google. O menu muda em todas as páginas: ao publicar, enviar todos os HTML.
 No app: mesmo conteúdo, cartão na tela inicial depois dos descontos e linha própria na aba Mais (lista nativa).
 
+## Convite do app no iPhone (só no site, com `--convite-app`)
+`bizu/convite_app.py` põe em todas as páginas do site uma tela cheia que convida quem está no iPhone a baixar o app, antes do conteúdo. Sem a opção nada disso entra.
+- Configuração: `bizu/convite-app.json`. `ligado`, `ferramentas` (quantas existem no app que está na loja, contadas na grade; hoje 11), `dias_sem_repetir`, `paginas_sem_convite` e os textos. Mude e gere de novo.
+- `paginas_sem_convite`: com `/` no fim vale para a pasta toda (`/planilha/`); sem `/` vale só para a página (`/privacidade`).
+- Não aparece em iPad, Android, computador, robôs, dentro do app, nem quando o aparelho não deixa gravar dados.
+- Eventos no GA4: `convite_app_exibido`, `convite_app_baixar`, `convite_app_continuar`.
+- Ao publicar: subir todas as páginas geradas (menos `planilha/index.html`) e `convite-icone.png`.
+
 ## Comparador de Soldo (só no site, com `--comparador-soldo`)
 `bizu/comparador_soldo.py` cria `/comparador-de-soldo`, a linha no sitemap e o ícone na grade de Ferramentas. Sem a opção nada disso entra.
 - Números: `bizu/ferramentas/comparador-de-soldo.json` (soldo por posto, salário mínimo, índice do IPCA, leis e links). Só dados brutos; as contas são feitas na geração e na página.

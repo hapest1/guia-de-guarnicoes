@@ -15,6 +15,7 @@ Uso: python bizu/gerar_bizu.py            (os dois alvos)
      python bizu/gerar_bizu.py --futuro-soldado   (inclui a página "Bizu do futuro Soldado"; desligado por padrão)
      python bizu/gerar_bizu.py site --planilha   (inclui a página de vendas da planilha, /planilha/; só no site; desligado por padrão)
      python bizu/gerar_bizu.py site --comparador-soldo   (inclui o Comparador de Soldo e o ícone dele na grade; só no site; desligado por padrão)
+     python bizu/gerar_bizu.py site --convite-app   (convite do app em tela cheia no iPhone; textos e páginas sem convite em bizu/convite-app.json)
 Textos: bizu/textos.json. Logo e ícones: bizu/marca/ (ver LEIAME.md lá).
 """
 import datetime
@@ -45,6 +46,7 @@ COM_DESCONTOS = "--descontos" in sys.argv
 COM_FUTURO_SOLDADO = "--futuro-soldado" in sys.argv
 COM_PLANILHA = "--planilha" in sys.argv
 COM_COMPARADOR = "--comparador-soldo" in sys.argv
+COM_CONVITE = "--convite-app" in sys.argv
 FORA_ARQ = re.compile(r"\.(py|md|tsv|yaml|yml)$|^(CNAME|\.gitignore)$|^dados/")
 TEXTO = re.compile(r"\.(html|js|css|xml|txt|webmanifest|svg|json)$|^\.htaccess$")
 
@@ -528,6 +530,10 @@ def gerar(modo):
     # pedido 7 (10/12/2026): Pixel da Meta e eventos do GA4 (só no site; ver bizu/medicao.py)
     import medicao
     medicao.gerar(sys.modules[__name__], destino, modo)
+    # 12/12/2026: convite do app em tela cheia no iPhone (só no site; ver bizu/convite_app.py e bizu/convite-app.json)
+    if COM_CONVITE:
+        import convite_app
+        convite_app.gerar(sys.modules[__name__], destino, modo)
     return destino
 
 

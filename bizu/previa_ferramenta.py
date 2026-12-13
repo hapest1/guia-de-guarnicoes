@@ -34,7 +34,7 @@ for nome in paginas:
     if n != 1:
         raise SystemExit("prévia: etiqueta robots não encontrada em %s" % nome)
     grava(nome + ".html", s)
-    for arq in set(re.findall(r'(?:href|src)="/([\w.-]+\.(?:css|js|svg|png|webp|ico|webmanifest))(?:\?[^"]*)?"', s)):
+    for arq in set(re.findall(r'(?:href|src)=\\?"/([\w.-]+\.(?:css|js|svg|png|webp|ico|webmanifest))(?:\?[^"]*)?\\?"', s)):
         shutil.copyfile(os.path.join(SITE, arq), os.path.join(PREVIA, arq))
 grava("robots.txt", "User-agent: *\nDisallow: /\n")
 grava(".htaccess", """Options -Indexes
