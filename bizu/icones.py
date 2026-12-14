@@ -35,6 +35,7 @@ IC = {
     "soldado": '<path d="M4 10l8-5 8 5M4 15l8-5 8 5M4 20l8-5 8 5"/>',
     "idiomas": '<circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/><path d="M9 10h6v3.5h-3l-2 1.5v-1.5H9z"/>',
     "soldo": '<path d="M4 3v17h17"/><path d="M7.5 8l4 4 3-2.5 5 5.5"/><path d="M19.5 11v4h-4"/>',
+    "liquido": '<path d="M19 8V5a1 1 0 0 0-1-1H5.5a2.5 2.5 0 0 0 0 5H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5.5A2.5 2.5 0 0 1 3 17.5V6.5"/><circle cx="16.5" cy="14.5" r="1"/>',
     "casa": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     "salvo": '<path d="M6 3h12v18l-6-4-6 4z"/>',
     "msg": '<path d="M4 5h16v11H8l-4 4z"/>',
@@ -232,11 +233,13 @@ def botao_tema(g, s, rel):
 
 # ferramentas novas, só no site e só quando a opção do gerador está ligada; entram depois de "Ajuda de Custo"
 COMPARADOR = ("Comparador de Soldo", "/comparador-de-soldo", None, "soldo")
+LIQUIDO = ("Soldo Líquido", "/soldo-liquido", None, "liquido")
 
 
 def lista(g, modo):
     i = [x[0] for x in ICONES].index("Ajuda de Custo") + 1
-    return ICONES[:i] + ([COMPARADOR] if modo == "site" and g.COM_COMPARADOR else []) + ICONES[i:]
+    novas = [x for x, ligada in ((COMPARADOR, g.COM_COMPARADOR), (LIQUIDO, g.COM_LIQUIDO)) if ligada and modo == "site"]
+    return ICONES[:i] + novas + ICONES[i:]
 
 
 def grade(g, modo):
