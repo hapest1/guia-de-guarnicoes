@@ -36,6 +36,7 @@ IC = {
     "idiomas": '<circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/><path d="M9 10h6v3.5h-3l-2 1.5v-1.5H9z"/>',
     "soldo": '<path d="M4 3v17h17"/><path d="M7.5 8l4 4 3-2.5 5 5.5"/><path d="M19.5 11v4h-4"/>',
     "liquido": '<path d="M19 8V5a1 1 0 0 0-1-1H5.5a2.5 2.5 0 0 0 0 5H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5.5A2.5 2.5 0 0 1 3 17.5V6.5"/><circle cx="16.5" cy="14.5" r="1"/>',
+    "fisico": '<circle cx="12" cy="14" r="7.5"/><path d="M12 14v-3.5M10 2.5h4M12 2.5v4M18.5 7.5 20 6"/>',
     "casa": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     "salvo": '<path d="M6 3h12v18l-6-4-6 4z"/>',
     "msg": '<path d="M4 5h16v11H8l-4 4z"/>',
@@ -234,11 +235,12 @@ def botao_tema(g, s, rel):
 # ferramentas novas, só no site e só quando a opção do gerador está ligada; entram depois de "Ajuda de Custo"
 COMPARADOR = ("Comparador de Soldo", "/comparador-de-soldo", None, "soldo")
 LIQUIDO = ("Soldo Líquido", "/soldo-liquido", None, "liquido")
+FISICO = ("Teste Físico", "/teste-fisico", None, "fisico")
 
 
 def lista(g, modo):
     i = [x[0] for x in ICONES].index("Ajuda de Custo") + 1
-    novas = [x for x, ligada in ((COMPARADOR, g.COM_COMPARADOR), (LIQUIDO, g.COM_LIQUIDO)) if ligada and modo == "site"]
+    novas = [x for x, ligada in ((COMPARADOR, g.COM_COMPARADOR), (LIQUIDO, g.COM_LIQUIDO), (FISICO, g.COM_FISICO)) if ligada and modo == "site"]
     return ICONES[:i] + novas + ICONES[i:]
 
 
