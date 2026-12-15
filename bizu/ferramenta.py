@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Moldura comum às páginas das ferramentas de cálculo (Comparador de Soldo, Soldo Líquido; depois teste físico).
+"""Moldura comum às páginas das ferramentas de cálculo (Comparador de Soldo, Soldo Líquido, Teste Físico).
 
 pagina(...) usa a página de privacidade gerada como moldura, como o Bizu do futuro Soldado: troca título, descrição,
 endereço e miolo, grava a página na raiz do site e inclui a linha no sitemap.
@@ -23,8 +23,9 @@ def link(url, nome):
     return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(url), e(nome))
 
 
-def pagina(g, destino, caminho, nome, resumo, descricao, data, estilo, miolo, dados_id, dados, js):
-    """resumo: o que vem depois do nome no título da aba. dados: vai em JSON na página, no elemento dados_id."""
+def pagina(g, destino, caminho, nome, resumo, descricao, data, estilo, miolo, dados_id, dados, js, com_posto=True):
+    """resumo: o que vem depois do nome no título da aba. dados: vai em JSON na página, no elemento dados_id.
+    com_posto=False: a página não usa a escolha do posto (posto.js não entra)."""
     url, titulo, onde = g.NOVO + caminho, "%s: %s · %s" % (nome, resumo, g.MARCA), "privacidade.html"
     s = g.ler(os.path.join(destino, onde))
     s = re.sub(r"<title>.*?</title>", lambda m: "<title>%s</title>" % e(titulo), s, count=1)
@@ -45,7 +46,7 @@ def pagina(g, destino, caminho, nome, resumo, descricao, data, estilo, miolo, da
     if n != 1:
         raise SystemExit("ferramenta: a moldura mudou (privacidade.html)")
     embutido = '<script type="application/json" id="%s">%s</script>\n' % (dados_id, json.dumps(dados, ensure_ascii=False, separators=(",", ":")))
-    s = g.trocar(s, "</body>", embutido + posto.script(g, destino) + posto.arquivo(g, destino, js) + "</body>", onde)
+    s = g.trocar(s, "</body>", embutido + (posto.script(g, destino) if com_posto else "") + posto.arquivo(g, destino, js) + "</body>", onde)
     g.gravar(os.path.join(destino, caminho.strip("/") + ".html"), s)
     mapa = os.path.join(destino, "sitemap.xml")
     linha = "  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n" % (url, data)
