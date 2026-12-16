@@ -53,6 +53,7 @@ COM_LIQUIDO = "--soldo-liquido" in sys.argv
 COM_FISICO = "--teste-fisico" in sys.argv
 COM_CALCULADORAS = "--calculadoras" in sys.argv
 COM_CONVITE = "--convite-app" in sys.argv
+COM_GRUPO_OFERTAS = "--grupo-ofertas" in sys.argv
 FORA_ARQ = re.compile(r"\.(py|md|tsv|yaml|yml)$|^(CNAME|\.gitignore)$|^dados/")
 TEXTO = re.compile(r"\.(html|js|css|xml|txt|webmanifest|svg|json)$|^\.htaccess$")
 
@@ -559,6 +560,9 @@ def gerar(modo):
     if COM_CALCULADORAS and modo == "site":
         import calculadoras
         calculadoras.gerar(sys.modules[__name__], destino)
+    if COM_GRUPO_OFERTAS and modo == "site":
+        import grupo_ofertas
+        grupo_ofertas.gerar(sys.modules[__name__], destino)
     # relatos de quem já serviu: só os aprovados em bizu/relatos.json; sem nenhum, as fichas não mudam
     import relatos
     relatos.gerar(sys.modules[__name__], destino, modo)
