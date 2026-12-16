@@ -68,6 +68,37 @@ ICONES = [
 MENU = [("/", "Início", "casa", ("index.html",)), ("/salvos", "Salvos", "salvo", ("salvos.html",)),
         ("/sobre#contato", "Contato", "msg", ()), ("/contribuir", "Contribua com o guia", "coracao", ("contribuir.html",))]
 
+# 16/12/2026 (pedido do dono, via Júlia): "Grupo de Descontos" no WhatsApp, só no site. Item com ícone de etiqueta
+# no Menu de todas as páginas com topo e um cartão na página inicial, logo depois da grade. Abre em nova aba.
+GRUPO_URL = "https://chat.whatsapp.com/CTZpjU8yaYk1C16O4dhZnE"
+GRUPO_LINK = 'href="%s" target="_blank" rel="noopener sponsored"' % GRUPO_URL
+GRUPO_MENU = '    <a class="bz-row bz-grupo" %s>%s<span>Grupo de Descontos</span></a>'
+GRUPO_CARTAO = ('<section class="bz-grupo-c" aria-labelledby="bz-grupo-t"><div class="bz-grupo-in">'
+                '<span class="bz-grupo-ic">%s</span>'
+                '<div class="bz-grupo-tx"><h2 id="bz-grupo-t">Grupo de Descontos</h2>'
+                '<p>Ofertas selecionadas para militares e concurseiros. Entrar é grátis.</p></div>'
+                '<a class="bz-grupo-bt" %s>Entrar no grupo</a></div></section>\n')
+CSS_GRUPO = """<style id="css-grupo">
+.menu a.bz-grupo svg{color:#11261A;background:#DDB05A;border-radius:7px;padding:3px;box-sizing:border-box}
+@media (min-width:860px){.menu>a.bz-grupo{gap:6px;margin-left:4px;padding:5px 11px 5px 7px;border:1px solid #DDB05A;border-radius:999px;color:#DDB05A;white-space:nowrap;align-self:center}
+  .menu>a.bz-grupo:hover{background:#DDB05A;color:#11261A;text-decoration:none}
+  .menu a.bz-grupo svg{display:block;width:20px;height:20px;padding:2px;border-radius:6px}}
+</style>
+"""
+CSS_GRUPO_INICIO = """<style id="css-grupo-inicio">
+.bz-grupo-c{max-width:1100px;margin:22px auto 0;padding:0 16px}
+.bz-grupo-in{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(160deg,#1E4129,#11261A);border:1px solid #DDB05A;border-radius:16px;padding:16px 18px;color:#F4F6EF}
+.bz-grupo-ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#DDB05A;color:#11261A}
+.bz-grupo-tx{flex:1 1 220px;min-width:0}
+.bz-grupo-c h2{font:700 1.2rem/1.15 var(--display);color:#DDB05A;margin:0 0 4px}
+.bz-grupo-c p{margin:0;font:400 .95rem/1.4 var(--body);color:#F4F6EF}
+.bz-grupo-bt{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:10px;background:#DDB05A;color:#11261A;font:600 15px var(--body);text-decoration:none}
+.bz-grupo-bt:hover{background:#E9C477;text-decoration:none}.bz-grupo-bt:focus-visible{outline:3px solid #DDB05A;outline-offset:2px}
+@media (max-width:520px){.bz-grupo-bt{width:100%}}
+@media print{.bz-grupo-c{display:none}}
+</style>
+"""
+
 CSS = """<style id="css-icones">
 .brand b{transform:none}
 .menu a.bz-row{display:flex;align-items:center;gap:12px;padding:11px 4px;font-weight:500}
@@ -159,8 +190,9 @@ def inicio_enxuto(g, s):
     if c < 0 or d < 0:
         raise SystemExit("icones: grade de ferramentas não encontrada na página inicial")
     d += len("</section>\n")
-    s = s[:d] + SELO_IOS % (selo, g.NOTA_APP) + BUSCA_PC + s[d:]
-    return g.trocar(s, "</head>", CSS_INICIO + "</head>", "index.html")
+    cartao = GRUPO_CARTAO % (svg(IC["descontos"], 28), GRUPO_LINK)
+    s = s[:d] + cartao + SELO_IOS % (selo, g.NOTA_APP) + BUSCA_PC + s[d:]
+    return g.trocar(s, "</head>", CSS_INICIO + CSS_GRUPO_INICIO + "</head>", "index.html")
 
 
 # 10/12/2026 (pedido do dono, depois do print do TestFlight): a tela inicial do APP igual à do site, em ícones.
@@ -265,11 +297,13 @@ def grade(g, modo):
             % "".join(itens))
 
 
-def menu(rel):
+def menu(rel, modo="site"):
     linhas = []
     for href, titulo, ic, paginas in MENU:
         atual = ' aria-current="page"' if rel.replace("\\", "/") in paginas else ""
         linhas.append('    <a class="bz-row" href="%s"%s>%s%s</a>' % (href, atual, svg(IC[ic], 22), titulo))
+    if modo == "site":
+        linhas.append(GRUPO_MENU % (GRUPO_LINK, svg(IC["descontos"], 22)))
     return "\n".join(linhas)
 
 
@@ -284,14 +318,14 @@ def pagina(g, s, rel, modo="site"):
     s, n = re.subn(r'\r?\n  <span class="eyebrow">%s</span>' % re.escape(g.T["selo_topo"]), "", s, count=1)
     if n != 1:
         raise SystemExit("icones: não achei o selo do topo em %s" % rel)
-    s, n = NAV.subn(lambda m: m.group(1) + "\n" + menu(rel) + "\n" + m.group(2), s, count=1)
+    s, n = NAV.subn(lambda m: m.group(1) + "\n" + menu(rel, modo) + "\n" + m.group(2), s, count=1)
     if n != 1:
         raise SystemExit("icones: não achei o Menu em %s" % rel)
     # pedido de 15/12/2026: no site, a linha sai do rodapé, menos em Avisos e na Política de privacidade (o app não muda)
     fica = modo != "site" or rel.replace("\\", "/") in ("avisos/index.html", "privacidade.html")
     if fica and '<p class="rodape-min">' in s:
         s = g.trocar(s, '<p class="rodape-min">', '<p class="bz-indep">%s</p>\n  <p class="rodape-min">' % g.T["selo_topo"], rel)
-    return g.trocar(s, "</head>", CSS + "</head>", rel)
+    return g.trocar(s, "</head>", CSS + (CSS_GRUPO if modo == "site" else "") + "</head>", rel)
 
 
 # ---------------------------------------------------------------- barra de baixo do site (abas.js)
