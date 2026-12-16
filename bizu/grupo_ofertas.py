@@ -63,6 +63,10 @@ ESTILO = """<style id="css-grupo-ofertas">
 """
 
 
+LEAD = ("<script>(function(){var b=document.querySelector('.go-bt');if(b)b.addEventListener('click',function(){"
+        "try{if(window.fbq)fbq('track','Lead',{content_name:'Grupo de ofertas WhatsApp'})}catch(e){}})})();</script>\n")
+
+
 def fotos(destino):
     pasta = os.path.join(destino, "img", "ofertas")
     os.makedirs(pasta, exist_ok=True)
@@ -107,4 +111,6 @@ def gerar(g, destino):
     s, n = re.subn(r"<main\b.*?</main>", lambda m: miolo, s, count=1, flags=re.S)
     if n != 1:
         raise SystemExit("grupo de ofertas: a moldura mudou (privacidade.html)")
+    # 16/12/2026: evento Lead do Pixel da Meta no clique do botão (só nesta página; o fbq vem de medicao.py)
+    s = g.trocar(s, "</body>", LEAD + "</body>", onde)
     g.gravar(os.path.join(destino, CAMINHO.strip("/"), "index.html"), s)
