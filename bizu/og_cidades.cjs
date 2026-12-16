@@ -55,7 +55,7 @@ h1 b{color:#A9781F;font-weight:700}
 .faixa{position:absolute;left:0;right:0;bottom:0;height:80px;background:#11261A;border-top:5px solid #DDB05A;display:flex;align-items:center;justify-content:space-between;padding:0 72px;color:#ECEFE7;font:400 25px/1 "IBM Plex Sans",sans-serif}
 .faixa b{font-weight:600;color:#DDB05A}
 </style></head><body>
-<div class="topo"><div class="marca">${LOGO}<span>BIZU <i>DA TROPA</i></span></div><div class="selo">Independente · não oficial</div></div>
+<div class="topo"><div class="marca">${LOGO}<span>BIZU <i>DA TROPA</i></span></div></div>
 <div class="apoio">${esc(apoio)}</div>
 <h1><span id="nome">${nome}</span></h1>
 <div class="fatos">${fatos.map(([k, v]) => `<div class="fato"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join('')}</div>

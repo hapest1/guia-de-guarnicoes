@@ -139,7 +139,7 @@ def jsonld(m, modo, rel=""):
     return m.group(1) + json.dumps(dados, ensure_ascii=False, separators=(",", ":")) + m.group(3)
 
 
-VERSAO_OG = 4  # subir ao mudar o desenho das imagens de compartilhamento das cidades
+VERSAO_OG = 5  # subir ao mudar o desenho das imagens de compartilhamento das cidades
 # O nome antigo usado como marca vira "Bizu da Tropa". "Guia de Guarnições" continua como nome da seção das fichas.
 NOME_ANTIGO = (
     (">Leve o Guia no bolso<", ">Leve o %s no bolso<" % MARCA),
@@ -180,6 +180,7 @@ SEM_SELO = (
     ("(Resende → Brasília → Porto Velho → Santarém, por exemplo)", "(como Resende → Brasília → Porto Velho → Santarém)"),
     ('placeholder="voce@exemplo.com"', 'placeholder="voce@email.com"'),
     (">Exemplos: ", ">Entre eles: "),
+    ("<b>Estimativa não oficial.</b>", "<b>É uma estimativa.</b>"),
 )
 
 
