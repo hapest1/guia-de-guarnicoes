@@ -183,6 +183,7 @@ SEM_SELO = (
     ('placeholder="voce@exemplo.com"', 'placeholder="voce@email.com"'),
     (">Exemplos: ", ">Entre eles: "),
     ("<b>Estimativa não oficial.</b>", "<b>É uma estimativa.</b>"),
+    ("<b>Estimativa, não é publicação oficial.</b>", "<b>É uma estimativa.</b>"),  # ok da Júlia em 16/12/2026
 )
 
 
