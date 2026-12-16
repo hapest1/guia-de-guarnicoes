@@ -21,7 +21,8 @@ barra do celular têm só o botão (e a garantia). Outro texto de garantia, e qu
 
 Imagens: bizu/planilha/img/, gravadas por
   python bizu/planilha.py importar <pasta com os arquivos 03-pagina-01 a 03-pagina-05 da Helena>
-Todas são da versão EXEMPLO da planilha, com o selo.
+Desde 16/12/2026 vêm de prints novos da planilha com os mesmos valores fictícios, sem carimbo nem faixa de
+demonstração e sem a frase do rodapé (script em tmp/planilha-sem-selo do Pablo). Ao trocar as imagens, suba VERSAO_IMG.
 """
 import io
 import json
@@ -67,6 +68,8 @@ BOTAO = "Quero a planilha"
 ORIGEM = (("03-pagina-01", "abertura"), ("03-pagina-02", "meu-perfil"), ("03-pagina-03", "contracheque"),
           ("03-pagina-04", "dividas"), ("03-pagina-05", "desafio"))
 LARGURAS = (1600, 800)
+# vai no endereço das imagens (?v=N): o WhatsApp e o navegador guardam a imagem antiga pelo endereço
+VERSAO_IMG = 2
 
 DORES = (
     ('<path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/>', "O salário cai na conta e some antes do fim do mês."),
@@ -362,8 +365,9 @@ def tamanho(nome):
 def foto(nome, alt, primeira=False):
     w, h = tamanho(nome)
     base = CAMINHO + "img/" + nome
-    return ('<a class="pv-foto" href="%s-%d.webp" aria-label="Ampliar a imagem"><img src="%s-%d.webp" srcset="%s" sizes="%s" width="%d" height="%d" alt="%s"%s>%s</a>'
-            % (base, LARGURAS[0], base, LARGURAS[1], ", ".join("%s-%d.webp %dw" % (base, x, x) for x in reversed(LARGURAS)),
+    v = VERSAO_IMG
+    return ('<a class="pv-foto" href="%s-%d.webp?v=%d" aria-label="Ampliar a imagem"><img src="%s-%d.webp?v=%d" srcset="%s" sizes="%s" width="%d" height="%d" alt="%s"%s>%s</a>'
+            % (base, LARGURAS[0], v, base, LARGURAS[1], v, ", ".join("%s-%d.webp?v=%d %dw" % (base, x, v, x) for x in reversed(LARGURAS)),
                "(min-width:1040px) 560px, (min-width:900px) 55vw, 100vw", w, h, e(alt),
                ' fetchpriority="high" decoding="async"' if primeira else ' loading="lazy" decoding="async"', LUPA))
 
@@ -460,7 +464,7 @@ def pagina(g, base, c):
             raise SystemExit("planilha: a moldura mudou (privacidade.html, %s)" % attr)
     s = g.trocar(s, '<link rel="canonical" href="%s/privacidade">' % g.NOVO, '<link rel="canonical" href="%s">' % url, "privacidade.html")
     s = g.trocar(s, '<meta property="og:url" content="%s/privacidade">' % g.NOVO, '<meta property="og:url" content="%s">' % url, "privacidade.html")
-    s = g.trocar(s, '<meta property="og:image" content="%s/og-bizu.png">' % g.NOVO, '<meta property="og:image" content="%simg/og.jpg">' % url, "privacidade.html")
+    s = g.trocar(s, '<meta property="og:image" content="%s/%s">' % (g.NOVO, g.OG_MARCA), '<meta property="og:image" content="%simg/og.jpg?v=%d">' % (url, VERSAO_IMG), "privacidade.html")
     s = g.trocar(s, '<meta property="og:image:height" content="630">', '<meta property="og:image:height" content="855">', "privacidade.html")
     if not c["indexar"]:
         s = g.trocar(s, '<meta name="robots" content="index,follow,max-image-preview:large">', '<meta name="robots" content="noindex,follow">', "privacidade.html")
@@ -479,8 +483,8 @@ def pagina(g, base, c):
     pend = pendencias(c)
     if pend:
         cabeca += '<meta name="bizu-pendente" content="%s">\n' % " ".join(pend)
-    cabeca += ('<link rel="preload" as="image" href="%simg/abertura-%d.webp" imagesrcset="%s" imagesizes="(min-width:1040px) 560px, (min-width:900px) 55vw, 100vw" fetchpriority="high">\n'
-               % (CAMINHO, LARGURAS[1], ", ".join("%simg/abertura-%d.webp %dw" % (CAMINHO, x, x) for x in reversed(LARGURAS))))
+    cabeca += ('<link rel="preload" as="image" href="%simg/abertura-%d.webp?v=%d" imagesrcset="%s" imagesizes="(min-width:1040px) 560px, (min-width:900px) 55vw, 100vw" fetchpriority="high">\n'
+               % (CAMINHO, LARGURAS[1], VERSAO_IMG, ", ".join("%simg/abertura-%d.webp?v=%d %dw" % (CAMINHO, x, VERSAO_IMG, x) for x in reversed(LARGURAS))))
     s = g.trocar(s, "</head>", cabeca + ESTILO + "</head>", "privacidade.html")
     corpo = principal(c)
     s, n = re.subn(r"<main\b.*?</main>", lambda m: corpo, s, count=1, flags=re.S)

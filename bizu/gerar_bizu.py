@@ -139,6 +139,8 @@ def jsonld(m, modo, rel=""):
     return m.group(1) + json.dumps(dados, ensure_ascii=False, separators=(",", ":")) + m.group(3)
 
 
+# imagem de compartilhamento da marca (bizu/marca/og-bizu.png); subir o ?v= ao mudar o desenho
+OG_MARCA = "og-bizu.png?v=2"
 VERSAO_OG = 5  # subir ao mudar o desenho das imagens de compartilhamento das cidades
 # O nome antigo usado como marca vira "Bizu da Tropa". "Guia de Guarnições" continua como nome da seção das fichas.
 NOME_ANTIGO = (
@@ -191,7 +193,7 @@ def pagina_html(s, rel, modo):
     # imagem de compartilhamento da marca nas páginas gerais (as das cidades ficam)
     geral = "%s/og/guia-de-guarnicoes.jpg" % NOVO
     if modo == "site" and geral in s and os.path.exists(os.path.join(MARCA_DIR, "og-bizu.png")):
-        s = s.replace(geral, "%s/og-bizu.png" % NOVO)
+        s = s.replace(geral, "%s/%s" % (NOVO, OG_MARCA))
         s = re.sub(r'<meta property="og:image:alt" content="[^"]*">', '<meta property="og:image:alt" content="%s: %s">' % (MARCA, T["inicio_frase"]), s)
 
     # imagens das cidades (og/<cidade>.jpg, feitas por bizu/og_cidades.cjs): o endereço leva a versão do desenho,
