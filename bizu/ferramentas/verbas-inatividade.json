@@ -1,0 +1,115 @@
+{
+ "ferramenta": "verbas-inatividade",
+ "atualizado_em": "2026-12-13",
+ "constantes": [
+  {
+   "nome": "ajuda_de_custo_multiplicador",
+   "valor": 8,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13954.htm",
+   "artigo": "art. 15 e Anexo V, f"
+  },
+  {
+   "nome": "soldo_de_referencia_por_circulo",
+   "valor": {
+    "oficial_general": 14711,
+    "oficial_superior": 12505,
+    "oficial_intermediario": 9976,
+    "oficial_subalterno": 9004,
+    "praca": 6737
+   },
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13954.htm",
+   "artigo": "Anexo V, f e Anexo VI; Lei 6.880, art. 16"
+  },
+  {
+   "nome": "quotas_divisor_anos",
+   "valor": 35,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/Decreto/D11002.htm",
+   "artigo": "art. 11, § 2º; Lei 13.954, art. 12, § 1º, II"
+  },
+  {
+   "nome": "quota_casas_decimais",
+   "valor": 3,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/Decreto/D11002.htm",
+   "artigo": "art. 11, § 3º"
+  },
+  {
+   "nome": "fracao_de_mes_de_ferias_dias",
+   "valor": 15,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/mpv/2215-10.htm",
+   "artigo": "art. 9º, § 1º"
+  }
+ ],
+ "casos_teste": [
+  {
+   "nome": "Caso 1: 1º Sargento, proventos integrais, sem férias pendentes",
+   "entrada": {
+    "soldo": 5988,
+    "circulo": "praca",
+    "pcts": {
+     "militar": 16,
+     "habilitacao": 45,
+     "disponibilidade": 20
+    }
+   },
+   "saida": {
+    "soldo_de_referencia": 6737,
+    "remuneracao_de_referencia": 12193.97,
+    "ajuda_de_custo": 97551.76,
+    "quota_de_soldo": 1.0,
+    "proventos_mensais_brutos": 10838.28,
+    "ferias_na_saida": 0.0
+   }
+  },
+  {
+   "nome": "Caso 2: Major, proventos integrais, sem férias pendentes",
+   "entrada": {
+    "soldo": 12108,
+    "circulo": "oficial_superior",
+    "pcts": {
+     "militar": 25,
+     "habilitacao": 73,
+     "disponibilidade": 20
+    }
+   },
+   "saida": {
+    "soldo_de_referencia": 12505,
+    "remuneracao_de_referencia": 27260.9,
+    "ajuda_de_custo": 218087.2,
+    "quota_de_soldo": 1.0,
+    "proventos_mensais_brutos": 26395.44,
+    "ferias_na_saida": 0.0
+   }
+  },
+  {
+   "nome": "Caso 3: 2º Sargento, 28 anos (proporcional), 8 meses e 20 dias de férias (contam 9/12)",
+   "entrada": {
+    "soldo": 5209,
+    "circulo": "praca",
+    "pcts": {
+     "militar": 16,
+     "habilitacao": 27,
+     "disponibilidade": 12
+    },
+    "anos_quota": 28,
+    "meses_ferias": 9
+   },
+   "saida": {
+    "soldo_de_referencia": 6737,
+    "remuneracao_de_referencia": 10442.35,
+    "ajuda_de_custo": 83538.8,
+    "quota_de_soldo": 0.8,
+    "proventos_mensais_brutos": 6459.15,
+    "ferias_na_saida": 6055.46
+   }
+  }
+ ],
+ "a_confirmar": [
+  "Quais percentuais entram na 'remuneração calculada com base no soldo' de referência da ajuda de custo. Usamos os do próprio militar (não os do posto de referência).",
+  "Na proporção por quotas, se os adicionais incidem sobre o soldo já reduzido (usado aqui) ou sobre o soldo cheio.",
+  "Férias na saída: se soma o 1/3 de adicional de férias. O caso 3 não soma (MP 2.215-10, art. 9º, II; Decreto 4.307, art. 80, § 1º).",
+  "13º no ano da passagem para a reserva: o militar na inatividade tem direito (MP 2.215-10, art. 11, I), mas não achei a divisão ativa/reserva nesse ano.",
+  "Transporte e bagagem na passagem para a reserva: não achei regra expressa nos textos lidos.",
+  "Imposto de Renda sobre ajuda de custo e férias indenizadas neste caso: não confirmado. Mostrar só valores brutos.",
+  "Direito a grau hierárquico superior e adicional de permanência ou de tempo de serviço: casos antigos, fora da calculadora inicial."
+ ]
+}

@@ -9,8 +9,8 @@
   function parte(c, p) { return Math.floor((c * cent(p) + 5000) / 10000); }
   function pct(l, v) { for (var i = 0; i < l.length; i++) if (l[i][0] === v) return l[i][2]; return 0; }
 
-  function imposto(tributavel, pensao, dependentes) {
-    var I = D.ir, R = I.reducao, legal = pensao + dependentes * cent(I.dependente), simples = cent(I.simplificado);
+  function imposto(tributavel, pensao, dependentes, alimenticia) {
+    var I = D.ir, R = I.reducao, legal = pensao + dependentes * cent(I.dependente) + (alimenticia || 0), simples = cent(I.simplificado);
     var base = Math.max(0, tributavel - Math.max(legal, simples));
     var f = I.faixas.filter(function (x) { return x[0] === null || base <= cent(x[0]); })[0];
     var bruto = Math.max(0, Math.round(base * f[1] / 100 - cent(f[2])));
@@ -19,7 +19,7 @@
     return { valor: bruto - red, base: base, antes: bruto, reducao: red, deducao: Math.max(legal, simples), simples: simples >= legal };
   }
 
-  // o = {especial, hab, saude, dependentes, representacao, localidade, organica, permanencia, anos, opcional}
+  // o = {especial, hab, saude, dependentes, representacao, localidade, organica, permanencia, anos, opcional, alimenticia (centavos)}
   function conta(id, o) {
     var p = D.postos[id], soldo = cent(p.soldo), esp = o.especial && D.casos_especiais[id];
     var disp = esp ? esp.disponibilidade : p.disponibilidade, tempo = o.anos > disp;
@@ -32,14 +32,14 @@
     var falta = cent(D.salario_minimo) - bruto;
     if (falta > 0) { ganhos.push(['Complemento até o salário mínimo', null, falta, 0]); bruto += falta; }
     var pensao = parte(base, D.pensao.aliquota), extra = o.opcional ? parte(base, D.pensao.opcional) : 0;
-    var saude = D.sem_fundo_saude.indexOf(id) < 0 ? parte(base, o.saude) : 0, ir = imposto(bruto, pensao + extra, o.dependentes);
+    var saude = D.sem_fundo_saude.indexOf(id) < 0 ? parte(base, o.saude) : 0, alim = o.alimenticia || 0, ir = imposto(bruto, pensao + extra, o.dependentes, alim);
     return { ganhos: ganhos.filter(function (g) { return g[2] > 0; }), bruto: bruto, base: base, ir: ir,
-      descontos: [['Pensão militar', D.pensao.aliquota, pensao], ['Pensão militar, parte opcional', D.pensao.opcional, extra], ['Fundo de saúde', o.saude, saude], ['Imposto de Renda', null, ir.valor]]
+      descontos: [['Pensão militar', D.pensao.aliquota, pensao], ['Pensão militar, parte opcional', D.pensao.opcional, extra], ['Fundo de saúde', o.saude, saude], ['Imposto de Renda', null, ir.valor], ['Pensão alimentícia', null, alim]]
         .filter(function (d, i) { return d[2] > 0 || i === 3; }),
-      liquido: bruto - pensao - extra - saude - ir.valor };
+      liquido: bruto - pensao - extra - saude - ir.valor - alim };
   }
 
-  function numero(id, max) { var t = $(id).value.trim().replace(',', '.'), v = t === '' ? null : /^\d*\.?\d*$/.test(t) && t !== '.' ? +t : NaN; return v !== null && !(v <= max) ? NaN : v; }
+  function numero(id, max) { var t = $(id).value.trim().replace(/^R\$\s*/, ''); t = t.indexOf(',') >= 0 ? t.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t; var v = t === '' ? null : /^\d*\.?\d*$/.test(t) && t !== '.' ? +t : NaN; return v !== null && !(v <= max) ? NaN : v; }
   function inteiro(id) { return +$(id).value || 0; }
 
   function tela() {
@@ -51,10 +51,13 @@
     if (!erro && saude !== null) saude = Math.round(saude * 100) / 100;
     $('sl-saude-e').textContent = erro ? 'Digite um número de 0 a ' + fp.format(D.fundo_saude_maximo) + '.' : '';
     $('sl-saude').setAttribute('aria-invalid', erro);
+    var alim = numero('sl-alim', 1e7), erroAlim = alim !== alim;
+    $('sl-alim-e').textContent = erroAlim ? 'Digite um valor em reais, como 1.500,00.' : '';
+    $('sl-alim').setAttribute('aria-invalid', erroAlim);
     var hab = $('sl-hab').value;
     var r = ultimo = conta(posto, { especial: $('sl-esp').checked, hab: pct(D.habilitacao, hab), saude: erro ? 0 : saude || 0, dependentes: inteiro('sl-dep'),
       representacao: geral || $('sl-rep').checked ? D.representacao.percentual : 0, localidade: pct(D.localidade, $('sl-loc').value), organica: pct(D.organica, $('sl-org').value),
-      permanencia: inteiro('sl-per'), anos: inteiro('sl-anos'), opcional: $('sl-opc').checked });
+      permanencia: inteiro('sl-per'), anos: inteiro('sl-anos'), opcional: $('sl-opc').checked, alimenticia: erroAlim ? 0 : cent(alim || 0) });
     var falta = [];
     if (!hab) falta.push('a habilitação');
     if (erro || saude === null) falta.push('o fundo de saúde');
@@ -69,7 +72,7 @@
     $('sl-ganhos').innerHTML = linhas(r.ganhos) + total('Total bruto', r.bruto);
     $('sl-desc').innerHTML = linhas(r.descontos, '\u2212') + total('Total de descontos', r.bruto - r.liquido);
     var i = r.ir;
-    $('sl-ir').innerHTML = linhas([['Rendimento do mês', null, r.bruto], [i.simples ? 'Desconto simplificado' : 'Pensão militar e dependentes', null, i.deducao], ['Base de cálculo', null, i.base], ['Imposto pela tabela', null, i.antes], ['Redução da Lei 15.270', null, i.reducao]]) + total('Imposto do mês', i.valor);
+    $('sl-ir').innerHTML = linhas([['Rendimento do mês', null, r.bruto], [i.simples ? 'Desconto simplificado' : 'Pensão militar, dependentes e pensão alimentícia', null, i.deducao], ['Base de cálculo', null, i.base], ['Imposto pela tabela', null, i.antes], ['Redução da Lei 15.270', null, i.reducao]]) + total('Imposto do mês', i.valor);
     $('cs-ok').textContent = '';
   }
 

@@ -1,0 +1,163 @@
+{
+ "ferramenta": "previsao-reserva",
+ "atualizado_em": "2026-12-13",
+ "constantes": [
+  {
+   "nome": "data_publicacao_lei_13954",
+   "valor": "2019-12-17",
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13954.htm"
+  },
+  {
+   "nome": "dias_por_ano",
+   "valor": 365,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/leis/l6880.htm",
+   "artigo": "art. 136, § 4º"
+  },
+  {
+   "nome": "anos_servico_minimo_novo",
+   "valor": 35,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/leis/l6880.htm",
+   "artigo": "art. 97"
+  },
+  {
+   "nome": "atividade_militar_classe_A",
+   "valor": 30,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/leis/l6880.htm",
+   "artigo": "art. 97, I"
+  },
+  {
+   "nome": "atividade_militar_classe_B",
+   "valor": 25,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/leis/l6880.htm",
+   "artigo": "art. 97, II"
+  },
+  {
+   "nome": "anos_base_transicao",
+   "valor": 30,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13954.htm",
+   "artigo": "art. 22"
+  },
+  {
+   "nome": "pedagio_sobre_tempo_que_falta",
+   "valor": 0.17,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13954.htm",
+   "artigo": "art. 22, II, a"
+  },
+  {
+   "nome": "atividade_militar_transicao_inicial",
+   "valor": 25,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13954.htm",
+   "artigo": "art. 22, II, b"
+  },
+  {
+   "nome": "acrescimo_meses_por_ano_classe_A_desde_2021",
+   "valor": 4,
+   "teto_anos": 30,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13954.htm",
+   "artigo": "art. 22, II, b"
+  },
+  {
+   "nome": "idades_limite",
+   "valor": {
+    "A_oficiais_gerais_e_demais_quadros": {
+     "Alm Esq / Gen Ex / Ten Brig": 70,
+     "V Alm / Gen Div / Maj Brig": 69,
+     "C Alm / Gen Bda / Brig": 68,
+     "CMG / Coronel": 67,
+     "CF / Ten Cel": 64,
+     "CC / Major": 61,
+     "Cap Ten / Capitão e subalternos": 55
+    },
+    "B_quadros_listados_na_lei": {
+     "CMG / Coronel": 67,
+     "CF / Ten Cel": 65,
+     "CC / Major": 64,
+     "Cap Ten / Capitão e subalternos": 63
+    },
+    "C_pracas": {
+     "Suboficial / Subtenente": 63,
+     "1º Sargento / Taifeiro-Mor": 57,
+     "2º Sargento / Taifeiro 1ª Cl": 56,
+     "3º Sargento": 55,
+     "Cabo / Taifeiro 2ª Cl": 54,
+     "Marinheiro / Soldado / Soldado 1ª Cl": 50
+    }
+   },
+   "quadros_da_tabela_B": {
+    "Marinha": "CD, S (Corpo de Saúde), T, AA, AFN",
+    "Exército": "QCO, QAO, QOM, QOF, QOD",
+    "Aeronáutica": "QOMed, QOFarm, QODent, QOEAv, QOECom, QOEArm, QOEFot, QOEMet, QOECTA, QOESup, QOEA, QOAp"
+   },
+   "fonte": "https://www.planalto.gov.br/ccivil_03/leis/l6880.htm",
+   "artigo": "art. 98, I"
+  }
+ ],
+ "casos_teste": [
+  {
+   "nome": "Caso 1: 2º sargento de carreira",
+   "entrada": {
+    "praca": "2005-02-01",
+    "nasc": "1986-03-15",
+    "classe": "A",
+    "idade_lim": 56
+   },
+   "saida": {
+    "T0_dias": 5432,
+    "falta_dias": 5518,
+    "pedagio_dias": 938,
+    "data_tempo_servico": "2037-08-20",
+    "data_a_pedido": "2037-08-20",
+    "atividade_na_data_dias": 11888,
+    "atividade_exigida_dias": 10950,
+    "data_idade_limite": "2042-03-15",
+    "o_que_vem_primeiro": "pedido de reserva"
+   }
+  },
+  {
+   "nome": "Caso 2: capitão do QCO (Exército)",
+   "entrada": {
+    "praca": "2012-03-01",
+    "nasc": "1968-05-10",
+    "classe": "B",
+    "idade_lim": 63
+   },
+   "saida": {
+    "T0_dias": 2847,
+    "falta_dias": 8103,
+    "pedagio_dias": 1378,
+    "data_tempo_servico": "2045-12-01",
+    "data_a_pedido": "2045-12-01",
+    "atividade_na_data_dias": 12328,
+    "atividade_exigida_dias": 9125,
+    "data_idade_limite": "2031-05-10",
+    "o_que_vem_primeiro": "idade-limite (de ofício, soldo integral)"
+   }
+  },
+  {
+   "nome": "Caso 3: 3º sargento que entrou depois da lei",
+   "entrada": {
+    "praca": "2021-02-01",
+    "nasc": "2001-08-20",
+    "classe": "A",
+    "idade_lim": 55
+   },
+   "saida": {
+    "data_tempo_servico": "2056-01-24",
+    "data_a_pedido": "2056-01-24",
+    "atividade_na_data_dias": 12775,
+    "atividade_exigida_dias": 10950,
+    "data_idade_limite": "2056-08-20",
+    "o_que_vem_primeiro": "pedido de reserva"
+   }
+  }
+ ],
+ "a_confirmar": [
+  "Como o acréscimo de 4 meses por ano é aplicado. Usamos: 25 anos + 4 meses x (ano do pedido - 2020), até 30. Não achei norma das Forças dizendo se o número trava no ano em que a pessoa completa.",
+  "Conversão dos 4 meses em dias (usamos 4 meses = 1/3 de ano de 365 dias) e arredondamento das datas (meio para cima). O Decreto 11.002, art. 11, § 5º, fala em dias e duas casas no cálculo das cotas, não da data.",
+  "Contagem inclusiva ou não do dia de praça: a data pode mudar em 1 dia.",
+  "Quem tinha poucos meses de serviço em 17/12/2019: a regra do pedágio dá um pouco mais de 35 anos e a lei não traz teto.",
+  "O que conta como 'atividade de natureza militar' (curso de formação da reserva, tempo em PM ou bombeiro). Usamos só o tempo desde a data de praça nas Forças Armadas.",
+  "Data de publicação: usamos 17/12/2019 (DOU); a lei é assinada em 16/12/2019.",
+  "Quota compulsória, permanência no posto (art. 98, IV), não habilitação ao acesso e demais saídas de ofício não entram no cálculo."
+ ]
+}

@@ -3,6 +3,7 @@
  "atualizado_em": "2026-12-13",
  "vigencia": 2026,
  "salario_minimo": 1621,
+ "pensao_alimenticia_aviso": "Só vale se for por decisão judicial, acordo homologado na Justiça ou escritura pública. Não marque como dependente quem recebe essa pensão.",
  "sem_fundo_saude": ["sdrec", "cbne"],
  "postos": {
   "alm4": {"soldo": 14711, "militar": 28, "disponibilidade": 41},

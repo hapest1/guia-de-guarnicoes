@@ -1,0 +1,79 @@
+{
+ "ferramenta": "compensacao-temporario",
+ "atualizado_em": "2026-12-13",
+ "constantes": [
+  {
+   "nome": "remuneracoes_por_ano",
+   "valor": 1,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/leis/1989_1994/L7963.htm",
+   "artigo": "art. 1º"
+  },
+  {
+   "nome": "fracao_que_vira_um_ano_dias",
+   "valor": 180,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/leis/1989_1994/L7963.htm",
+   "artigo": "art. 1º, § 1º"
+  },
+  {
+   "nome": "prazo_pagamento_dias",
+   "valor": 30,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/leis/1989_1994/L7963.htm",
+   "artigo": "art. 2º"
+  },
+  {
+   "nome": "maximo_servico_temporario_meses",
+   "valor": 96,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/leis/l4375.htm",
+   "artigo": "art. 27, § 3º"
+  }
+ ],
+ "casos_teste": [
+  {
+   "nome": "Caso 1: 7 anos e 200 dias, sendo 1 ano obrigatório; remuneração R$ 5.000,00",
+   "entrada": {
+    "remuneracao": 5000,
+    "anos": 7,
+    "dias": 200,
+    "dias_obrigatorio": 365
+   },
+   "saida": {
+    "dias_que_contam": 2390,
+    "anos_computados": 7,
+    "valor_bruto": 35000
+   }
+  },
+  {
+   "nome": "Caso 2: oficial temporário, 5 anos e 100 dias, sem serviço obrigatório; R$ 11.000,00",
+   "entrada": {
+    "remuneracao": 11000,
+    "anos": 5,
+    "dias": 100
+   },
+   "saida": {
+    "dias_que_contam": 1925,
+    "anos_computados": 5,
+    "valor_bruto": 55000
+   }
+  },
+  {
+   "nome": "Caso 3: 2 anos e 179 dias, sendo 1 ano obrigatório; R$ 3.000,00",
+   "entrada": {
+    "remuneracao": 3000,
+    "anos": 2,
+    "dias": 179,
+    "dias_obrigatorio": 365
+   },
+   "saida": {
+    "dias_que_contam": 544,
+    "anos_computados": 1,
+    "valor_bruto": 3000
+   }
+  }
+ ],
+ "a_confirmar": [
+  "Imposto de Renda e pensão militar sobre o valor: não achei regra no Regulamento do IR nem na Lei 7.963. Mostrar só o valor bruto.",
+  "Quais adicionais e gratificações eventuais entram na remuneração além do que o Decreto 99.425 exclui (por exemplo, gratificação de representação eventual).",
+  "Licenciamento por conveniência do serviço no meio do período, a pedido ou por saúde: a Lei 7.963 só fala em término de prorrogação.",
+  "Contagem dos 180 dias quando há tempo em mais de uma Força ou interrupção. Usamos 1 ano = 365 dias (Estatuto, art. 136, § 4º)."
+ ]
+}

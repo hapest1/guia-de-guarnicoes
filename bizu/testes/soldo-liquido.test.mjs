@@ -60,3 +60,14 @@ test('dependentes só valem quando passam do desconto simplificado', () => {
   assert.equal(conta('3sgt', { dependentes: 0 }).ir.simples, true);
   assert.equal(conta('3sgt', { dependentes: 1 }).ir.simples, false);
 });
+
+// casos novos de 15/12/2026 (02-soldo-liquido.json)
+for (const [nome, id, o, pensao, complemento, deducao, ir, liquido] of [
+  ['recruta sem curso', 'sdrec', {}, 129.76, 385.15, 607.20, 0, 1491.24],
+  ['recruta com formação', 'sdrec', { hab: 12 }, 144.59, 243.91, 607.20, 0, 1476.41],
+  ['capitão com pensão alimentícia', 'cap', { hab: 45, saude: 3.5, alimenticia: 300000 }, 1874.99, 0, 4874.99, 2661.33, 9695.72],
+]) test(nome, () => {
+  const r = conta(id, o);
+  assert.deepEqual([item(r.descontos, 'Pensão militar'), item(r.ganhos, 'Complemento até o salário mínimo'), r.ir.deducao, r.ir.valor, r.liquido], [pensao, complemento, deducao, ir, liquido].map(R));
+  assert.equal(item(r.descontos, 'Pensão alimentícia'), o.alimenticia || 0);
+});

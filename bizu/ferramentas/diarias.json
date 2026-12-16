@@ -1,0 +1,138 @@
+{
+ "ferramenta": "diarias-brasil",
+ "atualizado_em": "2026-12-13",
+ "vigencia_valores": "desde 2025-01-01",
+ "tabela": [
+  {
+   "grupo": "A",
+   "postos": "Comandantes das Forças e cargos de Natureza Especial",
+   "BSB_MAO_RIO_SP": 800,
+   "OUTRA_CAPITAL": 700,
+   "DEMAIS": 650,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2024/Decreto/D12324.htm"
+  },
+  {
+   "grupo": "B",
+   "postos": "Oficiais-Generais",
+   "BSB_MAO_RIO_SP": 600,
+   "OUTRA_CAPITAL": 515,
+   "DEMAIS": 455,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2024/Decreto/D12324.htm"
+  },
+  {
+   "grupo": "C",
+   "postos": "Oficiais superiores",
+   "BSB_MAO_RIO_SP": 510,
+   "OUTRA_CAPITAL": 450,
+   "DEMAIS": 395,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2024/Decreto/D12324.htm"
+  },
+  {
+   "grupo": "D",
+   "postos": "Oficiais intermediários e subalternos, Guardas-Marinha, Aspirantes a Oficial",
+   "BSB_MAO_RIO_SP": 425,
+   "OUTRA_CAPITAL": 380,
+   "DEMAIS": 335,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2024/Decreto/D12324.htm"
+  },
+  {
+   "grupo": "E",
+   "postos": "Suboficiais, Subtenentes, Sargentos, Aspirantes e Cadetes",
+   "BSB_MAO_RIO_SP": 425,
+   "OUTRA_CAPITAL": 380,
+   "DEMAIS": 335,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2024/Decreto/D12324.htm"
+  },
+  {
+   "grupo": "F",
+   "postos": "Alunos (CFO da Aeronáutica, formação da reserva, Colégio Naval, escolas preparatórias)",
+   "BSB_MAO_RIO_SP": 355,
+   "OUTRA_CAPITAL": 315,
+   "DEMAIS": 280,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2024/Decreto/D12324.htm"
+  },
+  {
+   "grupo": "G",
+   "postos": "Demais praças e praças especiais",
+   "BSB_MAO_RIO_SP": 355,
+   "OUTRA_CAPITAL": 315,
+   "DEMAIS": 280,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2024/Decreto/D12324.htm"
+  }
+ ],
+ "acrescimo_deslocamento": {
+  "valor": 95,
+  "fonte": "https://www.planalto.gov.br/ccivil_03/decreto/2002/d4307.htm",
+  "artigo": "art. 20, § 1º e Anexo IV"
+ },
+ "meia_diaria": {
+  "fator": 0.5,
+  "fonte": "https://www.planalto.gov.br/ccivil_03/decreto/2002/d4307.htm",
+  "artigo": "art. 18, II"
+ },
+ "minimo_horas": {
+  "valor": 8,
+  "fonte": "https://www.planalto.gov.br/ccivil_03/decreto/2002/d4307.htm",
+  "artigo": "art. 19, IV"
+ },
+ "casos_teste": [
+  {
+   "nome": "Caso 1: 3º sargento, 3 noites em Salvador, sem alojamento, sem carro oficial",
+   "entrada": {
+    "g": "E",
+    "destino": "OUTRA_CAPITAL",
+    "noites": 3,
+    "pousada": false,
+    "carro_oficial": false
+   },
+   "saida": {
+    "valor_diaria": 380,
+    "integrais": 3,
+    "meias": 1,
+    "acrescimo": 95,
+    "total": 1425.0
+   }
+  },
+  {
+   "nome": "Caso 2: capitão, 2 noites em Brasília com alojamento em OM, sem carro oficial",
+   "entrada": {
+    "g": "D",
+    "destino": "BSB_MAO_RIO_SP",
+    "noites": 2,
+    "pousada": true,
+    "carro_oficial": false
+   },
+   "saida": {
+    "valor_diaria": 425,
+    "integrais": 0,
+    "meias": 3,
+    "acrescimo": 95,
+    "total": 732.5
+   }
+  },
+  {
+   "nome": "Caso 3: major, bate-volta de 10 h a cidade do interior, em carro oficial",
+   "entrada": {
+    "g": "C",
+    "destino": "DEMAIS",
+    "noites": 0,
+    "pousada": false,
+    "carro_oficial": true,
+    "horas": 10
+   },
+   "saida": {
+    "valor_diaria": 395,
+    "integrais": 0,
+    "meias": 1,
+    "acrescimo": 0,
+    "total": 197.5
+   }
+  }
+ ],
+ "a_confirmar": [
+  "Se o auxílio-alimentação ou o auxílio-transporte é descontado da diária do militar: não achei essa regra no Decreto 4.307.",
+  "Pernoite em mais de uma cidade na mesma viagem: o decreto fala em um acréscimo por localidade de destino; como contar o dia de troca não está escrito.",
+  "Quando só parte dos deslocamentos é em carro oficial: o § 2º do art. 20 lista quatro trajetos, mas não diz como dividir os R$ 95,00.",
+  "Normas de cada Força (autorização, prazo de pagamento) não foram consultadas."
+ ]
+}

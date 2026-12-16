@@ -36,6 +36,11 @@ IC = {
     "idiomas": '<circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/><path d="M9 10h6v3.5h-3l-2 1.5v-1.5H9z"/>',
     "soldo": '<path d="M4 3v17h17"/><path d="M7.5 8l4 4 3-2.5 5 5.5"/><path d="M19.5 11v4h-4"/>',
     "liquido": '<path d="M19 8V5a1 1 0 0 0-1-1H5.5a2.5 2.5 0 0 0 0 5H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5.5A2.5 2.5 0 0 1 3 17.5V6.5"/><circle cx="16.5" cy="14.5" r="1"/>',
+    "reserva": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+    "diarias": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+    "compensacao": '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+    "representacao": '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+    "inatividade": '<path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5M10 17l5-5-5-5M15 12H3"/>',
     "fisico": '<circle cx="12" cy="14" r="7.5"/><path d="M12 14v-3.5M10 2.5h4M12 2.5v4M18.5 7.5 20 6"/>',
     "casa": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     "salvo": '<path d="M6 3h12v18l-6-4-6 4z"/>',
@@ -236,11 +241,17 @@ def botao_tema(g, s, rel):
 COMPARADOR = ("Comparador de Soldo", "/comparador-de-soldo", None, "soldo")
 LIQUIDO = ("Soldo Líquido", "/soldo-liquido", None, "liquido")
 FISICO = ("Teste Físico", "/teste-fisico", None, "fisico")
+CALCULADORAS = [("Previsão de Reserva", "/previsao-de-reserva", None, "reserva"), ("Diárias", "/diarias", None, "diarias"),
+                ("Compensação do Temporário", "/compensacao-do-temporario", None, "compensacao"),
+                ("Gratificação de Representação", "/gratificacao-de-representacao", None, "representacao"),
+                ("Verbas da Inatividade", "/verbas-da-inatividade", None, "inatividade")]
 
 
 def lista(g, modo):
     i = [x[0] for x in ICONES].index("Ajuda de Custo") + 1
     novas = [x for x, ligada in ((COMPARADOR, g.COM_COMPARADOR), (LIQUIDO, g.COM_LIQUIDO), (FISICO, g.COM_FISICO)) if ligada and modo == "site"]
+    if g.COM_CALCULADORAS and modo == "site":
+        novas += CALCULADORAS
     return ICONES[:i] + novas + ICONES[i:]
 
 
@@ -276,7 +287,9 @@ def pagina(g, s, rel, modo="site"):
     s, n = NAV.subn(lambda m: m.group(1) + "\n" + menu(rel) + "\n" + m.group(2), s, count=1)
     if n != 1:
         raise SystemExit("icones: não achei o Menu em %s" % rel)
-    if '<p class="rodape-min">' in s:
+    # pedido de 15/12/2026: no site, a linha sai do rodapé, menos em Avisos e na Política de privacidade (o app não muda)
+    fica = modo != "site" or rel.replace("\\", "/") in ("avisos/index.html", "privacidade.html")
+    if fica and '<p class="rodape-min">' in s:
         s = g.trocar(s, '<p class="rodape-min">', '<p class="bz-indep">%s</p>\n  <p class="rodape-min">' % g.T["selo_topo"], rel)
     return g.trocar(s, "</head>", CSS + "</head>", rel)
 

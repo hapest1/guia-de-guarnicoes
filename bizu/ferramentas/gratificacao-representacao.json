@@ -1,0 +1,75 @@
+{
+ "ferramenta": "gratificacao-representacao",
+ "atualizado_em": "2026-12-13",
+ "constantes": [
+  {
+   "nome": "pct_oficial_general_mensal",
+   "valor": 10,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13954.htm",
+   "artigo": "art. 10 e Anexo IV"
+  },
+  {
+   "nome": "pct_comando_mensal",
+   "valor": 10,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13954.htm",
+   "artigo": "Anexo IV; Decreto 11.002, art. 4º, § 2º"
+  },
+  {
+   "nome": "pct_evento",
+   "valor": 2,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13954.htm",
+   "artigo": "Anexo IV"
+  },
+  {
+   "nome": "horas_minimas_que_contam_um_dia",
+   "valor": 8,
+   "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/Decreto/D11002.htm",
+   "artigo": "art. 4º, § 1º"
+  }
+ ],
+ "casos_teste": [
+  {
+   "nome": "Caso 1: Coronel no comando de OM o mês inteiro",
+   "entrada": {
+    "soldo": 12505,
+    "tipo": "comando",
+    "dias_comando": 30
+   },
+   "saida": {
+    "gratificacao": 1250.5
+   }
+  },
+  {
+   "nome": "Caso 2: 3º Sargento, 12 dias de emprego operacional, sem diárias",
+   "entrada": {
+    "soldo": 4177,
+    "tipo": "evento",
+    "dias_evento": 12,
+    "com_diarias": false
+   },
+   "saida": {
+    "gratificacao": 1002.48
+   }
+  },
+  {
+   "nome": "Caso 3: Capitão comandante movimentado após 17 dias, mais 3 dias de viagem de representação sem diárias (acumulam)",
+   "entrada": {
+    "soldo": 9976,
+    "dias_comando": 17,
+    "dias_evento": 3,
+    "com_diarias": false
+   },
+   "saida": {
+    "parte_comando": 565.31,
+    "parte_evento": 598.56,
+    "gratificacao": 1163.87
+   }
+  }
+ ],
+ "a_confirmar": [
+  "Divisor dos dias no comando quando o mês é incompleto. Usamos 30; o decreto só diz 'proporcional ao número de dias'.",
+  "Se o 2% é mesmo por dia: o decreto conta dias (art. 4º, § 1º), mas a lei só mostra o percentual. Os casos 2 e 3 usam 2% por dia.",
+  "Imposto de Renda sobre a gratificação: não confirmado. Mostrar só o valor bruto.",
+  "Período com menos de 8 horas: o decreto só fala do período de 8 h a menos de 24 h."
+ ]
+}

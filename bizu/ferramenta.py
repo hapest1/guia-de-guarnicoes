@@ -42,11 +42,12 @@ def pagina(g, destino, caminho, nome, resumo, descricao, data, estilo, miolo, da
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": g.NOVO + "/"},
                                                         {"@type": "ListItem", "position": 2, "name": nome, "item": url}]}]}
     s = g.trocar(s, "</head>", '<script type="application/ld+json">%s</script>\n%s</head>' % (json.dumps(ld, ensure_ascii=False), estilo), onde)
+    s = re.sub(r'<p class="bz-indep">[^<]*</p>\s*', "", s)  # a moldura é a privacidade, que mantém essa linha no rodapé
     s, n = re.subn(r"<main\b.*?</main>", lambda m: miolo, s, count=1, flags=re.S)
     if n != 1:
         raise SystemExit("ferramenta: a moldura mudou (privacidade.html)")
     embutido = '<script type="application/json" id="%s">%s</script>\n' % (dados_id, json.dumps(dados, ensure_ascii=False, separators=(",", ":")))
-    s = g.trocar(s, "</body>", embutido + (posto.script(g, destino) if com_posto else "") + posto.arquivo(g, destino, js) + "</body>", onde)
+    s = g.trocar(s, "</body>", embutido + (posto.script(g, destino) if com_posto else "") + "".join(posto.arquivo(g, destino, j) for j in ([js] if isinstance(js, str) else js)) + "</body>", onde)
     g.gravar(os.path.join(destino, caminho.strip("/") + ".html"), s)
     mapa = os.path.join(destino, "sitemap.xml")
     linha = "  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n" % (url, data)

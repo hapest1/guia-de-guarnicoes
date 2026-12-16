@@ -80,3 +80,28 @@ test('PED só na linha bélica: nas outras vale o PAD', () => {
   const r = avalia(perfil('D', 35, 'PED'), { flexao_bracos: 10 });
   assert.equal(r.provas.find((p) => p.id === 'flexao_bracos').minimo, 10);
 });
+
+// Aeronáutica (TACF, NSCA 54-3/2026): os 3 casos de J.aeronautica.casos_de_teste (15/12/2026)
+const A = J.aeronautica, so4 = (p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== 'andar_4800m'));
+const FAB = { conceitos: A.conceitos, tabelas: Object.fromEntries(A.tabelas.map((t) => [t.sexo, so4(t.provas)])),
+  pontos: { masculino: so4(A.pontos.masculino), feminino: so4(A.pontos.feminino) } };
+const jf = {};
+vm.runInContext(fs.readFileSync(pasta + 'teste-fisico-fab.js', 'utf8'), vm.createContext({
+  window: jf, document: { getElementById: () => ({ textContent: JSON.stringify({ fab: FAB }) }) } }));
+for (const c of A.casos_de_teste) test('Aeronáutica: ' + c.nome, () => {
+  const r = jf.bzTacf.avalia({ sexo: c.sexo, idade: c.idade, estatura: c.estatura_cm }, Object.fromEntries(c.provas.map((p) => [p.prova, p.resultado])));
+  eq(r.provas.map((p) => [p.conceito, p.pontos / 10]), c.provas.map((p) => [p.conceito, p.pontos]));
+  assert.equal(r.grau / 10, c.grau_final);
+  assert.equal(r.conceito, c.conceito_global);
+  assert.equal(r.apto, c.apreciacao === 'Apto');
+});
+test('Aeronáutica: flexão com joelhos tem só conceito; sem grau final', () => {
+  const r = jf.bzTacf.avalia({ sexo: 'feminino', idade: 25, estatura: 164, joelhos: true }, { cintura_cm: 84, flexao_bracos: 30, abdominal: 40, corrida_12min_m: 2000 });
+  assert.equal(r.provas[1].conceito, 'B'); assert.equal(r.provas[1].pontos, null);
+  assert.equal(r.grau, null); assert.equal(r.apto, null); assert.equal(r.semPontos, true);
+});
+test('Aeronáutica: grau abaixo de 20 sem nenhum I é não apto', () => {
+  const r = jf.bzTacf.avalia({ sexo: 'masculino', idade: 25, estatura: 175 }, { cintura_cm: 98.5, flexao_bracos: 22, abdominal: 37, corrida_12min_m: 2130 });
+  assert.ok(r.provas.every((p) => p.conceito === 'S'));
+  if (r.grau < 200) { assert.equal(r.apto, false); assert.equal(r.conceito, 'I'); } else assert.equal(r.apto, true);
+});
