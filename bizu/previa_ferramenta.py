@@ -21,6 +21,7 @@ os.makedirs(PREVIA, exist_ok=True)
 
 
 def grava(nome, s):
+    os.makedirs(os.path.dirname(os.path.join(PREVIA, nome)), exist_ok=True)  # páginas em subpasta (guias/..., descontos/...)
     io.open(os.path.join(PREVIA, nome), "w", encoding="utf-8", newline="").write(s)
 
 

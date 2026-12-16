@@ -158,6 +158,29 @@ NOME_ANTIGO = (
     ("com ficha no Guia.", "com ficha no %s." % GUIA),
     ("com ficha no guia.", "com ficha no %s." % GUIA),
 )
+# Regra do usuário (16/12/2026): nada de "independente", "não oficial" ou "exemplo" no texto do site.
+# Troca só a frase em que a palavra aparece. Avisos e Política de privacidade ficam como estão (SEM_SELO_FORA).
+# Ficam nomes próprios ("Estado Independente do Acre", "Posto Independente") e "independentemente" (outra palavra).
+SEM_SELO_FORA = ("avisos/index.html", "privacidade.html")
+SEM_SELO = (
+    ("Guia independente · atualizado em", "Guia atualizado em"),
+    ("Este guia é independente e ", "Este guia "),
+    ("Este guia é independente.", "Este guia não fala em nome do Exército."),
+    ("Um guia independente e gratuito para quem", "Um guia gratuito para quem"),
+    ("<h2>Independente e não oficial</h2>", "<h2>Sem ligação com o Exército</h2>"),
+    ("regra, prática e exemplos de cidades", "regra, prática e casos de cidades"),
+    ("Exemplos típicos são", "Casos típicos são"),
+    ("Exemplos práticos:", "Na prática:"),
+    ("O motivo muda os direitos financeiros: a movimentação por interesse próprio, por exemplo, não dá direito",
+     "O motivo muda os direitos financeiros: um caso é a movimentação por interesse próprio, que não dá direito"),
+    ("em Santa Maria, por exemplo, há normas", "em Santa Maria há normas"),
+    (">Exemplos de guarnições<", ">Algumas guarnições<"),
+    ("Exemplo de redação:", "Modelo de redação:"),
+    ("concentra os exemplos mais conhecidos.", "concentra os mais conhecidos."),
+    ("(Resende → Brasília → Porto Velho → Santarém, por exemplo)", "(como Resende → Brasília → Porto Velho → Santarém)"),
+    ('placeholder="voce@exemplo.com"', 'placeholder="voce@email.com"'),
+    (">Exemplos: ", ">Entre eles: "),
+)
 
 
 def pagina_html(s, rel, modo):
@@ -199,6 +222,9 @@ def pagina_html(s, rel, modo):
     s = s.replace("encodeURIComponent('%s: '" % GUIA, "encodeURIComponent('%s: '" % MARCA)
     for de, para in NOME_ANTIGO:
         s = s.replace(de, para)
+    if rel not in SEM_SELO_FORA and not rel.startswith("planilha/"):
+        for de, para in SEM_SELO:
+            s = s.replace(de, para)
 
     if rel == "privacidade.html":
         s = privacidade(s, rel)
