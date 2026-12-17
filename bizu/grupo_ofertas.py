@@ -63,8 +63,11 @@ ESTILO = """<style id="css-grupo-ofertas">
 """
 
 
-LEAD = ("<script>(function(){var b=document.querySelector('.go-bt');if(b)b.addEventListener('click',function(){"
-        "try{if(window.fbq)fbq('track','Lead',{content_name:'Grupo de ofertas WhatsApp'})}catch(e){}})})();</script>\n")
+# 17/12/2026: conta o toque (Pixel Lead + GA + contador abacus) e só então abre o convite na mesma aba;
+# Pixel e GA carregam no load (página de anúncio).
+LEAD = "<script>(function(){var w=window,d=document,b=d.querySelector('.go-bt');w.addEventListener('load',function(){if(w.bzEspera)w.bzEspera(function(){})});if(!b)return;var ult=0;b.addEventListener('click',function(e){if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();var h=b.href,ido=0;function vai(){if(ido)return;ido=1;location.href=h}if(Date.now()-ult>2000){ult=Date.now();try{fetch('https://abacus.jasoncameron.dev/hit/bizudatropa-com/grupo-ofertas-entrar',{keepalive:true}).catch(function(){})}catch(x){}try{gtag('event','grupo_ofertas_entrar',{transport_type:'beacon'})}catch(x){}try{fbq('track','Lead',{content_name:'Grupo de ofertas WhatsApp'})}catch(x){}}if(w.bzEspera)w.bzEspera(function(){setTimeout(vai,300)});else setTimeout(vai,300);setTimeout(vai,1500)})})();</script>\n"
+ADSENSE = re.compile(r'<script async src="https://pagead2\.googlesyndication\.com/[^"]*"[^>]*></script>\n?')
+BOTAO_LINK = 'href="%s" rel="sponsored"' % icones.GRUPO_URL
 
 
 def fotos(destino):
@@ -72,10 +75,10 @@ def fotos(destino):
     os.makedirs(pasta, exist_ok=True)
     nomes = []
     for arq, _, _ in ITENS:
-        nome = os.path.splitext(arq)[0] + ".webp"
+        nome = os.path.splitext(arq)[0] + "-v2.webp"  # nome novo: cache de 30 dias
         im = Image.open(os.path.join(FOTOS, arq)).convert("RGB")
-        im.thumbnail((480, 480))
-        im.save(os.path.join(pasta, nome), "WEBP", quality=80, method=6)
+        im.thumbnail((360, 360))  # 17/12/2026: fotos menores (cabem 2x no celular)
+        im.save(os.path.join(pasta, nome), "WEBP", quality=72, method=6)
         nomes.append(nome)
     return nomes
 
@@ -93,7 +96,7 @@ def gerar(g, destino):
              '<section class="go-ja" aria-labelledby="go-ja-t"><h2 id="go-ja-t">Já passou no grupo</h2><ul class="go-grade">%s</ul>'
              '<p class="go-nota">%s</p></section>\n'
              '<p class="go-af">%s <a href="/privacidade">Política de privacidade</a></p>\n</main>'
-             % (e(TITULO), e(SUB), icones.GRUPO_LINK, whats, cartoes, e(NOTA), e(AFILIADO)))
+             % (e(TITULO), e(SUB), BOTAO_LINK, whats, cartoes, e(NOTA), e(AFILIADO)))
     onde = "privacidade.html"
     s = g.ler(os.path.join(destino, onde))
     titulo = "Grupo de ofertas no WhatsApp · %s" % g.MARCA
@@ -107,6 +110,10 @@ def gerar(g, destino):
     s = g.trocar(s, '<meta property="og:url" content="%s/privacidade">' % g.NOVO, '<meta property="og:url" content="%s">' % url, onde)
     s = re.sub(r'<script type="application/ld\+json">.*?</script>\s*', "", s, flags=re.S)
     s = re.sub(r'<p class="bz-indep">[^<]*</p>\s*', "", s)
+    s, n = ADSENSE.subn("", s)  # 17/12/2026: sem AdSense nesta página de anúncio (211 KB)
+    if n != 1:
+        raise SystemExit("grupo de ofertas: não achei o AdSense em %s" % onde)
+    s = g.trocar(s, '<link rel="canonical" href="%s">' % url, '<link rel="canonical" href="%s">\n<link rel="preconnect" href="https://chat.whatsapp.com">' % url, onde)
     s = g.trocar(s, "</head>", ESTILO + "</head>", onde)
     s, n = re.subn(r"<main\b.*?</main>", lambda m: miolo, s, count=1, flags=re.S)
     if n != 1:
