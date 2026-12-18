@@ -152,7 +152,7 @@ window.GUARNICOES = (window.GUARNICOES || []).concat([
   fatos: [
     {r:"População", v:"2,3 mi", s:"estimativa IBGE 2025"},
     {r:"Fuso", v:"−1 h", s:"em relação a Brasília"},
-    {r:"Aluguel", v:"R$ 52/m²", s:"FipeZAP, mar/2026"},
+    {r:"Aluguel", v:"R$ 53,60/m²", s:"FipeZAP, nov/2026"},
     {r:"Clima", v:"24–34 °C", s:"chuvas de dezembro a maio"},
     {r:"Cesta básica", v:"R$ 812", s:"DIEESE, nov/2026"},
     {r:"Grande Comando", v:"CMA", s:"12ª RM"}
@@ -192,21 +192,22 @@ window.GUARNICOES = (window.GUARNICOES || []).concat([
     id:"custo", titulo:"Custo de vida e moradia",
     html:`
 <h3>Aluguel</h3>
-<p>O aluguel residencial em Manaus custava em média <b class="num">R$ 52,63 por m²</b> em março de 2026, pelo índice FipeZAP, praticamente igual à média nacional. Um apartamento de 60 m² sai por volta de R$ 3.150. A alta foi forte em 2026: mais de 10% só no primeiro trimestre.</p>
+<p>O aluguel residencial em Manaus custava em média <b class="num">R$ 53,60 por m²</b> em novembro de 2026, pelo índice FipeZAP, um pouco abaixo da média nacional, de R$ 55,19 por m². Um apartamento de 60 m² sai por volta de R$ 3.200. A alta foi forte: +12,58% em 12 meses.</p>
 <div class="tbl-wrap"><table>
 <thead><tr><th>Bairro</th><th>R$/m²</th><th>Perfil</th></tr></thead>
 <tbody>
-<tr><td class="k">Adrianópolis</td><td class="num">66,90</td><td>Mais caro da cidade</td></tr>
-<tr><td class="k">Aleixo</td><td class="num">63,60</td><td>Alta de quase 20% em 12 meses</td></tr>
-<tr><td class="k">Ponta Negra</td><td class="num">55,90</td><td>Orla, condomínios</td></tr>
-<tr><td class="k">Centro</td><td class="num">41,30</td><td>Entre os mais baratos</td></tr>
-<tr><td class="k">Flores</td><td class="num">40,30</td><td>Entre os mais baratos</td></tr>
+<tr><td class="k">N. Sra. das Graças</td><td class="num">66,80</td><td>Mais caro; +23,3% em 1 ano</td></tr>
+<tr><td class="k">Adrianópolis</td><td class="num">66,60</td><td>Entre os mais caros</td></tr>
+<tr><td class="k">Aleixo</td><td class="num">56,70</td><td>+12,7% em 1 ano</td></tr>
+<tr><td class="k">Ponta Negra</td><td class="num">54,40</td><td>Orla, condomínios</td></tr>
+<tr><td class="k">Centro</td><td class="num">42,10</td><td>Entre os mais baratos</td></tr>
+<tr><td class="k">Flores</td><td class="num">42,10</td><td>Entre os mais baratos</td></tr>
 </tbody></table></div>
 <p>A reportagem que analisou o índice cita a chegada de militares, servidores e empresas do Polo Industrial entre os motivos da alta, junto com a migração de imóveis para aluguel por temporada.</p>
 <h3>Alimentação</h3>
 <p>A cesta básica custou <b class="num">R$ 811,57</b> em novembro de 2026, segundo o DIEESE.</p>
 <div class="note"><b>Na prática:</b> o aluguel subiu mais rápido que os salários. Se houver PNR disponível, a diferença no orçamento é grande.</div>
-<div class="src">Fontes: <a href="https://portas.com.br/dados-inteligencia/por-que-manaus-lidera-a-alta-do-aluguel-no-brasil-em-2026/">Portas / FipeZAP</a> · <a href="https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf">DIEESE</a> · conferido em out/2026; cesta, em dez/2026</div>`
+<div class="src">Fontes: <a href="https://downloads.fipe.org.br/indices/fipezap/fipezap-202611-residencial-locacao.pdf">FipeZAP (informe da Fipe, nov/2026)</a> · <a href="https://portas.com.br/dados-inteligencia/por-que-manaus-lidera-a-alta-do-aluguel-no-brasil-em-2026/">Portas (motivos da alta)</a> · <a href="https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf">DIEESE</a> · conferido em dez/2026</div>`
   },
   {
     id:"saude", titulo:"Saúde",

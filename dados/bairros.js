@@ -102,7 +102,7 @@ window.BAIRROS={
    ],
    [
     "Águas Claras e Guará",
-    "melhor custo-benefício, com metrô (Águas Claras) e acesso ao Plano"
+    "metrô (Águas Claras) e acesso ao Plano; em Águas Claras, o aluguel fica perto da média da cidade"
    ]
   ],
   "src": [
