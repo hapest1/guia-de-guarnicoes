@@ -13,7 +13,12 @@ Fonte: dados/videos.tsv  (cma, cidade, UF, id do vídeo, canal, duração, títu
 Idempotente: para trocar um vídeo, edite o TSV e rode:  python3 videos_cidades.py
 Depois rode  python3 otimizar.py  se mexer no style.css.
 """
-import csv, html as H, pathlib, re, unicodedata
+import csv, html as H, pathlib, re, sys, unicodedata
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "bizu"))
+import shorts
+
+CURTOS = shorts.ler()
 
 RAIZ = pathlib.Path(__file__).resolve().parent
 MES = "out/2026"
@@ -76,5 +81,6 @@ for r in csv.reader(open(RAIZ / "dados/videos.tsv", encoding="utf-8"), delimiter
     if '<a href="#sec-video">' not in t:
         t = re.sub(r'(<nav class="secnav"[^>]*><div class="wrap">.*?)(</div></nav>)',
                    lambda m: m.group(1) + '<a href="#sec-video">Vídeo</a>' + m.group(2), t, count=1, flags=re.S)
+    t = shorts.por(t, s, CURTOS)
     p.write_text(t, encoding="utf-8"); feitas += 1
 print(f"{feitas} fichas com vídeo, {removidas} sem vídeo")

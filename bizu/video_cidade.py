@@ -12,6 +12,8 @@ Não publica: o envio do .html é feito pelo Gerenciador de Arquivos (raiz do pu
 """
 import datetime, html, json, os, pathlib, re, subprocess, sys, unicodedata, urllib.error, urllib.parse, urllib.request
 
+import shorts
+
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 TSV = RAIZ / "dados/videos.tsv"
 SAIDA = pathlib.Path(os.environ.get("VIDEOS_SAIDA", "C:/Users/harie/OpenBot/Shared/guiadeguarnicoes/bizu-da-tropa/videos-cidades"))
@@ -105,7 +107,7 @@ def main():
     antes = baixar(url)
     if 'class="secnav"' not in antes:
         sys.exit("Não achei a ficha desta cidade: " + url)
-    nova = trocar(antes, vid, titulo, dur, mes)
+    nova = shorts.por(trocar(antes, vid, titulo, dur, mes), s)
     for sub, txt in (("antes", antes), ("publicar", nova)):
         p = SAIDA / s / sub / f"{s}.html"
         p.parent.mkdir(parents=True, exist_ok=True)
