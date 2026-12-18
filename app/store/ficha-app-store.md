@@ -1,6 +1,8 @@
-# Ficha da App Store: versão 1.1 (Bizu da Tropa)
+# Ficha da App Store: versão 1.2 (Bizu da Tropa)
 
-Mesma ficha (id 6838861486). Textos do Leonardo aprovados pelo usuário (04/12/2026); a linha do Planejamento de Rota foi mantida porque a função existe no app.
+PROPOSTA de 18/12/2026, ainda sem o ok do usuário. Nada disto foi colocado na loja.
+
+Mesma ficha (id 6838861486). Nome, subtítulo, categorias, palavras-chave e a frase "App independente" são os da 1.1, sem mudança. Mudam o texto promocional, a descrição, as novidades e os prints.
 
 ## Nome (até 30 caracteres)
 Bizu da Tropa
@@ -12,13 +14,14 @@ Guia de Guarnições e mudança
 Principal: **Referência** · Secundária: **Viagem**
 
 ## Texto promocional (até 170)
-Recebeu a movimentação? Veja custo de vida, aluguel, bairros, clima, saúde e escolas das 171 guarnições, mesmo sem internet.
+Guia das 171 guarnições e ferramentas do militar no mesmo app: Soldo Líquido, Comparador de Soldo, Teste Físico, Diárias e mais. Funciona sem internet.
 
 ## Descrição
 Recebeu a movimentação? Conheça a guarnição antes de chegar.
 
-O Guia de Guarnições agora faz parte do Bizu da Tropa. A seção de transferência mostra como é morar nas 171 cidades com guarnição do Exército Brasileiro: custo de vida, aluguel, bairros, clima, saúde, escolas e lazer. Para militares, suas famílias e civis que vão se mudar.
+O Guia de Guarnições mostra como é morar nas 171 cidades com guarnição do Exército Brasileiro: custo de vida, aluguel, bairros, clima, saúde, escolas e lazer. Para militares, suas famílias e civis que vão se mudar.
 
+GUIA DE GUARNIÇÕES
 • Fichas das 171 guarnições, organizadas por Comando Militar
 • Funciona sem internet: o conteúdo das fichas fica no seu iPhone
 • Salve as guarnições que interessam na aba Salvos
@@ -30,15 +33,36 @@ O Guia de Guarnições agora faz parte do Bizu da Tropa. A seção de transferê
 • Guias práticos: PNR, escola dos filhos, FuSEx, mudança com pet, carro e mais
 • Compartilhe fichas pelo WhatsApp ou por mensagem
 
+SOLDO E CARREIRA
+• Comparador de Soldo: o soldo de cada posto diante do salário mínimo e da inflação, de 2001 a 2026
+• Soldo Líquido: quanto cai na conta depois dos descontos
+• Teste Físico
+• Previsão de Reserva
+• Diárias
+• Compensação do Temporário
+• Gratificação de Representação
+• Verbas da Inatividade
+
+E MAIS
+• Descontos para militares, por cidade, com a fonte de cada um
+• Grupo de Descontos no WhatsApp, grátis
+• Bizu do futuro Soldado: do alistamento aos primeiros dias no quartel
+
 App independente. Não é publicação oficial do Exército Brasileiro nem de nenhuma Força. Confirme prazos e procedimentos com a sua OM.
 
 ## Novidades desta versão
-O Guia de Guarnições agora é Bizu da Tropa. O guia de transferência continua aqui.
+Oito ferramentas novas: Comparador de Soldo, Soldo Líquido, Teste Físico, Previsão de Reserva, Diárias, Compensação do Temporário, Gratificação de Representação e Verbas da Inatividade.
+
+Também nesta versão:
+• Cesta básica de novembro de 2026 nas capitais
+• Aluguel de novembro de 2026 em 28 cidades
+• Fichas corrigidas
+• Grupo de Descontos no WhatsApp
 
 ## Palavras-chave (até 100, separadas por vírgula)
 exército,militar,transferência,movimentação,PNR,ajuda de custo,quartel,OM,guarnição,FuSEx
 
-## URLs (só depois que bizudatropa.com estiver no ar)
+## URLs
 - Suporte: https://bizudatropa.com/sobre#contato
 - Marketing: https://bizudatropa.com/
 - Política de privacidade: https://bizudatropa.com/privacidade#app
@@ -67,4 +91,6 @@ Os formulários de contribuição enviam nome e e-mail só se a pessoa preencher
 O texto completo, já conferido com o que o build faz, está em [`notas-app-review.md`](notas-app-review.md).
 
 ## Capturas de tela
-As de `store/screenshots/` são da versão 1.0 (mostram "Guia de Guarnições"). Refazer em 1320 × 2868 depois que a logo e o ícone forem aprovados, antes de enviar a 1.1.
+Prints da 1.2 tirados do próprio app no simulador da Apple: iPhone 1320 × 2868 e 1206 × 2622, iPad 2064 × 2752.
+Ordem sugerida: Início, Ficha, Soldo Líquido, Comparador de Soldo, Calculadora de Transferência, Mapa, Salvos.
+O print da ficha de Manaus no iPad precisa ser trocado: o da 1.1 mostra o aluguel de março de 2026.
