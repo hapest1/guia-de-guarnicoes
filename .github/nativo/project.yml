@@ -1,0 +1,13 @@
+name: Roteiro
+options: {deploymentTarget: {iOS: "17.0"}}
+targets:
+  Roteiro:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Roteiro.swift]
+    settings:
+      base: {GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: local.roteiro, CODE_SIGNING_ALLOWED: "NO", TARGETED_DEVICE_FAMILY: "1,2", SWIFT_VERSION: "5.0"}
+schemes:
+  Roteiro:
+    build: {targets: {Roteiro: [test]}}
+    test: {targets: [Roteiro]}
