@@ -10,7 +10,7 @@ Parte sempre da página que está no ar, então só o bloco do vídeo muda. Faz:
 4. atualiza dados/videos.tsv (fonte do videos_cidades.py), para a próxima geração manter o vídeo.
 Não publica: o envio do .html é feito pelo Gerenciador de Arquivos (raiz do public_html), depois do teste.
 """
-import datetime, html, json, os, pathlib, re, subprocess, sys, unicodedata, urllib.parse, urllib.request
+import datetime, html, json, os, pathlib, re, subprocess, sys, unicodedata, urllib.error, urllib.parse, urllib.request
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 TSV = RAIZ / "dados/videos.tsv"
@@ -28,7 +28,12 @@ def slug(t):
 
 def baixar(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    return urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+    for vez in range(4):  # o YouTube às vezes demora e cai: tenta de novo
+        try:
+            return urllib.request.urlopen(req, timeout=25).read().decode("utf-8")
+        except (TimeoutError, urllib.error.URLError):
+            if vez == 3:
+                raise
 
 
 def id_do_link(link):
