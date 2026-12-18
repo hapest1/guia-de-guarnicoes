@@ -1,0 +1,43 @@
+# Tira prints do app no simulador do iPhone e do iPad. Só neste ramo: não assina, não gera versão e não envia nada à Apple.
+name: Prints do app
+on:
+  push:
+    branches: [prints-app-1.2]
+permissions:
+  contents: read
+jobs:
+  prints:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Conteúdo do app 1.2
+        run: |
+          pip3 install --break-system-packages pillow >/dev/null 2>&1 || true
+          python3 bizu/gerar_bizu.py app --descontos --futuro-soldado --comparador-soldo --soldo-liquido --teste-fisico --calculadoras --grupo-ofertas
+          cd app && npm ci && npm run build
+          # sem banner de teste do AdMob nos prints
+          find www -name '*.html' -exec sed -i '' -E 's/"bannerId":"[^"]*"/"bannerId":""/' {} +
+          npx cap sync ios
+      - name: Roteiro das telas (só no simulador)
+        run: |
+          python3 - <<'P'
+          p="app/ios/App/App/SceneDelegate.swift"; s=open(p,encoding="utf-8").read()
+          a="        webView?.allowsBackForwardNavigationGestures = true\n"; assert s.count(a)==1
+          s=s.replace(a,'''        if let b = ProcessInfo.processInfo.environment["CENA_JS"], let d = Data(base64Encoded: b), let js = String(data: d, encoding: .utf8) {
+                  webView?.configuration.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+              }
+          '''+a)
+          open(p,"w",encoding="utf-8").write(s)
+          P
+      - name: Compilar para o simulador
+        run: |
+          xcodebuild -version
+          xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > xc.log 2>&1 || { tail -60 xc.log; exit 1; }
+      - name: Prints
+        run: python3 .github/prints.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: prints, path: saida-prints}
