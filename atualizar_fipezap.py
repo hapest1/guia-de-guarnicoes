@@ -66,7 +66,7 @@ FRASES = {
         ("praticamente igual à média nacional. Um apartamento", "um pouco abaixo da média nacional, de R$ 55,19 por m². Um apartamento"),
         ("A alta foi forte em 2026: mais de 10% só no primeiro trimestre.", "A alta foi forte: +12,58% em 12 meses."),
         ('<tr><td class="k">Adrianópolis</td><td class="num">66,90</td><td>Mais caro da cidade</td></tr>',
-         '<tr><td class="k">N. Sra. das Graças</td><td class="num">66,80</td><td>Mais caro; +23,3% em 1 ano</td></tr>@NL@<tr><td class="k">Adrianópolis</td><td class="num">66,60</td><td>Entre os mais caros</td></tr>'),
+         '<tr><td class="k">N. Sra. das Graças</td><td class="num">66,80</td><td>+23,3% em 1 ano</td></tr>@NL@<tr><td class="k">Adrianópolis</td><td class="num">66,60</td><td>Entre os mais caros</td></tr>'),
         ('<td class="num">63,60</td><td>Alta de quase 20% em 12 meses</td>', '<td class="num">56,70</td><td>+12,7% em 1 ano</td>'),
         ('<td class="k">Ponta Negra</td><td class="num">55,90</td>', '<td class="k">Ponta Negra</td><td class="num">54,40</td>'),
         ('<td class="k">Centro</td><td class="num">41,30</td>', '<td class="k">Centro</td><td class="num">42,10</td>'),
