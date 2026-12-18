@@ -60,7 +60,9 @@ jobs:
             xcrun simctl shutdown $u; xcrun simctl boot $u; xcrun simctl bootstatus $u -b > /dev/null
             xcrun simctl install $u "$APP"
             xcrun simctl io $u recordVideo --codec h264 --force saida/$rot.mp4 & V=$!
+            xcrun simctl spawn $u log stream --level debug --style compact --predicate 'process == "App" AND (subsystem CONTAINS[c] "google" OR eventMessage CONTAINS[c] "AdMob" OR eventMessage CONTAINS[c] "GoogleMobileAds" OR eventMessage CONTAINS[c] "JS Eval" OR eventMessage CONTAINS "⚡️")' > saida/$rot-app.log 2>&1 & G=$!
             xcodebuild test -project .github/nativo/Roteiro.xcodeproj -scheme Roteiro -destination "id=$u" -derivedDataPath ddt -resultBundlePath $rot.xcresult CODE_SIGNING_ALLOWED=NO > saida/$rot.log 2>&1 || erro=1
+            kill $G || true; tail -c 4000 saida/$rot-app.log || true
             kill -INT $V; wait $V || true
             grep -E "^ROTEIRO|error:|Test Case.*(passed|failed)" saida/$rot.log | cut -c1-400 || true
             xcrun xcresulttool export attachments --path $rot.xcresult --output-path saida/$rot-prints || true
