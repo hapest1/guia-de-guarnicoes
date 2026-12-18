@@ -544,7 +544,7 @@ FAIXA_CHAVE = "bz_faixa_planilha"   # no aparelho: até quando o aviso fica esco
 FAIXA_LINK = "/operacao27/?utm_source=site&amp;utm_medium=banner&amp;utm_campaign=operacao27"
 FAIXA_TITULO = "Projeto Alvorada · Operação 27"
 # pedido 5 (10/12/2026): o aviso virou um cartão fixo no alto da tela inicial, acima dos ícones, sem botão de fechar
-FAIXA_APOIO = ("Acordando para uma nova vida: 27 missões, ranking e treino. "
+FAIXA_APOIO = ("Acordando para uma nova vida: 27 missões, leitura e treino. "
                "A Planilha Virada Financeira da Tropa vem de bônus.")
 FAIXA_BOTAO = "Ver ›"
 FAIXA_ICONE = ('<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" '
