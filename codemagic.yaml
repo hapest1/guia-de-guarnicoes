@@ -15,6 +15,7 @@ workflows:
         # IDs do AdMob (não são secretos). Vazios = anúncios de TESTE do Google.
         ADMOB_APP_ID_IOS: "ca-app-pub-9825265249384205~3183917052"      # ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
         ADMOB_BANNER_ID_IOS: "ca-app-pub-9825265249384205/5019742908"   # ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ
+        ADMOB_NATIVE_ID_IOS: "ca-app-pub-9825265249384205/3404503780"   # nativo avançado, na página da cidade (não é o banner)
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.guiadeguarnicoes.app

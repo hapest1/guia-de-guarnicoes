@@ -9,7 +9,7 @@
 // - liga o modo app do abas.js (window.GG_APP: links com .html, compartilhar nativo, AdMob);
 //   a barra de abas, o Salvar e a página Salvos são os mesmos do site (abas.js, abas.css, salvos.html).
 //
-// Uso: python3 bizu/gerar_bizu.py app --descontos --futuro-soldado --comparador-soldo --soldo-liquido --teste-fisico --calculadoras --grupo-ofertas && node scripts/build-www.mjs   (variáveis opcionais: ADMOB_BANNER_ID_IOS, ADMOB_TESTING=0)
+// Uso: python3 bizu/gerar_bizu.py app --descontos --futuro-soldado --comparador-soldo --soldo-liquido --teste-fisico --calculadoras --grupo-ofertas && node scripts/build-www.mjs   (variáveis opcionais: ADMOB_BANNER_ID_IOS, ADMOB_NATIVE_ID_IOS, ADMOB_TESTING=0)
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -108,6 +108,7 @@ const cidades = {};
 // ---------- Transformação das páginas ----------
 const CONFIG = {
   bannerId: process.env.ADMOB_BANNER_ID_IOS || 'ca-app-pub-3940256099942544/2435281174', // ID de teste do Google
+  nativeId: process.env.ADMOB_NATIVE_ID_IOS || '', // anúncio nativo da ficha de cidade; em teste o app usa o ID de teste do Google
   testing: process.env.ADMOB_TESTING !== '0',
   site: 'https://bizudatropa.com',
 };
@@ -159,8 +160,9 @@ function transformar(rel, html) {
   // O cabeçalho da marca é escuro: relógio e ícones do iPhone em claro (reforço do "style": "DARK" do capacitor.config.json)
   html = html.replace('</head>', `<script>window.GG_APP=${JSON.stringify(CONFIG)};(function(){try{var S=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.StatusBar;if(S&&S.setStyle)S.setStyle({style:'DARK'});}catch(e){}})();</script>\n</head>`);
 
-  // Ficha de cidade? (só para a contagem no fim)
+  // Ficha de cidade: recebe o anúncio nativo (e entra na contagem do fim)
   if (/<div class="fhead">/.test(html)) {
+    html = html.replace('</body>', '<script src="/anuncio-nativo.js" defer></script>\n</body>');
     const h1 = html.match(/<div class="fhead">[\s\S]*?<h1>([^<]*)<span>([A-Z]{2})<\/span><\/h1>/);
     const desc = html.match(/<meta name="description" content="([^"]*)"/);
     const cm = html.match(/<span class="tag hot">([A-Z]+) ·/);
@@ -179,6 +181,7 @@ function percorrer(dir, rel = '') {
 }
 
 percorrer(OUT);
+fs.copyFileSync(path.join(APP, 'anuncio-nativo.js'), path.join(OUT, 'anuncio-nativo.js'));
 for (const f of ['abas.js', 'abas.css', 'salvos.html', 'cidades-salvos.js'])
   if (!existe('/' + f)) { console.error(`Falta ${f} no site (rode python3 gerar_salvos.py).`); process.exitCode = 1; }
 

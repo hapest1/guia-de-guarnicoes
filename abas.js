@@ -262,15 +262,19 @@
     /* O banner é nativo e continua na tela entre as páginas: só é criado uma vez por sessão */
     if (ss && ss.getItem('gg_ads') === '1') return;
     try { ss && ss.setItem('gg_ads', '1'); } catch (e) {}
+    var podeNativo = false;
     AdMob.initialize({ initializeForTesting: !!CFG.testing })
       .then(function () { return AdMob.requestConsentInfo().catch(function () { return null; }); })
       .then(function (info) {
-        if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') return AdMob.showConsentForm().catch(function () {});
+        podeNativo = !info || info.canRequestAds !== false;
+        if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') return AdMob.showConsentForm().then(function (r) { podeNativo = !r || r.canRequestAds !== false; }).catch(function () {});
       })
       .then(function () { return AdMob.trackingAuthorizationStatus(); })
       .then(function (st) { if (st && st.status === 'notDetermined') return AdMob.requestTrackingAuthorization(); })
       .catch(function () {})
       .then(function () {
+        /* Consentimento resolvido: o anúncio nativo da ficha (app/anuncio-nativo.js) já pode pedir */
+        if (podeNativo) { try { ss && ss.setItem('gg_ads_ok', '1'); } catch (e) {} dispatchEvent(new Event('gg-anuncios')); }
         return AdMob.showBanner({
           adId: CFG.bannerId, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER',
           margin: NAT ? (NAT.alturaAbas || 49) : 56, /* = altura da barra de abas (nativa ou --tabs-h) */

@@ -32,6 +32,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 final class GuiaBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        bridge?.registerPluginInstance(AnuncioNativoPlugin())
         let aviso = WKUserScript(source: "window.GG_NATIVO={abas:true,alturaAbas:49};",
                                  injectionTime: .atDocumentStart,
                                  forMainFrameOnly: true)
