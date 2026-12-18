@@ -28,7 +28,7 @@
  },
  "custo_extra": {
   "paragrafos": [
-   "Na semana encerrada em 31 de outubro de 2026, a ANP registrou em Ponta Porã gasolina comum a R$ 6,67 em média, etanol a R$ 4,01 e diesel comum a R$ 7,04 o litro. Como referência de alimentação, a cesta básica de Campo Grande custou R$ 848,51 em outubro de 2026, alta de 5,2% sobre setembro, segundo o DIEESE.",
+   "Na semana encerrada em 31 de outubro de 2026, a ANP registrou em Ponta Porã gasolina comum a R$ 6,67 em média, etanol a R$ 4,01 e diesel comum a R$ 7,04 o litro. Como referência de alimentação, a cesta básica de Campo Grande custou R$ 928,68 em novembro de 2026, alta de 9,45% sobre outubro, segundo o DIEESE.",
    "Muitos moradores fazem compras em Pedro Juan Caballero, onde a moeda é o guarani. Na volta ao Brasil por terra, a cota de isenção da Receita Federal é de US$ 500 por viajante, com limites por item, como 12 litros de bebida alcoólica e 10 maços de cigarro. Acima disso, as compras devem ser declaradas e pagam imposto."
   ],
   "fontes": [
@@ -37,8 +37,8 @@
     "url": "https://economia.uol.com.br/noticias/redacao/2026/11/04/gasolina-em-ponta-pora-ms-ficou-mais-cara-ou-mais-barata-nesta-semana-veja-preco.ghtm"
    },
    {
-    "nome": "DIEESE (cesta básica, out/2026)",
-    "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"
+    "nome": "DIEESE (cesta básica, nov/2026)",
+    "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
    },
    {
     "nome": "Receita Federal (cotas de isenção)",

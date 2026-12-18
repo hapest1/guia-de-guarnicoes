@@ -28,7 +28,7 @@
  },
  "custo_extra": {
   "paragrafos": [
-   "A ANP não pesquisa preços de combustível em Nioaque. Como referência, a gasolina comum custou em média R$ 6,41 o litro em Mato Grosso do Sul na semana de 1º a 7 de novembro de 2026, média que considera Campo Grande, Dourados, Corumbá, Ponta Porã e Três Lagoas. Para alimentação, a cesta básica de Campo Grande custou R$ 848,51 em outubro de 2026, alta de 5,2% sobre setembro, segundo o DIEESE."
+   "A ANP não pesquisa preços de combustível em Nioaque. Como referência, a gasolina comum custou em média R$ 6,41 o litro em Mato Grosso do Sul na semana de 1º a 7 de novembro de 2026, média que considera Campo Grande, Dourados, Corumbá, Ponta Porã e Três Lagoas. Para alimentação, a cesta básica de Campo Grande custou R$ 928,68 em novembro de 2026, alta de 9,45% sobre outubro, segundo o DIEESE."
   ],
   "fontes": [
    {
@@ -36,8 +36,8 @@
     "url": "https://acritica.net/economia/preco-combustiveis-ms-anp-gasolina-campo-grande-corumba-tabela-interativa/"
    },
    {
-    "nome": "DIEESE (cesta básica, out/2026)",
-    "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"
+    "nome": "DIEESE (cesta básica, nov/2026)",
+    "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
    }
   ]
  },

@@ -665,7 +665,7 @@ window.BAIRROS={
  },
  "campo-grande-ms": {
   "base": "local",
-  "txt": "Campo Grande aparece entre as capitais mais seguras. Não há ranking oficial por bairro; os bairros abaixo são os residenciais mais procurados.",
+  "txt": "Não há ranking oficial por bairro; os bairros abaixo são os residenciais mais procurados.",
   "b": [
    [
     "Carandá Bosque",

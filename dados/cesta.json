@@ -5,6 +5,8 @@
   "fonte": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf",
   "anterior": {"mes": "ago/2026", "mes_extenso": "agosto de 2026", "fonte": "https://www.dieese.org.br/analisecestabasica/2026/202608cestabasica.pdf"},
   "outra_capital": {"vila-velha-es": "Vitória", "olinda-pe": "Recife"},
+  "_ja_atualizadas_nota": "Capitais já atualizadas à mão com mês mais novo que o da tabela: o passo cesta não mexe nelas. Esvaziar a lista quando a tabela passar para o mês novo.",
+  "ja_atualizadas": ["Campo Grande"],
   "capitais": {
     "São Paulo": 951.37,
     "Rio de Janeiro": 939.39,

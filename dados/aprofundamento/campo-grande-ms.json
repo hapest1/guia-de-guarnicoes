@@ -17,7 +17,7 @@
  "custo_extra": {
   "paragrafos": [
    "O passe de ônibus em Campo Grande custa R$ 4,95 para o usuário, segundo reportagem de maio de 2026. A prefeitura cobre a diferença para a tarifa técnica, que o consórcio operador disputa na Justiça.",
-   "Pela média FipeZAP de fevereiro de 2026 (R$ 29,39 por m²), um apartamento de 60 m² sairia por cerca de R$ 1.750, sem condomínio. Casas são comuns e costumam ter quintal, o que ajuda quem tem pet."
+   "Pela média FipeZAP de março de 2026 (R$ 30,75 por m²), um apartamento de 60 m² sairia por cerca de R$ 1.850, sem condomínio. Casas são comuns e costumam ter quintal, o que ajuda quem tem pet."
   ],
   "fontes": [
    {
@@ -59,7 +59,7 @@
   ]
  },
  "clima": {
-  "texto": "Pela normal do INMET (1981-2010), a máxima média anual é de 29,8 °C e a mínima de 18,8 °C. Chove cerca de 1.450 mm por ano, mais de outubro a março. De junho a agosto, frentes frias podem derrubar a mínima para menos de 5 °C, e já houve registro de -0,9 °C. Agosto é o mês mais seco, com umidade média perto de 50%.",
+  "texto": "Pela normal do INMET (1981-2010), a máxima média anual é de 29,8 °C e a mínima de 18,8 °C. Chove cerca de 1.297 mm por ano, mais de outubro a março. De junho a agosto, frentes frias podem derrubar a mínima para menos de 5 °C, e já houve registro de -0,9 °C. Agosto é o mês mais seco, com umidade média perto de 50%.",
   "chuvoso": [
    10,
    11,
@@ -76,6 +76,10 @@
    {
     "nome": "Climates to Travel — Campo Grande",
     "url": "https://climatestotravel.com/climate/brazil/campo-grande"
+   },
+   {
+    "nome": "Semadesc-MS (chuva, INMET 1981-2010)",
+    "url": "https://www.semadesc.ms.gov.br/wp-content/uploads/2024/07/analise_dados_meteorologicos_CG.pdf"
    }
   ]
  },

@@ -25,7 +25,7 @@
  "custo_extra": {
   "paragrafos": [
    "Sem ônibus urbano, o carro pesa no orçamento. A pesquisa semanal da ANP em Mato Grosso do Sul cobre só cinco cidades, e Jardim não está entre elas. A referência é a média estadual: na semana de 1 a 7 de novembro de 2026, a gasolina comum custou R$ 6,41 o litro no estado.",
-   "Para a comida, a referência é Campo Grande: em outubro de 2026 a cesta básica custou R$ 848,51 na capital, alta de 5,20% sobre setembro, segundo o DIEESE. Os passeios de natureza da região são pagos e vendidos por agências, então reserve uma parte do orçamento de lazer para eles."
+   "Para a comida, a referência é Campo Grande: em novembro de 2026 a cesta básica custou R$ 928,68 na capital, alta de 9,45% sobre outubro, segundo o DIEESE. Os passeios de natureza da região são pagos e vendidos por agências, então reserve uma parte do orçamento de lazer para eles."
   ],
   "fontes": [
    {
@@ -37,12 +37,12 @@
     "url": "https://acritica.net/economia/preco-combustiveis-ms-anp-gasolina-campo-grande-corumba-tabela-interativa/"
    },
    {
-    "nome": "DIEESE (cesta básica, out/2026)",
-    "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"
+    "nome": "DIEESE (cesta básica, nov/2026)",
+    "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
    },
    {
-    "nome": "Correio do Estado (cesta em Campo Grande, nov/2026)",
-    "url": "https://correiodoestado.com.br/economia/2026/11/10/cesta-basica-sobe-52-em-campo-grande-e-chega-a-r-84850.html"
+    "nome": "A Crítica (cesta em Campo Grande, nov/2026)",
+    "url": "https://acritica.net/economia/cesta-basica-campo-grande-novembro-2026-928-reais-tomate-dieese/"
    },
    {
     "nome": "Viagens e Caminhos (Jardim)",

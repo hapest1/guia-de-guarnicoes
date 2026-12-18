@@ -176,6 +176,7 @@ def passo_cesta():
     s, a, b, dados = ler_cmp()
     por_slug = {g["s"]: g for g in dados}
     alvos = [(g["s"], g["c"]) for g in dados if g.get("cesta")] + [(sl, c) for sl, c in T["outra_capital"].items() if not por_slug[sl].get("cesta")]
+    alvos = [x for x in alvos if x[1] not in T.get("ja_atualizadas", [])]  # já têm mês mais novo que a tabela
     feitas = 0
     for slug, capital in alvos:
         capital = T["outra_capital"].get(slug, capital)
