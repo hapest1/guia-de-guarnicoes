@@ -11,7 +11,7 @@ Textos e imagens ficam aqui; o que muda sem mexer no código fica em bizu/planil
   "preco"     texto do preço, como "R$ 00,00". Vazio = nenhum preço aparece. Só preencher com o ok do dono.
   "preco_nota" texto curto ao lado do preço (opcional).
   "indexar"   false = "noindex" e fora do sitemap (até o dono aprovar a página); true = entra no Google e no sitemap.
-  "banner_inicio"  true = a página inicial do site ganha, no alto, um aviso da planilha com botão para /planilha/
+  "banner_inicio"  true = a página inicial do site ganha, no alto, um cartão do Projeto Alvorada com botão para /operacao27/ (a planilha vem de bônus)
               (só no site, nunca no app; só sai com o checkout preenchido). Ver faixa_inicio().
   "banner_dias"    (sem uso desde o pedido 5, 10/12/2026: o cartão não tem mais o X de fechar) dias que o aviso antigo ficava escondido.
   "banner_preco"   (sem uso desde o pedido 5: o cartão da página inicial não mostra preço).
@@ -539,10 +539,13 @@ def isolar(g, destino):
 
 
 FAIXA_CHAVE = "bz_faixa_planilha"   # no aparelho: até quando o aviso fica escondido (data em milissegundos)
-FAIXA_LINK = CAMINHO + "?utm_source=site&amp;utm_medium=banner&amp;utm_campaign=planilha"
-FAIXA_TITULO = PRODUTO
+# 17/12/2026: a Planilha virou bônus do Projeto Alvorada. O cartão da página inicial leva para /operacao27/
+# (no ar, /planilha/ dá 301 para /operacao27/ por um .htaccess que fica só no servidor, em public_html/planilha/).
+FAIXA_LINK = "/operacao27/?utm_source=site&amp;utm_medium=banner&amp;utm_campaign=operacao27"
+FAIXA_TITULO = "Projeto Alvorada · Operação 27"
 # pedido 5 (10/12/2026): o aviso virou um cartão fixo no alto da tela inicial, acima dos ícones, sem botão de fechar
-FAIXA_APOIO = "Consignado, cartão e parcelas comendo o contracheque? Veja tudo num lugar só e monte o plano para sair."
+FAIXA_APOIO = ("Acordando para uma nova vida: 27 missões, ranking e treino. "
+               "A Planilha Virada Financeira da Tropa vem de bônus.")
 FAIXA_BOTAO = "Ver ›"
 FAIXA_ICONE = ('<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" '
                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/>'
