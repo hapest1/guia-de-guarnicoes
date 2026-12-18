@@ -8,11 +8,10 @@ Parte sempre da página que está no ar, então só o bloco do vídeo muda. Faz:
 2. guarda a página atual em <SAIDA>/<cidade>/antes/<cidade>.html;
 3. grava a página pronta em <SAIDA>/<cidade>/publicar/<cidade>.html;
 4. atualiza dados/videos.tsv (fonte do videos_cidades.py), para a próxima geração manter o vídeo.
+Só vídeo longo: Short nunca entra no site (regra de 18/12/2026), então link ou duração de Short é recusado.
 Não publica: o envio do .html é feito pelo Gerenciador de Arquivos (raiz do public_html), depois do teste.
 """
 import datetime, html, json, os, pathlib, re, subprocess, sys, unicodedata, urllib.error, urllib.parse, urllib.request
-
-import shorts
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 TSV = RAIZ / "dados/videos.tsv"
@@ -91,6 +90,8 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(args) != 2:
         sys.exit(__doc__)
+    if "/shorts/" in args[1]:
+        sys.exit("Este link é de um Short. No site só entra o vídeo longo.")
     s, vid = slug(args[0]), id_do_link(args[1])
     link = "https://www.youtube.com/watch?v=" + vid
     o = json.loads(baixar("https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote(link, safe="")))
@@ -101,13 +102,15 @@ def main():
                          capture_output=True, text=True, timeout=180).stdout.strip()
     if not re.fullmatch(r"[\d:]+", dur):
         sys.exit("Não consegui ler a duração do vídeo; tente de novo.")
+    if sum(int(n) * 60 ** i for i, n in enumerate(reversed(dur.split(":")))) <= 180:
+        sys.exit(f"Vídeo de {dur}: tem duração de Short. No site só entra o vídeo longo.")
     hoje = datetime.date.today()
     mes = f"{MESES[hoje.month - 1]}/{hoje.year}"
     url = f"https://bizudatropa.com/{s}/"
     antes = baixar(url)
     if 'class="secnav"' not in antes:
         sys.exit("Não achei a ficha desta cidade: " + url)
-    nova = shorts.por(trocar(antes, vid, titulo, dur, mes), s)
+    nova = trocar(antes, vid, titulo, dur, mes)
     for sub, txt in (("antes", antes), ("publicar", nova)):
         p = SAIDA / s / sub / f"{s}.html"
         p.parent.mkdir(parents=True, exist_ok=True)
