@@ -5,7 +5,7 @@
 Roda no fim de gerar_bizu.gerar(), depois de tudo (tema, avisos e cartão da planilha):
   * todas as páginas com o topo: sai o selo do alto e do fim do Menu; o Menu fica com 4 itens
     (Início, Salvos, Contato, Contribua com o guia), com ícone no celular e em linha no computador;
-  * rodapé: "Independente · não oficial" entre as visitas e "Avisos · Política de privacidade";
+  * rodapé: "Independente · não oficial" só no site, em Avisos e na Política de privacidade (no app não aparece);
   * página inicial: título "Ferramentas" e grade de 12 ícones (no site, logo abaixo do cartão da planilha;
     no app, no alto da tela, sem o cartão da planilha);
   * só no site, abas.js: na página inicial a barra de baixo vira a busca "Onde você vai servir?";
@@ -334,8 +334,9 @@ def pagina(g, s, rel, modo="site"):
     s, n = NAV.subn(lambda m: m.group(1) + "\n" + menu(rel, com_grupo(g, modo)) + "\n" + m.group(2), s, count=1)
     if n != 1:
         raise SystemExit("icones: não achei o Menu em %s" % rel)
-    # pedido de 15/12/2026: no site, a linha sai do rodapé, menos em Avisos e na Política de privacidade (o app não muda)
-    fica = modo != "site" or rel.replace("\\", "/") in ("avisos/index.html", "privacidade.html")
+    # pedido de 15/12/2026: no site, a linha sai do rodapé, menos em Avisos e na Política de privacidade
+    # decisão do usuário de 18/12/2026: no app, sai do rodapé de todas as páginas
+    fica = modo == "site" and rel.replace("\\", "/") in ("avisos/index.html", "privacidade.html")
     if fica and '<p class="rodape-min">' in s:
         s = g.trocar(s, '<p class="rodape-min">', '<p class="bz-indep">%s</p>\n  <p class="rodape-min">' % g.T["selo_topo"], rel)
     return g.trocar(s, "</head>", CSS + (CSS_GRUPO if com_grupo(g, modo) else "") + "</head>", rel)
