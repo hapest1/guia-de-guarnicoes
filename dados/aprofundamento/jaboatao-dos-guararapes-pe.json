@@ -21,7 +21,7 @@
   "custo_extra": {
     "paragrafos": [
       "Jaboatão faz parte do sistema metropolitano do Grande Recife. Desde 1º de fevereiro de 2026, a passagem do Anel A, que vale também como bilhete único, custa R$ 4,50, e a do Anel G, R$ 3,00, após reajuste de 4,46% homologado pela Arpe.",
-      "A cesta básica do Recife, referência para a região metropolitana, custou R$ 663,48 em setembro de 2026, segundo o DIEESE, alta de 7,72% em 12 meses. É uma das mais baratas entre as capitais pesquisadas, bem abaixo dos cerca de R$ 900 de São Paulo e do Rio."
+      "A cesta básica do Recife, referência para a região metropolitana, custou R$ 758,02 em novembro de 2026, segundo o DIEESE, alta de 26,60% em 12 meses. É uma das mais baratas entre as capitais pesquisadas, bem abaixo dos cerca de R$ 1.000 de São Paulo e do Rio."
     ],
     "fontes": [
       {
@@ -29,8 +29,8 @@
         "url": "https://www.folhape.com.br/noticia/detalhe/aumento-da-passagem-de-onibus-no-grande-recife-e-homologado-e-anel/463122/"
       },
       {
-        "nome": "DIEESE/Conab, cesta básica set/2026",
-        "url": "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica.pdf"
+        "nome": "DIEESE/Conab, cesta básica nov/2026",
+        "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
       }
     ]
   },

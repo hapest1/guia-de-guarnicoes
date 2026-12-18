@@ -16,11 +16,11 @@
  "custo_extra": {
   "paragrafos": [
    "Pelos dados da ANP compilados pelo site Numerando, a gasolina comum em Pirassununga custava em média R$ 6,34 por litro na coleta de 24 de julho de 2026, com 15 postos pesquisados. O preço muda toda semana: confira o valor atual antes de fazer contas.",
-   "Pirassununga não entra na pesquisa da cesta básica do DIEESE. A referência é a capital paulista, onde a cesta custou R$ 951,37 em outubro de 2026, a mais cara entre as capitais, com alta de 3,13% sobre setembro e de 12,30% em 12 meses."
+   "Pirassununga não entra na pesquisa da cesta básica do DIEESE. A referência é a capital paulista, onde a cesta custou R$ 1.018,49 em novembro de 2026, a mais cara entre as capitais, com alta de 7,06% sobre outubro e de 21,07% em 12 meses."
   ],
   "fontes": [
    {"nome": "Numerando (dados ANP), combustíveis em Pirassununga, coleta de 24/07/2026", "url": "https://numerando.com.br/combustiveis/cidade/pirassununga-sp"},
-   {"nome": "DIEESE, Pesquisa Nacional da Cesta Básica out/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"}
+   {"nome": "DIEESE, Pesquisa Nacional da Cesta Básica nov/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"}
   ]
  },
  "lazer": {

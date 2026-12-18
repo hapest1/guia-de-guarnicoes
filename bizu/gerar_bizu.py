@@ -312,7 +312,7 @@ def abas_do_site(s, rel):
 
 # ---------------------------------------------------------------- seções que abrem e fecham (telas iniciais)
 MARCA_DESCONTOS = "<!--bz-desc-->"
-VERSAO_BUSCA = 4  # ao mudar busca-guarnicao.js ou comparar-dados.js, subir este número aqui e nas páginas da raiz
+VERSAO_BUSCA = 5  # ao mudar busca-guarnicao.js ou comparar-dados.js, subir este número aqui e nas páginas da raiz
 BUSCA_NA_LISTA = '<script src="/busca-guarnicao.js?v=%d"></script>' % VERSAO_BUSCA
 # "Para onde você vai?": o campo fica na faixa do alto, com sugestões ao digitar; escolher abre a ficha.
 ONDE = """<form class="bz-onde" id="bz-onde" action="%s" method="get" role="search">

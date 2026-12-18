@@ -21,7 +21,7 @@
   "custo_extra": {
     "paragrafos": [
       "O ônibus municipal tem tarifa de R$ 1,00 para quem tem o Cartão Macaé, cadastro da prefeitura para moradores; a diferença é coberta por subsídio. A tarifa cheia, para quem não tem o cartão, foi fixada em R$ 5,24 em dezembro de 2022; confirme o valor atual ao chegar. Faça o cadastro do Cartão Macaé assim que tiver comprovante de residência.",
-      "Macaé não entra na pesquisa da cesta básica do DIEESE. A referência fluminense é o Rio de Janeiro, onde a cesta custou R$ 913,46 em setembro de 2026."
+      "Macaé não entra na pesquisa da cesta básica do DIEESE. A referência fluminense é o Rio de Janeiro, onde a cesta custou R$ 1.003,66 em novembro de 2026."
     ],
     "fontes": [
       {
@@ -33,8 +33,8 @@
         "url": "https://diariodotransporte.com.br/2025/06/30/macae-rj-implanta-linha-de-onibus-circular-com-tarifa-reduzida-no-horario-de-almoco/"
       },
       {
-        "nome": "DIEESE/Conab, cesta básica set/2026",
-        "url": "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica.pdf"
+        "nome": "DIEESE/Conab, cesta básica nov/2026",
+        "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
       }
     ]
   },

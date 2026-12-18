@@ -17,7 +17,7 @@
   "custo_extra": {
     "paragrafos": [
       "A passagem de ônibus está congelada em R$ 6,00 durante 2026, enquanto a prefeitura prepara o novo contrato de concessão. Aos domingos e feriados vale o Domingão Paga Meia, com tarifa de R$ 3,00.",
-      "A cesta básica subiu para R$ 841,93 em setembro de 2026, segundo o DIEESE, alta de 11,43% em 12 meses. No inverno, conte com gasto extra de energia ou gás para aquecedor e chuveiro, já que as mínimas ficam perto de 10 °C em julho."
+      "A cesta básica subiu para R$ 921,49 em novembro de 2026, segundo o DIEESE, alta de 23,59% em 12 meses. No inverno, conte com gasto extra de energia ou gás para aquecedor e chuveiro, já que as mínimas ficam perto de 10 °C em julho."
     ],
     "fontes": [
       {
@@ -25,8 +25,8 @@
         "url": "https://www.curitiba.pr.gov.br/noticias/prefeitura-de-curitiba-mantem-tarifa-de-onibus-em-r-6-e-programas-sociais-no-transporte-em-2026/81220"
       },
       {
-        "nome": "DIEESE/Conab, cesta básica set/2026",
-        "url": "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica.pdf"
+        "nome": "DIEESE/Conab, cesta básica nov/2026",
+        "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
       }
     ]
   },

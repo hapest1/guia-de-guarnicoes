@@ -17,11 +17,11 @@
  "custo_extra": {
   "paragrafos": [
    "Para combustível e alimentação, a referência é Boa Vista. Na coleta da ANP de 8 de julho de 2026, a gasolina comum na capital custava em média R$ 7,59 o litro, em 16 postos, com preços entre R$ 7,57 e R$ 7,70.",
-   "Na pesquisa do DIEESE de outubro de 2026, a cesta básica de Boa Vista custou R$ 701,73, alta de 3,36% em 12 meses e abaixo do valor da maioria das capitais."
+   "Na pesquisa do DIEESE de novembro de 2026, a cesta básica de Boa Vista custou R$ 789,59, alta de 17,99% em 12 meses e abaixo do valor da maioria das capitais."
   ],
   "fontes": [
    {"nome": "Atlas Público, preços ANP em Boa Vista", "url": "https://atlaspublico.com.br/infograficos/precos-do-combustivel/rr/boa-vista"},
-   {"nome": "DIEESE, Pesquisa Nacional da Cesta Básica out/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"}
+   {"nome": "DIEESE, Pesquisa Nacional da Cesta Básica nov/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"}
   ]
  },
  "lazer": {

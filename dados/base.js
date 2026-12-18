@@ -6,8 +6,8 @@ window.CMDNOME = {
   CMO:"Comando Militar do Oeste", CMS:"Comando Militar do Sul"
 };
 window.SRC = {
-  dieese:["DIEESE","https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"],
-  fipe:["FipeZAP","https://www.datazap.com.br/wp-content/uploads/2026/03/fipezap-202602-residencial-locacao.pdf"],
+  dieese:["DIEESE","https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"],
+  fipe:["FipeZAP (planilha da Fipe, fev/2026)","https://downloads.fipe.org.br/indices/fipezap/fipezap-serieshistoricas.xlsx"],
   ibge:["IBGE","https://ftp.ibge.gov.br/Estimativas_de_Populacao/Estimativas_2025/estimativa_dou_2025.pdf"],
   CMA:["Wikipédia (CMA)","https://en.wikipedia.org/wiki/Amazon_Military_Command"],
   CMAO:["Wikipédia (CMAO, antigo CMN)","https://en.wikipedia.org/wiki/Northern_Military_Command_(Brazil)"],
@@ -20,7 +20,7 @@ window.SRC = {
 };
 /* Frases reutilizadas */
 window.TXT = {
-  cesta:(cid,v)=>`A cesta básica em ${cid} custou <b class="num">R$ ${v}</b> em outubro de 2026, segundo o DIEESE.`,
+  cesta:(cid,v)=>`A cesta básica em ${cid} custou <b class="num">R$ ${v}</b> em novembro de 2026, segundo o DIEESE.`,
   fipe:(cid,v,vr)=>`O aluguel residencial em ${cid} custava em média <b class="num">R$ ${v} por m²</b> em fevereiro de 2026, pelo índice FipeZAP, com variação de ${vr} em 12 meses. Na mesma data, a média nacional era de R$ 51,89 por m².`,
   pendAluguel:`<b>Dado pendente:</b> não há índice público de aluguel para a cidade. Se você serve na guarnição, sua informação ajuda a completar a ficha.`,
   pendSaude:`<b>Dado pendente:</b> confirme ao chegar a estrutura de saúde da guarnição e a rede conveniada ao FuSEx.`,

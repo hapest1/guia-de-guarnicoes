@@ -17,7 +17,7 @@
   "custo_extra": {
     "paragrafos": [
       "A passagem do ônibus urbano é de R$ 4,00 em 2026, e a das linhas rurais, R$ 6,50. Os valores valem desde 2 de fevereiro de 2026: a tarifa técnica do sistema subiu, mas a prefeitura manteve o subsídio e o preço ao passageiro não mudou.",
-      "Pouso Alegre não entra na pesquisa do DIEESE. A referência mineira é Belo Horizonte, onde a cesta básica custou R$ 802,99 em setembro de 2026; para quem compra em São Paulo, a cesta paulistana custou R$ 922,51 no mesmo mês."
+      "Pouso Alegre não entra na pesquisa do DIEESE. A referência mineira é Belo Horizonte, onde a cesta básica custou R$ 898,12 em novembro de 2026; para quem compra em São Paulo, a cesta paulistana custou R$ 1.018,49 no mesmo mês."
     ],
     "fontes": [
       {
@@ -25,8 +25,8 @@
         "url": "https://diariodotransporte.com.br/2026/01/26/tarifa-tecnica-do-transporte-coletivo-de-pouso-alegre-mg-aumenta-mas-prefeitura-mantem-subsidio-e-passageiro-nao-sera-afetado/"
       },
       {
-        "nome": "DIEESE/Conab, cesta básica set/2026",
-        "url": "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica.pdf"
+        "nome": "DIEESE/Conab, cesta básica nov/2026",
+        "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
       }
     ]
   },

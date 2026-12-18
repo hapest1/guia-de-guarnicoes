@@ -21,7 +21,7 @@
   "custo_extra": {
     "paragrafos": [
       "A passagem do ônibus urbano custa R$ 4,60, valor fixado em fevereiro de 2025. Em fevereiro de 2026 a prefeitura publicou decreto com nova tarifa, mas suspendeu o aumento até que o consórcio operador (MocBus) cumpra obrigações do contrato, e o preço seguiu em R$ 4,60.",
-      "Montes Claros não entra na pesquisa do DIEESE. A referência mineira é Belo Horizonte, onde a cesta básica custou R$ 802,99 em setembro de 2026, alta de 11,72% em 12 meses. Na seca, a umidade cai abaixo de 30% e o ar-condicionado ou ventilador funciona boa parte do dia; inclua isso na conta de luz."
+      "Montes Claros não entra na pesquisa do DIEESE. A referência mineira é Belo Horizonte, onde a cesta básica custou R$ 898,12 em novembro de 2026, alta de 26,14% em 12 meses. Na seca, a umidade cai abaixo de 30% e o ar-condicionado ou ventilador funciona boa parte do dia; inclua isso na conta de luz."
     ],
     "fontes": [
       {
@@ -33,8 +33,8 @@
         "url": "https://portal.montesclaros.mg.gov.br/noticia/sem-aumento-prefeitura-de-montes-claros-nao-autoriza-aumento-da-tarifa-do-transporte-coletivo"
       },
       {
-        "nome": "DIEESE/Conab, cesta básica set/2026",
-        "url": "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica.pdf"
+        "nome": "DIEESE/Conab, cesta básica nov/2026",
+        "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
       }
     ]
   },

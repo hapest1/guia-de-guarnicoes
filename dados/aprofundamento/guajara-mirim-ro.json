@@ -19,10 +19,10 @@
  },
  "custo_extra": {
   "paragrafos": [
-   "Não há cesta básica do DIEESE para Guajará-Mirim. A referência mais próxima é Porto Velho: em outubro de 2026, a cesta custou R$ 698,97. Foi alta de 1,12% sobre setembro e de 12,94% em 12 meses, e a cesta consumiu 46,62% do salário mínimo líquido. Na cidade, a Área de Livre Comércio e o comércio de Guayaramerín, do outro lado do rio, são as opções para comprar importados."
+   "Não há cesta básica do DIEESE para Guajará-Mirim. A referência mais próxima é Porto Velho: em novembro de 2026, a cesta custou R$ 793,95. Foi alta de 13,59% sobre outubro e de 29,28% em 12 meses, e a cesta consumiu 52,95% do salário mínimo líquido. Na cidade, a Área de Livre Comércio e o comércio de Guayaramerín, do outro lado do rio, são as opções para comprar importados."
   ],
   "fontes": [
-   {"nome": "DIEESE (Cesta básica, outubro de 2026)", "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"},
+   {"nome": "DIEESE (Cesta básica, novembro de 2026)", "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"},
    {"nome": "Wikipédia (Guajará-Mirim)", "url": "https://pt.wikipedia.org/wiki/Guajar%C3%A1-Mirim"}
   ]
  },

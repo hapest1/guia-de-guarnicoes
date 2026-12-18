@@ -21,7 +21,7 @@
   "custo_extra": {
     "paragrafos": [
       "O ônibus urbano, operado pela Viva Pinda, custa R$ 4,50 no bilhete eletrônico e R$ 5,50 em dinheiro em 2026. Em março de 2026 a tarifa técnica do sistema subiu para R$ 8,32, mas a prefeitura ampliou o subsídio, de até R$ 1,1 milhão por mês, e o valor pago pelo passageiro não mudou. Vale fazer o cartão logo ao chegar: a diferença é de R$ 1 por viagem.",
-      "Pinda não entra na pesquisa da cesta básica do DIEESE. A referência paulista é a capital, onde a cesta custou R$ 922,51 em setembro de 2026."
+      "Pinda não entra na pesquisa da cesta básica do DIEESE. A referência paulista é a capital, onde a cesta custou R$ 1.018,49 em novembro de 2026."
     ],
     "fontes": [
       {
@@ -29,8 +29,8 @@
         "url": "https://diariodotransporte.com.br/2026/03/06/pindamonhangaba-sp-reajusta-tarifa-tecnica-do-transporte-para-r-832-e-mantem-subsidio-municipal-de-ate-r-11-milhao-por-mes/"
       },
       {
-        "nome": "DIEESE/Conab, cesta básica set/2026",
-        "url": "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica.pdf"
+        "nome": "DIEESE/Conab, cesta básica nov/2026",
+        "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
       }
     ]
   },

@@ -18,10 +18,10 @@
  },
  "custo_extra": {
   "paragrafos": [
-   "A cidade não entra na pesquisa da cesta básica. A referência mais próxima é Manaus, onde a cesta do DIEESE custou R$ 687,46 em outubro de 2026, alta de 1,67% sobre setembro e de 8,56% em 12 meses. Como os produtos sobem o rio Negro de balsa ou chegam de avião, espere preços acima dos da capital. Não encontramos levantamento recente e datado de preço de combustível na cidade."
+   "A cidade não entra na pesquisa da cesta básica. A referência mais próxima é Manaus, onde a cesta do DIEESE custou R$ 811,57 em novembro de 2026, alta de 18,05% sobre outubro e de 28,95% em 12 meses. Como os produtos sobem o rio Negro de balsa ou chegam de avião, espere preços acima dos da capital. Não encontramos levantamento recente e datado de preço de combustível na cidade."
   ],
   "fontes": [
-   {"nome": "DIEESE (Pesquisa Nacional da Cesta Básica, outubro de 2026)", "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"}
+   {"nome": "DIEESE (Pesquisa Nacional da Cesta Básica, novembro de 2026)", "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"}
   ]
  },
  "lazer": {

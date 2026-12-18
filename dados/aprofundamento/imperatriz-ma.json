@@ -16,12 +16,12 @@
  },
  "custo_extra": {
   "paragrafos": [
-   "Nas pesquisas da ANP de julho de 2026, a gasolina comum em Imperatriz teve média de R$ 6,65 o litro em 6 de julho (16 postos) e de R$ 6,51 na coleta de 24 de julho. Para o supermercado, a referência é a cesta básica do DIEESE em São Luís: R$ 719,63 em outubro de 2026, alta de 3,85% sobre setembro. Não encontramos fonte oficial com a tarifa de ônibus urbano de 2026; confirme com a Secretaria Municipal de Trânsito."
+   "Nas pesquisas da ANP de julho de 2026, a gasolina comum em Imperatriz teve média de R$ 6,65 o litro em 6 de julho (16 postos) e de R$ 6,51 na coleta de 24 de julho. Para o supermercado, a referência é a cesta básica do DIEESE em São Luís: R$ 783,98 em novembro de 2026, alta de 8,94% sobre outubro. Não encontramos fonte oficial com a tarifa de ônibus urbano de 2026; confirme com a Secretaria Municipal de Trânsito."
   ],
   "fontes": [
    {"nome": "Atlas Público (preços ANP em Imperatriz, 06/07/2026)", "url": "https://atlaspublico.com.br/infograficos/precos-do-combustivel/ma/imperatriz"},
    {"nome": "Numerando (preços ANP em Imperatriz, coleta de 24/07/2026)", "url": "https://numerando.com.br/combustiveis/cidade/imperatriz-ma"},
-   {"nome": "DIEESE (cesta básica, outubro de 2026)", "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"}
+   {"nome": "DIEESE (cesta básica, novembro de 2026)", "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"}
   ]
  },
  "lazer": {

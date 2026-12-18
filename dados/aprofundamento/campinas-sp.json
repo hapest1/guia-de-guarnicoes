@@ -17,7 +17,7 @@
   "custo_extra": {
     "paragrafos": [
       "Desde 1º de janeiro de 2026, a passagem de ônibus com o Bilhete Único Comum custa R$ 6,00, e a do vale-transporte, R$ 6,50. É mais cara que a da capital paulista, de R$ 5,30. A segunda integração dentro do tempo permitido custa R$ 0,50.",
-      "Como Campinas não é capital, não entra na pesquisa da cesta básica do DIEESE. A referência mais próxima é São Paulo, onde a cesta custou R$ 922,51 em setembro de 2026."
+      "Como Campinas não é capital, não entra na pesquisa da cesta básica do DIEESE. A referência mais próxima é São Paulo, onde a cesta custou R$ 1.018,49 em novembro de 2026."
     ],
     "fontes": [
       {
@@ -25,8 +25,8 @@
         "url": "https://diariodotransporte.com.br/2025/12/30/tarifas-do-transporte-coletivo-de-campinas-sp-sobem-a-partir-de-1-de-janeiro/"
       },
       {
-        "nome": "DIEESE/Conab, cesta básica set/2026",
-        "url": "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica.pdf"
+        "nome": "DIEESE/Conab, cesta básica nov/2026",
+        "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
       }
     ]
   },

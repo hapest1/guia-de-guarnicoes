@@ -24,10 +24,10 @@
  },
  "custo_extra": {
   "paragrafos": [
-   "Para o supermercado, a referência é a cesta básica do DIEESE no Recife: R$ 705,98 em outubro de 2026, alta de 6,41% sobre setembro, uma das maiores do Nordeste no mês. Para quem ganha um salário mínimo, a cesta exigiu 95 horas e 49 minutos de trabalho. Não encontramos levantamento recente de preço de combustível nem de aluguel específico de São Bento do Una; compras maiores costumam ser feitas em Garanhuns ou Caruaru."
+   "Para o supermercado, a referência é a cesta básica do DIEESE no Recife: R$ 758,02 em novembro de 2026, alta de 7,37% sobre outubro. Para quem ganha um salário mínimo, a cesta exigiu 102 horas e 53 minutos de trabalho. Não encontramos levantamento recente de preço de combustível nem de aluguel específico de São Bento do Una; compras maiores costumam ser feitas em Garanhuns ou Caruaru."
   ],
   "fontes": [
-   {"nome": "DIEESE (cesta básica, outubro de 2026)", "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"}
+   {"nome": "DIEESE (cesta básica, novembro de 2026)", "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"}
   ]
  },
  "lazer": {

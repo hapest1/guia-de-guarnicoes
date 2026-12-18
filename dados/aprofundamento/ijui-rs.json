@@ -25,7 +25,7 @@
  "custo_extra": {
   "paragrafos": [
    "Em 5 de outubro de 2026, a gasolina comum custava em média R$ 6,32 o litro nos 8 postos de Ijuí pesquisados pela ANP, com preços entre R$ 6,24 e R$ 6,56.",
-   "Ijuí não entra na pesquisa da cesta básica do DIEESE. A referência gaúcha é Porto Alegre, onde a cesta custou R$ 919,78 em outubro de 2026, alta de 3,44% sobre setembro e de 11,68% em 12 meses. Não encontramos fonte de 2026 para a tarifa do ônibus urbano nem para aluguel; confirme com a prefeitura e com as imobiliárias locais."
+   "Ijuí não entra na pesquisa da cesta básica do DIEESE. A referência gaúcha é Porto Alegre, onde a cesta custou R$ 970,48 em novembro de 2026, alta de 5,51% sobre outubro e de 22,88% em 12 meses. Não encontramos fonte de 2026 para a tarifa do ônibus urbano nem para aluguel; confirme com a prefeitura e com as imobiliárias locais."
   ],
   "fontes": [
    {
@@ -33,8 +33,8 @@
     "url": "https://atlaspublico.com.br/infograficos/precos-do-combustivel/rs/ijui"
    },
    {
-    "nome": "DIEESE, Pesquisa Nacional da Cesta Básica out/2026",
-    "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"
+    "nome": "DIEESE, Pesquisa Nacional da Cesta Básica nov/2026",
+    "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
    }
   ]
  },

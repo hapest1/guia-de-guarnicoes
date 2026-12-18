@@ -21,7 +21,7 @@
   "custo_extra": {
     "paragrafos": [
       "A passagem do ônibus municipal é de R$ 5,90, valor homologado pela Justiça em agosto de 2025. Em agosto de 2026 o sindicato das empresas (Setranspetro) calculou uma tarifa de R$ 7,05, mas o reajuste depende de aprovação da CPTrans e do conselho municipal; confira o valor vigente antes de chegar.",
-      "Petrópolis não entra na pesquisa do DIEESE. A referência fluminense é o Rio de Janeiro, onde a cesta básica custou R$ 913,46 em setembro de 2026, alta de 14,29% em 12 meses."
+      "Petrópolis não entra na pesquisa do DIEESE. A referência fluminense é o Rio de Janeiro, onde a cesta básica custou R$ 1.003,66 em novembro de 2026, alta de 28,02% em 12 meses."
     ],
     "fontes": [
       {
@@ -33,8 +33,8 @@
         "url": "https://www.correiodamanha.com.br/petropolitano/2026/08/312790-setranspetro-calcula-tarifa-de-rs-705-em-petropolis.html"
       },
       {
-        "nome": "DIEESE/Conab, cesta básica set/2026",
-        "url": "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica.pdf"
+        "nome": "DIEESE/Conab, cesta básica nov/2026",
+        "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
       }
     ]
   },

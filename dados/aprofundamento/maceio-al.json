@@ -25,7 +25,7 @@
  "custo_extra": {
   "paragrafos": [
    "A passagem de ônibus em Maceió segue em R$ 4,00 na tarifa comum e no vale-transporte, e cai para R$ 3,49 com o cartão do cidadão. Os valores valem desde 31 de maio de 2023, pelo Decreto 9.449/2023, e continuavam os mesmos na conferência de novembro de 2026.",
-   "Pelo DIEESE, a cesta básica em Maceió custou R$ 661,69 em outubro de 2026, alta de 4,82% sobre setembro. Para comparar, a capital mais barata no mês foi Aracaju (R$ 618,61) e a mais cara, São Paulo (R$ 951,37). Quem ganha salário mínimo em Maceió precisou de 89 horas e 48 minutos de trabalho para comprar a cesta."
+   "Pelo DIEESE, a cesta básica em Maceió custou R$ 720,12 em novembro de 2026, alta de 8,83% sobre outubro. Para comparar, a capital mais barata no mês foi Aracaju (R$ 682,73) e a mais cara, São Paulo (R$ 1.018,49). Quem ganha salário mínimo em Maceió precisou de 97 horas e 44 minutos de trabalho para comprar a cesta."
   ],
   "fontes": [
    {
@@ -33,8 +33,8 @@
     "url": "https://otimizapro.com/tarifa/al/maceio"
    },
    {
-    "nome": "DIEESE, Pesquisa Nacional da Cesta Básica out/2026",
-    "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"
+    "nome": "DIEESE, Pesquisa Nacional da Cesta Básica nov/2026",
+    "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
    }
   ]
  },

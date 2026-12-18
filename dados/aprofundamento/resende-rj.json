@@ -16,12 +16,12 @@
   },
   "custo_extra": {
     "paragrafos": [
-      "Resende não entra na pesquisa da cesta básica do DIEESE. A referência fluminense é o Rio de Janeiro, onde a cesta custou R$ 913,46 em setembro de 2026, alta de 14,29% em 12 meses, a maior entre as capitais do Sudeste."
+      "Resende não entra na pesquisa da cesta básica do DIEESE. A referência fluminense é o Rio de Janeiro, onde a cesta custou R$ 1.003,66 em novembro de 2026, alta de 28,02% em 12 meses, a maior entre as capitais do Sudeste."
     ],
     "fontes": [
       {
-        "nome": "DIEESE/Conab, cesta básica set/2026",
-        "url": "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica.pdf"
+        "nome": "DIEESE/Conab, cesta básica nov/2026",
+        "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
       }
     ]
   },

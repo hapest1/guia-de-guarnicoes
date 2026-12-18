@@ -18,12 +18,12 @@
  "custo_extra": {
   "paragrafos": [
    "Jataí tem ônibus urbano. Em 4 de agosto de 2025 a prefeitura criou duas linhas que ligam os campi Riachuelo e Jatobá da UFJ e passou a dar gratuidade aos estudantes matriculados no município. Não encontramos fonte com o valor da passagem comum em 2026; confirme na prefeitura.",
-   "Em julho de 2026, a gasolina comum custava em média R$ 6,69 o litro em Goiás, segundo levantamento em 185 postos. O DIEESE não pesquisa a cesta básica em Jataí; como referência, em outubro de 2026 ela custou R$ 836,64 em Goiânia, alta de 3,54% no mês."
+   "Em julho de 2026, a gasolina comum custava em média R$ 6,69 o litro em Goiás, segundo levantamento em 185 postos. O DIEESE não pesquisa a cesta básica em Jataí; como referência, em novembro de 2026 ela custou R$ 898,45 em Goiânia, alta de 7,39% no mês."
   ],
   "fontes": [
    {"nome": "Diário do Transporte (novas linhas e gratuidade estudantil, ago/2025)", "url": "https://diariodotransporte.com.br/2025/08/01/video-jatai-go-amplia-transporte-publico-e-inicia-gratuidade-para-estudantes-do-municipio/"},
    {"nome": "Jornal Opção (gasolina em Goiás, jul/2026)", "url": "https://www.jornalopcao.com.br/goias/goias-tem-gasolina-comum-abaixo-da-media-nacional-mas-diferenca-entre-postos-chega-a-r-120-846956/"},
-   {"nome": "DIEESE, Pesquisa Nacional da Cesta Básica out/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"}
+   {"nome": "DIEESE, Pesquisa Nacional da Cesta Básica nov/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"}
   ]
  },
  "lazer": {

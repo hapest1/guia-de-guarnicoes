@@ -29,7 +29,7 @@
  "custo_extra": {
   "paragrafos": [
    "A passagem do ônibus municipal custa R$ 4,20, valor confirmado pela imprensa regional em 2026. A prefeitura paga subsídio à concessionária, previsto na Lei 6.121/2023. Na semana de 8 a 14 de novembro de 2026, a ANP registrou gasolina comum a R$ 6,42 em média em Caçapava, contra R$ 6,09 em São José dos Campos; o etanol saiu a R$ 4,37 e R$ 3,95, e o botijão de 13 kg a R$ 100,16 em Caçapava.",
-   "Caçapava não entra na pesquisa da cesta básica do DIEESE. A referência é a capital paulista, onde a cesta custou R$ 951,37 em outubro de 2026, a mais cara do país, com alta de 12,30% em 12 meses."
+   "Caçapava não entra na pesquisa da cesta básica do DIEESE. A referência é a capital paulista, onde a cesta custou R$ 1.018,49 em novembro de 2026, a mais cara do país, com alta de 21,07% em 12 meses."
   ],
   "fontes": [
    {
@@ -53,8 +53,8 @@
     "url": "https://precodabomba.com.br/sp/sao-jose-dos-campos/"
    },
    {
-    "nome": "DIEESE, Pesquisa Nacional da Cesta Básica out/2026",
-    "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"
+    "nome": "DIEESE, Pesquisa Nacional da Cesta Básica nov/2026",
+    "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
    }
   ]
  },

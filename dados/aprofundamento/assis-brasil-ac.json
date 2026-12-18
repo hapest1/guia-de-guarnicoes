@@ -57,7 +57,7 @@
  "custo_extra": {
   "paragrafos": [
    "A cidade não tem ônibus urbano, e a ANP não publica preço de combustível para o município. Em Rio Branco, a média foi de R$ 7,27 na semana de 1º a 7 de novembro de 2026. Abasteça antes de pegar a estrada.",
-   "A cesta básica de referência é a de Rio Branco, capital do estado: R$ 710,92 em outubro de 2026, segundo o DIEESE. Em Porto Velho, a mesma cesta custou R$ 698,97 no mesmo mês."
+   "A cesta básica de referência é a de Rio Branco, capital do estado: R$ 784,98 em novembro de 2026, segundo o DIEESE. Em Porto Velho, a mesma cesta custou R$ 793,95 no mesmo mês."
   ],
   "fontes": [
    {
@@ -65,8 +65,8 @@
     "url": "https://portalacre.com.br/2026/11/gasolina-e-gas-de-cozinha-seguem-acima-da-media-nacional-em-rio-branco-aponta-anp/"
    },
    {
-    "nome": "DIEESE (cesta básica, out/2026)",
-    "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"
+    "nome": "DIEESE (cesta básica, nov/2026)",
+    "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
    }
   ]
  },

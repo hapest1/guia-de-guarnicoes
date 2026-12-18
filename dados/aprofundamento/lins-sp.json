@@ -21,7 +21,7 @@
  "custo_extra": {
   "paragrafos": [
    "Pelos dados da ANP compilados pelo site Numerando, a gasolina comum em Lins custava em média cerca de R$ 6,20 por litro na coleta de 24 de julho de 2026. O preço muda toda semana: confira o valor atual antes de fazer contas.",
-   "Lins não entra na pesquisa da cesta básica do DIEESE. A referência é a capital paulista, onde a cesta custou R$ 951,37 em outubro de 2026, a mais cara entre as capitais, com alta de 3,13% sobre setembro e de 12,30% em 12 meses."
+   "Lins não entra na pesquisa da cesta básica do DIEESE. A referência é a capital paulista, onde a cesta custou R$ 1.018,49 em novembro de 2026, a mais cara entre as capitais, com alta de 7,06% sobre outubro e de 21,07% em 12 meses."
   ],
   "fontes": [
    {
@@ -29,8 +29,8 @@
     "url": "https://numerando.com.br/combustiveis/cidade/lins-sp"
    },
    {
-    "nome": "DIEESE, Pesquisa Nacional da Cesta Básica out/2026",
-    "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"
+    "nome": "DIEESE, Pesquisa Nacional da Cesta Básica nov/2026",
+    "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
    }
   ]
  },

@@ -17,7 +17,7 @@
   "custo_extra": {
     "paragrafos": [
       "Desde 1º de janeiro de 2026, a passagem de ônibus custa R$ 6,20 com o Cartão Cidadão e R$ 7,70 no pagamento por QR Code. As linhas executivas saem por R$ 20,00. Ter o cartão faz diferença de R$ 1,50 por viagem.",
-      "A cesta básica subiu para R$ 915,62 em setembro de 2026, segundo o DIEESE, alta de 12,89% em 12 meses, a segunda mais cara do país atrás de São Paulo."
+      "A cesta básica subiu para R$ 998,47 em novembro de 2026, segundo o DIEESE, alta de 24,70% em 12 meses, a terceira mais cara do país, atrás de São Paulo e do Rio de Janeiro."
     ],
     "fontes": [
       {
@@ -25,8 +25,8 @@
         "url": "https://tvtnews.com.br/passagem-de-onibus-confira-valor-da-passagem-2026/"
       },
       {
-        "nome": "DIEESE/Conab, cesta básica set/2026",
-        "url": "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica.pdf"
+        "nome": "DIEESE/Conab, cesta básica nov/2026",
+        "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
       }
     ]
   },

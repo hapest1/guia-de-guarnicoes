@@ -20,13 +20,13 @@
  "custo_extra": {
   "paragrafos": [
    "A passagem do ônibus urbano custa R$ 5,20 desde 14 de dezembro de 2025; a meia estudantil, R$ 2,60. Quem usa duas passagens por dia útil gasta perto de R$ 229 por mês. Desde 10 de agosto de 2026, com o programa Apucarana Integrada, a troca de linha em qualquer ponto sai pelo preço de uma tarifa, mas só para quem paga com o Cartão Passe Fácil ou o aplicativo BiPay.",
-   "Na coleta da ANP de 9 de julho de 2026, a gasolina comum custava em média R$ 6,53 o litro em Apucarana, em 10 postos, com preços entre R$ 6,47 e R$ 6,79. Apucarana não entra na pesquisa da cesta básica do DIEESE; em Curitiba, a referência paranaense, a cesta custou R$ 866,93 em outubro de 2026."
+   "Na coleta da ANP de 9 de julho de 2026, a gasolina comum custava em média R$ 6,53 o litro em Apucarana, em 10 postos, com preços entre R$ 6,47 e R$ 6,79. Apucarana não entra na pesquisa da cesta básica do DIEESE; em Curitiba, a referência paranaense, a cesta custou R$ 921,49 em novembro de 2026."
   ],
   "fontes": [
    {"nome": "Diário do Transporte, reajuste da tarifa de Apucarana (dez/2025)", "url": "https://diariodotransporte.com.br/2025/12/13/apucarana-pr-autoriza-reajuste-de-83-na-tarifa-do-transporte-coletivo-a-partir-de-domingo-14/"},
    {"nome": "Bem Paraná, integração aberta no transporte de Apucarana", "url": "https://www.bemparana.com.br/noticias/parana/cidadesdoparana/transporte-coletivo-de-apucarana-ganha-integracao-aberta-e-deve-beneficiar-15-mil-passageiros/"},
    {"nome": "Atlas Público, preços ANP em Apucarana", "url": "https://atlaspublico.com.br/infograficos/precos-do-combustivel/pr/apucarana"},
-   {"nome": "DIEESE, Pesquisa Nacional da Cesta Básica out/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"}
+   {"nome": "DIEESE, Pesquisa Nacional da Cesta Básica nov/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"}
   ]
  },
  "lazer": {

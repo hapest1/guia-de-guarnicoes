@@ -18,13 +18,13 @@
  "custo_extra": {
   "paragrafos": [
    "Desde 4 de janeiro de 2026, a passagem de ônibus municipal, BRT e VLT custa R$ 5,00. O metrô ficou sem reajuste em 2026 e continua em R$ 7,90, com o governo do estado cobrindo a diferença. A tarifa unitária do trem foi mantida em R$ 7,60 em janeiro de 2026; esse é o valor sem o Bilhete Único ativado no cartão Riocard.",
-   "A cesta básica do Rio custou R$ 939,39 em outubro de 2026, alta de 2,84% no mês, segundo o DIEESE. Foi a segunda mais cara do país, atrás apenas de São Paulo (R$ 951,37)."
+   "A cesta básica do Rio custou R$ 1.003,66 em novembro de 2026, alta de 6,84% no mês, segundo o DIEESE. Foi a segunda mais cara do país, atrás apenas de São Paulo (R$ 1.018,49)."
   ],
   "fontes": [
    {"nome": "Diário do Transporte, tarifa de ônibus no Rio (jan/2026)", "url": "https://diariodotransporte.com.br/2026/01/05/tarifas-de-transportes-coletivos-estao-mais-altas-em-mais-duas-capitais-rio-de-janeiro-e-salvador/"},
    {"nome": "Super Rádio Tupi, tarifa do metrô em 2026 (fev/2026)", "url": "https://www.tupi.fm/rio/governo-do-rj-barra-aumento-do-metro-e-mantem-valor-das-passagens/"},
    {"nome": "Diário do Transporte, tarifa dos trens em 2026 (jan/2026)", "url": "https://diariodotransporte.com.br/2026/01/02/tarifa-unitaria-dos-trens-da-supervia-no-rio-de-janeiro-nao-tera-reajuste-em-2026/amp/"},
-   {"nome": "DIEESE/Conab, cesta básica out/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"}
+   {"nome": "DIEESE/Conab, cesta básica nov/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"}
   ]
  },
  "lazer": {

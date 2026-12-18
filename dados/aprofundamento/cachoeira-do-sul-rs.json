@@ -45,7 +45,7 @@
  "custo_extra": {
   "paragrafos": [
    "Desde 5 de setembro de 2026, com a nova operadora do transporte coletivo, a passagem urbana custa R$ 5,70 no cartão e R$ 6,00 em dinheiro dentro do ônibus; a de estudante, R$ 2,85. Quem usa duas passagens por dia útil com cartão gasta perto de R$ 251 por mês.",
-   "Na semana de 4 a 10 de outubro de 2026, a gasolina comum custava em média R$ 5,98 o litro em Cachoeira do Sul, o etanol R$ 4,39 e o diesel S10 R$ 6,90, pelos dados da ANP. A cidade não entra na pesquisa da cesta básica do DIEESE. A referência gaúcha é Porto Alegre, onde a cesta custou R$ 919,78 em outubro de 2026, alta de 3,44% no mês."
+   "Na semana de 4 a 10 de outubro de 2026, a gasolina comum custava em média R$ 5,98 o litro em Cachoeira do Sul, o etanol R$ 4,39 e o diesel S10 R$ 6,90, pelos dados da ANP. A cidade não entra na pesquisa da cesta básica do DIEESE. A referência gaúcha é Porto Alegre, onde a cesta custou R$ 970,48 em novembro de 2026, alta de 5,51% no mês."
   ],
   "fontes": [
    {
@@ -65,8 +65,8 @@
     "url": "https://economia.uol.com.br/noticias/redacao/2026/10/10/quanto-custa-a-gasolina-em-cachoeira-do-sul-rs-nesta-semana-veja-precos.ghtm"
    },
    {
-    "nome": "DIEESE, Pesquisa Nacional da Cesta Básica out/2026",
-    "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"
+    "nome": "DIEESE, Pesquisa Nacional da Cesta Básica nov/2026",
+    "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
    }
   ]
  },

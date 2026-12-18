@@ -20,10 +20,10 @@
  },
  "custo_extra": {
   "paragrafos": [
-   "Tucuruí não entra na pesquisa da cesta básica. A referência é Belém, onde a cesta do DIEESE custou R$ 756,42 em outubro de 2026, alta de 3,39% sobre setembro e de 13,87% em 12 meses. Na capital, a cesta comprometeu 50,45% do salário mínimo líquido. Não encontramos a tarifa de ônibus urbano de 2026 nem um preço de combustível recente e datado para a cidade."
+   "Tucuruí não entra na pesquisa da cesta básica. A referência é Belém, onde a cesta do DIEESE custou R$ 832,18 em novembro de 2026, alta de 10,02% sobre outubro e de 24,92% em 12 meses. Na capital, a cesta comprometeu 55,50% do salário mínimo líquido. Não encontramos a tarifa de ônibus urbano de 2026 nem um preço de combustível recente e datado para a cidade."
   ],
   "fontes": [
-   {"nome": "DIEESE (Pesquisa Nacional da Cesta Básica, outubro de 2026)", "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"}
+   {"nome": "DIEESE (Pesquisa Nacional da Cesta Básica, novembro de 2026)", "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"}
   ]
  },
  "lazer": {

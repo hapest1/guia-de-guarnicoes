@@ -28,12 +28,12 @@
  },
  "custo_extra": {
   "paragrafos": [
-   "Dom Pedrito não entra na pesquisa da cesta básica do DIEESE. A referência gaúcha é Porto Alegre, onde a cesta custou R$ 919,78 em outubro de 2026, alta de 3,44% sobre setembro e de 11,68% em 12 meses. Não encontramos fonte datada de 2026 para o preço do combustível nem para aluguel na cidade; consulte o levantamento semanal da ANP e as imobiliárias locais antes de fechar o orçamento."
+   "Dom Pedrito não entra na pesquisa da cesta básica do DIEESE. A referência gaúcha é Porto Alegre, onde a cesta custou R$ 970,48 em novembro de 2026, alta de 5,51% sobre outubro e de 22,88% em 12 meses. Não encontramos fonte datada de 2026 para o preço do combustível nem para aluguel na cidade; consulte o levantamento semanal da ANP e as imobiliárias locais antes de fechar o orçamento."
   ],
   "fontes": [
    {
-    "nome": "DIEESE, Pesquisa Nacional da Cesta Básica out/2026",
-    "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"
+    "nome": "DIEESE, Pesquisa Nacional da Cesta Básica nov/2026",
+    "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
    }
   ]
  },

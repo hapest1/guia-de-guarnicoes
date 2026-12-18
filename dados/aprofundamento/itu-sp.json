@@ -17,7 +17,7 @@
   "custo_extra": {
     "paragrafos": [
       "A tarifa do ônibus urbano, operado pela Mov Itu, é de R$ 5,15. O valor foi fixado em dezembro de 2021 e a prefeitura anunciou que não haveria reajuste em 2025; confirme se houve mudança em 2026 antes de montar o orçamento.",
-      "Itu não entra na pesquisa da cesta básica do DIEESE. A referência paulista é a capital, onde a cesta custou R$ 922,51 em setembro de 2026, alta de 9,53% em 12 meses."
+      "Itu não entra na pesquisa da cesta básica do DIEESE. A referência paulista é a capital, onde a cesta custou R$ 1.018,49 em novembro de 2026, alta de 21,07% em 12 meses."
     ],
     "fontes": [
       {
@@ -25,8 +25,8 @@
         "url": "https://diariodotransporte.com.br/2025/01/06/tarifa-de-onibus-em-itu-sp-nao-tera-reajuste-em-2025-anuncia-prefeito-video/"
       },
       {
-        "nome": "DIEESE/Conab, cesta básica set/2026",
-        "url": "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica.pdf"
+        "nome": "DIEESE/Conab, cesta básica nov/2026",
+        "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
       }
     ]
   },

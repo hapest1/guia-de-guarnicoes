@@ -21,7 +21,7 @@
   "custo_extra": {
     "paragrafos": [
       "O ônibus urbano é operado pela Turi. A tarifa de R$ 5,20 foi autorizada pelo conselho municipal no início de 2025, abaixo dos R$ 6,80 pedidos pela empresa,, e houve novo reajuste em março de 2026; verifique o preço atual na chegada.",
-      "Sete Lagoas não entra na pesquisa do DIEESE. A referência é Belo Horizonte, onde a cesta básica custou R$ 802,99 em setembro de 2026, alta de 11,72% em 12 meses."
+      "Sete Lagoas não entra na pesquisa do DIEESE. A referência é Belo Horizonte, onde a cesta básica custou R$ 898,12 em novembro de 2026, alta de 26,14% em 12 meses."
     ],
     "fontes": [
       {
@@ -33,8 +33,8 @@
         "url": "https://setelagoas.com.br/noticias/cidades/264390-tarifa-de-onibus-em-sete-lagoas-tera-novo-valor-a-partir-de-marco/"
       },
       {
-        "nome": "DIEESE/Conab, cesta básica set/2026",
-        "url": "https://www.dieese.org.br/analisecestabasica/2026/202609cestabasica.pdf"
+        "nome": "DIEESE/Conab, cesta básica nov/2026",
+        "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"
       }
     ]
   },

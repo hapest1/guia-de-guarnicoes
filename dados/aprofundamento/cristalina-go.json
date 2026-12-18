@@ -22,12 +22,12 @@
  "custo_extra": {
   "paragrafos": [
    "O transporte público municipal de Cristalina é gratuito para todos, sem cartão nem cadastro, segundo a prefeitura (informação de setembro de 2025, conferida pela Tarifaoteca da Otimiza.pro em outubro de 2026). Quem não tem carro consegue circular de ônibus entre os bairros, a rodoviária, escolas e unidades de saúde.",
-   "Cristalina não entra na pesquisa da cesta básica do DIEESE. Como referência, em outubro de 2026 a cesta custou R$ 810,36 em Brasília, alta de 4,73% no mês, e R$ 836,64 em Goiânia, alta de 3,54%. Como muita gente faz compras maiores no DF, vale acompanhar os preços de Brasília."
+   "Cristalina não entra na pesquisa da cesta básica do DIEESE. Como referência, em novembro de 2026 a cesta custou R$ 875,75 em Brasília, alta de 8,07% no mês, e R$ 898,45 em Goiânia, alta de 7,39%. Como muita gente faz compras maiores no DF, vale acompanhar os preços de Brasília."
   ],
   "fontes": [
    {"nome": "Prefeitura de Cristalina (Transporte público)", "url": "https://cristalina.go.gov.br/transporte-publico-de-cristalina/"},
    {"nome": "Otimiza.pro Tarifaoteca, tarifa de Cristalina", "url": "https://otimizapro.com/tarifa/go/cristalina"},
-   {"nome": "DIEESE, Pesquisa Nacional da Cesta Básica out/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"}
+   {"nome": "DIEESE, Pesquisa Nacional da Cesta Básica nov/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"}
   ]
  },
  "lazer": {

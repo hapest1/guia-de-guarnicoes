@@ -18,14 +18,14 @@
  "custo_extra": {
   "paragrafos": [
    "O ônibus urbano de Formosa é gratuito para todos desde 2021, pelo programa municipal Transporte para Todos. Em fevereiro de 2026 o serviço ficou 12 dias parado com o fim do contrato anterior e voltou a rodar em 8 de fevereiro, com oito ônibus, por contrato emergencial. Para ir ao DF, a passagem do ônibus semiurbano Formosa–Brasília passou de R$ 8,00 para R$ 8,20 em 22 de fevereiro de 2026, após reajuste de 2,546% aprovado pela ANTT.",
-   "Na semana de 8 a 14 de novembro de 2026, a ANP registrou em Formosa gasolina comum a R$ 6,40 em média, etanol a R$ 4,36, diesel S10 a R$ 7,21 e o botijão de gás de 13 kg a R$ 112,85. Formosa não entra na pesquisa da cesta básica do DIEESE; como referência, a cesta custou R$ 810,36 em Brasília e R$ 836,64 em Goiânia em outubro de 2026."
+   "Na semana de 8 a 14 de novembro de 2026, a ANP registrou em Formosa gasolina comum a R$ 6,40 em média, etanol a R$ 4,36, diesel S10 a R$ 7,21 e o botijão de gás de 13 kg a R$ 112,85. Formosa não entra na pesquisa da cesta básica do DIEESE; como referência, a cesta custou R$ 875,75 em Brasília e R$ 898,45 em Goiânia em novembro de 2026."
   ],
   "fontes": [
    {"nome": "Otimiza.pro Tarifaoteca, tarifa de Formosa", "url": "https://otimizapro.com/tarifa/go/formosa"},
    {"nome": "Tribuna News (ônibus voltam a circular, fev/2026)", "url": "https://tribunanews.com.br/2026/02/09/onibus-do-transporte-coletivo-voltam-a-circular-em-formosa-apos-12-dias-de-paralisacao/"},
    {"nome": "g1 DF (reajuste das passagens DF–Entorno, fev/2026)", "url": "https://g1.globo.com/df/distrito-federal/noticia/2026/02/16/com-reajuste-passagens-de-onibus-entre-df-e-entorno-passam-dos-r-12-veja-novos-valores.ghtml"},
    {"nome": "UOL Economia/ANP (combustível em Formosa, nov/2026)", "url": "https://economia.uol.com.br/noticias/redacao/2026/11/14/gasolina-cai-em-formosa-go-nesta-semana-veja-preco-do-litro.ghtm"},
-   {"nome": "DIEESE, Pesquisa Nacional da Cesta Básica out/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202610cestabasica.pdf"}
+   {"nome": "DIEESE, Pesquisa Nacional da Cesta Básica nov/2026", "url": "https://www.dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf"}
   ]
  },
  "lazer": {

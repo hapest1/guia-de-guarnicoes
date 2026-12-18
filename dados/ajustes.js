@@ -92,7 +92,7 @@ const brl = v => v.toLocaleString("pt-BR");
 Object.entries(AL).forEach(([id,[med,n,faixa,src]])=>{
   const g = byId(id); if(!g) return;
   const s = sec(g,"custo"); if(!s) return;
-  if(s.html){ delete s.html; s.p = id==="porto-velho" ? [TXT.cesta("Porto Velho","664,79")] : []; s.src=[SRC.dieese]; }
+  if(s.html){ delete s.html; s.p = id==="porto-velho" ? [TXT.cesta("Porto Velho","793,95")] : []; s.src=[SRC.dieese]; }
   const frase = `Numa amostra de anúncios de imóveis de 2 quartos para alugar, levantada em outubro de 2026, a mediana foi de <b class="num">R$ ${brl(med)}</b> por mês (${n} anúncios, de R$ ${faixa}), sem condomínio.`;
   const resto = (s.p||[]).filter(t=>!/Numa amostra/.test(t));
   s.p = [frase, ...resto];
