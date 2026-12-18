@@ -14,10 +14,10 @@ Uso: python bizu/gerar_bizu.py            (os dois alvos)
      python bizu/gerar_bizu.py --descontos   (inclui as páginas de descontos; desligado por padrão)
      python bizu/gerar_bizu.py --futuro-soldado   (inclui a página "Bizu do futuro Soldado"; desligado por padrão)
      python bizu/gerar_bizu.py site --planilha   (inclui a página de vendas da planilha, /planilha/; só no site; desligado por padrão)
-     python bizu/gerar_bizu.py site --comparador-soldo   (inclui o Comparador de Soldo e o ícone dele na grade; só no site; desligado por padrão)
-     python bizu/gerar_bizu.py site --soldo-liquido   (inclui o Soldo Líquido e o ícone dele na grade; só no site; desligado por padrão)
-     python bizu/gerar_bizu.py site --teste-fisico   (inclui o Teste Físico do Exército e o ícone dele na grade; só no site; desligado por padrão)
-     python bizu/gerar_bizu.py site --calculadoras   (inclui as 5 calculadoras de carreira de calculadoras.py e os ícones; só no site; desligado por padrão)
+     python bizu/gerar_bizu.py --comparador-soldo   (inclui o Comparador de Soldo e o ícone dele na grade; site e app; desligado por padrão)
+     python bizu/gerar_bizu.py --soldo-liquido   (inclui o Soldo Líquido e o ícone dele na grade; site e app; desligado por padrão)
+     python bizu/gerar_bizu.py --teste-fisico   (inclui o Teste Físico do Exército e o ícone dele na grade; site e app; desligado por padrão)
+     python bizu/gerar_bizu.py --calculadoras   (inclui as 5 calculadoras de carreira de calculadoras.py e os ícones; site e app; desligado por padrão)
      python bizu/gerar_bizu.py site --convite-app   (convite do app em tela cheia no iPhone; textos e páginas sem convite em bizu/convite-app.json)
 Textos: bizu/textos.json. Logo e ícones: bizu/marca/ (ver LEIAME.md lá).
 """
@@ -548,18 +548,19 @@ def gerar(modo):
     if COM_PLANILHA:
         import planilha
         planilha.gerar(sys.modules[__name__], destino, modo)
-    if COM_COMPARADOR and modo == "site":
+    if COM_COMPARADOR:
         import comparador_soldo
         comparador_soldo.gerar(sys.modules[__name__], destino)
-    if COM_LIQUIDO and modo == "site":
+    if COM_LIQUIDO:
         import soldo_liquido
         soldo_liquido.gerar(sys.modules[__name__], destino)
-    if COM_FISICO and modo == "site":
+    if COM_FISICO:
         import teste_fisico
         teste_fisico.gerar(sys.modules[__name__], destino)
-    if COM_CALCULADORAS and modo == "site":
+    if COM_CALCULADORAS:
         import calculadoras
         calculadoras.gerar(sys.modules[__name__], destino)
+    # a página do grupo é destino de anúncio, só no site; no app entram o item do Menu e o cartão da tela inicial (icones.py)
     if COM_GRUPO_OFERTAS and modo == "site":
         import grupo_ofertas
         grupo_ofertas.gerar(sys.modules[__name__], destino)

@@ -273,6 +273,7 @@ final class MaisViewController: UITableViewController {
     private let secoes: [Secao] = [
         Secao(titulo: "Bizu da Tropa", rodape: nil, linhas: [
             Linha(titulo: "Descontos para militares", icone: "tag", acao: .pagina("/descontos/index.html")),
+            Linha(titulo: "Grupo de Descontos no WhatsApp", icone: "bubble.left.and.bubble.right", acao: .externo("https://chat.whatsapp.com/CTZpjU8yaYk1C16O4dhZnE")),
             Linha(titulo: "Bizu do futuro Soldado", icone: "person", acao: .pagina("/bizu-do-futuro-soldado.html"))
         ]),
         Secao(titulo: "Ferramentas", rodape: nil, linhas: [
@@ -282,6 +283,16 @@ final class MaisViewController: UITableViewController {
             Linha(titulo: "Checklist da chegada", icone: "checklist", acao: .pagina("/checklist-da-chegada.html")),
             Linha(titulo: "Hotéis de Trânsito", icone: "bed.double", acao: .pagina("/hoteis-de-transito.html")),
             Linha(titulo: "Guias da mudança", icone: "book", acao: .pagina("/guias/index.html"))
+        ]),
+        Secao(titulo: "Soldo e carreira", rodape: nil, linhas: [
+            Linha(titulo: "Comparador de Soldo", icone: "chart.line.uptrend.xyaxis", acao: .pagina("/comparador-de-soldo.html")),
+            Linha(titulo: "Soldo Líquido", icone: "creditcard", acao: .pagina("/soldo-liquido.html")),
+            Linha(titulo: "Teste Físico", icone: "stopwatch", acao: .pagina("/teste-fisico.html")),
+            Linha(titulo: "Previsão de Reserva", icone: "calendar", acao: .pagina("/previsao-de-reserva.html")),
+            Linha(titulo: "Diárias", icone: "briefcase", acao: .pagina("/diarias.html")),
+            Linha(titulo: "Compensação do Temporário", icone: "dollarsign.circle", acao: .pagina("/compensacao-do-temporario.html")),
+            Linha(titulo: "Gratificação de Representação", icone: "rosette", acao: .pagina("/gratificacao-de-representacao.html")),
+            Linha(titulo: "Verbas da Inatividade", icone: "rectangle.portrait.and.arrow.right", acao: .pagina("/verbas-da-inatividade.html"))
         ]),
         Secao(titulo: "Guia de Guarnições", rodape: nil, linhas: [
             Linha(titulo: "CMA · Amazônia", icone: "mappin.and.ellipse", acao: .pagina("/index.html#cma")),

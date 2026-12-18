@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Comparador de Soldo (/comparador-de-soldo). Chamado por: gerar_bizu.py site --comparador-soldo
 
-Só no site (o app não muda). Com a opção entram a página, a linha no sitemap e o ícone na grade "Ferramentas" (icones.py).
+No site e, a partir da 1.2, no app. Com a opção entram a página, a linha no sitemap e o ícone na grade "Ferramentas" (icones.py).
 Números em bizu/ferramentas/comparador-de-soldo.json: só os dados das fontes; as contas são feitas aqui e no navegador.
 Escolha do posto: bizu/posto.py; moldura da página: bizu/ferramenta.py (comuns às ferramentas). Prévia: bizu/previa_ferramenta.py.
 """

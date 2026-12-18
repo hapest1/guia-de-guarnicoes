@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Soldo Líquido (/soldo-liquido). Chamado por: gerar_bizu.py site --soldo-liquido
 
-Só no site (o app não muda). Com a opção entram a página, a linha no sitemap e o ícone na grade "Ferramentas" (icones.py).
+No site e, a partir da 1.2, no app. Com a opção entram a página, a linha no sitemap e o ícone na grade "Ferramentas" (icones.py).
 Números em bizu/ferramentas/soldo-liquido.json; a conta é feita no navegador (bizu/ferramentas/soldo-liquido.js).
 Moldura: ferramenta.py. Visual: o do Comparador de Soldo mais o bloco abaixo. Teste: bizu/testes/soldo-liquido.test.mjs.
 """

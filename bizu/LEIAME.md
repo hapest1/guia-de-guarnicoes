@@ -60,14 +60,14 @@ No app: mesmo conteúdo, cartão na tela inicial depois dos descontos e linha pr
 - Eventos no GA4: `convite_app_exibido`, `convite_app_baixar`, `convite_app_continuar`.
 - Ao publicar: subir todas as páginas geradas (menos `planilha/index.html`) e `convite-icone.png`.
 
-## Comparador de Soldo (só no site, com `--comparador-soldo`)
+## Comparador de Soldo (site e app, com `--comparador-soldo`)
 `bizu/comparador_soldo.py` cria `/comparador-de-soldo`, a linha no sitemap e o ícone na grade de Ferramentas. Sem a opção nada disso entra.
 - Números: `bizu/ferramentas/comparador-de-soldo.json` (soldo por posto, salário mínimo, índice do IPCA, leis e links). Só dados brutos; as contas são feitas na geração e na página.
 - Em janeiro: trocar o IPCA do último ano (era até novembro) pelo índice de dezembro, incluir o ano novo com mínimo, soldos e norma, e gerar de novo.
 - Seletor de posto para outras ferramentas: `bizu/posto.py` + `bizu/ferramentas/posto.js` + `postos.json`. Na página: `posto.campo()`, `posto.CSS`, `posto.script()`; no script: `bzPosto.liga(select, aoMudar)`. A escolha fica salva no aparelho e vale para todas.
 - Prévia: `python bizu/previa_ferramenta.py <subdominio> comparador-de-soldo` grava `bizu/saida/previa` (sem busca, medição nem anúncios). Nunca enviar essa pasta para bizudatropa.com.
 
-## Soldo Líquido (só no site, com `--soldo-liquido`; no ar desde 14/12/2026, então publicar sempre com a opção)
+## Soldo Líquido (site e app, com `--soldo-liquido`; no ar desde 14/12/2026, então publicar sempre com a opção)
 Antes de publicar a página inicial, compare com a que está no ar: a faixa da Planilha só entra com `--planilha`, e sem ela a faixa some.
 `bizu/soldo_liquido.py` cria `/soldo-liquido`, a linha no sitemap e o ícone na grade de Ferramentas. Sem a opção nada disso entra.
 - Números: `bizu/ferramentas/soldo-liquido.json` (soldo e percentuais por posto, salário mínimo, pensão, teto do fundo de saúde, Imposto de Renda, leis e links). A conta é feita em centavos em `soldo-liquido.js`.

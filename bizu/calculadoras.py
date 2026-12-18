@@ -3,7 +3,7 @@
 """Cinco calculadoras de carreira. Chamado por: gerar_bizu.py site --calculadoras
 
 /previsao-de-reserva, /diarias, /compensacao-do-temporario, /gratificacao-de-representacao e /verbas-da-inatividade.
-Só no site (o app não muda). Com a opção entram as páginas, as linhas no sitemap e os ícones na grade (icones.py).
+No site e, a partir da 1.2, no app. Com a opção entram as páginas, as linhas no sitemap e os ícones na grade (icones.py).
 Números em bizu/ferramentas/<ferramenta>.json, copiados da pesquisa (Shared/guiadeguarnicoes/ferramentas-calculo, 04 a 08);
 soldos e adicionais vêm de soldo-liquido.json. A conta é feita no navegador: calc-comum.js mais o .js de cada uma.
 Moldura: ferramenta.py. Visual: o do Comparador de Soldo mais o bloco abaixo. Teste: bizu/testes/calculadoras.test.mjs.

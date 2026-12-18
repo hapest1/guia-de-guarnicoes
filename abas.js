@@ -195,8 +195,10 @@
   function avisoConexao() {
     var el;
     function atual() {
-      if (navigator.onLine) { if (el) { el.remove(); el = null; } return; }
+      /* Um aviso por queda de conexão: sem isto ele volta em cada página aberta e cobre o texto */
+      if (navigator.onLine) { try { sessionStorage.removeItem('gg-off'); } catch (e) {} if (el) { el.remove(); el = null; } return; }
       if (el) return;
+      try { if (sessionStorage.getItem('gg-off')) return; sessionStorage.setItem('gg-off', '1'); } catch (e) {}
       el = document.createElement('div'); el.className = 'gg-offline'; el.setAttribute('role', 'status');
       el.textContent = 'Sem internet: as fichas continuam disponíveis; fotos e mapas aparecem quando a conexão voltar.';
       document.body.appendChild(el);

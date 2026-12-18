@@ -68,7 +68,7 @@ ICONES = [
 MENU = [("/", "Início", "casa", ("index.html",)), ("/salvos", "Salvos", "salvo", ("salvos.html",)),
         ("/sobre#contato", "Contato", "msg", ()), ("/contribuir", "Contribua com o guia", "coracao", ("contribuir.html",))]
 
-# 16/12/2026 (pedido do dono, via Júlia): "Grupo de Descontos" no WhatsApp, só no site. Item com ícone de etiqueta
+# 16/12/2026 (pedido do dono, via Júlia): "Grupo de Descontos" no WhatsApp (no app, a partir da 1.2). Item com ícone de etiqueta
 # no Menu de todas as páginas com topo e um cartão na página inicial, logo depois da grade. Abre em nova aba.
 GRUPO_URL = "https://chat.whatsapp.com/CTZpjU8yaYk1C16O4dhZnE"
 GRUPO_LINK = 'href="%s" target="_blank" rel="noopener sponsored"' % GRUPO_URL
@@ -231,7 +231,15 @@ def inicio_enxuto_app(g, s):
         raise SystemExit("icones: título da tela inicial do app não encontrado")
     s = s.replace(H1_APP, '<h1 class="bz-vh">', 1)
     s = g.trocar(s, '<label for="bz-q">Para onde você vai?</label>', '<label for="bz-q">Onde você vai servir?</label>', "index.html")
-    return g.trocar(s, "</head>", CSS_INICIO_APP + "</head>", "index.html")
+    if not com_grupo(g, "app"):
+        return g.trocar(s, "</head>", CSS_INICIO_APP + "</head>", "index.html")
+    c = s.find('<section class="bz-apps"')
+    d = s.find("</section>\n", c)
+    if c < 0 or d < 0:
+        raise SystemExit("icones: grade de ferramentas não encontrada na tela inicial do app")
+    d += len("</section>\n")
+    s = s[:d] + GRUPO_CARTAO % (svg(IC["descontos"], 28), GRUPO_LINK) + s[d:]
+    return g.trocar(s, "</head>", CSS_INICIO_APP + CSS_GRUPO_INICIO + "</head>", "index.html")
 
 
 # 10/12/2026 (pedido do dono): botão de modo claro/escuro ao lado da marca, em todas as páginas do site.
@@ -281,8 +289,8 @@ CALCULADORAS = [("Previsão de Reserva", "/previsao-de-reserva", None, "reserva"
 
 def lista(g, modo):
     i = [x[0] for x in ICONES].index("Ajuda de Custo") + 1
-    novas = [x for x, ligada in ((COMPARADOR, g.COM_COMPARADOR), (LIQUIDO, g.COM_LIQUIDO), (FISICO, g.COM_FISICO)) if ligada and modo == "site"]
-    if g.COM_CALCULADORAS and modo == "site":
+    novas = [x for x, ligada in ((COMPARADOR, g.COM_COMPARADOR), (LIQUIDO, g.COM_LIQUIDO), (FISICO, g.COM_FISICO)) if ligada]
+    if g.COM_CALCULADORAS:
         novas += CALCULADORAS
     return ICONES[:i] + novas + ICONES[i:]
 
@@ -297,12 +305,17 @@ def grade(g, modo):
             % "".join(itens))
 
 
-def menu(rel, modo="site"):
+def com_grupo(g, modo):
+    """No site o Grupo de Descontos aparece sempre; no app, só quando o gerador roda com --grupo-ofertas (versão 1.2)."""
+    return modo == "site" or g.COM_GRUPO_OFERTAS
+
+
+def menu(rel, grupo=True):
     linhas = []
     for href, titulo, ic, paginas in MENU:
         atual = ' aria-current="page"' if rel.replace("\\", "/") in paginas else ""
         linhas.append('    <a class="bz-row" href="%s"%s>%s%s</a>' % (href, atual, svg(IC[ic], 22), titulo))
-    if modo == "site":
+    if grupo:
         linhas.append(GRUPO_MENU % (GRUPO_LINK, svg(IC["descontos"], 22)))
     return "\n".join(linhas)
 
@@ -318,14 +331,14 @@ def pagina(g, s, rel, modo="site"):
     s, n = re.subn(r'\r?\n  <span class="eyebrow">%s</span>' % re.escape(g.T["selo_topo"]), "", s, count=1)
     if n != 1:
         raise SystemExit("icones: não achei o selo do topo em %s" % rel)
-    s, n = NAV.subn(lambda m: m.group(1) + "\n" + menu(rel, modo) + "\n" + m.group(2), s, count=1)
+    s, n = NAV.subn(lambda m: m.group(1) + "\n" + menu(rel, com_grupo(g, modo)) + "\n" + m.group(2), s, count=1)
     if n != 1:
         raise SystemExit("icones: não achei o Menu em %s" % rel)
     # pedido de 15/12/2026: no site, a linha sai do rodapé, menos em Avisos e na Política de privacidade (o app não muda)
     fica = modo != "site" or rel.replace("\\", "/") in ("avisos/index.html", "privacidade.html")
     if fica and '<p class="rodape-min">' in s:
         s = g.trocar(s, '<p class="rodape-min">', '<p class="bz-indep">%s</p>\n  <p class="rodape-min">' % g.T["selo_topo"], rel)
-    return g.trocar(s, "</head>", CSS + (CSS_GRUPO if modo == "site" else "") + "</head>", rel)
+    return g.trocar(s, "</head>", CSS + (CSS_GRUPO if com_grupo(g, modo) else "") + "</head>", rel)
 
 
 # ---------------------------------------------------------------- barra de baixo do site (abas.js)

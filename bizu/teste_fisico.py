@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Teste Físico Militar (/teste-fisico): Exército e Aeronáutica; Marinha aguarda a norma. Chamado por: gerar_bizu.py site --teste-fisico
 
-Só no site (o app não muda). Com a opção entram a página, a linha no sitemap e o ícone na grade "Ferramentas" (icones.py).
+No site e, a partir da 1.2, no app. Com a opção entram a página, a linha no sitemap e o ícone na grade "Ferramentas" (icones.py).
 Tabelas em bizu/ferramentas/teste-fisico.json (Portaria EME/C Ex nº 850/2022, anexos A a D, conferidas em 12/12/2026);
 Aeronáutica: chave "aeronautica" do mesmo JSON (NSCA 54-3/2026, anexos IV e VI, conferidos em 15/12/2026).
 o conceito é calculado no navegador (bizu/ferramentas/teste-fisico.js; a conta da Aeronáutica em teste-fisico-fab.js). Moldura: ferramenta.py. Visual: o do Comparador de Soldo.

@@ -9,7 +9,7 @@
 // - liga o modo app do abas.js (window.GG_APP: links com .html, compartilhar nativo, AdMob);
 //   a barra de abas, o Salvar e a página Salvos são os mesmos do site (abas.js, abas.css, salvos.html).
 //
-// Uso: python3 bizu/gerar_bizu.py app --descontos --futuro-soldado && node scripts/build-www.mjs   (variáveis opcionais: ADMOB_BANNER_ID_IOS, ADMOB_TESTING=0)
+// Uso: python3 bizu/gerar_bizu.py app --descontos --futuro-soldado --comparador-soldo --soldo-liquido --teste-fisico --calculadoras --grupo-ofertas && node scripts/build-www.mjs   (variáveis opcionais: ADMOB_BANNER_ID_IOS, ADMOB_TESTING=0)
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.resolve(APP, '..', 'bizu', 'saida', 'app');
 if (!fs.existsSync(path.join(SITE, 'index.html'))) {
-  console.error('Falta bizu/saida/app: rode antes "python3 bizu/gerar_bizu.py app --descontos --futuro-soldado" na raiz do repositório.');
+  console.error('Falta bizu/saida/app: rode antes "python3 bizu/gerar_bizu.py app --descontos --futuro-soldado --comparador-soldo --soldo-liquido --teste-fisico --calculadoras --grupo-ofertas" na raiz do repositório.');
   process.exit(1);
 }
 const OUT = path.join(APP, 'www');
@@ -46,7 +46,7 @@ function copiarArvore(dir, rel = '') {
     if (!EXT_OK.has(path.extname(nome).toLowerCase())) continue;
     if (nome.endsWith('.html')) {
       const s = fs.readFileSync(abs, 'utf8');
-      const m = s.length < 2000 && s.match(/http-equiv="refresh" content="0; url=\/([^"]+)"/);
+      const m = s.match(/http-equiv="refresh" content="0; url=\/([^"]+)"/);
       if (m) { REDIRECIONA['/' + r.replace(/\.html$/, '')] = '/' + m[1]; continue; }
     }
     fs.mkdirSync(path.join(OUT, rel), { recursive: true });
@@ -203,6 +203,21 @@ let quebrados = 0;
   const de = '!/(^|\\.)wa\\.me$|whatsapp\\.com$/.test(a.hostname)', para = '!/(^|\\.)wa\\.me$|whatsapp\\.com$|^apps\\.apple\\.com$/.test(a.hostname)';
   if (!antes.includes(de)) { console.error('abas.js mudou: não achei a regra dos links externos (ajuste o build-www.mjs).'); process.exitCode = 1; }
   else fs.writeFileSync(abas, antes.replace(de, para));
+}
+
+// Ferramentas de cálculo: o botão de compartilhar usa o endereço público da página (o de dentro do app não abre fora
+// dele) e a folha de compartilhar do iPhone pelo plugin, como nas fichas (abas.js).
+{
+  const END = 'location.origin + location.pathname', FOLHA = 'if (navigator.share && matchMedia(';
+  for (const nome of ['calc-comum.js', 'comparador-de-soldo.js', 'soldo-liquido.js', 'teste-fisico.js']) {
+    const arq = path.join(OUT, nome);
+    if (!fs.existsSync(arq)) continue;
+    const s = fs.readFileSync(arq, 'utf8');
+    if (s.split(END).length !== 2 || s.split(FOLHA).length !== 2) { console.error(`${nome} mudou: não achei o compartilhar (ajuste o build-www.mjs).`); process.exitCode = 1; continue; }
+    fs.writeFileSync(arq, s
+      .replace(END, () => "window.GG_APP.site + location.pathname.replace(/\\.html$/, '')")
+      .replace(FOLHA, () => `var PS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;\n        if (PS) { PS.share({ text: t, url: url, dialogTitle: 'Compartilhar' }).catch(function () {}); return; }\n        ${FOLHA}`));
+  }
 }
 
 // Verificação: nenhum endereço de venda fora da Apple em arquivo nenhum do app

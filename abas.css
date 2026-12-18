@@ -55,7 +55,7 @@ html.app a[href^="/anuncie"]{display:none!important}
 .gg-recentes h2{font-size:1.4rem;text-transform:uppercase;margin-bottom:10px}
 
 /* Aviso de sem conexão */
-.gg-offline{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabs-h) + var(--ad-h) + 12px + env(safe-area-inset-bottom,0px));
+.gg-offline{position:fixed;left:12px;right:12px;margin:0 auto;max-width:440px;text-align:center;bottom:calc(var(--tabs-h) + var(--ad-h) + 12px + env(safe-area-inset-bottom,0px));
   z-index:41;background:var(--ink);color:var(--bg);font-size:1rem;padding:8px 14px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 
 /* App: foto e vídeo sem conexão */
