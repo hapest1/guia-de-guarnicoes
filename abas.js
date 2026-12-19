@@ -260,8 +260,8 @@
       alturaAnuncio(h);
     });
     /* O banner é nativo e continua na tela entre as páginas: só é criado uma vez por sessão */
-    if (ss && ss.getItem('gg_ads') === '1') return;
-    try { ss && ss.setItem('gg_ads', '1'); } catch (e) {}
+    function jaPediu() { return !!ss && ss.getItem('gg_ads') === '1'; }
+    if (jaPediu()) return;
     AdMob.initialize({ initializeForTesting: !!CFG.testing })
       .then(function () { return AdMob.requestConsentInfo().catch(function () { return null; }); })
       .then(function (info) {
@@ -271,6 +271,10 @@
       .then(function (st) { if (st && st.status === 'notDetermined') return AdMob.requestTrackingAuthorization(); })
       .catch(function () {})
       .then(function () {
+        /* Só marca aqui: quem troca de página antes de o consentimento terminar recomeça na página seguinte.
+           Marcando no início, essa pessoa ficava sem anúncio até fechar o app. */
+        if (jaPediu()) return;
+        try { ss && ss.setItem('gg_ads', '1'); } catch (e) {}
         return AdMob.showBanner({
           adId: CFG.bannerId, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER',
           margin: NAT ? (NAT.alturaAbas || 49) : 56, /* = altura da barra de abas (nativa ou --tabs-h) */
