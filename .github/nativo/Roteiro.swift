@@ -17,8 +17,19 @@ final class Roteiro: XCTestCase {
         a.press(forDuration: 0.05, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.3)
         usleep(700_000)
     }
+    // Mensagem do Google que vem antes do pedido do iOS ("Our app wants to stay free for you" / Continue)
+    func mensagemDoGoogle(_ mola: XCUIApplication) {
+        let b = app.buttons.matching(NSPredicate(format: "label IN {'Continue', 'Continuar'}")).firstMatch
+        diz("mensagem do Google acessivel: \(b.waitForExistence(timeout: 25))"); sleep(2); foto("mensagem-do-google")
+        diz("anuncio antes da mensagem: \(selo.exists)")
+        if b.exists { b.tap() } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: UIDevice.current.userInterfaceIdiom == .pad ? 0.55 : 0.61)).tap()
+        }
+        sleep(1); foto("depois-da-mensagem")
+    }
     func avisos() {
         let mola = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        mensagemDoGoogle(mola)
         for _ in 0..<3 {
             let alerta = mola.alerts.firstMatch
             guard alerta.waitForExistence(timeout: 6) else { return }
@@ -28,7 +39,7 @@ final class Roteiro: XCTestCase {
         }
     }
     func desce(ateY alvo: CGFloat) -> Bool {   // desce até o selo ficar em alvo (fração da tela) ou acima
-        for _ in 0..<45 {
+        for _ in 0..<40 {
             if selo.exists, selo.isHittable, selo.frame.minY < app.frame.height * alvo { return true }
             arrasta(de: 0.70, para: 0.36)
         }
