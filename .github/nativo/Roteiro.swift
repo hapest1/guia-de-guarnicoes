@@ -20,7 +20,7 @@ final class Roteiro: XCTestCase {
     // Mensagem do Google que vem antes do pedido do iOS ("Our app wants to stay free for you" / Continue)
     func mensagemDoGoogle(_ mola: XCUIApplication) {
         let b = app.buttons.matching(NSPredicate(format: "label IN {'Continue', 'Continuar'}")).firstMatch
-        diz("mensagem do Google acessivel: \(b.waitForExistence(timeout: 25))"); sleep(2); foto("mensagem-do-google")
+        diz("mensagem do Google acessivel: \(b.waitForExistence(timeout: 90))"); sleep(2); foto("mensagem-do-google")
         diz("anuncio antes da mensagem: \(selo.exists)")
         if b.exists { b.tap() } else {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: UIDevice.current.userInterfaceIdiom == .pad ? 0.55 : 0.61)).tap()
@@ -96,6 +96,24 @@ final class Roteiro: XCTestCase {
         for _ in 0..<40 { if selo.exists, selo.isHittable { break }; arrasta(de: 0.70, para: 0.40) }
         foto("voltou-e-achou"); diz("depois de voltar: \(selo.exists && selo.isHittable)")
         if selo.exists, selo.isHittable { diz("selo \(selo.frame) titulo \(titulo.frame)") }
+    }
+
+    // Sai por um link de verdade da página e volta com o gesto pela borda
+    func testVoltar() throws {
+        app.launchEnvironment["CENA_PAGINA"] = "/manaus-am.html"
+        app.launch(); sleep(12)
+        guard desce(ateY: 0.62) else { foto("sem-anuncio-para-voltar"); XCTFail("anúncio não apareceu"); return }
+        foto("antes-de-sair"); let menu = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'menu'")).firstMatch
+        if menu.exists, menu.isHittable { menu.tap(); sleep(1) }
+        let links = app.webViews.links.matching(NSPredicate(format: "label == 'Salvos'")).allElementsBoundByIndex.filter { $0.isHittable }
+        guard let link = links.first else { foto("sem-link"); XCTFail("sem link"); return }
+        link.tap(); sleep(4); foto("outra-pagina"); diz("na outra pagina, anuncio: \(selo.exists && selo.isHittable)")
+        XCTAssertFalse(selo.exists && selo.isHittable)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.002, dy: 0.5)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)), withVelocity: .default, thenHoldForDuration: 0)
+        sleep(6); foto("de-volta"); diz("de volta: titulo existe \(titulo.exists), anuncio na tela \(selo.exists && selo.isHittable)")
+        for _ in 0..<4 { if selo.exists, selo.isHittable { break }; arrasta(de: 0.40, para: 0.65) }
+        let achou = desce(ateY: 0.62); foto("de-volta-com-anuncio"); diz("de volta, anuncio: \(achou)")
+        if achou { diz("de volta: selo \(selo.frame) titulo \(titulo.frame)") }
     }
 
     func testSemInternetOuSemAnuncio() throws {

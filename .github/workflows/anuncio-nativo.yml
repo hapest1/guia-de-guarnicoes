@@ -8,7 +8,7 @@ permissions:
 jobs:
   simulador:
     runs-on: macos-26
-    timeout-minutes: 75
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,6 +33,17 @@ jobs:
                   }
           '''+a)
           open(p,"w",encoding="utf-8").write(s)
+          # Só no teste: sem o balão do validador do Google nos prints, e lista das peças do cartão (para ver o AdChoices)
+          p="app/ios/App/App/AnuncioNativo.swift"; s=open(p,encoding="utf-8").read()
+          a='            call.resolve(["ok": true])\n'; assert s.count(a)==1
+          s=s.replace(a,a+'''            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                          func ver(_ v: UIView, _ n: Int) { NSLog("AdMob PECA %d %@ %@ oculto=%d", n, String(describing: type(of: v)), NSCoder.string(for: v.frame), v.isHidden ? 1 : 0); if n < 3 { v.subviews.forEach { ver($0, n + 1) } } }
+                          ver(cartao, 0)
+                      }
+          ''')
+          open(p,"w",encoding="utf-8").write(s)
+          import subprocess
+          subprocess.check_call(["/usr/libexec/PlistBuddy","-c","Add :GADNativeAdValidatorEnabled bool false","app/ios/App/App/Info.plist"])
           P
       - name: Compilar para o simulador
         run: |
