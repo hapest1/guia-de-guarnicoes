@@ -192,14 +192,6 @@
   "km": 17,
   "texto": "Não há estação do INMET em Osasco. Pelas Normais Climatológicas do INMET (1991–2020) da estação de São Paulo (Mirante de Santana), a cerca de 17 km, a 785 m de altitude, a temperatura média anual é de 20,4 °C. O mês mais quente é fevereiro, com máxima média de 29,0 °C, e o mais frio é julho, com mínima média de 12,8 °C. Chovem em média 1.658 mm por ano; o mês mais chuvoso é janeiro (292 mm) e o mais seco, agosto (32 mm)."
  },
- "petropolis-rj": {
-  "tipo": "vizinha",
-  "estacao": "Avelar (Paty do Alferes)",
-  "codigo": 83049,
-  "altitude_m": 507,
-  "km": 31,
-  "texto": "Não há estação do INMET em Petrópolis. Pelas Normais Climatológicas do INMET (1991–2020) da estação de Avelar (Paty do Alferes), a cerca de 31 km, a 507 m de altitude, a temperatura média anual é de 20,7 °C. O mês mais quente é fevereiro, com máxima média de 31,1 °C, e o mais frio é julho, com mínima média de 10,5 °C. Chovem em média 1.159 mm por ano; o mês mais chuvoso é dezembro (215 mm) e o mais seco, julho (14 mm)."
- },
  "sao-leopoldo-rs": {
   "tipo": "vizinha",
   "estacao": "Porto Alegre",

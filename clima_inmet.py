@@ -35,6 +35,8 @@ def aplica(h, c):
     if not m:
         return h, False
     corpo = re.sub(r'(<div class="eyebrow">[^<]*· )[a-z]{3}/\d{4}(</div>)', r"\g<1>" + MES + r"\2", m.group(1), count=1)
+    # o texto modelo antigo sai: a seção fica só com os dados do INMET
+    corpo = re.sub(r'(<div class="body">).*$', r"\1", corpo, count=1, flags=re.S)
     return h[:m.start()] + corpo + bloco(c) + m.group(2) + h[m.end():], True
 
 
