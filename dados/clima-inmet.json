@@ -27,7 +27,7 @@
   "estacao": "Formosa",
   "codigo": 83379,
   "altitude_m": 939,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Formosa, a 939 m de altitude, a temperatura média anual é de 22,8 °C. O mês mais quente é outubro, com máxima média de 30,8 °C, e o mais frio é julho, com mínima média de 14,6 °C. Chovem em média 1.339 mm por ano; o mês mais chuvoso é dezembro (247 mm) e o mais seco, julho (0,2 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Formosa, a 939 m de altitude, a temperatura média anual é de 22,8 °C. Os meses mais quentes são setembro e outubro, com máxima média de 30,8 °C, e o mais frio é julho, com mínima média de 14,6 °C. Chovem em média 1.339 mm por ano; o mês mais chuvoso é dezembro (247 mm) e o mais seco, julho (0,2 mm)."
  },
  "ipameri-go": {
   "estacao": "Ipameri",
@@ -62,8 +62,8 @@
  "petrolina-pe": {
   "estacao": "Petrolina",
   "codigo": 82983,
-  "altitude_m": 372,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Petrolina, a 372 m de altitude, a temperatura média anual é de 27,2 °C. O mês mais quente é novembro, com máxima média de 34,3 °C, e o mais frio é julho, com mínima média de 20,2 °C. Chovem em média 419 mm por ano; o mês mais chuvoso é março (84 mm) e o mais seco, agosto (1,7 mm)."
+  "altitude_m": 373,
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Petrolina, a 373 m de altitude, a temperatura média anual é de 27,2 °C. O mês mais quente é novembro, com máxima média de 34,3 °C, e o mais frio é julho, com mínima média de 20,2 °C. Chovem em média 419 mm por ano; o mês mais chuvoso é março (84 mm) e o mais seco, agosto (1,7 mm)."
  },
  "santa-maria-rs": {
   "estacao": "Santa Maria",
@@ -74,8 +74,8 @@
  "sao-luiz-gonzaga-rs": {
   "estacao": "São Luiz Gonzaga",
   "codigo": 83907,
-  "altitude_m": 246,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de São Luiz Gonzaga, a 246 m de altitude, a temperatura média anual é de 20,7 °C. O mês mais quente é janeiro, com máxima média de 32,7 °C, e o mais frio é julho, com mínima média de 10,8 °C. Chovem em média 1.989 mm por ano; o mês mais chuvoso é outubro (264 mm) e o mais seco, agosto (105 mm)."
+  "altitude_m": 245,
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de São Luiz Gonzaga, a 245 m de altitude, a temperatura média anual é de 20,7 °C. O mês mais quente é janeiro, com máxima média de 32,7 °C, e o mais frio é julho, com mínima média de 10,8 °C. Chovem em média 1.989 mm por ano; o mês mais chuvoso é outubro (264 mm) e o mais seco, agosto (105 mm)."
  },
  "uruguaiana-rs": {
   "estacao": "Uruguaiana",
@@ -87,6 +87,6 @@
   "estacao": "Recife (Curado)",
   "codigo": 82900,
   "altitude_m": 11,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Recife (Curado), a 11 m de altitude, a temperatura média anual é de 26,0 °C. O mês mais quente é fevereiro, com máxima média de 31,0 °C, e o mais frio é agosto, com mínima média de 20,7 °C. Chovem em média 2.156 mm por ano; o mês mais chuvoso é junho (390 mm) e o mais seco, novembro (39 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Recife (Curado), a 11 m de altitude, a temperatura média anual é de 26,0 °C. O mês mais quente é fevereiro, com máxima média de 31,0 °C, e o mais frio é agosto, com mínima média de 20,7 °C. Chovem em média 2.156 mm por ano; o mês mais chuvoso é junho (391 mm) e o mais seco, novembro (39 mm)."
  }
 }
