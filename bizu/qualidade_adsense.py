@@ -16,7 +16,7 @@ import re
 import sys
 
 MINIMO_PALAVRAS = 600
-NOINDEX_FIXO = {"contribuir.html", "anuncie.html"}
+NOINDEX_FIXO = {"contribuir.html", "anuncie.html", "avisos/index.html"}  # avisos: decisão de 20/12/2026
 SEM_ANUNCIO = {
     "privacidade.html", "sobre.html", "metodologia.html", "atualizacoes.html", "guias/index.html",
     "calculadora-de-ajuda-de-custo.html", "compensacao-do-temporario.html", "diarias.html",
