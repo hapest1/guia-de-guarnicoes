@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Clima com números reais (dez/2026): Normais Climatológicas do INMET 1991–2020.
 
-Lê dados/clima-inmet.json (só cidades com estação do INMET na própria cidade)
-e acrescenta um parágrafo com os números no fim da seção "Clima" de cada ficha.
+Lê dados/clima-inmet.json (estação do INMET com normais completas na própria
+cidade ou a até 60 km, com o nome e a distância no texto) e acrescenta um
+parágrafo com os números no fim da seção "Clima" de cada ficha.
+Nas fichas de dados/clima-remover.json (sem estação a até 60 km) a seção de
+clima modelo sai, sem nada no lugar (regra da Júlia, 20/12/2026).
 O texto que já existia fica. O bloco fica entre <!-- aprof:clima --> e
 <!-- /aprof:clima -->, então dá para rodar de novo:
     python3 clima_inmet.py [pasta]   (padrão: a raiz do repositório)
@@ -35,8 +38,30 @@ def aplica(h, c):
     return h[:m.start()] + corpo + bloco(c) + m.group(2) + h[m.end():], True
 
 
+def remove(h):
+    """Tira a seção de clima modelo (sem estação do INMET a até 60 km) e as menções a clima no topo da ficha."""
+    h, n = re.subn(r'\r?\n?[ \t]*<section class="sec" id="sec-clima">.*?</section>', "", h, count=1, flags=re.S)
+    if not n:
+        return h, False
+    h = h.replace('<a href="#sec-clima">Clima</a>', "")
+    h = h.replace(": custo de vida, aluguel e clima", ": custo de vida e aluguel")
+    h = h.replace("), clima, saúde", "), saúde").replace("aluguel, clima, saúde", "aluguel, saúde")
+    h = re.sub(r", clima em [^,\"]+", "", h)
+    return h, True
+
+
 def main():
     pasta = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ
+    for slug in json.loads((RAIZ / "dados" / "clima-remover.json").read_text(encoding="utf-8")):
+        arq = pasta / f"{slug}.html"
+        if not arq.exists():
+            print("falta", arq)
+            continue
+        h = arq.read_bytes().decode("utf-8")
+        novo, ok = remove(h)
+        if ok:
+            arq.write_bytes(novo.encode("utf-8"))
+            print("removida", slug)
     dados = json.loads((RAIZ / "dados" / "clima-inmet.json").read_text(encoding="utf-8"))
     for slug, c in dados.items():
         arq = pasta / f"{slug}.html"

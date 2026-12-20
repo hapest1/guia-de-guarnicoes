@@ -3,90 +3,233 @@
   "estacao": "Aragarças",
   "codigo": 83368,
   "altitude_m": 327,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Aragarças, a 327 m de altitude, a temperatura média anual é de 26,0 °C. O mês mais quente é setembro, com máxima média de 36,5 °C, e o mais frio é julho, com mínima média de 15,5 °C. Chovem em média 1.451 mm por ano; o mês mais chuvoso é janeiro (299 mm) e o mais seco, julho (5,5 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Aragarças, a 327 m de altitude, a temperatura média anual é de 26,0 °C. O mês mais quente é setembro, com máxima média de 36,5 °C, e o mais frio é julho, com mínima média de 15,5 °C. Chovem em média 1.451 mm por ano; o mês mais chuvoso é janeiro (299 mm) e o mais seco, julho (5,5 mm).",
+  "tipo": "propria"
  },
  "bage-rs": {
   "estacao": "Bagé",
   "codigo": 83980,
   "altitude_m": 246,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Bagé, a 246 m de altitude, a temperatura média anual é de 17,9 °C. O mês mais quente é janeiro, com máxima média de 29,7 °C, e o mais frio é julho, com mínima média de 8,1 °C. Chovem em média 1.600 mm por ano; o mês mais chuvoso é outubro (176 mm) e o mais seco, agosto (113 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Bagé, a 246 m de altitude, a temperatura média anual é de 17,9 °C. O mês mais quente é janeiro, com máxima média de 29,7 °C, e o mais frio é julho, com mínima média de 8,1 °C. Chovem em média 1.600 mm por ano; o mês mais chuvoso é outubro (176 mm) e o mais seco, agosto (113 mm).",
+  "tipo": "propria"
  },
  "caxias-do-sul-rs": {
   "estacao": "Caxias do Sul",
   "codigo": 83942,
   "altitude_m": 750,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Caxias do Sul, a 750 m de altitude, a temperatura média do mês mais frio, julho, fica em 12,3 °C, com mínima média de 8,8 °C. Em janeiro, a máxima média é de 26,9 °C. A estação não tem a normal de fevereiro, por isso não há média anual de temperatura nem de chuva."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Caxias do Sul, a 750 m de altitude, a temperatura média do mês mais frio, julho, fica em 12,3 °C, com mínima média de 8,8 °C. Em janeiro, a máxima média é de 26,9 °C. A estação não tem a normal de fevereiro, por isso não há média anual de temperatura nem de chuva.",
+  "tipo": "propria"
  },
  "cruz-alta-rs": {
   "estacao": "Cruz Alta",
   "codigo": 83912,
   "altitude_m": 476,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Cruz Alta, a 476 m de altitude, a temperatura média anual é de 18,8 °C. O mês mais quente é janeiro, com máxima média de 30,0 °C, e o mais frio é julho, com mínima média de 9,0 °C. Chovem em média 1.932 mm por ano; o mês mais chuvoso é outubro (246 mm) e o mais seco, agosto (125 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Cruz Alta, a 476 m de altitude, a temperatura média anual é de 18,8 °C. O mês mais quente é janeiro, com máxima média de 30,0 °C, e o mais frio é julho, com mínima média de 9,0 °C. Chovem em média 1.932 mm por ano; o mês mais chuvoso é outubro (246 mm) e o mais seco, agosto (125 mm).",
+  "tipo": "propria"
  },
  "formosa-go": {
   "estacao": "Formosa",
   "codigo": 83379,
   "altitude_m": 939,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Formosa, a 939 m de altitude, a temperatura média anual é de 22,8 °C. Os meses mais quentes são setembro e outubro, com máxima média de 30,8 °C, e o mais frio é julho, com mínima média de 14,6 °C. Chovem em média 1.339 mm por ano; o mês mais chuvoso é dezembro (247 mm) e o mais seco, julho (0,2 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Formosa, a 939 m de altitude, a temperatura média anual é de 22,8 °C. Os meses mais quentes são setembro e outubro, com máxima média de 30,8 °C, e o mais frio é julho, com mínima média de 14,6 °C. Chovem em média 1.339 mm por ano; o mês mais chuvoso é dezembro (247 mm) e o mais seco, julho (0,2 mm).",
+  "tipo": "propria"
  },
  "ipameri-go": {
   "estacao": "Ipameri",
   "codigo": 83522,
   "altitude_m": 778,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Ipameri, a 778 m de altitude, a temperatura média anual é de 22,9 °C. O mês mais quente é outubro, com máxima média de 31,8 °C, e o mais frio é julho, com mínima média de 13,1 °C. Chovem em média 1.482 mm por ano; o mês mais chuvoso é janeiro (272 mm) e o mais seco, julho (3,5 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Ipameri, a 778 m de altitude, a temperatura média anual é de 22,9 °C. O mês mais quente é outubro, com máxima média de 31,8 °C, e o mais frio é julho, com mínima média de 13,1 °C. Chovem em média 1.482 mm por ano; o mês mais chuvoso é janeiro (272 mm) e o mais seco, julho (3,5 mm).",
+  "tipo": "propria"
  },
  "jatai-go": {
   "estacao": "Jataí",
   "codigo": 83464,
   "altitude_m": 670,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Jataí, a 670 m de altitude, a temperatura média anual é de 22,8 °C. O mês mais quente é setembro, com máxima média de 33,4 °C, e o mais frio é julho, com mínima média de 11,6 °C. Chovem em média 1.593 mm por ano; o mês mais chuvoso é março (275 mm) e o mais seco, julho (7,4 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Jataí, a 670 m de altitude, a temperatura média anual é de 22,8 °C. O mês mais quente é setembro, com máxima média de 33,4 °C, e o mais frio é julho, com mínima média de 11,6 °C. Chovem em média 1.593 mm por ano; o mês mais chuvoso é março (275 mm) e o mais seco, julho (7,4 mm).",
+  "tipo": "propria"
  },
  "lages-sc": {
   "estacao": "Lages",
   "codigo": 83891,
   "altitude_m": 953,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Lages, a 953 m de altitude, a temperatura média anual é de 16,1 °C. O mês mais quente é janeiro, com máxima média de 26,8 °C, e o mais frio é julho, com mínima média de 7,0 °C. Chovem em média 1.782 mm por ano; o mês mais chuvoso é outubro (201 mm) e o mais seco, abril (115 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Lages, a 953 m de altitude, a temperatura média anual é de 16,1 °C. O mês mais quente é janeiro, com máxima média de 26,8 °C, e o mais frio é julho, com mínima média de 7,0 °C. Chovem em média 1.782 mm por ano; o mês mais chuvoso é outubro (201 mm) e o mais seco, abril (115 mm).",
+  "tipo": "propria"
  },
  "maceio-al": {
   "estacao": "Maceió",
   "codigo": 82994,
   "altitude_m": 84,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Maceió, a 84 m de altitude, a máxima média vai de 27,6 °C em julho a 31,5 °C em março. Chovem em média 1.808 mm por ano; o mês mais chuvoso é junho (323 mm) e o mais seco, dezembro (37 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Maceió, a 84 m de altitude, a máxima média vai de 27,6 °C em julho a 31,5 °C em março. Chovem em média 1.808 mm por ano; o mês mais chuvoso é junho (323 mm) e o mais seco, dezembro (37 mm).",
+  "tipo": "propria"
  },
  "pelotas-rs": {
   "estacao": "Pelotas",
   "codigo": 83985,
   "altitude_m": 13,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Pelotas, a 13 m de altitude, a temperatura média anual é de 18,2 °C. O mês mais quente é janeiro, com máxima média de 28,6 °C, e o mais frio é julho, com mínima média de 8,5 °C. Chovem em média 1.382 mm por ano; o mês mais chuvoso é fevereiro (142 mm) e o mais seco, novembro (99 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Pelotas, a 13 m de altitude, a temperatura média anual é de 18,2 °C. O mês mais quente é janeiro, com máxima média de 28,6 °C, e o mais frio é julho, com mínima média de 8,5 °C. Chovem em média 1.382 mm por ano; o mês mais chuvoso é fevereiro (142 mm) e o mais seco, novembro (99 mm).",
+  "tipo": "propria"
  },
  "petrolina-pe": {
   "estacao": "Petrolina",
   "codigo": 82983,
   "altitude_m": 373,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Petrolina, a 373 m de altitude, a temperatura média anual é de 27,2 °C. O mês mais quente é novembro, com máxima média de 34,3 °C, e o mais frio é julho, com mínima média de 20,2 °C. Chovem em média 419 mm por ano; o mês mais chuvoso é março (84 mm) e o mais seco, agosto (1,7 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Petrolina, a 373 m de altitude, a temperatura média anual é de 27,2 °C. O mês mais quente é novembro, com máxima média de 34,3 °C, e o mais frio é julho, com mínima média de 20,2 °C. Chovem em média 419 mm por ano; o mês mais chuvoso é março (84 mm) e o mais seco, agosto (1,7 mm).",
+  "tipo": "propria"
  },
  "santa-maria-rs": {
   "estacao": "Santa Maria",
   "codigo": 83936,
   "altitude_m": 103,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Santa Maria, a 103 m de altitude, a temperatura média anual é de 19,4 °C. O mês mais quente é janeiro, com máxima média de 31,0 °C, e o mais frio é julho, com mínima média de 9,4 °C. Chovem em média 1.778 mm por ano; o mês mais chuvoso é outubro (203 mm) e o mais seco, agosto (114 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Santa Maria, a 103 m de altitude, a temperatura média anual é de 19,4 °C. O mês mais quente é janeiro, com máxima média de 31,0 °C, e o mais frio é julho, com mínima média de 9,4 °C. Chovem em média 1.778 mm por ano; o mês mais chuvoso é outubro (203 mm) e o mais seco, agosto (114 mm).",
+  "tipo": "propria"
  },
  "sao-luiz-gonzaga-rs": {
   "estacao": "São Luiz Gonzaga",
   "codigo": 83907,
   "altitude_m": 245,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de São Luiz Gonzaga, a 245 m de altitude, a temperatura média anual é de 20,7 °C. O mês mais quente é janeiro, com máxima média de 32,7 °C, e o mais frio é julho, com mínima média de 10,8 °C. Chovem em média 1.989 mm por ano; o mês mais chuvoso é outubro (264 mm) e o mais seco, agosto (105 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de São Luiz Gonzaga, a 245 m de altitude, a temperatura média anual é de 20,7 °C. O mês mais quente é janeiro, com máxima média de 32,7 °C, e o mais frio é julho, com mínima média de 10,8 °C. Chovem em média 1.989 mm por ano; o mês mais chuvoso é outubro (264 mm) e o mais seco, agosto (105 mm).",
+  "tipo": "propria"
  },
  "uruguaiana-rs": {
   "estacao": "Uruguaiana",
   "codigo": 83927,
   "altitude_m": 74,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Uruguaiana, a 74 m de altitude, a temperatura média anual é de 19,5 °C. O mês mais quente é janeiro, com máxima média de 32,1 °C, e o mais frio é julho, com mínima média de 8,4 °C. Chovem em média 1.482 mm por ano; o mês mais chuvoso é outubro (181 mm) e o mais seco, agosto (63 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Uruguaiana, a 74 m de altitude, a temperatura média anual é de 19,5 °C. O mês mais quente é janeiro, com máxima média de 32,1 °C, e o mais frio é julho, com mínima média de 8,4 °C. Chovem em média 1.482 mm por ano; o mês mais chuvoso é outubro (181 mm) e o mais seco, agosto (63 mm).",
+  "tipo": "propria"
  },
  "recife-pe": {
   "estacao": "Recife (Curado)",
   "codigo": 82900,
   "altitude_m": 11,
-  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Recife (Curado), a 11 m de altitude, a temperatura média anual é de 26,0 °C. O mês mais quente é fevereiro, com máxima média de 31,0 °C, e o mais frio é agosto, com mínima média de 20,7 °C. Chovem em média 2.156 mm por ano; o mês mais chuvoso é junho (391 mm) e o mais seco, novembro (39 mm)."
+  "texto": "Pelas Normais Climatológicas do INMET (1991–2020), medidas na estação de Recife (Curado), a 11 m de altitude, a temperatura média anual é de 26,0 °C. O mês mais quente é fevereiro, com máxima média de 31,0 °C, e o mais frio é agosto, com mínima média de 20,7 °C. Chovem em média 2.156 mm por ano; o mês mais chuvoso é junho (391 mm) e o mais seco, novembro (39 mm).",
+  "tipo": "propria"
+ },
+ "araguari-mg": {
+  "tipo": "vizinha",
+  "estacao": "Catalão (GO)",
+  "codigo": 83526,
+  "altitude_m": 858,
+  "km": 58,
+  "texto": "Não há estação do INMET em Araguari. Pelas Normais Climatológicas do INMET (1991–2020) da estação de Catalão (GO), a cerca de 58 km, a 858 m de altitude, a temperatura média anual é de 23,2 °C. Os meses mais quentes são setembro e outubro, com máxima média de 31,4 °C, e o mais frio é julho, com mínima média de 15,1 °C. Chovem em média 1.408 mm por ano; o mês mais chuvoso é janeiro (272 mm) e o mais seco, julho (4,0 mm)."
+ },
+ "barueri-sp": {
+  "tipo": "vizinha",
+  "estacao": "São Paulo (Mirante de Santana)",
+  "codigo": 83781,
+  "altitude_m": 785,
+  "km": 25,
+  "texto": "Não há estação do INMET em Barueri. Pelas Normais Climatológicas do INMET (1991–2020) da estação de São Paulo (Mirante de Santana), a cerca de 25 km, a 785 m de altitude, a temperatura média anual é de 20,4 °C. O mês mais quente é fevereiro, com máxima média de 29,0 °C, e o mais frio é julho, com mínima média de 12,8 °C. Chovem em média 1.658 mm por ano; o mês mais chuvoso é janeiro (292 mm) e o mais seco, agosto (32 mm)."
+ },
+ "bayeux-pb": {
+  "tipo": "vizinha",
+  "estacao": "João Pessoa",
+  "codigo": 82798,
+  "altitude_m": 10,
+  "km": 10,
+  "texto": "Não há estação do INMET em Bayeux. Pelas Normais Climatológicas do INMET (1991–2020) da estação de João Pessoa, a cerca de 10 km, a 10 m de altitude, a temperatura média anual é de 27,0 °C. O mês mais quente é março, com máxima média de 31,2 °C, e os mais frios são julho e agosto, com mínima média de 21,9 °C. Chovem em média 1.837 mm por ano; o mês mais chuvoso é junho (369 mm) e o mais seco, novembro (21 mm)."
+ },
+ "caico-rn": {
+  "tipo": "vizinha",
+  "estacao": "Cruzeta",
+  "codigo": 82693,
+  "altitude_m": 226,
+  "km": 34,
+  "texto": "A estação do INMET em Caicó não tem as normais completas. Pelas Normais Climatológicas do INMET (1991–2020) da estação de Cruzeta, a cerca de 34 km, a 226 m de altitude, a temperatura média anual é de 27,5 °C. O mês mais quente é novembro, com máxima média de 36,0 °C, e o mais frio é julho, com mínima média de 21,1 °C. Chovem em média 636 mm por ano; o mês mais chuvoso é março (146 mm) e o mais seco, novembro (2,5 mm)."
+ },
+ "ijui-rs": {
+  "tipo": "vizinha",
+  "estacao": "Cruz Alta",
+  "codigo": 83912,
+  "altitude_m": 476,
+  "km": 40,
+  "texto": "Não há estação do INMET em Ijuí. Pelas Normais Climatológicas do INMET (1991–2020) da estação de Cruz Alta, a cerca de 40 km, a 476 m de altitude, a temperatura média anual é de 18,8 °C. O mês mais quente é janeiro, com máxima média de 30,0 °C, e o mais frio é julho, com mínima média de 9,0 °C. Chovem em média 1.932 mm por ano; o mês mais chuvoso é outubro (246 mm) e o mais seco, agosto (125 mm)."
+ },
+ "itajuba-mg": {
+  "tipo": "vizinha",
+  "estacao": "São Lourenço",
+  "codigo": 83736,
+  "altitude_m": 931,
+  "km": 53,
+  "texto": "Não há estação do INMET em Itajubá. Pelas Normais Climatológicas do INMET (1991–2020) da estação de São Lourenço, a cerca de 53 km, a 931 m de altitude, a temperatura média anual é de 19,4 °C. O mês mais quente é fevereiro, com máxima média de 29,4 °C, e o mais frio é julho, com mínima média de 7,7 °C. Chovem em média 1.494 mm por ano; o mês mais chuvoso é janeiro (319 mm) e o mais seco, agosto (20 mm)."
+ },
+ "jaboatao-dos-guararapes-pe": {
+  "tipo": "vizinha",
+  "estacao": "Recife (Curado)",
+  "codigo": 82900,
+  "altitude_m": 11,
+  "km": 8,
+  "texto": "Não há estação do INMET em Jaboatão dos Guararapes. Pelas Normais Climatológicas do INMET (1991–2020) da estação de Recife (Curado), a cerca de 8 km, a 11 m de altitude, a temperatura média anual é de 26,0 °C. O mês mais quente é fevereiro, com máxima média de 31,0 °C, e o mais frio é agosto, com mínima média de 20,7 °C. Chovem em média 2.156 mm por ano; o mês mais chuvoso é junho (391 mm) e o mais seco, novembro (39 mm)."
+ },
+ "jundiai-sp": {
+  "tipo": "vizinha",
+  "estacao": "São Paulo (Mirante de Santana)",
+  "codigo": 83781,
+  "altitude_m": 785,
+  "km": 44,
+  "texto": "Não há estação do INMET em Jundiaí. Pelas Normais Climatológicas do INMET (1991–2020) da estação de São Paulo (Mirante de Santana), a cerca de 44 km, a 785 m de altitude, a temperatura média anual é de 20,4 °C. O mês mais quente é fevereiro, com máxima média de 29,0 °C, e o mais frio é julho, com mínima média de 12,8 °C. Chovem em média 1.658 mm por ano; o mês mais chuvoso é janeiro (292 mm) e o mais seco, agosto (32 mm)."
+ },
+ "nova-santa-rita-rs": {
+  "tipo": "vizinha",
+  "estacao": "Porto Alegre",
+  "codigo": 83967,
+  "altitude_m": 41,
+  "km": 25,
+  "texto": "Não há estação do INMET em Nova Santa Rita. Pelas Normais Climatológicas do INMET (1991–2020) da estação de Porto Alegre, a cerca de 25 km, a 41 m de altitude, a temperatura média anual é de 19,9 °C. O mês mais quente é janeiro, com máxima média de 31,0 °C, e o mais frio é julho, com mínima média de 10,4 °C. Chovem em média 1.495 mm por ano; o mês mais chuvoso é julho (164 mm) e o mais seco, março (103 mm)."
+ },
+ "olinda-pe": {
+  "tipo": "vizinha",
+  "estacao": "Recife (Curado)",
+  "codigo": 82900,
+  "altitude_m": 11,
+  "km": 14,
+  "texto": "Não há estação do INMET em Olinda. Pelas Normais Climatológicas do INMET (1991–2020) da estação de Recife (Curado), a cerca de 14 km, a 11 m de altitude, a temperatura média anual é de 26,0 °C. O mês mais quente é fevereiro, com máxima média de 31,0 °C, e o mais frio é agosto, com mínima média de 20,7 °C. Chovem em média 2.156 mm por ano; o mês mais chuvoso é junho (391 mm) e o mais seco, novembro (39 mm)."
+ },
+ "osasco-sp": {
+  "tipo": "vizinha",
+  "estacao": "São Paulo (Mirante de Santana)",
+  "codigo": 83781,
+  "altitude_m": 785,
+  "km": 17,
+  "texto": "Não há estação do INMET em Osasco. Pelas Normais Climatológicas do INMET (1991–2020) da estação de São Paulo (Mirante de Santana), a cerca de 17 km, a 785 m de altitude, a temperatura média anual é de 20,4 °C. O mês mais quente é fevereiro, com máxima média de 29,0 °C, e o mais frio é julho, com mínima média de 12,8 °C. Chovem em média 1.658 mm por ano; o mês mais chuvoso é janeiro (292 mm) e o mais seco, agosto (32 mm)."
+ },
+ "petropolis-rj": {
+  "tipo": "vizinha",
+  "estacao": "Avelar (Paty do Alferes)",
+  "codigo": 83049,
+  "altitude_m": 507,
+  "km": 31,
+  "texto": "Não há estação do INMET em Petrópolis. Pelas Normais Climatológicas do INMET (1991–2020) da estação de Avelar (Paty do Alferes), a cerca de 31 km, a 507 m de altitude, a temperatura média anual é de 20,7 °C. O mês mais quente é fevereiro, com máxima média de 31,1 °C, e o mais frio é julho, com mínima média de 10,5 °C. Chovem em média 1.159 mm por ano; o mês mais chuvoso é dezembro (215 mm) e o mais seco, julho (14 mm)."
+ },
+ "sao-leopoldo-rs": {
+  "tipo": "vizinha",
+  "estacao": "Porto Alegre",
+  "codigo": 83967,
+  "altitude_m": 41,
+  "km": 34,
+  "texto": "Não há estação do INMET em São Leopoldo. Pelas Normais Climatológicas do INMET (1991–2020) da estação de Porto Alegre, a cerca de 34 km, a 41 m de altitude, a temperatura média anual é de 19,9 °C. O mês mais quente é janeiro, com máxima média de 31,0 °C, e o mais frio é julho, com mínima média de 10,4 °C. Chovem em média 1.495 mm por ano; o mês mais chuvoso é julho (164 mm) e o mais seco, março (103 mm)."
+ },
+ "sapucaia-do-sul-rs": {
+  "tipo": "vizinha",
+  "estacao": "Porto Alegre",
+  "codigo": 83967,
+  "altitude_m": 41,
+  "km": 25,
+  "texto": "Não há estação do INMET em Sapucaia do Sul. Pelas Normais Climatológicas do INMET (1991–2020) da estação de Porto Alegre, a cerca de 25 km, a 41 m de altitude, a temperatura média anual é de 19,9 °C. O mês mais quente é janeiro, com máxima média de 31,0 °C, e o mais frio é julho, com mínima média de 10,4 °C. Chovem em média 1.495 mm por ano; o mês mais chuvoso é julho (164 mm) e o mais seco, março (103 mm)."
+ },
+ "tres-coracoes-mg": {
+  "tipo": "vizinha",
+  "estacao": "São Lourenço",
+  "codigo": 83736,
+  "altitude_m": 931,
+  "km": 54,
+  "texto": "Não há estação do INMET em Três Corações. Pelas Normais Climatológicas do INMET (1991–2020) da estação de São Lourenço, a cerca de 54 km, a 931 m de altitude, a temperatura média anual é de 19,4 °C. O mês mais quente é fevereiro, com máxima média de 29,4 °C, e o mais frio é julho, com mínima média de 7,7 °C. Chovem em média 1.494 mm por ano; o mês mais chuvoso é janeiro (319 mm) e o mais seco, agosto (20 mm)."
+ },
+ "valenca-rj": {
+  "tipo": "vizinha",
+  "estacao": "Avelar (Paty do Alferes)",
+  "codigo": 83049,
+  "altitude_m": 507,
+  "km": 32,
+  "texto": "Não há estação do INMET em Valença. Pelas Normais Climatológicas do INMET (1991–2020) da estação de Avelar (Paty do Alferes), a cerca de 32 km, a 507 m de altitude, a temperatura média anual é de 20,7 °C. O mês mais quente é fevereiro, com máxima média de 31,1 °C, e o mais frio é julho, com mínima média de 10,5 °C. Chovem em média 1.159 mm por ano; o mês mais chuvoso é dezembro (215 mm) e o mais seco, julho (14 mm)."
  }
 }
