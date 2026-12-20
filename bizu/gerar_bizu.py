@@ -584,6 +584,9 @@ def gerar(modo):
     if COM_CONVITE:
         import convite_app
         convite_app.gerar(sys.modules[__name__], destino, modo)
+    # 20/12/2026: revisão do AdSense (páginas curtas sem anúncio e fora do Google, texto da página inicial)
+    import qualidade_adsense
+    qualidade_adsense.gerar(sys.modules[__name__], destino, modo)
     return destino
 
 
