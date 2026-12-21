@@ -111,7 +111,7 @@ main.espera .aviso{display:block}
 <div class="col">
  <div class="cena"><img src="topo-m.webp" srcset="topo-m.webp 768w,topo.webp 1280w" sizes="(min-width:900px) 560px,100vw" width="1280" height="820" alt="Um soldado de capacete na frente da tropa em forma, com o portão trancado ao fundo" fetchpriority="high"></div>
  <ul class="placar"><li><b id="n-total">–</b>militares</li><li><b id="n-cor">–</b>coronéis</li><li><b id="n-res">–</b>na reserva</li></ul>
- <div class="aviso"><p>A lista da tropa entra hoje à noite. Comente a cidade onde você quer servir e apareça aqui.</p><a class="bt" href="https://www.instagram.com/bizudatropa/reel/DhMS-t_JVNM/" target="_blank" rel="noopener">Ver o episódio 1</a></div>
+ <div class="aviso"><p>A lista da tropa entra hoje à noite. Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir.</p><a class="bt" href="https://www.instagram.com/bizudatropa/reel/DhMS-t_JVNM/" target="_blank" rel="noopener">Ver o episódio 1</a></div>
  <p class="hora" id="hora" role="status"></p>
  <section><div class="busca">
   <form id="f" autocomplete="off" novalidate><label for="q">Digite seu @</label>
@@ -164,7 +164,7 @@ function procura(ev){
     var b=el('button','lig','Ver quem quer servir lá');b.type='button';b.onclick=function(){abre(m[2],true)};
     d.append(dl,b);f.append(g,d);s.append(f);abre(m[2],false);
   }else{
-    var n=el('div','nao');n.append(el('b','','Ainda não achamos você na tropa.'),el('p','','Siga o @bizudatropa e comente no último episódio a cidade onde quer servir. A lista é atualizada todo dia, às 20h.'));
+    var n=el('div','nao');n.append(el('b','','Ainda não achamos você na tropa.'),el('p','','Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir. A lista é atualizada todo dia, às 20h.'));
     var k=el('a','bt','Abrir o @bizudatropa');k.href='https://www.instagram.com/bizudatropa/';k.target='_blank';k.rel='noopener';n.append(k);s.append(n);
   }
   $('q').blur();s.scrollIntoView({block:'nearest'});

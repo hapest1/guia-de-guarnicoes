@@ -76,9 +76,13 @@ def montar(texto, total, agora, lugares):
             "membros": [[o, a, cidades.index(tuple(c))] for o, a, c, ver in gente if ver]}, avisos
 
 
+# Regiões do DF que as pessoas citam como cidade (não são municípios)
+REGIOES = [["Ceilândia", "DF", -15.82, -48.11]]
+
+
 def lugares():
     with open(os.path.join(AQUI, "tropa", "cidades.json"), encoding="utf-8") as f:
-        return {(sem(c[0]), c[1]): c for c in json.load(f)}
+        return {(sem(c[0]), c[1]): c for c in json.load(f) + REGIOES}
 
 
 def main():
