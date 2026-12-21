@@ -215,7 +215,9 @@ main.espera section.sempre{display:block}
 var $=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg',D=null,sel=-1,uf='',eu='',E={},ORD=[],META=300,POR=60,TOPO=8,VB0=[-22,-8,826,802],vb=VB0.slice(),anim=0;
 var pt=function(n){return Number(n).toLocaleString('pt-BR')};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function patente(n){var f=[[300,'Coronel'],[800,'Major'],[1500,'Capitão'],[3000,'Tenente'],[6000,'Sargento'],[10000,'Cabo']];for(var i=0;i<f.length;i++)if(n<=f[i][0])return f[i][1];return 'Soldado'}
+// patente pela ordem de alistamento, em blocos de 300 (1–300 coronel ... 3.001–3.300 cabo; de 3.301 em diante, soldado)
+var PAT=['Coronel','Tenente-coronel','Major','Capitão','1º tenente','2º tenente','Subtenente','1º sargento','2º sargento','3º sargento','Cabo'];
+function patente(n){return PAT[Math.floor((n-1)/300)]||'Soldado'}
 function figura(p,a){var s=0;for(var i=0;i<a.length;i++)s=(s*31+a.charCodeAt(i))%9973;return (p==='Sargento'?'sargento':p==='Cabo'||p==='Soldado'?'soldado':'oficial')+'-'+(s%3+1)+'.webp'}
 // aceita com ou sem @, maiúsculas, espaços e até o endereço do perfil colado
 function limpa(s){s=String(s).replace(/[\s\u200b-\u200f\u2060\ufeff]+/g,'').toLowerCase();var m=s.match(/instagram\.com\/([a-z0-9._]+)/);return m?m[1]:s.replace(/^[@\uff20]+/,'').replace(/[\/,;:!]+$/,'')}
@@ -260,7 +262,7 @@ function procura(ev){
     d.append(dl,b);f.append(g,d);s.append(f);abreUF(c.uf,false);
   }else{
     var n=el('div','nao');
-    if(z){n.append(el('p','quem','@'+z[0]),el('span','tarja','Aguardando cidade'),el('p','est',r.uf?exercito(r.uf):z[1]),el('p','','Falta só a cidade. Comente no último episódio a cidade onde você quer servir e entre como coronel.'));
+    if(z){n.append(el('p','quem','@'+z[0]),el('span','tarja','Aguardando cidade'),el('p','est',r.uf?exercito(r.uf):z[1]),el('p','','Falta só a cidade. Comente no último episódio a cidade onde você quer servir e entre como '+patente(D.alistados+1).toLowerCase()+'.'));
       if(r.uf){var w=el('button','lig','Ver o exército do estado');w.type='button';w.onclick=function(){abreUF(r.uf,true)};n.append(w);abreUF(r.uf,false)}}
     else n.append(el('b','','Ainda não achamos você na tropa.'),el('p','','Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir. A lista é atualizada todo dia, às 20h.'));
     var k=el('a','bt',z?'Ver o último episódio':'Abrir o @bizudatropa');k.href=z?$('ep').href:'https://www.instagram.com/bizudatropa/';k.target='_blank';k.rel='noopener';n.append(k);s.append(n);
