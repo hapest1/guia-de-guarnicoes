@@ -39,7 +39,7 @@ h1{font:400 clamp(26px,8.6vw,60px)/1 var(--g);letter-spacing:-.02em;text-transfo
 .hora{text-align:center;font-size:13.5px;font-weight:600;color:#4a4a38;margin:10px 16px 0;min-height:20px}
 main{padding-bottom:36px}
 section{padding:0 16px;margin-top:28px}
-.hora+section{margin-top:14px}
+.hora+section,#chamado+section{margin-top:14px}
 h2{font:400 clamp(23px,6.4vw,30px)/1.1 var(--g);letter-spacing:-.01em;margin-bottom:10px}
 .busca{background:var(--verde);border:4px solid var(--tinta);border-radius:22px;padding:16px;color:var(--creme)}
 .busca label{display:block;font:400 clamp(25px,7.4vw,32px)/1.1 var(--g);margin-bottom:12px;color:#fff}
@@ -143,6 +143,21 @@ main.espera section.sempre{display:block}
 .ficha.moldura{border-color:var(--ouro);box-shadow:0 0 0 4px var(--tinta),0 0 0 9px var(--ouro)}
 .cid .pos{flex:none;min-width:30px;font:400 15px/1 var(--g)}
 .aviso-ok{margin-top:8px;font-size:14px;font-weight:700;text-align:center;min-height:20px}
+/* etapa A2 (22/12/2026): nível, minijogo "Defesa do Quartel" e convite com o @ de quem chamou */
+.nivel{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 10px;margin:-2px 0 12px}
+.nivel b{font:400 14px/1 var(--g);background:var(--tinta);color:var(--creme);border-radius:9px;padding:6px 9px;white-space:nowrap}
+.nivel span{font-size:13.5px;font-weight:600;color:#4a4a38;line-height:1.25}
+.nivel i{grid-column:1/-1;display:block;height:14px;border:3px solid var(--tinta);border-radius:8px;background:#fff;overflow:hidden}
+.nivel u{display:block;height:100%;width:0;background:var(--grama);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.jogo{border:3px solid var(--tinta);border-radius:16px;background:#fff;padding:12px}
+.jogo b{display:block;font:400 19px/1.15 var(--g)}
+.jogo p{font-size:14.5px;font-weight:600;color:#4a4a38;line-height:1.3;margin-top:4px}
+.jogo p.meu{color:var(--tinta);background:#e3f1d3;border:2px solid var(--tinta);border-radius:10px;padding:5px 9px;margin-top:8px}
+.jogo .bt{width:100%;margin:12px 0 5px}
+.chamado{background:#fff7d6;border:4px solid var(--tinta);border-radius:22px;padding:16px}
+.chamado b{display:block;font:400 clamp(20px,5.6vw,24px)/1.15 var(--g);overflow-wrap:anywhere}
+.chamado p{font-weight:600;margin-top:6px}
+.chamado .bt{width:100%;margin:14px 0 5px}
 @media (max-width:359px){.dados{padding-inline:11px}.patente{font-size:16px;padding-inline:9px}.quem{font-size:18px}}
 @media (min-width:900px){
  .topo{padding-inline:24px}main{max-width:1128px;margin:0 auto;padding:22px 24px 48px;display:grid;grid-template-columns:1.08fr 1fr;gap:0 32px;grid-template-rows:auto 1fr;align-items:start}
@@ -153,6 +168,8 @@ main.espera section.sempre{display:block}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<script>/* convite: guarda o ?de= (o @ de quem chamou) e tira do endereço antes de qualquer medição, para o @ nunca chegar ao GA4 */
+(function(){try{var m=location.search.match(/[?&]de=([^&]*)/);if(!m)return;window.TROPA_DE=decodeURIComponent(m[1]);var q=location.search.replace(/([?&])de=[^&]*&?/,'$1').replace(/[?&]$/,'');history.replaceState(null,'',location.pathname+q+location.hash)}catch(e){}})();</script>
 {{GA}}
 </head>
 <body>
@@ -163,8 +180,10 @@ main.espera section.sempre{display:block}
  <ul class="placar"><li><b id="n-total">–</b>militares</li><li><b id="n-cor">–</b>coronéis</li><li><b id="n-res">–</b>na reserva</li></ul>
  <div class="aviso"><p>A lista da tropa entra hoje à noite. Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir.</p><a class="bt" href="https://www.instagram.com/bizudatropa/reel/DhMS-t_JVNM/" target="_blank" rel="noopener">Ver o episódio 1</a></div>
  <p class="hora" id="hora" role="status"></p>
+ <section id="chamado" hidden><div class="chamado" role="status"><b id="ch-t"></b><p>Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir.</p><button class="bt" id="ch-ir" type="button">Ver o exército</button></div></section>
  <section class="sempre" aria-labelledby="t-dia"><div class="dia" id="dia">
   <div class="dia-topo"><h2 id="t-dia">Hoje na tropa</h2><span class="pts"><b id="j-pts">0</b> pontos</span></div>
+  <div class="nivel"><b id="n-niv">Nível 1</b><span id="n-falta"></span><i aria-hidden="true"><u id="n-barra"></u></i></div>
   <button class="bt presente" id="presente" type="button">Presente! 🫡</button>
   <p class="seq" id="j-seq">Responda à chamada uma vez por dia.</p>
   <div class="premio" id="premio" role="status" hidden></div>
@@ -176,6 +195,9 @@ main.espera section.sempre{display:block}
   </ol>
   <h3>Missões de hoje</h3>
   <ul class="missoes" id="missoes"></ul>
+  <h3>Minijogo</h3>
+  <div class="jogo"><b>Defesa do Quartel</b><p>Zumbis de desenho avançam por 3 caminhos. Arremesse neles e segure o muro por 90 segundos.</p>
+   <p class="meu" id="jg-meu"></p><p id="jg-info"></p><a class="bt" id="jg-ir" href="defesa">Jogar</a></div>
   <div class="minhas" id="minhas" hidden><p>Suas medalhas</p><ul class="med" id="j-med"></ul></div>
   <p class="aviso-ok" id="j-msg" role="status"></p>
  </div></section>
@@ -209,16 +231,16 @@ main.espera section.sempre{display:block}
   <p>Quer sair da lista? Mande SAIR no direct do <a href="https://www.instagram.com/bizudatropa/" target="_blank" rel="noopener">@bizudatropa</a>.</p></section>
 </div>
 </main>
+{{REGRAS}}
 <script>
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg',D=null,sel=-1,uf='',eu='',E={},ORD=[],META=300,POR=60,TOPO=8,VB0=[-22,-8,826,802],vb=VB0.slice(),anim=0;
 var pt=function(n){return Number(n).toLocaleString('pt-BR')};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-// patente pela ordem de alistamento, em blocos de 300 (1–300 coronel ... 3.001–3.300 cabo; de 3.301 em diante, soldado)
-var PAT=['Coronel','Tenente-coronel','Major','Capitão','1º tenente','2º tenente','Subtenente','1º sargento','2º sargento','3º sargento','Cabo'];
-function patente(n){return PAT[Math.floor((n-1)/300)]||'Soldado'}
-function figura(p,a){var s=0;for(var i=0;i<a.length;i++)s=(s*31+a.charCodeAt(i))%9973;return (p==='Sargento'?'sargento':p==='Cabo'||p==='Soldado'?'soldado':'oficial')+'-'+(s%3+1)+'.webp'}
+// patente, nível e pontos vêm de regras.js (colado acima pelo gerador), o mesmo arquivo que o minijogo usa
+var patente=TROPA.patente;
+function figura(p,a){var s=0;for(var i=0;i<a.length;i++)s=(s*31+a.charCodeAt(i))%9973;return (/sargento|Subtenente/.test(p)?'sargento':p==='Cabo'||p==='Soldado'?'soldado':'oficial')+'-'+(s%3+1)+'.webp'}
 // aceita com ou sem @, maiúsculas, espaços e até o endereço do perfil colado
 function limpa(s){s=String(s).replace(/[\s\u200b-\u200f\u2060\ufeff]+/g,'').toLowerCase();var m=s.match(/instagram\.com\/([a-z0-9._]+)/);return m?m[1]:s.replace(/^[@\uff20]+/,'').replace(/[\/,;:!]+$/,'')}
 function evento(n,p){try{var G=window.gtag;if(G){p=p||{};p.transport_type='beacon';G('event',n,p)}}catch(e){}}
@@ -341,18 +363,16 @@ function mostra(){
 var indo=false,M=document.querySelector('main');
 function carrega(){
   if(indo)return;indo=true;
-  fetch(BASE+'dados.json?t='+Math.floor(Date.now()/12e4),{cache:'no-store'}).then(function(r){if(r.status===404)throw 404;if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;M.className='';mostra()}).catch(function(e){if(D)return;M.className=e===404?'espera':'';if(e!==404)$('hora').textContent='A lista não carregou. Confira a internet e abra a página de novo.'}).then(function(){indo=false});
+  fetch(BASE+'dados.json?t='+Math.floor(Date.now()/12e4),{cache:'no-store'}).then(function(r){if(r.status===404)throw 404;if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;M.className='';mostra();desenha();chamado()}).catch(function(e){if(D)return;M.className=e===404?'espera':'';if(e!==404)$('hora').textContent='A lista não carregou. Confira a internet e abra a página de novo.'}).then(function(){indo=false});
 }
 /* ---------- Jogo, etapa A (22/12/2026): sem conta. Pontos, dias seguidos e medalhas ficam só neste aparelho.
    Nada disso sai do aparelho; o GA4 recebe só o evento (tropa_presente com a sequência, tropa_missao com a missão), nunca o @.
    CONTA: endereço da conta opcional (etapa B). Enquanto for null, o convite só avisa que ela vem. ---------- */
-var CONTA=null,CHAVE='tropa_jogo_v1',J={};
-function dt(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function hoje(){return dt(new Date())}
+var CONTA=null,J={},dt=TROPA.dt,hoje=TROPA.hoje;
 function ontem(){var d=new Date();d.setDate(d.getDate()-1);return dt(d)}
-function le(){try{J=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){J={}}if(typeof J!=='object'||!J)J={};J.pts=+J.pts||0;J.seq=+J.seq||0;J.med=J.med||{};if(!J.dia||J.dia.d!==hoje())J.dia={d:hoje(),f:[]}}
-function grava(){try{localStorage.setItem(CHAVE,JSON.stringify(J))}catch(e){}}
-var MED={apresentou:['🫡','Apresentou-se'],boina:['⭐','Boina'],semana:['🏅','Semana completa'],moldura:['🖼️','Moldura'],batedor:['🧭','Batedor'],leitor:['📘','Leitor de bizu'],recrutador:['📣','Recrutador']};
+function le(){J=TROPA.le()}
+function grava(){TROPA.grava(J)}
+var MED={apresentou:['🫡','Apresentou-se'],boina:['⭐','Boina'],semana:['🏅','Semana completa'],moldura:['🖼️','Moldura'],batedor:['🧭','Batedor'],leitor:['📘','Leitor de bizu'],recrutador:['📣','Recrutador'],defensor:['🛡️','Defensor do quartel']};
 var BIZUS=[['/checklist-da-chegada','Checklist da chegada','o que fazer quando sai a movimentação'],['/calculadora-de-transferencia','Calculadora de Transferência','ajuda de custo, bagagem e passagens'],
  ['/hoteis-de-transito','Hotéis de Trânsito','onde ficar na cidade nova'],['/teste-fisico','Teste Físico','veja o seu conceito em cada prova'],['/soldo-liquido','Soldo Líquido','quanto cai na conta'],
  ['/diarias','Diárias','calcule as da sua viagem'],['/previsao-de-reserva','Previsão de Reserva','quando você pode ir para a reserva'],['/bizu-do-futuro-soldado','Bizu do futuro Soldado','para quem vai entrar como soldado'],
@@ -384,14 +404,30 @@ function suaCidade(){
   return 'Seu exército, '+UF[c.uf]+', está em '+e.pos+'º entre os estados. Sua cidade, '+c.nome+', está em '+(e.cid.indexOf(m[2])+1)+'º no estado.';
 }
 function reforco(){
-  var u='https://bizudatropa.com/tropa/',t='Entra na Tropa do Bizu comigo: siga o @bizudatropa e comente a cidade onde você quer servir.';
+  // quem já está na lista manda o próprio link: quem abrir vê quem chamou e o exército dele
+  var mb=acha(J.eu).m,u='https://bizudatropa.com/tropa/'+(mb?'?de='+encodeURIComponent(mb[1]):''),t='Entra na Tropa do Bizu comigo: siga o @bizudatropa e comente a cidade onde você quer servir.';
   if(navigator.share){navigator.share({title:'Tropa do Bizu',text:t,url:u}).then(function(){feito('reforco')}).catch(function(){});return}
   var ok=function(){feito('reforco');aviso('Link copiado. Mande para um amigo e ganhe os pontos do Reforço.')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t+' '+u).then(ok).catch(function(){aviso(t+' '+u)});else aviso(t+' '+u);
 }
+// quem chegou por um convite vê quem chamou e o exército dele. Só vale @ que está na lista pública; texto solto no endereço nunca aparece.
+function chamado(){
+  var de=limpa(window.TROPA_DE||''),m=de?acha(de).m:null;window.TROPA_DE='';
+  if(!m||String(J.eu||'').toLowerCase()===de)return;
+  var u=D.cidades[m[2]].uf;$('ch-t').textContent='@'+m[1]+' chamou você para o '+exercito(u)+'.';
+  $('ch-ir').onclick=function(){abreUF(u,true)};$('chamado').hidden=false;evento('tropa_convite',{etapa:'chegou'});
+  if(!J.de){J.de=m[1];grava()}
+}
 function desenha(){
   if(J.dia.d!==hoje())J.dia={d:hoje(),f:[]};
   $('j-pts').textContent=pt(J.pts);
+  // nível (1 a 30), ganho com os pontos; vale para qualquer patente
+  var nv=TROPA.nivel(J.pts),a0=TROPA.limiar(nv),a1=TROPA.limiar(nv+1),topo=nv>=TROPA.NIVEL_MAX,falta=a1-J.pts;
+  $('n-niv').textContent='Nível '+nv;$('n-falta').textContent=topo?'Nível máximo':(falta===1?'Falta 1 ponto':'Faltam '+pt(falta)+' pontos')+' para o nível '+(nv+1);$('n-barra').style.width=(topo?100:Math.max(3,(J.pts-a0)/(a1-a0)*100))+'%';
+  // minijogo: a patente (ordem de alistamento) e o nível dão tropas, força e defesa
+  var mm=acha(J.eu).m,pf=TROPA.perfil(mm?mm[0]:0,J.pts),df=J.def,bn=pf.forca?' e +'+pf.forca+'% de força e de defesa':'';
+  $('jg-meu').textContent=mm?'Você joga como '+pf.patente.toLowerCase()+', nível '+pf.nivel+': '+pf.tropas+' tropas'+bn+'.':'Procure o seu @ para jogar com a sua patente. Sem ele você entra como recruta: '+pf.tropas+' tropas'+bn+'.';
+  $('jg-info').textContent=(df.n<TROPA.VALEM?'Hoje: '+df.n+' de '+TROPA.VALEM+' partidas valendo pontos.':'As '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Agora é treino livre.')+(df.rec?' Seu recorde: '+pt(df.rec)+'.':'');
   var b=$('presente'),ja=J.ult===hoje();b.disabled=ja;b.textContent=ja?'Presença confirmada ✓':'Presente! 🫡';
   $('j-seq').textContent=ja?(J.seq>1?J.seq+' dias seguidos. Volte amanhã.':'Volte amanhã para somar 2 dias seguidos.'):J.ult===ontem()?'Você está com '+J.seq+(J.seq>1?' dias seguidos':' dia')+'. Responda hoje para não perder.':J.seq?'Sua sequência recomeça hoje.':'Responda à chamada uma vez por dia.';
   [].forEach.call($('trilha').children,function(li){var d=+li.getAttribute('data-d');li.classList.toggle('ok',d===1?!!J.med.apresentou:d===3?!!J.med.boina:d===7?!!J.med.semana:false)});
@@ -406,7 +442,8 @@ function desenha(){
   var t=Object.keys(MED).filter(function(k){return J.med[k]}),w=$('j-med');$('minhas').hidden=!t.length;w.textContent='';
   t.forEach(function(k){var li=el('li');li.append(el('i','',MED[k][0]),document.createTextNode(MED[k][1]));w.append(li)});
 }
-le();desenha();$('presente').addEventListener('click',presente);
+if(APP)$('jg-ir').href='defesa.html';
+le();desenha();$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});
 addEventListener('pageshow',function(){le();desenha()});document.addEventListener('visibilitychange',function(){if(!document.hidden){le();desenha()}});
 $('f').addEventListener('submit',procura);$('c-mais').onclick=function(){nomes(true)};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
 carrega();

@@ -14,10 +14,24 @@ import re
 import shutil
 
 AQUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tropa")
-FORA = ("modelo.html", "mapa.json", "cidades.json")
+# regras.js e defesa-motor.js não vão soltos para o site: entram colados dentro das páginas (uma fonte só para a página e para o jogo)
+FORA = ("modelo.html", "defesa.html", "regras.js", "defesa-motor.js", "mapa.json", "cidades.json")
 GA = """<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','%s');
 (function(){var f=0,E=['scroll','pointerdown','keydown','touchstart'];function c(){if(f)return;f=1;var g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtag/js?id=%s';document.head.appendChild(g)}
 E.forEach(function(e){addEventListener(e,c,{passive:true,once:true})});addEventListener('load',function(){setTimeout(c,3000)})})();</script>"""
+
+
+def _js(g, nome):
+    return "<script>\n" + g.ler(os.path.join(AQUI, nome)).strip() + "\n</script>"
+
+
+def _monta(g, nome, trocas):
+    pagina = g.ler(os.path.join(AQUI, nome))
+    for chave, valor in trocas:
+        if pagina.count(chave) != 1:
+            raise SystemExit("tropa: marca %s não encontrada em %s" % (chave, nome))
+        pagina = pagina.replace(chave, valor)
+    return pagina
 
 
 def gerar(g, destino, modo="site"):
@@ -28,16 +42,15 @@ def gerar(g, destino, modo="site"):
         if len(ga) != 1:
             raise SystemExit("tropa: código do GA4 não encontrado na página inicial")
         ga = ga.pop()
-    pagina = g.ler(os.path.join(AQUI, "modelo.html"))
     with open(os.path.join(AQUI, "mapa.json"), encoding="utf-8") as f:
         mapa = "".join('<path class="uf" data-uf="%s" d="%s"/>' % x for x in json.load(f).items())
-    for chave, valor in (("{{GA}}", GA % (ga, ga) if ga else ""), ("{{MAPA}}", mapa)):
-        if pagina.count(chave) != 1:
-            raise SystemExit("tropa: marca %s não encontrada no modelo" % chave)
-        pagina = pagina.replace(chave, valor)
+    ga = GA % (ga, ga) if ga else ""
+    regras = _js(g, "regras.js")
     pasta = os.path.join(destino, "tropa")
     os.makedirs(pasta, exist_ok=True)
-    g.gravar(os.path.join(pasta, "index.html"), pagina)
+    # /tropa/ (a página) e /tropa/defesa (minijogo "Defesa do Quartel", etapa A2 de 22/12/2026)
+    g.gravar(os.path.join(pasta, "index.html"), _monta(g, "modelo.html", (("{{GA}}", ga), ("{{MAPA}}", mapa), ("{{REGRAS}}", regras))))
+    g.gravar(os.path.join(pasta, "defesa.html"), _monta(g, "defesa.html", (("{{GA}}", ga), ("{{REGRAS}}", regras), ("{{MOTOR}}", _js(g, "defesa-motor.js")))))
     for nome in os.listdir(AQUI):
         if nome not in FORA:
             shutil.copyfile(os.path.join(AQUI, nome), os.path.join(pasta, nome))
