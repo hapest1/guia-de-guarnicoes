@@ -13,7 +13,7 @@ Como funciona:
     deixa gravar, o convite não aparece e o site abre normalmente;
   * os anúncios do AdSense só carregam depois que o convite fecha; para quem não vê o convite, carregam na hora;
   * na visita em que o convite apareceu, o selo da App Store da página fica escondido (sessionStorage "bz-convite-v");
-  * não aparece na página que define window.MOSTRAR_APP=false (a inicial, desde 21/12/2026: ver MOSTRAR_APP em icones.py);
+  * não aparece na página que define window.MOSTRAR_CONVITE_APP=false (a inicial, desde 21/12/2026: ver MOSTRAR_CONVITE_APP em icones.py);
   * GA4: convite_app_exibido, convite_app_baixar e convite_app_continuar, com {pagina}. Usam o gtag que já existe e
     seguem a mesma regra dele: o código do Google só carrega no primeiro toque ou 4 s depois de a página abrir."""
 import html
@@ -26,7 +26,7 @@ import shutil
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
 CABECA = """<script id="bz-convite-js">(function(w,d,r){try{var n=navigator,u=n.userAgent;
-if(w.MOSTRAR_APP===false||!/iPhone/.test(u)||/bot|crawl|spider|slurp|facebookexternalhit|mediapartners|lighthouse|headless|inspectiontool|google-read/i.test(u)||w.top!==w.self||w.Capacitor||w.GG_APP||w.GG_NATIVO||!/^http/.test(location.protocol))return;
+if(w.MOSTRAR_CONVITE_APP===false||!/iPhone/.test(u)||/bot|crawl|spider|slurp|facebookexternalhit|mediapartners|lighthouse|headless|inspectiontool|google-read/i.test(u)||w.top!==w.self||w.Capacitor||w.GG_APP||w.GG_NATIVO||!/^http/.test(location.protocol))return;
 var L=localStorage,S=sessionStorage,K='bz-convite';if(S.getItem(K+'-v'))r.classList.add('bz-cv-visto');
 var t=+L.getItem(K)||0,a=Date.now();if(t&&a>=t&&a-t<%(dias)d*864e5)return;
 L.setItem(K+'-t','1');if(L.getItem(K+'-t')!=='1')return;L.removeItem(K+'-t');
