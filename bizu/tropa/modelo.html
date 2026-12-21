@@ -97,6 +97,42 @@ main.espera .placar,main.espera section,main.espera .hora{display:none}
 .aviso{display:none;margin:20px 16px 0;background:var(--creme);border:4px solid var(--tinta);border-radius:22px;padding:18px 18px 22px;text-align:center}
 main.espera .aviso{display:block}
 .aviso p{font:400 clamp(21px,5.9vw,27px)/1.22 var(--g);margin-bottom:18px;text-wrap:balance}.aviso .bt{width:100%;max-width:420px}
+/* etapa A do jogo (22/12/2026): Presente!, recompensas e missões do dia, tudo guardado no aparelho */
+main.espera section.sempre{display:block}
+.dia{background:var(--creme);border:4px solid var(--tinta);border-radius:22px;padding:16px}
+.dia-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.dia-topo h2{margin:0}
+.pts{background:var(--ouro);border:3px solid var(--tinta);border-radius:12px;padding:3px 10px 4px;font-weight:700;font-size:14px;white-space:nowrap}
+.pts b{font:400 19px/1.1 var(--g);font-variant-numeric:tabular-nums}
+.presente{width:100%;min-height:72px;font-size:clamp(24px,7vw,30px);background:var(--grama)}
+.presente[disabled]{background:#e4e0cf;cursor:default;box-shadow:0 0 0 var(--tinta);transform:translateY(5px);font-size:19px}
+.seq{text-align:center;font-weight:700;margin:12px 0 2px}
+.premio{margin-top:12px;background:#fff7d6;border:3px solid var(--tinta);border-radius:16px;padding:12px 14px;animation:pula .5s cubic-bezier(.2,1.6,.4,1)}
+.premio b{display:block;font:400 21px/1.15 var(--g)}
+.premio .med{margin-top:8px}
+.convite{margin-top:10px;font-size:14.5px;color:#3d3c2c}
+@keyframes pula{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.trilha{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.trilha li{border:3px solid var(--tinta);border-radius:12px;padding:6px 4px 7px;text-align:center;font-size:12px;font-weight:600;line-height:1.2;background:#fff;color:#4a4a38}
+.trilha li b{display:block;font:400 15px/1.1 var(--g);color:var(--tinta)}
+.trilha li.ok{background:var(--ouro);color:var(--tinta)}
+.trilha li.trava{border-style:dashed}
+.dia h3{font:400 19px/1.15 var(--g);margin:18px 0 8px}
+.missoes{list-style:none;padding:0;display:grid;gap:7px}
+.missoes li{display:flex;align-items:center;gap:10px;border:3px solid var(--tinta);border-radius:13px;padding:8px 10px;background:#fff;min-height:56px}
+.missoes li.feita{background:#e3f1d3}
+.missoes .ck{flex:none;width:28px;height:28px;border:3px solid var(--tinta);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#fff}
+.missoes li.feita .ck{background:var(--grama)}
+.missoes .tx{flex:1;min-width:0;line-height:1.25}.missoes .tx b{display:block}.missoes .tx small{font-size:13.5px;font-weight:600;color:#5b5a45}
+.missoes .vl{flex:none;font:400 15px/1 var(--g);white-space:nowrap}
+.missoes a,.missoes button.ir{font-weight:700;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer;color:var(--tinta);text-align:left}
+.med{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.med li{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--tinta);border-radius:20px;padding:3px 10px 3px 4px;font-weight:700;font-size:13.5px;background:#fff}
+.med li i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ouro);border:2px solid var(--tinta);font-size:13px}
+.minhas{margin-top:14px}.minhas p{font-size:13.5px;font-weight:600;color:#5b5a45;margin-bottom:6px}
+.ficha.moldura{border-color:var(--ouro);box-shadow:0 0 0 4px var(--tinta),0 0 0 9px var(--ouro)}
+.cid .pos{flex:none;min-width:30px;font:400 15px/1 var(--g)}
+.aviso-ok{margin-top:8px;font-size:14px;font-weight:700;text-align:center;min-height:20px}
 @media (max-width:359px){.dados{padding-inline:11px}.patente{font-size:16px;padding-inline:9px}.quem{font-size:18px}}
 @media (min-width:900px){
  .topo{padding-inline:24px}main{max-width:1128px;margin:0 auto;padding:22px 24px 48px;display:grid;grid-template-columns:1.08fr 1fr;gap:0 32px;grid-template-rows:auto 1fr;align-items:start}
@@ -117,6 +153,22 @@ main.espera .aviso{display:block}
  <ul class="placar"><li><b id="n-total">–</b>militares</li><li><b id="n-cor">–</b>coronéis</li><li><b id="n-res">–</b>na reserva</li></ul>
  <div class="aviso"><p>A lista da tropa entra hoje à noite. Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir.</p><a class="bt" href="https://www.instagram.com/bizudatropa/reel/DhMS-t_JVNM/" target="_blank" rel="noopener">Ver o episódio 1</a></div>
  <p class="hora" id="hora" role="status"></p>
+ <section class="sempre" aria-labelledby="t-dia"><div class="dia" id="dia">
+  <div class="dia-topo"><h2 id="t-dia">Hoje na tropa</h2><span class="pts"><b id="j-pts">0</b> pontos</span></div>
+  <button class="bt presente" id="presente" type="button">Presente! 🫡</button>
+  <p class="seq" id="j-seq">Responda à chamada uma vez por dia.</p>
+  <div class="premio" id="premio" role="status" hidden></div>
+  <ol class="trilha" id="trilha" aria-label="Recompensas por dias seguidos">
+   <li data-d="1"><b>1 dia</b>10 pontos e medalha</li>
+   <li data-d="3"><b>3 dias</b>Boina</li>
+   <li data-d="7"><b>7 dias</b>Semana completa e moldura</li>
+   <li data-d="30" class="trava"><b>30 dias</b>Farda especial e mural (com conta)</li>
+  </ol>
+  <h3>Missões de hoje</h3>
+  <ul class="missoes" id="missoes"></ul>
+  <div class="minhas" id="minhas" hidden><p>Suas medalhas</p><ul class="med" id="j-med"></ul></div>
+  <p class="aviso-ok" id="j-msg" role="status"></p>
+ </div></section>
  <section><div class="busca">
   <form id="f" autocomplete="off" novalidate><label for="q">Digite seu @</label>
    <div class="linha"><input id="q" type="text" placeholder="@seunome" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="search"><button class="bt" type="submit">Procurar</button></div></form>
@@ -151,7 +203,10 @@ function patente(n){var f=[[300,'Coronel'],[800,'Major'],[1500,'Capitão'],[3000
 function figura(p,a){var s=0;for(var i=0;i<a.length;i++)s=(s*31+a.charCodeAt(i))%9973;return (p==='Sargento'?'sargento':p==='Cabo'||p==='Soldado'?'soldado':'oficial')+'-'+(s%3+1)+'.webp'}
 // aceita com ou sem @, maiúsculas, espaços e até o endereço do perfil colado
 function limpa(s){s=String(s).replace(/[\s\u200b-\u200f\u2060\ufeff]+/g,'').toLowerCase();var m=s.match(/instagram\.com\/([a-z0-9._]+)/);return m?m[1]:s.replace(/^[@\uff20]+/,'').replace(/[\/,;:!]+$/,'')}
-function mede(r){try{if(window.gtag)gtag('event','tropa_busca',{resultado:r,transport_type:'beacon'})}catch(e){}}
+function evento(n,p){try{if(window.gtag){p=p||{};p.transport_type='beacon';gtag('event',n,p)}}catch(e){}}
+function mede(r){evento('tropa_busca',{resultado:r})}
+// no app (capacitor://) a página vem dentro do app e os dados vêm do site
+var APP=location.protocol==='capacitor:',BASE=APP?'https://bizudatropa.com/tropa/':'';
 var UF={};'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1]});
 function gente(n){return n===1?'1 militar':pt(n)+' militares'}
 
@@ -163,8 +218,9 @@ function procura(ev){
   var m=null;for(var i=0;i<D.membros.length;i++)if(D.membros[i][1].toLowerCase()===a){m=D.membros[i];break}
   var z=(D.aguardando||[]).filter(function(x){return x[0].toLowerCase()===a})[0];
   mede(m||z?'achou':'nao_achou');
+  if(m||z)feito('reconhecimento');
   if(m){
-    eu=m[1];var c=D.cidades[m[2]],p=patente(m[0]),f=el('div','ficha'),g=el('div','fig'),im=el('img'),d=el('div','dados'),dl=el('dl');
+    eu=m[1];J.eu=m[1];grava();desenha();var c=D.cidades[m[2]],p=patente(m[0]),f=el('div','ficha'+(J.med.moldura?' moldura':'')),g=el('div','fig'),im=el('img'),d=el('div','dados'),dl=el('dl');
     im.src=figura(p,m[1]);im.alt='Boneco da Tropa do Bizu: '+p.toLowerCase();im.width=224;im.height=440;g.append(im);
     d.append(el('p','quem','@'+m[1]),el('p','patente',p));
     [['Alistamento','Nº '+pt(m[0])],['Quer servir em',c.nome+', '+c.uf],['Com você nessa cidade',c.n>1?'Mais '+gente(c.n-1):'Por enquanto, só você']].forEach(function(x){var v=el('div');v.append(el('dt','',x[0]),el('dd','',x[1]));dl.append(v)});
@@ -188,11 +244,11 @@ function nomes(todos){
 function abre(i,rola){
   sel=i;var c=D.cidades[i];$('placa').hidden=false;$('c-nome').textContent=c.nome+', '+c.uf;$('c-n').textContent=gente(c.n)+(c.n===1?' quer servir aqui':' querem servir aqui');nomes(false);
   [].forEach.call(document.querySelectorAll('[data-c]'),function(e){var on=+e.getAttribute('data-c')===i;if(e.tagName==='BUTTON')e.setAttribute('aria-pressed',on);else e.classList.toggle('sel',on)});
-  if(rola)$('placa').scrollIntoView({block:'nearest'});
+  if(rola){$('placa').scrollIntoView({block:'nearest'});feito('reconhecimento')}
 }
 function lista(todas){
   var u=$('cid');u.textContent='';
-  D.cidades.forEach(function(c,i){if(!todas&&i>=TOPO)return;var li=el('li'),b=el('button'),s=el('span','',c.nome);s.append(el('small','',c.uf));b.type='button';b.setAttribute('data-c',i);b.setAttribute('aria-pressed',i===sel);b.append(s,el('b','',pt(c.n)));b.onclick=function(){abre(i,true)};li.append(b);u.append(li)});
+  D.cidades.forEach(function(c,i){if(!todas&&i>=TOPO)return;var li=el('li'),b=el('button'),s=el('span','',c.nome);s.append(el('small','',c.uf));b.type='button';b.setAttribute('data-c',i);b.setAttribute('aria-pressed',i===sel);b.append(el('span','pos',(i+1)+'º'),s,el('b','',pt(c.n)));b.onclick=function(){abre(i,true)};li.append(b);u.append(li)});
   $('cid-mais').hidden=todas||D.cidades.length<=TOPO;
 }
 function mostra(){
@@ -215,8 +271,73 @@ function mostra(){
 var indo=false,M=document.querySelector('main');
 function carrega(){
   if(indo)return;indo=true;
-  fetch('dados.json?t='+Math.floor(Date.now()/12e4),{cache:'no-store'}).then(function(r){if(r.status===404)throw 404;if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;M.className='';mostra()}).catch(function(e){if(D)return;M.className=e===404?'espera':'';if(e!==404)$('hora').textContent='A lista não carregou. Confira a internet e abra a página de novo.'}).then(function(){indo=false});
+  fetch(BASE+'dados.json?t='+Math.floor(Date.now()/12e4),{cache:'no-store'}).then(function(r){if(r.status===404)throw 404;if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;M.className='';mostra()}).catch(function(e){if(D)return;M.className=e===404?'espera':'';if(e!==404)$('hora').textContent='A lista não carregou. Confira a internet e abra a página de novo.'}).then(function(){indo=false});
 }
+/* ---------- Jogo, etapa A (22/12/2026): sem conta. Pontos, dias seguidos e medalhas ficam só neste aparelho.
+   Nada disso sai do aparelho; o GA4 recebe só o evento (tropa_presente com a sequência, tropa_missao com a missão), nunca o @.
+   CONTA: endereço da conta opcional (etapa B). Enquanto for null, o convite só avisa que ela vem. ---------- */
+var CONTA=null,CHAVE='tropa_jogo_v1',J={};
+function dt(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function hoje(){return dt(new Date())}
+function ontem(){var d=new Date();d.setDate(d.getDate()-1);return dt(d)}
+function le(){try{J=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){J={}}if(typeof J!=='object'||!J)J={};J.pts=+J.pts||0;J.seq=+J.seq||0;J.med=J.med||{};if(!J.dia||J.dia.d!==hoje())J.dia={d:hoje(),f:[]}}
+function grava(){try{localStorage.setItem(CHAVE,JSON.stringify(J))}catch(e){}}
+var MED={apresentou:['🫡','Apresentou-se'],boina:['⭐','Boina'],semana:['🏅','Semana completa'],moldura:['🖼️','Moldura'],batedor:['🧭','Batedor'],leitor:['📘','Leitor de bizu'],recrutador:['📣','Recrutador']};
+var BIZUS=[['/checklist-da-chegada','Checklist da chegada','o que fazer quando sai a movimentação'],['/calculadora-de-transferencia','Calculadora de Transferência','ajuda de custo, bagagem e passagens'],
+ ['/hoteis-de-transito','Hotéis de Trânsito','onde ficar na cidade nova'],['/teste-fisico','Teste Físico','veja o seu conceito em cada prova'],['/soldo-liquido','Soldo Líquido','quanto cai na conta'],
+ ['/diarias','Diárias','calcule as da sua viagem'],['/previsao-de-reserva','Previsão de Reserva','quando você pode ir para a reserva'],['/bizu-do-futuro-soldado','Bizu do futuro Soldado','para quem vai entrar como soldado'],
+ ['/calculadora-de-ajuda-de-custo','Ajuda de Custo','o valor em cada situação'],['/comparador-de-soldo','Comparador de Soldo','o soldo frente ao salário mínimo']];
+var MIS=[['chamada','Chamada do dia','Toque em Presente!',10,'apresentou'],['reconhecimento','Reconhecimento','Procure seu @ ou toque numa cidade',5,'batedor'],['bizu','Bizu do dia','',5,'leitor'],['reforco','Reforço','',10,'recrutador']];
+function bizu(){var b=BIZUS[Math.floor(new Date(hoje()+'T12:00:00').getTime()/864e5)%BIZUS.length];return {href:b[0]+(APP?'.html':''),t:b[1],s:b[2]}}
+function ganha(id,novas){if(!J.med[id]){J.med[id]=hoje();novas.push(id)}}
+function feito(id,novas){
+  novas=novas||[];if(J.dia.d!==hoje())J.dia={d:hoje(),f:[]};if(J.dia.f.indexOf(id)>=0)return novas;
+  var m=MIS.filter(function(x){return x[0]===id})[0];J.dia.f.push(id);J.pts+=m[3];ganha(m[4],novas);grava();evento('tropa_missao',{missao:id});
+  if(id!=='chamada'){aviso('+'+m[3]+' pontos: '+m[1]+(novas.length?'. Medalha nova: '+MED[novas[0]][1]:'')+'.')}
+  desenha();return novas;
+}
+function aviso(t){$('j-msg').textContent=t}
+function presente(){
+  if(J.ult===hoje())return;var novas=[];
+  J.seq=J.ult===ontem()?J.seq+1:1;J.ult=hoje();J.melhor=Math.max(J.melhor||0,J.seq);
+  if(J.seq>=3)ganha('boina',novas);if(J.seq>=7){ganha('semana',novas);ganha('moldura',novas)}
+  feito('chamada',novas);evento('tropa_presente',{sequencia:J.seq});
+  var p=$('premio');p.textContent='';p.append(el('b','','+10 pontos'),el('p','',J.seq===1?'Presença confirmada. Volte amanhã para começar a sequência.':'Presença confirmada: '+J.seq+' dias seguidos.'));
+  if(novas.length){var u=el('ul','med');novas.forEach(function(k){var li=el('li');li.append(el('i','',MED[k][0]),document.createTextNode(MED[k][1]));u.append(li)});p.append(u)}
+  var c=suaCidade();if(c)p.append(el('p','',c));
+  var k=el('p','convite',CONTA?'Quer guardar seus dias e pontos em qualquer aparelho? Crie uma conta. É opcional e leva junto o que você já tem.':'Seus dias e pontos ficam guardados neste aparelho. Em breve, uma conta opcional vai guardar tudo em qualquer aparelho.');p.append(k);
+  if(CONTA){var a=el('a','bt claro','Criar conta e guardar');a.href=CONTA;p.append(a)}
+  p.hidden=false;desenha();
+}
+function suaCidade(){
+  if(!D||!J.eu)return '';var m=null;for(var i=0;i<D.membros.length;i++)if(D.membros[i][1]===J.eu){m=D.membros[i];break}
+  return m?'Sua cidade, '+D.cidades[m[2]].nome+', está em '+(m[2]+1)+'º no placar.':'';
+}
+function reforco(){
+  var u='https://bizudatropa.com/tropa/',t='Entra na Tropa do Bizu comigo: siga o @bizudatropa e comente a cidade onde você quer servir.';
+  if(navigator.share){navigator.share({title:'Tropa do Bizu',text:t,url:u}).then(function(){feito('reforco')}).catch(function(){});return}
+  var ok=function(){feito('reforco');aviso('Link copiado. Mande para um amigo e ganhe os pontos do Reforço.')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t+' '+u).then(ok).catch(function(){aviso(t+' '+u)});else aviso(t+' '+u);
+}
+function desenha(){
+  if(J.dia.d!==hoje())J.dia={d:hoje(),f:[]};
+  $('j-pts').textContent=pt(J.pts);
+  var b=$('presente'),ja=J.ult===hoje();b.disabled=ja;b.textContent=ja?'Presença confirmada ✓':'Presente! 🫡';
+  $('j-seq').textContent=ja?(J.seq>1?J.seq+' dias seguidos. Volte amanhã.':'Volte amanhã para somar 2 dias seguidos.'):J.ult===ontem()?'Você está com '+J.seq+(J.seq>1?' dias seguidos':' dia')+'. Responda hoje para não perder.':J.seq?'Sua sequência recomeça hoje.':'Responda à chamada uma vez por dia.';
+  [].forEach.call($('trilha').children,function(li){var d=+li.getAttribute('data-d');li.classList.toggle('ok',d===1?!!J.med.apresentou:d===3?!!J.med.boina:d===7?!!J.med.semana:false)});
+  var u=$('missoes');u.textContent='';
+  MIS.forEach(function(m){
+    var f=J.dia.f.indexOf(m[0])>=0,li=el('li',f?'feita':''),tx=el('span','tx');li.append(el('span','ck',f?'✓':''));tx.append(el('b','',m[1]));
+    if(m[0]==='bizu'){var z=bizu(),s=el('small'),a=el('a','',z.t);a.href=z.href;a.onclick=function(){feito('bizu')};s.append(a,document.createTextNode(': '+z.s));tx.append(s)}
+    else if(m[0]==='reforco'){var s2=el('small'),r=el('button','ir','Chame um amigo para a tropa');r.type='button';r.onclick=reforco;s2.append(r);tx.append(s2)}
+    else tx.append(el('small','',m[2]));
+    li.append(tx,el('span','vl',f?'Feita':'+'+m[3]));u.append(li);
+  });
+  var t=Object.keys(MED).filter(function(k){return J.med[k]}),w=$('j-med');$('minhas').hidden=!t.length;w.textContent='';
+  t.forEach(function(k){var li=el('li');li.append(el('i','',MED[k][0]),document.createTextNode(MED[k][1]));w.append(li)});
+}
+le();desenha();$('presente').addEventListener('click',presente);
+addEventListener('pageshow',function(){le();desenha()});document.addEventListener('visibilitychange',function(){if(!document.hidden){le();desenha()}});
 $('f').addEventListener('submit',procura);$('c-mais').onclick=function(){nomes(true)};$('cid-mais').onclick=function(){lista(true)};
 carrega();
 })();
