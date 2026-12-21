@@ -5,6 +5,7 @@
 
 Lê ordem,arroba,cidade,uf,data_alistamento,mostrar e o total de seguidores, confere tudo e grava dados.json (na pasta
 site/ ao lado do CSV, ou em --saida). Quem está com mostrar=nao conta na cidade, mas o @ não entra no arquivo.
+Cidade "Aguardando cidade" (só o estado) aparece na busca, mas não conta em número nenhum nem ocupa posição.
 A data de alistamento também não entra. Se algo estiver errado, para e não grava nada.
     --conferir   baixa a lista que está no ar e compara com a gravada (rodar depois de enviar)"""
 import argparse
@@ -30,7 +31,7 @@ def montar(texto, total, agora, lugares):
     """Texto do CSV -> (dados da página, avisos). Levanta ValueError com todos os problemas achados."""
     texto = texto.lstrip("\ufeff")
     linhas = list(csv.DictReader(texto.splitlines(), delimiter=";" if ";" in texto.split("\n")[0] else ","))
-    erros, avisos, ordens, nomes, gente = [], [], set(), set(), []
+    erros, avisos, ordens, nomes, gente, espera = [], [], set(), set(), [], []
     if not linhas:
         raise ValueError("o CSV está vazio")
     falta = {"ordem", "arroba", "cidade", "uf", "mostrar"} - set(linhas[0])
@@ -54,26 +55,34 @@ def montar(texto, total, agora, lugares):
         m = sem(l["mostrar"])
         if m not in ("sim", "nao"):
             erros.append("linha %d: mostrar precisa ser sim ou nao (%r)" % (i, l["mostrar"]))
+        sem_cidade = sem(l["cidade"]) == "aguardando cidade"
         c = lugares.get((sem(l["cidade"]), l["uf"].upper()))
-        if not c:
+        if sem_cidade and l["uf"].upper() not in {u for _, u in lugares}:
+            erros.append("linha %d: estado não achado (%r)" % (i, l["uf"]))
+        elif not c and not sem_cidade:
             erros.append("linha %d: cidade não achada (%s %s)" % (i, l["cidade"], l["uf"]))
         ordens.add(o)
         nomes.add(a.lower())
-        gente.append((o, a, c, m == "sim"))
-    if total < len(gente):
-        erros.append("total de seguidores (%d) menor que os alistados (%d)" % (total, len(gente)))
+        if sem_cidade:
+            espera.append((o, a, l["uf"].upper(), m == "sim"))
+        else:
+            gente.append((o, a, c, m == "sim"))
+    if total < len(gente) + len(espera):
+        erros.append("total de seguidores (%d) menor que os alistados (%d)" % (total, len(gente) + len(espera)))
     if erros:
         raise ValueError("\n".join(erros))
     if max(ordens) != len(ordens):
         avisos.append("a ordem vai até %d, mas há %d pessoas" % (max(ordens), len(ordens)))
-    gente.sort(key=lambda x: x[0])
+    # o número de alistamento é a posição entre quem já disse a cidade; quem disser depois entra no fim da lista
+    gente = [(n, a, c, ver) for n, (_, a, c, ver) in enumerate(sorted(gente, key=lambda x: x[0]), 1)]
     conta = {}
     for o, a, c, _ in gente:
         conta.setdefault(tuple(c), [0, o])[0] += 1
     cidades = sorted(conta, key=lambda c: (-conta[c][0], conta[c][1]))
     return {"atualizado": agora, "total": total, "alistados": len(gente),
             "cidades": [{"nome": c[0], "uf": c[1], "lat": c[2], "lon": c[3], "n": conta[c][0]} for c in cidades],
-            "membros": [[o, a, cidades.index(tuple(c))] for o, a, c, ver in gente if ver]}, avisos
+            "membros": [[o, a, cidades.index(tuple(c))] for o, a, c, ver in gente if ver],
+            "aguardando": [[a, uf] for _, a, uf, ver in sorted(espera) if ver]}, avisos
 
 
 # Regiões do DF que as pessoas citam como cidade (não são municípios)
@@ -124,7 +133,7 @@ def main():
     os.replace(saida + ".novo", saida)
     for x in avisos:
         print("ATENÇÃO:", x)
-    print("pronto: %d militares, %d alistados, %d @ na lista, %d cidades" % (d["total"], d["alistados"], len(d["membros"]), len(d["cidades"])))
+    print("pronto: %d militares, %d alistados, %d @ na lista, %d cidades, %d aguardando cidade" % (d["total"], d["alistados"], len(d["membros"]), len(d["cidades"]), len(d["aguardando"])))
     print(saida)
 
 

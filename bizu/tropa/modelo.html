@@ -59,6 +59,10 @@ h2{font:400 clamp(23px,6.4vw,30px)/1.1 var(--g);letter-spacing:-.01em;margin-bot
 .dados dl{display:grid;gap:7px}
 .dados dt{font-size:13px;font-weight:600;color:#5b5a45;line-height:1.2}
 .dados dd{margin:0;font-weight:700;font-size:17px;line-height:1.25}
+.tarja{display:inline-block;margin:8px 0 10px;background:#fff;border:3px dashed var(--tinta);border-radius:10px;padding:4px 10px 5px;font-weight:700;font-size:16px;line-height:1.2}
+.nao .est{font-weight:700;font-size:17px;margin-bottom:8px}
+#sem li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.nomes .tarja{margin:0;border-width:2px;border-radius:7px;padding:1px 6px 2px;font-size:13px}
 .lig{background:none;border:0;padding:8px 0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
 .nao{background:var(--creme);color:var(--tinta);border:4px solid var(--tinta);border-radius:18px;padding:16px}
 .nao b{display:block;font:400 20px/1.2 var(--g);margin-bottom:6px}
@@ -124,6 +128,7 @@ main.espera .aviso{display:block}
   <div class="mapa"><svg id="mapa" viewBox="-22 -8 826 802" role="group" aria-label="Mapa do Brasil com as cidades escolhidas">{{MAPA}}<g id="pts"></g></svg></div>
   <div class="placa" id="placa" hidden><h3 id="c-nome"></h3><p id="c-n"></p><ul class="nomes" id="c-lista"></ul><button class="bt claro mais" id="c-mais" type="button" hidden>Ver mais</button></div>
   <ul class="cid" id="cid"></ul><button class="bt claro mais" id="cid-mais" type="button" hidden>Ver todas as cidades</button>
+  <div class="placa" id="sem" hidden><h3>Falta dizer a cidade</h3><p>Já escolheram o estado</p><ul class="nomes" id="sem-lista"></ul></div>
  </section>
 </div>
 <div class="col c">
@@ -132,7 +137,7 @@ main.espera .aviso{display:block}
    <p class="conta" id="conta">– / 300</p><div class="barra" aria-hidden="true"><i id="barra"></i></div>
    <p id="regra">Com 300, o portão abre e a cidade mais pedida ganha o primeiro quartel.</p></div></div>
  </section>
- <section class="fim"><a class="bt" id="ep" href="https://www.instagram.com/bizudatropa/reels/" target="_blank" rel="noopener">Ver o último episódio</a>
+ <section class="fim"><a class="bt" id="ep" href="https://www.instagram.com/bizudatropa/reel/DhOTJlaJA93/" target="_blank" rel="noopener">Ver o último episódio</a>
   <p>Quer sair da lista? Mande SAIR no direct do <a href="https://www.instagram.com/bizudatropa/" target="_blank" rel="noopener">@bizudatropa</a>.</p></section>
 </div>
 </main>
@@ -147,6 +152,7 @@ function figura(p,a){var s=0;for(var i=0;i<a.length;i++)s=(s*31+a.charCodeAt(i))
 // aceita com ou sem @, maiúsculas, espaços e até o endereço do perfil colado
 function limpa(s){s=String(s).replace(/[\s\u200b-\u200f\u2060\ufeff]+/g,'').toLowerCase();var m=s.match(/instagram\.com\/([a-z0-9._]+)/);return m?m[1]:s.replace(/^[@\uff20]+/,'').replace(/[\/,;:!]+$/,'')}
 function mede(r){try{if(window.gtag)gtag('event','tropa_busca',{resultado:r,transport_type:'beacon'})}catch(e){}}
+var UF={};'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1]});
 function gente(n){return n===1?'1 militar':pt(n)+' militares'}
 
 function procura(ev){
@@ -155,7 +161,8 @@ function procura(ev){
   s.textContent='';s.hidden=false;
   if(!D){s.append(el('div','nao','A lista ainda está carregando. Tente de novo em alguns segundos.'));carrega();return}
   var m=null;for(var i=0;i<D.membros.length;i++)if(D.membros[i][1].toLowerCase()===a){m=D.membros[i];break}
-  mede(m?'achou':'nao_achou');
+  var z=(D.aguardando||[]).filter(function(x){return x[0].toLowerCase()===a})[0];
+  mede(m||z?'achou':'nao_achou');
   if(m){
     eu=m[1];var c=D.cidades[m[2]],p=patente(m[0]),f=el('div','ficha'),g=el('div','fig'),im=el('img'),d=el('div','dados'),dl=el('dl');
     im.src=figura(p,m[1]);im.alt='Boneco da Tropa do Bizu: '+p.toLowerCase();im.width=224;im.height=440;g.append(im);
@@ -164,8 +171,10 @@ function procura(ev){
     var b=el('button','lig','Ver quem quer servir lá');b.type='button';b.onclick=function(){abre(m[2],true)};
     d.append(dl,b);f.append(g,d);s.append(f);abre(m[2],false);
   }else{
-    var n=el('div','nao');n.append(el('b','','Ainda não achamos você na tropa.'),el('p','','Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir. A lista é atualizada todo dia, às 20h.'));
-    var k=el('a','bt','Abrir o @bizudatropa');k.href='https://www.instagram.com/bizudatropa/';k.target='_blank';k.rel='noopener';n.append(k);s.append(n);
+    var n=el('div','nao');
+    if(z)n.append(el('p','quem','@'+z[0]),el('span','tarja','Aguardando cidade'),el('p','est',UF[z[1]]+', '+z[1]),el('p','','Falta só a cidade. Comente no último episódio a cidade onde você quer servir e entre como coronel.'));
+    else n.append(el('b','','Ainda não achamos você na tropa.'),el('p','','Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir. A lista é atualizada todo dia, às 20h.'));
+    var k=el('a','bt',z?'Ver o último episódio':'Abrir o @bizudatropa');k.href=z?$('ep').href:'https://www.instagram.com/bizudatropa/';k.target='_blank';k.rel='noopener';n.append(k);s.append(n);
   }
   $('q').blur();s.scrollIntoView({block:'nearest'});
 }
@@ -200,6 +209,7 @@ function mostra(){
     k.addEventListener('click',function(){abre(i,true)});g.append(k);
     var u=document.querySelector('[data-uf="'+c.uf+'"]');if(u)u.classList.add('tem');
   });
+  var w=D.aguardando||[];$('sem').hidden=!w.length;$('sem-lista').textContent='';w.forEach(function(x){var li=el('li','','@'+x[0]+' · '+x[1]);li.append(el('span','tarja','Aguardando cidade'));$('sem-lista').append(li)});
   lista(false);if(D.cidades.length)abre(0,false);
 }
 var indo=false,M=document.querySelector('main');

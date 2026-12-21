@@ -46,6 +46,13 @@ class Tropa(unittest.TestCase):
     def test_furo_na_ordem_avisa(self):
         self.assertTrue(self.ok("1,soldado01,Recife,PE,,sim\n3,soldado03,Recife,PE,,sim\n")[1])
 
+    def test_aguardando_cidade(self):
+        d, av = self.ok("1,soldado01,Recife,PE,,sim\n2,soldado02,Aguardando cidade,rs,,sim\n3,soldado03,Natal,RN,,sim\n4,soldado04,aguardando cidade,BA,,nao\n5,soldado05,Recife,PE,,sim\n")
+        self.assertEqual(d["membros"], [[1, "soldado01", 0], [2, "soldado03", 1], [3, "soldado05", 0]])
+        self.assertEqual((d["alistados"], len(d["cidades"]), d["aguardando"], av), (3, 2, [["soldado02", "RS"]], []))
+        self.assertNotIn("soldado04", json.dumps(d))
+        self.erro("1,soldado01,Aguardando cidade,XX,,sim\n", "estado não achado")
+
     def test_ponto_e_virgula_e_bom(self):
         d, _ = montar("\ufeff" + (CAB + "1,soldado01,Santa Maria,RS,,sim\n").replace(",", ";"), 5, AGORA, L)
         self.assertEqual(d["cidades"][0]["uf"], "RS")
