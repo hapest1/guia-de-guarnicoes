@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tropa do Bizu: ache o seu @</title>
+<meta name="description" content="Procure o seu @ e veja sua patente, seu número de alistamento e quem está com você na mesma cidade.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#112519">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Tropa do Bizu: ache o seu @">
+<meta property="og:description" content="Procure o seu @ e veja sua patente e quem está com você na mesma cidade.">
+<meta property="og:image" content="https://bizudatropa.com/tropa/compartilhar.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
+:root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--areia);color:var(--tinta);font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #1667c9;outline-offset:3px}
+.topo{background:var(--mata);color:var(--creme);padding:4px 16px 12px;padding-top:max(4px,env(safe-area-inset-top))}
+.dentro{max-width:1080px;margin:0 auto}
+.volta{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:14px;text-decoration:none;color:#d8e6cf}
+h1{font:400 clamp(33px,10.4vw,60px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px;white-space:nowrap}
+.cena{position:relative;background:#57b4e8;border-block:4px solid var(--tinta);overflow:hidden}
+.cena img{display:block;width:100%;height:auto;aspect-ratio:1280/820;object-fit:cover;object-position:50% 70%}
+.placar{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-34px 12px 0;position:relative}
+.placar li{background:var(--creme);border:4px solid var(--tinta);border-radius:16px;padding:8px 4px 9px;text-align:center;font-weight:600;font-size:13px;line-height:1.2}
+.placar b{display:block;font:400 clamp(22px,6.6vw,34px)/1.1 var(--g);font-variant-numeric:tabular-nums}
+.placar li:first-child{background:var(--ouro)}
+.hora{text-align:center;font-size:13.5px;font-weight:600;color:#4a4a38;margin:10px 16px 0;min-height:20px}
+main{padding-bottom:36px}
+section{padding:0 16px;margin-top:28px}
+.hora+section{margin-top:14px}
+h2{font:400 clamp(23px,6.4vw,30px)/1.1 var(--g);letter-spacing:-.01em;margin-bottom:10px}
+.busca{background:var(--verde);border:4px solid var(--tinta);border-radius:22px;padding:16px;color:var(--creme)}
+.busca label{display:block;font:400 clamp(25px,7.4vw,32px)/1.1 var(--g);margin-bottom:12px;color:#fff}
+.linha{display:flex;gap:8px}
+.linha input{flex:1;min-width:0;height:58px;border:4px solid var(--tinta);border-radius:16px;background:var(--creme);color:var(--tinta);padding:0 14px;font-size:20px;font-weight:700}
+.linha input::placeholder{color:#6d6a58;font-weight:500}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s}
+.bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
+.linha .bt{min-height:58px;padding:0 16px}
+.bt.claro{background:var(--creme)}
+.saida{margin-top:18px;scroll-margin:12px}
+.ficha{display:grid;grid-template-columns:minmax(104px,36%) 1fr;background:var(--creme);color:var(--tinta);border:4px solid var(--tinta);border-radius:18px;overflow:hidden}
+.ficha .fig{background:linear-gradient(#8fd3f2 0 72%,var(--grama) 72%);display:flex;align-items:flex-end;justify-content:center;border-right:4px solid var(--tinta);padding:12px 6px 14px}
+.ficha .fig img{width:100%;max-width:150px;height:auto;display:block}
+.dados{padding:14px 14px 10px;min-width:0}
+.quem{font:400 20px/1.15 var(--g);overflow-wrap:anywhere}
+.patente{display:inline-block;margin:8px 0 10px;background:var(--ouro);border:3px solid var(--tinta);border-radius:10px;padding:4px 12px 5px;font:400 19px/1.15 var(--g);text-transform:uppercase}
+.dados dl{display:grid;gap:7px}
+.dados dt{font-size:13px;font-weight:600;color:#5b5a45;line-height:1.2}
+.dados dd{margin:0;font-weight:700;font-size:17px;line-height:1.25}
+.lig{background:none;border:0;padding:8px 0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.nao{background:var(--creme);color:var(--tinta);border:4px solid var(--tinta);border-radius:18px;padding:16px}
+.nao b{display:block;font:400 20px/1.2 var(--g);margin-bottom:6px}
+.nao .bt{margin-top:14px;margin-bottom:4px;width:100%}
+.mapa{background:#18233a;border:4px solid var(--tinta);border-radius:22px;padding:8px;position:relative}
+.mapa svg{display:block;width:100%;height:auto;max-height:560px}
+.uf{fill:#2c4a5c;stroke:#18233a;stroke-width:3;stroke-linejoin:round}.uf.tem{fill:#3f7d4d}
+.pt{cursor:pointer}.pt .luz{fill:var(--ouro);opacity:.26}.pt .nu{fill:var(--ouro);stroke:var(--tinta);stroke-width:4}
+.pt.sel .nu{fill:#fff}.pt.sel .luz{opacity:.6}
+.placa{background:var(--creme);border:4px solid var(--tinta);border-radius:18px;padding:14px;margin-top:12px;scroll-margin:12px}
+.placa h3{font:400 21px/1.15 var(--g)}
+.placa p{font-weight:600;color:#4a4a38;margin:2px 0 10px}
+.nomes{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.nomes li{border:3px solid var(--tinta);border-radius:10px;padding:5px 9px;font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere;background:#fff}
+.nomes li.eu{background:var(--ouro)}
+.cid{list-style:none;padding:0;display:grid;gap:7px;margin-top:12px}
+.cid button{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;text-align:left;background:var(--creme);border:3px solid var(--tinta);border-radius:13px;padding:6px 12px;font-weight:700;cursor:pointer}
+.cid button[aria-pressed=true]{background:var(--ouro)}
+.cid span{flex:1;min-width:0}.cid small{font-size:13px;font-weight:600;color:#5b5a45;margin-left:6px}.cid button[aria-pressed=true] small{color:#3d3512}.cid b{font:400 20px/1 var(--g);font-variant-numeric:tabular-nums}
+.mais{margin-top:12px;margin-bottom:5px;width:100%}
+.portao{border:4px solid var(--tinta);border-radius:22px;overflow:hidden;background:var(--creme)}
+.portao img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;max-height:300px;border-bottom:4px solid var(--tinta)}
+.portao div.t{padding:14px 16px 18px}
+.conta{font:400 clamp(38px,12vw,56px)/1 var(--g);font-variant-numeric:tabular-nums}
+.barra{height:26px;border:4px solid var(--tinta);border-radius:14px;background:#fff;overflow:hidden;margin:10px 0 12px}
+.barra i{display:block;height:100%;width:0;background:var(--ouro);border-right:4px solid var(--tinta);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.fim{text-align:center}.fim .bt{width:100%;max-width:420px}
+.fim p{margin-top:20px;font-size:15px;color:#3d3c2c}
+@media (min-width:900px){
+ .topo{padding-inline:24px}main{max-width:1128px;margin:0 auto;padding:22px 24px 48px;display:grid;grid-template-columns:1.08fr 1fr;gap:0 32px;align-items:start}
+ .cena{border:4px solid var(--tinta);border-radius:22px}.placar{margin-inline:20px}.placar li{font-size:15px}
+ section{padding:0}.col>section:first-child{margin-top:0}.busca label{font-size:32px}.ficha{grid-template-columns:200px 1fr}.quem{font-size:25px}.patente{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+{{GA}}
+</head>
+<body>
+<header class="topo"><div class="dentro"><a class="volta" href="/">← Bizu da Tropa</a><h1>Tropa do Bizu</h1></div></header>
+<main>
+<div class="col">
+ <div class="cena"><img src="topo-m.webp" srcset="topo-m.webp 768w,topo.webp 1280w" sizes="(min-width:900px) 560px,100vw" width="1280" height="820" alt="Um soldado de capacete na frente da tropa em forma, com o portão trancado ao fundo" fetchpriority="high"></div>
+ <ul class="placar"><li><b id="n-total">–</b>militares</li><li><b id="n-cor">–</b>coronéis</li><li><b id="n-res">–</b>na reserva</li></ul>
+ <p class="hora" id="hora" role="status"></p>
+ <section><div class="busca">
+  <form id="f" autocomplete="off" novalidate><label for="q">Digite seu @</label>
+   <div class="linha"><input id="q" type="text" placeholder="@seunome" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="search"><button class="bt" type="submit">Procurar</button></div></form>
+  <div class="saida" id="saida" aria-live="polite" hidden></div>
+ </div></section>
+</div>
+<div class="col">
+ <section aria-labelledby="t-mapa"><h2 id="t-mapa">Onde a tropa quer servir</h2>
+  <div class="mapa"><svg id="mapa" viewBox="-6 -4 780 796" role="group" aria-label="Mapa do Brasil com as cidades escolhidas">{{MAPA}}<g id="pts"></g></svg></div>
+  <div class="placa" id="placa" hidden><h3 id="c-nome"></h3><p id="c-n"></p><ul class="nomes" id="c-lista"></ul><button class="bt claro mais" id="c-mais" type="button" hidden>Ver mais</button></div>
+  <ul class="cid" id="cid"></ul><button class="bt claro mais" id="cid-mais" type="button" hidden>Ver todas as cidades</button>
+ </section>
+ <section aria-labelledby="t-portao"><h2 id="t-portao">O portão</h2>
+  <div class="portao"><img id="portao" src="portao-fechado.webp" width="800" height="600" loading="lazy" alt="Portão de ferro trancado com corrente e cadeado"><div class="t">
+   <p class="conta" id="conta">– / 300</p><div class="barra" aria-hidden="true"><i id="barra"></i></div>
+   <p id="regra">Com 300, o portão abre e a cidade mais pedida ganha o primeiro quartel.</p></div></div>
+ </section>
+ <section class="fim"><a class="bt" id="ep" href="https://www.instagram.com/bizudatropa/reels/" target="_blank" rel="noopener">Ver o último episódio</a>
+  <p>Quer sair da lista? Mande SAIR no direct do <a href="https://www.instagram.com/bizudatropa/" target="_blank" rel="noopener">@bizudatropa</a>.</p></section>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg',D=null,sel=-1,eu='',META=300,POR=60,TOPO=8;
+var pt=function(n){return Number(n).toLocaleString('pt-BR')};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function patente(n){var f=[[300,'Coronel'],[800,'Major'],[1500,'Capitão'],[3000,'Tenente'],[6000,'Sargento'],[10000,'Cabo']];for(var i=0;i<f.length;i++)if(n<=f[i][0])return f[i][1];return 'Soldado'}
+function figura(p,a){var s=0;for(var i=0;i<a.length;i++)s=(s*31+a.charCodeAt(i))%9973;return (p==='Sargento'?'sargento':p==='Cabo'||p==='Soldado'?'soldado':'oficial')+'-'+(s%3+1)+'.webp'}
+// aceita com ou sem @, maiúsculas, espaços e até o endereço do perfil colado
+function limpa(s){s=String(s).replace(/[\s\u200b-\u200f\u2060\ufeff]+/g,'').toLowerCase();var m=s.match(/instagram\.com\/([a-z0-9._]+)/);return m?m[1]:s.replace(/^[@\uff20]+/,'').replace(/[\/,;:!]+$/,'')}
+function mede(r){try{if(window.gtag)gtag('event','tropa_busca',{resultado:r,transport_type:'beacon'})}catch(e){}}
+function gente(n){return n===1?'1 militar':pt(n)+' militares'}
+
+function procura(ev){
+  ev.preventDefault();var s=$('saida'),a=limpa($('q').value);
+  if(!a){$('q').focus();return}
+  s.textContent='';s.hidden=false;
+  if(!D){s.append(el('div','nao','A lista ainda está carregando. Tente de novo em alguns segundos.'));carrega();return}
+  var m=null;for(var i=0;i<D.membros.length;i++)if(D.membros[i][1].toLowerCase()===a){m=D.membros[i];break}
+  mede(m?'achou':'nao_achou');
+  if(m){
+    eu=m[1];var c=D.cidades[m[2]],p=patente(m[0]),f=el('div','ficha'),g=el('div','fig'),im=el('img'),d=el('div','dados'),dl=el('dl');
+    im.src=figura(p,m[1]);im.alt='Boneco da Tropa do Bizu: '+p.toLowerCase();im.width=224;im.height=440;g.append(im);
+    d.append(el('p','quem','@'+m[1]),el('p','patente',p));
+    [['Alistamento','Nº '+pt(m[0])],['Quer servir em',c.nome+', '+c.uf],['Com você nessa cidade',c.n>1?'Mais '+gente(c.n-1):'Por enquanto, só você']].forEach(function(x){var v=el('div');v.append(el('dt','',x[0]),el('dd','',x[1]));dl.append(v)});
+    var b=el('button','lig','Ver a tropa de '+c.nome);b.type='button';b.onclick=function(){abre(m[2],true)};
+    d.append(dl,b);f.append(g,d);s.append(f);abre(m[2],false);
+  }else{
+    var n=el('div','nao');n.append(el('b','','Ainda não achamos você na tropa.'),el('p','','Siga o @bizudatropa e comente no último episódio a cidade onde quer servir. A lista é atualizada todo dia, às 20h.'));
+    var k=el('a','bt','Abrir o @bizudatropa');k.href='https://www.instagram.com/bizudatropa/';k.target='_blank';k.rel='noopener';n.append(k);s.append(n);
+  }
+  $('q').blur();s.scrollIntoView({block:'nearest'});
+}
+
+function nomes(todos){
+  var l=D.membros.filter(function(m){return m[2]===sel}),u=$('c-lista');u.textContent='';
+  if(eu)l.sort(function(a,b){return (b[1]===eu)-(a[1]===eu)||a[0]-b[0]});
+  (todos?l:l.slice(0,POR)).forEach(function(m){u.append(el('li',m[1]===eu?'eu':'','@'+m[1]))});
+  var b=$('c-mais');b.hidden=todos||l.length<=POR;b.textContent='Ver mais '+pt(l.length-POR);
+}
+function abre(i,rola){
+  sel=i;var c=D.cidades[i];$('placa').hidden=false;$('c-nome').textContent=c.nome+', '+c.uf;$('c-n').textContent=gente(c.n)+(c.n===1?' quer servir aqui':' querem servir aqui');nomes(false);
+  [].forEach.call(document.querySelectorAll('[data-c]'),function(e){var on=+e.getAttribute('data-c')===i;if(e.tagName==='BUTTON')e.setAttribute('aria-pressed',on);else e.classList.toggle('sel',on)});
+  if(rola)$('placa').scrollIntoView({block:'nearest'});
+}
+function lista(todas){
+  var u=$('cid');u.textContent='';
+  D.cidades.forEach(function(c,i){if(!todas&&i>=TOPO)return;var li=el('li'),b=el('button'),s=el('span','',c.nome);s.append(el('small','',c.uf));b.type='button';b.setAttribute('data-c',i);b.setAttribute('aria-pressed',i===sel);b.append(s,el('b','',pt(c.n)));b.onclick=function(){abre(i,true)};li.append(b);u.append(li)});
+  $('cid-mais').hidden=todas||D.cidades.length<=TOPO;
+}
+function mostra(){
+  $('n-total').textContent=pt(D.total);$('n-cor').textContent=pt(Math.min(META,D.alistados));$('n-res').textContent=pt(Math.max(0,D.total-D.alistados));
+  var h=D.atualizado.match(/^\d+-(\d+)-(\d+)T(\d+):(\d+)/);$('hora').textContent='Atualizado em '+h[2]+'/'+h[1]+', às '+h[3]+'h'+h[4];
+  var x=Math.min(META,D.alistados);$('conta').textContent=pt(x)+' / '+META;$('barra').style.width=Math.max(2,x/META*100)+'%';
+  if(x>=META){$('portao').src='portao-aberto.webp';$('portao').alt='Portão aberto, com o campo ao fundo';$('regra').textContent='O portão abriu. A cidade mais pedida ganha o primeiro quartel.'}
+  var g=$('pts'),mx=Math.max.apply(null,D.cidades.map(function(c){return c.n}).concat(1));g.textContent='';
+  // as maiores primeiro, para as pequenas ficarem por cima e poderem ser tocadas
+  D.cidades.forEach(function(c,i){
+    var px=4+(c.lon+73.99)*19.32,py=2.6+(5.27-c.lat)*20,r=8+11*Math.sqrt(c.n/mx),k=document.createElementNS(NS,'g');
+    k.setAttribute('class','pt');k.setAttribute('data-c',i);
+    [['luz',r*2],['nu',r]].forEach(function(o){var q=document.createElementNS(NS,'circle');q.setAttribute('class',o[0]);q.setAttribute('cx',px.toFixed(1));q.setAttribute('cy',py.toFixed(1));q.setAttribute('r',o[1].toFixed(1));k.append(q)});
+    k.addEventListener('click',function(){abre(i,true)});g.append(k);
+    var u=document.querySelector('[data-uf="'+c.uf+'"]');if(u)u.classList.add('tem');
+  });
+  lista(false);if(D.cidades.length)abre(0,false);
+}
+var indo=false;
+function carrega(){
+  if(indo)return;indo=true;
+  fetch('dados.json?t='+Math.floor(Date.now()/12e4),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;mostra()}).catch(function(){if(!D)$('hora').textContent='A lista não carregou. Confira a internet e abra a página de novo.'}).then(function(){indo=false});
+}
+$('f').addEventListener('submit',procura);$('c-mais').onclick=function(){nomes(true)};$('cid-mais').onclick=function(){lista(true)};
+carrega();
+})();
+</script>
+</body>
+</html>

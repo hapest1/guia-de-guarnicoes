@@ -13,6 +13,7 @@ Uso: python bizu/gerar_bizu.py            (os dois alvos)
      python bizu/gerar_bizu.py site | app
      python bizu/gerar_bizu.py --descontos   (inclui as páginas de descontos; desligado por padrão)
      python bizu/gerar_bizu.py --futuro-soldado   (inclui a página "Bizu do futuro Soldado"; desligado por padrão)
+     python bizu/gerar_bizu.py site --tropa   (inclui a página da Tropa do Bizu, /tropa/, e o ícone dela; só no site; a lista de @ sai à parte, de tropa_atualiza.py)
      python bizu/gerar_bizu.py site --planilha   (inclui a página de vendas da planilha, /planilha/; só no site; desligado por padrão)
      python bizu/gerar_bizu.py --comparador-soldo   (inclui o Comparador de Soldo e o ícone dele na grade; site e app; desligado por padrão)
      python bizu/gerar_bizu.py --soldo-liquido   (inclui o Soldo Líquido e o ícone dele na grade; site e app; desligado por padrão)
@@ -54,6 +55,7 @@ COM_FISICO = "--teste-fisico" in sys.argv
 COM_CALCULADORAS = "--calculadoras" in sys.argv
 COM_CONVITE = "--convite-app" in sys.argv
 COM_GRUPO_OFERTAS = "--grupo-ofertas" in sys.argv
+COM_TROPA = "--tropa" in sys.argv
 FORA_ARQ = re.compile(r"\.(py|md|tsv|yaml|yml)$|^(CNAME|\.gitignore)$|^dados/")
 TEXTO = re.compile(r"\.(html|js|css|xml|txt|webmanifest|svg|json)$|^\.htaccess$")
 
@@ -587,6 +589,10 @@ def gerar(modo):
     # 20/12/2026: revisão do AdSense (páginas curtas sem anúncio e fora do Google, texto da página inicial)
     import qualidade_adsense
     qualidade_adsense.gerar(sys.modules[__name__], destino, modo)
+    # 21/12/2026: página da Tropa do Bizu, isolada (só no site; ver bizu/tropa.py)
+    if COM_TROPA and modo == "site":
+        import tropa
+        tropa.gerar(sys.modules[__name__], destino)
     return destino
 
 
