@@ -87,12 +87,19 @@ h2{font:400 clamp(23px,6.4vw,30px)/1.1 var(--g);letter-spacing:-.01em;margin-bot
 .barra i{display:block;height:100%;width:0;background:var(--ouro);border-right:4px solid var(--tinta);transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .fim{text-align:center}.fim .bt{width:100%;max-width:420px}
 .fim p{margin-top:20px;font-size:15px;color:#3d3c2c}
+/* sem lista no ar: só o aviso; some sozinho quando dados.json sobe */
+main.lendo .placar,main.lendo section{visibility:hidden}
+main.espera .placar,main.espera section,main.espera .hora{display:none}
+.aviso{display:none;margin:20px 16px 0;background:var(--creme);border:4px solid var(--tinta);border-radius:22px;padding:18px 18px 22px;text-align:center}
+main.espera .aviso{display:block}
+.aviso p{font:400 clamp(21px,5.9vw,27px)/1.22 var(--g);margin-bottom:18px;text-wrap:balance}.aviso .bt{width:100%;max-width:420px}
 @media (max-width:359px){.dados{padding-inline:11px}.patente{font-size:16px;padding-inline:9px}.quem{font-size:18px}}
 @media (min-width:900px){
  .topo{padding-inline:24px}main{max-width:1128px;margin:0 auto;padding:22px 24px 48px;display:grid;grid-template-columns:1.08fr 1fr;gap:0 32px;grid-template-rows:auto 1fr;align-items:start}
  .col.b{grid-area:1/2/span 2/3}.col.c>section:first-child{margin-top:28px!important}
  .cena{border:4px solid var(--tinta);border-radius:22px}.placar{margin-inline:20px}.placar li{font-size:15px}
  section{padding:0}.col>section:first-child{margin-top:0}.busca label{font-size:32px}.ficha{grid-template-columns:200px 1fr}.quem{font-size:25px}.patente{font-size:22px}
+ main.espera{display:block;max-width:720px}.aviso{margin-inline:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -100,10 +107,11 @@ h2{font:400 clamp(23px,6.4vw,30px)/1.1 var(--g);letter-spacing:-.01em;margin-bot
 </head>
 <body>
 <header class="topo"><div class="dentro"><a class="volta" href="/">← Bizu da Tropa</a><h1>Tropa do Bizu</h1></div></header>
-<main>
+<main class="lendo">
 <div class="col">
  <div class="cena"><img src="topo-m.webp" srcset="topo-m.webp 768w,topo.webp 1280w" sizes="(min-width:900px) 560px,100vw" width="1280" height="820" alt="Um soldado de capacete na frente da tropa em forma, com o portão trancado ao fundo" fetchpriority="high"></div>
  <ul class="placar"><li><b id="n-total">–</b>militares</li><li><b id="n-cor">–</b>coronéis</li><li><b id="n-res">–</b>na reserva</li></ul>
+ <div class="aviso"><p>A lista da tropa entra hoje à noite. Comente a cidade onde você quer servir e apareça aqui.</p><a class="bt" href="https://www.instagram.com/bizudatropa/reel/DhMS-t_JVNM/" target="_blank" rel="noopener">Ver o episódio 1</a></div>
  <p class="hora" id="hora" role="status"></p>
  <section><div class="busca">
   <form id="f" autocomplete="off" novalidate><label for="q">Digite seu @</label>
@@ -194,10 +202,10 @@ function mostra(){
   });
   lista(false);if(D.cidades.length)abre(0,false);
 }
-var indo=false;
+var indo=false,M=document.querySelector('main');
 function carrega(){
   if(indo)return;indo=true;
-  fetch('dados.json?t='+Math.floor(Date.now()/12e4),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;mostra()}).catch(function(){if(!D)$('hora').textContent='A lista não carregou. Confira a internet e abra a página de novo.'}).then(function(){indo=false});
+  fetch('dados.json?t='+Math.floor(Date.now()/12e4),{cache:'no-store'}).then(function(r){if(r.status===404)throw 404;if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;M.className='';mostra()}).catch(function(e){if(D)return;M.className=e===404?'espera':'';if(e!==404)$('hora').textContent='A lista não carregou. Confira a internet e abra a página de novo.'}).then(function(){indo=false});
 }
 $('f').addEventListener('submit',procura);$('c-mais').onclick=function(){nomes(true)};$('cid-mais').onclick=function(){lista(true)};
 carrega();
