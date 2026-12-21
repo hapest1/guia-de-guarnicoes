@@ -30,7 +30,7 @@ body::before{background:var(--brand)}
 .top a:focus-visible,.top button:focus-visible,.top summary:focus-visible{outline-color:var(--gold)}
 .menu-btn{background:transparent; color:var(--brand-ink); border-color:rgba(244,246,239,.35); border-radius:var(--r); font-weight:600}
 /* telas estreitas (até 359 px, como o iPhone SE antigo): a marca e o botão Menu cabem sem passar da tela */
-@media (max-width:359px){
+@media (max-width:389px){
   .top .wrap{column-gap:8px}
   .brand img,.brand svg{width:30px; height:28px}
   .brand b{font-size:clamp(1rem,5.6vw,1.4rem)}

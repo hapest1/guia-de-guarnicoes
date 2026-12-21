@@ -13,6 +13,7 @@ Uso: python bizu/gerar_bizu.py            (os dois alvos)
      python bizu/gerar_bizu.py site | app
      python bizu/gerar_bizu.py --descontos   (inclui as páginas de descontos; desligado por padrão)
      python bizu/gerar_bizu.py --futuro-soldado   (inclui a página "Bizu do futuro Soldado"; desligado por padrão)
+     python bizu/gerar_bizu.py site --tropa   (inclui a página da Tropa do Bizu, /tropa/, e o ícone dela; só no site; a lista de @ sai à parte, de tropa_atualiza.py)
      python bizu/gerar_bizu.py site --planilha   (inclui a página de vendas da planilha, /planilha/; só no site; desligado por padrão)
      python bizu/gerar_bizu.py --comparador-soldo   (inclui o Comparador de Soldo e o ícone dele na grade; site e app; desligado por padrão)
      python bizu/gerar_bizu.py --soldo-liquido   (inclui o Soldo Líquido e o ícone dele na grade; site e app; desligado por padrão)
@@ -54,6 +55,7 @@ COM_FISICO = "--teste-fisico" in sys.argv
 COM_CALCULADORAS = "--calculadoras" in sys.argv
 COM_CONVITE = "--convite-app" in sys.argv
 COM_GRUPO_OFERTAS = "--grupo-ofertas" in sys.argv
+COM_TROPA = "--tropa" in sys.argv
 FORA_ARQ = re.compile(r"\.(py|md|tsv|yaml|yml)$|^(CNAME|\.gitignore)$|^dados/")
 TEXTO = re.compile(r"\.(html|js|css|xml|txt|webmanifest|svg|json)$|^\.htaccess$")
 
@@ -255,12 +257,20 @@ def pagina_html(s, rel, modo):
     return s
 
 
+# frase aprovada pelo usuário em 21/12/2026; não mudar sem novo ok
+PRIVACIDADE_TROPA = ("Tropa do Bizu: a página /tropa/ mostra o nome de usuário do Instagram, a cidade escolhida e a ordem de quem comentou "
+                     "publicamente nos episódios do @bizudatropa. Quem quiser sair da lista pode mandar SAIR no direct do @bizudatropa.")
+
+
 def privacidade(s, rel):
     """Mudança de texto legal aprovada pelo usuário em 04/12/2026: o nome passa a ser "Bizu da Tropa (antes Guia de Guarnições)"."""
     novo = "%s (antes %s)" % (MARCA, GUIA)
     s = trocar(s, "O %s é um site informativo" % GUIA, "O %s é um site informativo" % novo, rel)
     s = trocar(s, "Como o %s usa" % GUIA, "Como o %s usa" % novo, rel)
     s = trocar(s, "O app %s traz" % GUIA, "O app %s traz" % MARCA, rel)
+    if COM_TROPA:
+        fim = "pelo formulário de contribuições, descrito abaixo.</p>"
+        s = trocar(s, fim, fim + ("\r\n" if "\r\n" in s else "\n") + "  <p>" + PRIVACIDADE_TROPA + "</p>", rel)
     return trocar(s, "Atualizada em novembro de 2026", "Atualizada em dezembro de 2026", rel)
 
 
@@ -587,6 +597,10 @@ def gerar(modo):
     # 20/12/2026: revisão do AdSense (páginas curtas sem anúncio e fora do Google, texto da página inicial)
     import qualidade_adsense
     qualidade_adsense.gerar(sys.modules[__name__], destino, modo)
+    # 21/12/2026: página da Tropa do Bizu, isolada (só no site; ver bizu/tropa.py)
+    if COM_TROPA and modo == "site":
+        import tropa
+        tropa.gerar(sys.modules[__name__], destino)
     return destino
 
 

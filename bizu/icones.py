@@ -22,6 +22,7 @@ def svg(d, tam=28):
 
 
 IC = {
+    "tropa": '<path d="M4.5 10.5a7.5 6.5 0 0 1 15 0zM3 10.5h18M7 10.5v2.7a5 5 0 0 0 10 0v-2.7M4 21.5c1-2.4 4-3.4 8-3.4s7 1 8 3.4"/>',
     "guarnicoes": '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
     "hoteis": '<path d="M2 20V8M2 16h20v4M22 16v-4a3 3 0 0 0-3-3h-8v7"/><circle cx="7" cy="12" r="2"/>',
     "rota": '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/>',
@@ -292,6 +293,13 @@ CALCULADORAS = [("Previsão de Reserva", "/previsao-de-reserva", None, "reserva"
                 ("Compensação do Temporário", "/compensacao-do-temporario", None, "compensacao"),
                 ("Gratificação de Representação", "/gratificacao-de-representacao", None, "representacao"),
                 ("Verbas da Inatividade", "/verbas-da-inatividade", None, "inatividade")]
+# 21/12/2026: abre a grade, para aparecer no celular sem rolar; o selo fica fora de .t (o GA4 mede pelo texto de .t)
+TROPA = ("Tropa do Bizu", "/tropa/", None, "tropa")
+SELO_NOVO = '<span class="novo">Novo</span>'
+CSS_NOVO = """<style id="css-icone-novo">
+.bz-apps .ic{position:relative}.bz-apps .novo{position:absolute;top:-7px;right:-9px;background:#FFCD46;color:#14160F;border-radius:9px;padding:3px 7px;font:700 11px/1.1 var(--body)}
+</style>
+"""
 
 
 def lista(g, modo):
@@ -299,7 +307,7 @@ def lista(g, modo):
     novas = [x for x, ligada in ((COMPARADOR, g.COM_COMPARADOR), (LIQUIDO, g.COM_LIQUIDO), (FISICO, g.COM_FISICO)) if ligada]
     if g.COM_CALCULADORAS:
         novas += CALCULADORAS
-    return ICONES[:i] + novas + ICONES[i:]
+    return ([TROPA] if g.COM_TROPA and modo == "site" else []) + ICONES[:i] + novas + ICONES[i:]
 
 
 def grade(g, modo):
@@ -307,7 +315,7 @@ def grade(g, modo):
     for titulo, site, app, ic in lista(g, modo):
         href = (app or site) if modo == "app" else site
         fora = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
-        itens.append('<li><a href="%s"%s><span class="ic">%s</span><span class="t">%s</span></a></li>' % (href, fora, svg(IC[ic]), titulo))
+        itens.append('<li><a href="%s"%s><span class="ic">%s%s</span><span class="t">%s</span></a></li>' % (href, fora, svg(IC[ic]), SELO_NOVO if ic == "tropa" else "", titulo))
     return ('<section class="bz-apps" aria-labelledby="bz-apps-t"><h2 id="bz-apps-t">Ferramentas</h2><ul>%s</ul></section>\n'
             % "".join(itens))
 
@@ -413,6 +421,8 @@ def gerar(g, destino, modo):
     if modo == "site":
         s = g.trocar(s, '\n  <section class="wrap hero">', "\n" + grade(g, modo) + '  <section class="wrap hero">', "index.html")
         s = inicio_enxuto(g, s)
+        if g.COM_TROPA:
+            s = g.trocar(s, "</head>", CSS_NOVO + "</head>", "index.html")
     else:
         s = g.trocar(s, '<main id="home">\n', '<main id="home">\n' + grade(g, modo), "index.html")
         s = inicio_enxuto_app(g, s)

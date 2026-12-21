@@ -5,7 +5,7 @@ Regras (só no site):
   <meta name="robots" content="noindex,follow">, e fora do sitemap. Quando uma página de descontos ganhar
   conteúdo próprio e passar de 600 palavras, ela volta sozinha na próxima geração.
 - Páginas sem conteúdo editorial (SEM_ANUNCIO): continuam no Google, mas sem anúncio.
-- Página inicial: ganha o texto de bizu/inicio-texto.html no fim do <main> (se o arquivo existir).
+- Página inicial: sem texto (pedido do usuário de 21/12/2026); o texto de bizu/inicio-texto.html vai para /sobre.
 
 Funciona na saída do gerador (gerar_bizu.py chama aplicar() no fim) e numa cópia baixada do ar:
     python bizu/qualidade_adsense.py <pasta-com-o-site>
@@ -23,7 +23,6 @@ SEM_ANUNCIO = {
     "gratificacao-de-representacao.html",
 }
 TEXTO_INICIO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "inicio-texto.html")
-MARCA_INICIO = 'id="bz-sobre-inicio"'
 
 ANUNCIO = re.compile(r'<script id="bz-anuncios">.*?</script>\r?\n?'
                      r'|<script async src="https://pagead2\.googlesyndication\.com/[^"]*"[^>]*></script>\r?\n?', re.S)
@@ -69,15 +68,35 @@ def noindex(s, rel):
     return s
 
 
-def texto_inicio(s):
-    if not os.path.isfile(TEXTO_INICIO) or MARCA_INICIO in s:
+CSS_SOBRE = ('<style id="css-sobre-inicio">.bz-si-cid{display:flex;flex-wrap:wrap;gap:8px;padding:0!important;list-style:none}'
+             '.bz-si-cid li{margin:0}.bz-si-cid a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;'
+             'border:1px solid var(--line);border-radius:8px;text-decoration:none}</style>')
+CSS_LIMPO = '<style id="css-inicio-limpo">html.abas.bz-busca #inicio{padding-bottom:24px}</style>'
+PRIVACIDADE_FIM = '<a href="/privacidade">Política de privacidade</a></p>'
+
+
+def inicio_limpo(s):
+    """21/12/2026 (pedido do usuário): a página inicial fica sem texto; no rodapé, link discreto para /sobre."""
+    if 'id="css-inicio-limpo"' in s:
         return s
-    bloco = ler(TEXTO_INICIO).strip("\r\n")
+    if s.count(PRIVACIDADE_FIM) != 1 or s.count("</head>") != 1:
+        raise SystemExit("qualidade_adsense: rodapé da página inicial fora do esperado")
     nl = "\r\n" if "\r\n" in s else "\n"
-    s, n = re.subn(r"(<main id=\"inicio\">.*?)(\r?\n?</main>)", lambda m: m.group(1) + nl + bloco + m.group(2), s, count=1, flags=re.S)
-    if n != 1:
-        raise SystemExit("qualidade_adsense: <main id=\"inicio\"> não encontrado na página inicial")
-    return s
+    s = s.replace(PRIVACIDADE_FIM, PRIVACIDADE_FIM[:-4] + ' · <a href="/sobre">Sobre</a></p>')
+    return s.replace("</head>", CSS_LIMPO + nl + "</head>")
+
+
+def texto_sobre(s):
+    """O texto que ficava na página inicial (bizu/inicio-texto.html), sem mudar uma palavra, vai para /sobre."""
+    if not os.path.isfile(TEXTO_INICIO) or 'id="css-sobre-inicio"' in s:
+        return s
+    t = ler(TEXTO_INICIO).replace("\r\n", "\n")
+    bloco = re.search(r'<div class="bz-si-in">(.*)</div></section>', t, re.S).group(1).strip()
+    antes = "<h2>Sem ligação com o Exército</h2>"
+    if s.count(antes) != 1 or s.count("</head>") != 1:
+        raise SystemExit("qualidade_adsense: lugar do texto não encontrado em sobre.html")
+    nl = "\r\n" if "\r\n" in s else "\n"
+    return s.replace(antes, bloco.replace("\n", nl) + nl + antes).replace("</head>", CSS_SOBRE + "</head>")
 
 
 def decidir(rel, s):
@@ -97,7 +116,9 @@ def aplicar(destino, so_listar=False):
             rel = os.path.relpath(p, destino).replace("\\", "/")
             s = antes = ler(p)
             if rel == "index.html":
-                s = texto_inicio(s)
+                s = inicio_limpo(s)
+            elif rel == "sobre.html":
+                s = texto_sobre(s)
             tirar_indice, tirar_anuncio = decidir(rel, s)
             if tirar_anuncio:
                 s = sem_anuncio(s)
