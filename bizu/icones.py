@@ -156,8 +156,13 @@ html.app #bz-ios{display:none}
 # 11/12/2026: ao enxugar a página inicial saiu o cartão "Leve o Bizu da Tropa no bolso", que era o único lugar dela
 # com o selo da App Store (o do rodapé já tinha ido para /avisos/). O selo volta logo abaixo da grade, só para quem
 # abre no iPhone ou iPad; em Android e computador a página fica como estava.
+# 21/12/2026 (pedido do usuário): o download do app sai da página inicial até o jogo aparecer no app: o selo abaixo e
+# a janela-convite (convite_app.py) ficam desligados SÓ na página inicial, sem apagar o código. Para religar: True.
+MOSTRAR_APP = False
+FLAG_APP = ('<script id="bz-mostrar-app">/* MOSTRAR_APP=false: download do app fora da página inicial até o jogo estar no app '
+            '(pedido de 21/12/2026). Para religar, troque para true. */window.MOSTRAR_APP=false</script>\n')
 SELO_IOS = ('<div class="app-baixar" id="bz-ios">%s<span>%s</span></div>'
-            "<script>(function(){var n=navigator;if(/iPhone|iPad|iPod/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoints>1))"
+            "<script>(function(){var n=navigator;if(window.MOSTRAR_APP!==false&&(/iPhone|iPad|iPod/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoints>1)))"
             "document.documentElement.classList.add('bz-ios');})();</script>\n")
 BUSCA_PC = ('<section class="bz-qpc" aria-label="Buscar guarnição"><form action="/guia-de-guarnicoes" method="get" role="search">'
             '<label for="bz-qp">Onde você vai servir?</label><div><input id="bz-qp" name="q" type="search" placeholder="Cidade, OM ou estado" '
@@ -192,7 +197,7 @@ def inicio_enxuto(g, s):
     d += len("</section>\n")
     cartao = GRUPO_CARTAO % (svg(IC["descontos"], 28), GRUPO_LINK)
     s = s[:d] + cartao + SELO_IOS % (selo, g.NOTA_APP) + BUSCA_PC + s[d:]
-    return g.trocar(s, "</head>", CSS_INICIO + CSS_GRUPO_INICIO + "</head>", "index.html")
+    return g.trocar(s, "</head>", CSS_INICIO + CSS_GRUPO_INICIO + ("" if MOSTRAR_APP else FLAG_APP) + "</head>", "index.html")
 
 
 # 10/12/2026 (pedido do dono, depois do print do TestFlight): a tela inicial do APP igual à do site, em ícones.
