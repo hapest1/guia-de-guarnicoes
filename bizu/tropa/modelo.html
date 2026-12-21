@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tropa do Bizu: ache o seu @</title>
+<title>Avante, Tropa! (beta) · Tropa do Bizu: ache o seu @</title>
 <meta name="description" content="Procure o seu @ e veja sua patente, seu número de alistamento e quem está com você na mesma cidade.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#112519">
@@ -28,7 +28,8 @@ a{color:inherit}
 .topo{background:var(--mata);color:var(--creme);padding:4px 16px 12px;padding-top:max(4px,env(safe-area-inset-top))}
 .dentro{max-width:1080px;margin:0 auto}
 .volta{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:14px;text-decoration:none;color:#d8e6cf}
-h1{font:400 clamp(33px,10.4vw,60px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px;white-space:nowrap}
+h1{font:400 clamp(26px,8.6vw,60px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px;white-space:nowrap}
+.beta{display:inline-block;vertical-align:top;margin-left:8px;padding:4px 7px;border-radius:7px;background:var(--ouro);color:var(--mata);font:700 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:.04em}
 .cena{position:relative;background:#57b4e8;border-block:4px solid var(--tinta);overflow:hidden}
 .cena img{display:block;width:100%;height:auto;aspect-ratio:1280/820;object-fit:cover;object-position:50% 70%}
 .placar{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-34px 12px 0;position:relative}
@@ -146,7 +147,7 @@ main.espera section.sempre{display:block}
 {{GA}}
 </head>
 <body>
-<header class="topo"><div class="dentro"><a class="volta" href="/">← Bizu da Tropa</a><h1>Tropa do Bizu</h1></div></header>
+<header class="topo"><div class="dentro"><a class="volta" href="/">← Bizu da Tropa</a><h1>Avante, Tropa!<span class="beta">beta</span></h1></div></header>
 <main class="lendo">
 <div class="col">
  <div class="cena"><img src="topo-m.webp" srcset="topo-m.webp 768w,topo.webp 1280w" sizes="(min-width:900px) 560px,100vw" width="1280" height="820" alt="Um soldado de capacete na frente da tropa em forma, com o portão trancado ao fundo" fetchpriority="high"></div>
@@ -203,10 +204,10 @@ function patente(n){var f=[[300,'Coronel'],[800,'Major'],[1500,'Capitão'],[3000
 function figura(p,a){var s=0;for(var i=0;i<a.length;i++)s=(s*31+a.charCodeAt(i))%9973;return (p==='Sargento'?'sargento':p==='Cabo'||p==='Soldado'?'soldado':'oficial')+'-'+(s%3+1)+'.webp'}
 // aceita com ou sem @, maiúsculas, espaços e até o endereço do perfil colado
 function limpa(s){s=String(s).replace(/[\s\u200b-\u200f\u2060\ufeff]+/g,'').toLowerCase();var m=s.match(/instagram\.com\/([a-z0-9._]+)/);return m?m[1]:s.replace(/^[@\uff20]+/,'').replace(/[\/,;:!]+$/,'')}
-function evento(n,p){try{if(window.gtag){p=p||{};p.transport_type='beacon';gtag('event',n,p)}}catch(e){}}
+function evento(n,p){try{var G=window.gtag;if(G){p=p||{};p.transport_type='beacon';G('event',n,p)}}catch(e){}}
 function mede(r){evento('tropa_busca',{resultado:r})}
 // no app (capacitor://) a página vem dentro do app e os dados vêm do site
-var APP=location.protocol==='capacitor:',BASE=APP?'https://bizudatropa.com/tropa/':'';
+var APP=!!window.GG_APP||location.protocol==='capacitor:',BASE=APP?'https://bizudatropa.com/tropa/':'';
 var UF={};'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1]});
 function gente(n){return n===1?'1 militar':pt(n)+' militares'}
 

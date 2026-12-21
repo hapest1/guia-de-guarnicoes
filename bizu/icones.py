@@ -294,8 +294,9 @@ CALCULADORAS = [("Previsão de Reserva", "/previsao-de-reserva", None, "reserva"
                 ("Gratificação de Representação", "/gratificacao-de-representacao", None, "representacao"),
                 ("Verbas da Inatividade", "/verbas-da-inatividade", None, "inatividade")]
 # 21/12/2026: abre a grade, para aparecer no celular sem rolar; o selo fica fora de .t (o GA4 mede pelo texto de .t)
-TROPA = ("Tropa do Bizu", "/tropa/", None, "tropa")
-SELO_NOVO = '<span class="novo">Novo</span>'
+# 22/12/2026: o jogo se chama "Avante, Tropa!" (beta); a série de vídeos continua "Tropa do Bizu"
+TROPA = ("Avante, Tropa!", "/tropa/", None, "tropa")
+SELO_NOVO = '<span class="novo">Beta</span>'
 CSS_NOVO = """<style id="css-icone-novo">
 .bz-apps .ic{position:relative}.bz-apps .novo{position:absolute;top:-7px;right:-9px;background:#FFCD46;color:#14160F;border-radius:9px;padding:3px 7px;font:700 11px/1.1 var(--body)}
 </style>
@@ -307,7 +308,7 @@ def lista(g, modo):
     novas = [x for x, ligada in ((COMPARADOR, g.COM_COMPARADOR), (LIQUIDO, g.COM_LIQUIDO), (FISICO, g.COM_FISICO)) if ligada]
     if g.COM_CALCULADORAS:
         novas += CALCULADORAS
-    return ([TROPA] if g.COM_TROPA and modo == "site" else []) + ICONES[:i] + novas + ICONES[i:]
+    return ([TROPA] if g.COM_TROPA else []) + ICONES[:i] + novas + ICONES[i:]
 
 
 def grade(g, modo):
@@ -426,6 +427,8 @@ def gerar(g, destino, modo):
     else:
         s = g.trocar(s, '<main id="home">\n', '<main id="home">\n' + grade(g, modo), "index.html")
         s = inicio_enxuto_app(g, s)
+        if g.COM_TROPA:
+            s = g.trocar(s, "</head>", CSS_NOVO + "</head>", "index.html")
     g.gravar(arq, s)
     print("icones: %d páginas com Menu enxuto e aviso no rodapé; %d ícones na página inicial" % (n, len(lista(g, modo))))
     if modo == "site":

@@ -272,6 +272,7 @@ final class MaisViewController: UITableViewController {
 
     private let secoes: [Secao] = [
         Secao(titulo: "Bizu da Tropa", rodape: nil, linhas: [
+            Linha(titulo: "Avante, Tropa! (beta)", icone: "flag", acao: .pagina("/tropa/index.html")),
             Linha(titulo: "Descontos para militares", icone: "tag", acao: .pagina("/descontos/index.html")),
             Linha(titulo: "Grupo de Descontos no WhatsApp", icone: "bubble.left.and.bubble.right", acao: .externo("https://chat.whatsapp.com/CTZpjU8yaYk1C16O4dhZnE")),
             Linha(titulo: "Bizu do futuro Soldado", icone: "person", acao: .pagina("/bizu-do-futuro-soldado.html"))

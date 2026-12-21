@@ -1,6 +1,6 @@
 # App Review Notes — Bizu da Tropa (iOS 1.2)
 
-PROPOSTA de 18/12/2026, ainda não colocada na loja. Texto conferido com o código do build. Destino: **App Store Connect → App Review Information → Notes**.
+PROPOSTA de 18/12/2026, atualizada em 22/12/2026 com o "Avante, Tropa!" (beta), ainda não colocada na loja. Texto conferido com o código do build. Destino: **App Store Connect → App Review Information → Notes**.
 
 O campo Notes aceita até 4.000 caracteres. Por isso há duas versões: a curta, para colar no campo,
 e a completa, para responder à Apple se ela pedir os detalhes da regra 2.1.
@@ -10,12 +10,14 @@ e a completa, para responder à Apple se ela pedir os detalhes da regra 2.1.
 ```text
 Thank you for reviewing Bizu da Tropa, a free reference guide for Brazilian military personnel and their families who are moving to another garrison city.
 
-NO LOGIN: the app has no accounts. All content is available right after launch. No user-generated content, no messaging, no purchases.
+NO LOGIN: the app has no accounts. All content is available right after launch. No messaging, no purchases, no posting inside the app.
 
 WHAT CHANGED IN 1.2
 - Eight calculators and reference tools about military pay and career, bundled and working offline: Comparador de Soldo, Soldo Líquido, Teste Físico, Previsão de Reserva, Diárias, Compensação do Temporário, Gratificação de Representação, Verbas da Inatividade. What the user types is calculated on the device and is not sent anywhere. Results are estimates based on public legislation, with sources listed on each screen.
 - The home screen shows the tools as a grid of icons.
 - Link to "Grupo de Descontos", a free WhatsApp group. It opens outside the app and is optional.
+- New section "Avante, Tropa!" (beta), a daily check-in game for the followers of our Instagram series "Tropa do Bizu". The user taps "Presente!" once a day to earn points and badges and can complete four daily missions (find a name in the list, open a tool, share the page). Progress is stored only on the device; there is no account.
+- The same section shows a public list compiled by the developer from people who commented on our own Instagram posts: Instagram username, the city the person chose and the order in which they joined. No photos and no free text from users. Usernames are reviewed by the developer before they appear, and anyone can leave the list by sending SAIR by direct message to @bizudatropa on Instagram. The list is downloaded from bizudatropa.com, so this section needs a connection.
 - Updated city data. No new data collection.
 
 HOW TO TEST
@@ -24,13 +26,14 @@ HOW TO TEST
 3. Home > Guarnições: pick a Military Command and a city to open its profile. "Salvar" stores it on the device; "Compartilhar" opens the iOS share sheet.
 4. Tabs: Início, Mapa, Rota (route planner, needs internet; the only place location is requested, and only if the user taps the button), Salvos, Mais.
 5. "Mais" lists all sections: discounts, tools, pay and career, the eight Military Commands, about, contact, privacy policy and app permissions.
-6. Airplane Mode: city profiles, guides and calculators still open. Photos, videos, route, contribution form and ads need a connection.
+6. Home > "Avante, Tropa!": tap "Presente!" to get the first badge; tap a city in the list to see who chose it. Tapping "Presente!" again the same day is not possible (once a day).
+7. Airplane Mode: city profiles, guides and calculators still open. Photos, videos, route, the "Avante, Tropa!" list, contribution form and ads need a connection.
 
 INDEPENDENCE
 The app is an independent publication, not an official product of the Brazilian Army or any government body. This is stated at the end of the "Mais" list, on the "Avisos" page linked at the bottom of the screens and in "Sobre o Bizu da Tropa". No military emblems or insignia are used.
 
 EXTERNAL SERVICES
-Google AdMob banners with Google UMP (ATT prompt before any ad request); OSRM and Nominatim (routes); Wikimedia Commons (city photos, credited); YouTube (videos, opened in the in-app Safari view); FormSubmit (optional contribution form); WhatsApp link. No analytics SDK, no payment processor, no AI service. "Missão Idiomas" opens the App Store page of another app by the same developer.
+Google AdMob banners with Google UMP (ATT prompt before any ad request); bizudatropa.com, our own website (the "Avante, Tropa!" list, read only); OSRM and Nominatim (routes); Wikimedia Commons (city photos, credited); YouTube (videos, opened in the in-app Safari view); FormSubmit (optional contribution form); WhatsApp link. No analytics SDK, no payment processor, no AI service. "Missão Idiomas" opens the App Store page of another app by the same developer.
 
 The app is free, supported by banner ads, and identical in every country. Content is in Portuguese.
 

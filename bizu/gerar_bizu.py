@@ -597,10 +597,10 @@ def gerar(modo):
     # 20/12/2026: revisão do AdSense (páginas curtas sem anúncio e fora do Google, texto da página inicial)
     import qualidade_adsense
     qualidade_adsense.gerar(sys.modules[__name__], destino, modo)
-    # 21/12/2026: página da Tropa do Bizu, isolada (só no site; ver bizu/tropa.py)
-    if COM_TROPA and modo == "site":
+    # 21/12/2026: página da Tropa do Bizu, isolada (ver bizu/tropa.py); 22/12/2026: também no app 1.2, sem GA4
+    if COM_TROPA:
         import tropa
-        tropa.gerar(sys.modules[__name__], destino)
+        tropa.gerar(sys.modules[__name__], destino, modo)
     return destino
 
 

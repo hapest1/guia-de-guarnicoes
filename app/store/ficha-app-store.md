@@ -1,6 +1,6 @@
 # Ficha da App Store: versão 1.2 (Bizu da Tropa)
 
-PROPOSTA de 18/12/2026, ainda sem o ok do usuário. Nada disto foi colocado na loja.
+PROPOSTA de 18/12/2026, atualizada em 22/12/2026 com o "Avante, Tropa!" (beta). Nada disto foi colocado na loja.
 
 Mesma ficha (id 6838861486). Nome, subtítulo, categorias, palavras-chave e a frase "App independente" são os da 1.1, sem mudança. Mudam o texto promocional, a descrição, as novidades e os prints.
 
@@ -43,6 +43,11 @@ SOLDO E CARREIRA
 • Gratificação de Representação
 • Verbas da Inatividade
 
+AVANTE, TROPA! (BETA)
+• Responda à chamada todo dia com o botão Presente! e ganhe pontos e medalhas
+• Missões do dia e placar das cidades da Tropa do Bizu
+• Ache o seu @ e veja a sua patente e a cidade onde você quer servir
+
 E MAIS
 • Descontos para militares, por cidade, com a fonte de cada um
 • Grupo de Descontos no WhatsApp, grátis
@@ -51,6 +56,8 @@ E MAIS
 App independente. Não é publicação oficial do Exército Brasileiro nem de nenhuma Força. Confirme prazos e procedimentos com a sua OM.
 
 ## Novidades desta versão
+Novo: Avante, Tropa! (beta). Responda à chamada todo dia, cumpra as missões e ache o seu @ na Tropa do Bizu.
+
 Oito ferramentas novas: Comparador de Soldo, Soldo Líquido, Teste Físico, Previsão de Reserva, Diárias, Compensação do Temporário, Gratificação de Representação e Verbas da Inatividade.
 
 Também nesta versão:

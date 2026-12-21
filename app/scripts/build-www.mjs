@@ -9,7 +9,7 @@
 // - liga o modo app do abas.js (window.GG_APP: links com .html, compartilhar nativo, AdMob);
 //   a barra de abas, o Salvar e a página Salvos são os mesmos do site (abas.js, abas.css, salvos.html).
 //
-// Uso: python3 bizu/gerar_bizu.py app --descontos --futuro-soldado --comparador-soldo --soldo-liquido --teste-fisico --calculadoras --grupo-ofertas && node scripts/build-www.mjs   (variáveis opcionais: ADMOB_BANNER_ID_IOS, ADMOB_TESTING=0)
+// Uso: python3 bizu/gerar_bizu.py app --tropa --descontos --futuro-soldado --comparador-soldo --soldo-liquido --teste-fisico --calculadoras --grupo-ofertas && node scripts/build-www.mjs   (variáveis opcionais: ADMOB_BANNER_ID_IOS, ADMOB_TESTING=0)
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.resolve(APP, '..', 'bizu', 'saida', 'app');
 if (!fs.existsSync(path.join(SITE, 'index.html'))) {
-  console.error('Falta bizu/saida/app: rode antes "python3 bizu/gerar_bizu.py app --descontos --futuro-soldado --comparador-soldo --soldo-liquido --teste-fisico --calculadoras --grupo-ofertas" na raiz do repositório.');
+  console.error('Falta bizu/saida/app: rode antes "python3 bizu/gerar_bizu.py app --tropa --descontos --futuro-soldado --comparador-soldo --soldo-liquido --teste-fisico --calculadoras --grupo-ofertas" na raiz do repositório.');
   process.exit(1);
 }
 const OUT = path.join(APP, 'www');
