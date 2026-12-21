@@ -257,12 +257,20 @@ def pagina_html(s, rel, modo):
     return s
 
 
+# frase aprovada pelo usuário em 21/12/2026; não mudar sem novo ok
+PRIVACIDADE_TROPA = ("Tropa do Bizu: a página /tropa/ mostra o nome de usuário do Instagram, a cidade escolhida e a ordem de quem comentou "
+                     "publicamente nos episódios do @bizudatropa. Quem quiser sair da lista pode mandar SAIR no direct do @bizudatropa.")
+
+
 def privacidade(s, rel):
     """Mudança de texto legal aprovada pelo usuário em 04/12/2026: o nome passa a ser "Bizu da Tropa (antes Guia de Guarnições)"."""
     novo = "%s (antes %s)" % (MARCA, GUIA)
     s = trocar(s, "O %s é um site informativo" % GUIA, "O %s é um site informativo" % novo, rel)
     s = trocar(s, "Como o %s usa" % GUIA, "Como o %s usa" % novo, rel)
     s = trocar(s, "O app %s traz" % GUIA, "O app %s traz" % MARCA, rel)
+    if COM_TROPA:
+        fim = "pelo formulário de contribuições, descrito abaixo.</p>"
+        s = trocar(s, fim, fim + ("\r\n" if "\r\n" in s else "\n") + "  <p>" + PRIVACIDADE_TROPA + "</p>", rel)
     return trocar(s, "Atualizada em novembro de 2026", "Atualizada em dezembro de 2026", rel)
 
 
