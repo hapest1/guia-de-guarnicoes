@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Avante, Tropa! (beta) · Tropa do Bizu: ache o seu @</title>
-<meta name="description" content="Procure o seu @ e veja sua patente, seu número de alistamento e quem está com você na mesma cidade.">
+<meta name="description" content="Procure o seu @ e veja sua patente, seu número de alistamento e o exército do estado onde você quer servir.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#112519">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -62,7 +62,6 @@ h2{font:400 clamp(23px,6.4vw,30px)/1.1 var(--g);letter-spacing:-.01em;margin-bot
 .dados dd{margin:0;font-weight:700;font-size:17px;line-height:1.25}
 .tarja{display:inline-block;margin:8px 0 10px;background:#fff;border:3px dashed var(--tinta);border-radius:10px;padding:4px 10px 5px;font-weight:700;font-size:16px;line-height:1.2}
 .nao .est{font-weight:700;font-size:17px;margin-bottom:8px}
-#sem li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .nomes .tarja{margin:0;border-width:2px;border-radius:7px;padding:1px 6px 2px;font-size:13px}
 .lig{background:none;border:0;padding:8px 0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
 .nao{background:var(--creme);color:var(--tinta);border:4px solid var(--tinta);border-radius:18px;padding:16px}
@@ -70,8 +69,18 @@ h2{font:400 clamp(23px,6.4vw,30px)/1.1 var(--g);letter-spacing:-.01em;margin-bot
 .nao .bt{margin-top:14px;margin-bottom:4px;width:100%}
 .mapa{background:#18233a;border:4px solid var(--tinta);border-radius:22px;padding:8px;position:relative}
 .mapa svg{display:block;width:100%;height:auto;max-height:560px}
-.uf{fill:#2c4a5c;stroke:#18233a;stroke-width:3;stroke-linejoin:round}.uf.tem{fill:#3f7d4d}
-.pt{cursor:pointer}.pt .luz{fill:var(--ouro);opacity:.26}.pt .nu{fill:var(--ouro);stroke:var(--tinta);stroke-width:4}
+.uf{fill:#2c4a5c;stroke:#18233a;stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:opacity .25s}.uf.tem{fill:#3f7d4d}
+.uf.fora{opacity:.32}.uf.sel{stroke:var(--ouro);stroke-width:3px}
+.pt{cursor:pointer}.pt .luz{fill:var(--ouro);opacity:.26}.pt .nu{fill:var(--ouro);stroke:var(--tinta);stroke-width:2px;vector-effect:non-scaling-stroke}
+.sub{font-weight:600;color:#4a4a38;margin:-4px 0 10px}
+.vb{position:absolute;left:14px;top:14px;z-index:1;min-height:44px;padding:6px 12px;border:3px solid var(--tinta);border-radius:12px;background:var(--creme);font-weight:700;font-size:15px;cursor:pointer}
+.tit{font:400 19px/1.15 var(--g);margin-top:16px}
+.placa h4{font:400 17px/1.15 var(--g);margin-top:14px}
+.placa .cid{margin-top:8px}.placa .cid button{background:#fff}.placa .cid button[aria-pressed=true]{background:var(--ouro)}
+.placa .lig{display:block;margin-top:6px}
+.nomes small{display:block;font-size:12.5px;font-weight:600;color:#5b5a45}.nomes li.eu small{color:#3d3512}
+.nomes li.esp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+#mapa-caixa{scroll-margin:12px}
 .pt.sel .nu{fill:#fff}.pt.sel .luz{opacity:.6}
 .placa{background:var(--creme);border:4px solid var(--tinta);border-radius:18px;padding:14px;margin-top:12px;scroll-margin:12px}
 .placa h3{font:400 21px/1.15 var(--g)}
@@ -177,11 +186,17 @@ main.espera section.sempre{display:block}
  </div></section>
 </div>
 <div class="col b">
- <section aria-labelledby="t-mapa"><h2 id="t-mapa">Onde a tropa quer servir</h2>
-  <div class="mapa"><svg id="mapa" viewBox="-22 -8 826 802" role="group" aria-label="Mapa do Brasil com as cidades escolhidas">{{MAPA}}<g id="pts"></g></svg></div>
-  <div class="placa" id="placa" hidden><h3 id="c-nome"></h3><p id="c-n"></p><ul class="nomes" id="c-lista"></ul><button class="bt claro mais" id="c-mais" type="button" hidden>Ver mais</button></div>
-  <ul class="cid" id="cid"></ul><button class="bt claro mais" id="cid-mais" type="button" hidden>Ver todas as cidades</button>
-  <div class="placa" id="sem" hidden><h3>Falta dizer a cidade</h3><p>Já escolheram o estado</p><ul class="nomes" id="sem-lista"></ul></div>
+ <section aria-labelledby="t-mapa"><h2 id="t-mapa">Um exército em cada estado</h2>
+  <p class="sub">Toque no estado onde você quer servir e veja o exército de lá.</p>
+  <div class="mapa" id="mapa-caixa"><button class="vb" id="volta" type="button" hidden>← Todos os estados</button><svg id="mapa" viewBox="-22 -8 826 802" role="group" aria-label="Mapa do Brasil com os estados">{{MAPA}}<g id="pts"></g></svg></div>
+  <div id="v-br"><h3 class="tit">Placar dos exércitos</h3>
+   <ul class="cid" id="est"></ul><button class="bt claro mais" id="est-mais" type="button">Ver todos os estados</button>
+   <div class="placa" id="sem" hidden><h3>Falta dizer a cidade</h3><p>Ainda sem estado na lista</p><ul class="nomes" id="sem-lista"></ul></div></div>
+  <div id="v-uf" hidden>
+   <div class="placa" id="exe"><h3 id="e-nome"></h3><p id="e-n"></p>
+    <div id="e-cid"><h4>Placar das cidades</h4><ul class="cid" id="cid"></ul><button class="bt claro mais" id="cid-mais" type="button" hidden>Ver todas as cidades</button></div></div>
+   <div class="placa" id="placa"><h3 id="c-nome"></h3><p id="c-n"></p><ul class="nomes" id="c-lista"></ul><button class="bt claro mais" id="c-mais" type="button" hidden>Ver mais</button><button class="lig" id="c-todo" type="button" hidden>Ver o exército todo</button></div>
+  </div>
  </section>
 </div>
 <div class="col c">
@@ -197,7 +212,7 @@ main.espera section.sempre{display:block}
 <script>
 (function(){
 'use strict';
-var $=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg',D=null,sel=-1,eu='',META=300,POR=60,TOPO=8;
+var $=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg',D=null,sel=-1,uf='',eu='',E={},ORD=[],META=300,POR=60,TOPO=8,VB0=[-22,-8,826,802],vb=VB0.slice(),anim=0;
 var pt=function(n){return Number(n).toLocaleString('pt-BR')};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function patente(n){var f=[[300,'Coronel'],[800,'Major'],[1500,'Capitão'],[3000,'Tenente'],[6000,'Sargento'],[10000,'Cabo']];for(var i=0;i<f.length;i++)if(n<=f[i][0])return f[i][1];return 'Soldado'}
@@ -210,64 +225,116 @@ function mede(r){evento('tropa_busca',{resultado:r})}
 var APP=!!window.GG_APP||location.protocol==='capacitor:',BASE=APP?'https://bizudatropa.com/tropa/':'';
 var UF={};'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1]});
 function gente(n){return n===1?'1 militar':pt(n)+' militares'}
+// cada estado é um exército: "Exército do Rio de Janeiro", "da Bahia", "de Goiás"
+var DE={AL:'de',GO:'de',MT:'de',MS:'de',MG:'de',PE:'de',RO:'de',RR:'de',SC:'de',SP:'de',SE:'de',BA:'da',PB:'da'};
+function exercito(u){return 'Exército '+(DE[u]||'do')+' '+UF[u]}
+function acha(a){var r={m:null,z:null,uf:''};if(!D||!a)return r;a=a.toLowerCase();
+  for(var i=0;i<D.membros.length;i++)if(D.membros[i][1].toLowerCase()===a){r.m=D.membros[i];r.uf=D.cidades[r.m[2]].uf;return r}
+  r.z=(D.aguardando||[]).filter(function(x){return x[0].toLowerCase()===a})[0]||null;if(r.z&&E[r.z[1]])r.uf=r.z[1];return r}
+// soma as cidades por estado. Quem está "Aguardando cidade" entra no exército do estado, mas não conta.
+function prepara(){
+  E={};var novo=function(u){if(!UF[u])UF[u]=u;return E[u]={uf:u,n:0,cid:[],esp:[],pri:1e9,pos:0}};
+  Object.keys(UF).forEach(novo);
+  D.cidades.forEach(function(c,i){var e=E[c.uf]||novo(c.uf);e.n+=c.n;e.cid.push(i)});
+  D.membros.forEach(function(m){var e=E[D.cidades[m[2]].uf];if(m[0]<e.pri)e.pri=m[0]});
+  (D.aguardando||[]).forEach(function(x){if(E[x[1]])E[x[1]].esp.push(x[0])});
+  // placar dos exércitos: mais militares primeiro; no empate, o estado que recebeu o alistamento mais antigo
+  ORD=Object.keys(E).map(function(u){return E[u]}).sort(function(a,b){return b.n-a.n||a.pri-b.pri||UF[a.uf].localeCompare(UF[b.uf],'pt-BR')});
+  ORD.forEach(function(e,i){e.pos=e.n?i+1:0});
+}
 
 function procura(ev){
   ev.preventDefault();var s=$('saida'),a=limpa($('q').value);
   if(!a){$('q').focus();return}
   s.textContent='';s.hidden=false;
   if(!D){s.append(el('div','nao','A lista ainda está carregando. Tente de novo em alguns segundos.'));carrega();return}
-  var m=null;for(var i=0;i<D.membros.length;i++)if(D.membros[i][1].toLowerCase()===a){m=D.membros[i];break}
-  var z=(D.aguardando||[]).filter(function(x){return x[0].toLowerCase()===a})[0];
+  var r=acha(a),m=r.m,z=r.z;
   mede(m||z?'achou':'nao_achou');
-  if(m||z)feito('reconhecimento');
+  if(m||z){feito('reconhecimento');eu=m?m[1]:z[0];J.eu=eu;grava();desenha()}
   if(m){
-    eu=m[1];J.eu=m[1];grava();desenha();var c=D.cidades[m[2]],p=patente(m[0]),f=el('div','ficha'+(J.med.moldura?' moldura':'')),g=el('div','fig'),im=el('img'),d=el('div','dados'),dl=el('dl');
+    var c=D.cidades[m[2]],e=E[c.uf],p=patente(m[0]),f=el('div','ficha'+(J.med.moldura?' moldura':'')),g=el('div','fig'),im=el('img'),d=el('div','dados'),dl=el('dl');
     im.src=figura(p,m[1]);im.alt='Boneco da Tropa do Bizu: '+p.toLowerCase();im.width=224;im.height=440;g.append(im);
     d.append(el('p','quem','@'+m[1]),el('p','patente',p));
-    [['Alistamento','Nº '+pt(m[0])],['Quer servir em',c.nome+', '+c.uf],['Com você nessa cidade',c.n>1?'Mais '+gente(c.n-1):'Por enquanto, só você']].forEach(function(x){var v=el('div');v.append(el('dt','',x[0]),el('dd','',x[1]));dl.append(v)});
-    var b=el('button','lig','Ver quem quer servir lá');b.type='button';b.onclick=function(){abre(m[2],true)};
-    d.append(dl,b);f.append(g,d);s.append(f);abre(m[2],false);
+    [['Alistamento','Nº '+pt(m[0])],['Quer servir em',c.nome+', '+c.uf],['Seu exército',UF[c.uf]+', '+e.pos+'º entre os estados'],['Com você nesse exército',e.n>1?'Mais '+gente(e.n-1):'Por enquanto, só você']].forEach(function(x){var v=el('div');v.append(el('dt','',x[0]),el('dd','',x[1]));dl.append(v)});
+    var b=el('button','lig','Ver o meu exército');b.type='button';b.onclick=function(){abreUF(c.uf,true)};
+    d.append(dl,b);f.append(g,d);s.append(f);abreUF(c.uf,false);
   }else{
     var n=el('div','nao');
-    if(z)n.append(el('p','quem','@'+z[0]),el('span','tarja','Aguardando cidade'),el('p','est',UF[z[1]]+', '+z[1]),el('p','','Falta só a cidade. Comente no último episódio a cidade onde você quer servir e entre como coronel.'));
+    if(z){n.append(el('p','quem','@'+z[0]),el('span','tarja','Aguardando cidade'),el('p','est',r.uf?exercito(r.uf):z[1]),el('p','','Falta só a cidade. Comente no último episódio a cidade onde você quer servir e entre como coronel.'));
+      if(r.uf){var w=el('button','lig','Ver o exército do estado');w.type='button';w.onclick=function(){abreUF(r.uf,true)};n.append(w);abreUF(r.uf,false)}}
     else n.append(el('b','','Ainda não achamos você na tropa.'),el('p','','Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir. A lista é atualizada todo dia, às 20h.'));
     var k=el('a','bt',z?'Ver o último episódio':'Abrir o @bizudatropa');k.href=z?$('ep').href:'https://www.instagram.com/bizudatropa/';k.target='_blank';k.rel='noopener';n.append(k);s.append(n);
   }
   $('q').blur();s.scrollIntoView({block:'nearest'});
 }
 
+// militares do exército (estado todo) ou só de uma cidade dele: @, cidade e patente
 function nomes(todos){
-  var l=D.membros.filter(function(m){return m[2]===sel}),u=$('c-lista');u.textContent='';
+  var e=E[uf],c=sel>=0?D.cidades[sel]:null,u=$('c-lista');u.textContent='';
+  var l=D.membros.filter(function(m){return c?m[2]===sel:D.cidades[m[2]].uf===uf});
   if(eu)l.sort(function(a,b){return (b[1]===eu)-(a[1]===eu)||a[0]-b[0]});
-  (todos?l:l.slice(0,POR)).forEach(function(m){u.append(el('li',m[1]===eu?'eu':'','@'+m[1]))});
-  var b=$('c-mais');b.hidden=todos||l.length<=POR;b.textContent='Ver mais '+pt(l.length-POR);
+  $('c-nome').textContent=c?c.nome+', '+c.uf:'Militares do exército';
+  $('c-n').textContent=c?gente(c.n)+(c.n===1?' quer servir aqui':' querem servir aqui'):e.n?'Por ordem de alistamento.'+(e.esp.length?' Quem está aguardando cidade ainda não conta.':''):e.esp.length?'Quem está aguardando cidade ainda não conta. Falta só comentar a cidade no último episódio.':'Ninguém escolheu este estado ainda. Quer servir aqui? Comente a cidade no último episódio e seja o primeiro.';
+  (todos?l:l.slice(0,POR)).forEach(function(m){var li=el('li',m[1]===eu?'eu':'','@'+m[1]);li.append(el('small','',(c?'':D.cidades[m[2]].nome+' · ')+patente(m[0])));u.append(li)});
+  if(!c&&(todos||l.length<=POR))e.esp.forEach(function(a){var li=el('li','esp'+(a===eu?' eu':''),'@'+a);li.append(el('span','tarja','Aguardando cidade'));u.append(li)});
+  var b=$('c-mais');b.hidden=todos||l.length<=POR;b.textContent='Ver mais '+pt(l.length-POR);$('c-todo').hidden=!c;
 }
+// dentro do estado: tocar numa cidade mostra só quem quer servir nela; tocar de novo volta ao exército todo
 function abre(i,rola){
-  sel=i;var c=D.cidades[i];$('placa').hidden=false;$('c-nome').textContent=c.nome+', '+c.uf;$('c-n').textContent=gente(c.n)+(c.n===1?' quer servir aqui':' querem servir aqui');nomes(false);
+  sel=i;nomes(false);
   [].forEach.call(document.querySelectorAll('[data-c]'),function(e){var on=+e.getAttribute('data-c')===i;if(e.tagName==='BUTTON')e.setAttribute('aria-pressed',on);else e.classList.toggle('sel',on)});
   if(rola){$('placa').scrollIntoView({block:'nearest'});feito('reconhecimento')}
 }
-function lista(todas){
-  var u=$('cid');u.textContent='';
-  D.cidades.forEach(function(c,i){if(!todas&&i>=TOPO)return;var li=el('li'),b=el('button'),s=el('span','',c.nome);s.append(el('small','',c.uf));b.type='button';b.setAttribute('data-c',i);b.setAttribute('aria-pressed',i===sel);b.append(el('span','pos',(i+1)+'º'),s,el('b','',pt(c.n)));b.onclick=function(){abre(i,true)};li.append(b);u.append(li)});
-  $('cid-mais').hidden=todas||D.cidades.length<=TOPO;
+function cidades(todas){
+  var u=$('cid'),e=E[uf];u.textContent='';$('e-cid').hidden=!e.cid.length;
+  e.cid.forEach(function(i,k){if(!todas&&k>=TOPO)return;var c=D.cidades[i],li=el('li'),b=el('button');b.type='button';b.setAttribute('data-c',i);b.setAttribute('aria-pressed',i===sel);b.append(el('span','pos',(k+1)+'º'),el('span','',c.nome),el('b','',pt(c.n)));b.onclick=function(){abre(i===sel?-1:i,true)};li.append(b);u.append(li)});
+  $('cid-mais').hidden=todas||e.cid.length<=TOPO;
 }
+// placar geral: entre os estados
+function estados(todos){
+  var u=$('est'),meu=acha(eu).uf;u.textContent='';
+  ORD.forEach(function(e,i){if(!todos&&(i>=TOPO||!e.n)&&e.uf!==meu)return;var li=el('li'),b=el('button'),s=el('span','',UF[e.uf]);s.append(el('small','',e.uf+(e.uf===meu?' · seu exército':'')));b.type='button';b.setAttribute('data-e',e.uf);b.append(el('span','pos',e.pos?e.pos+'º':'–'),s,el('b','',pt(e.n)));b.onclick=function(){abreUF(e.uf,true)};li.append(b);u.append(li)});
+  $('est-mais').hidden=todos;
+}
+function zoom(v){
+  var s=$('mapa'),de=vb.slice(),t0=0,ja=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;cancelAnimationFrame(anim);
+  function f(t){if(!t0)t0=t;var k=ja?1:Math.min(1,(t-t0)/350);k=1-Math.pow(1-k,3);vb=de.map(function(x,i){return x+(v[i]-x)*k});s.setAttribute('viewBox',vb.map(function(x){return x.toFixed(1)}).join(' '));if(k<1)anim=requestAnimationFrame(f)}
+  anim=requestAnimationFrame(f);
+}
+// o mapa aproxima no estado escolhido e mostra as cidades dele
+function foca(){
+  var s=$('mapa'),g=$('pts'),v=VB0,alvo=null;g.textContent='';
+  [].forEach.call(s.querySelectorAll('.uf'),function(p){var on=p.getAttribute('data-uf')===uf;p.classList.toggle('sel',on);p.classList.toggle('fora',!!uf&&!on);if(on)alvo=p});
+  if(alvo){s.insertBefore(alvo,g);var b=alvo.getBBox(),w=Math.max(b.width*1.3,100),h=Math.max(b.height*1.3,100*VB0[3]/VB0[2]);if(w/h<VB0[2]/VB0[3])w=h*VB0[2]/VB0[3];else h=w*VB0[3]/VB0[2];v=[b.x+b.width/2-w/2,b.y+b.height/2-h/2,w,h]}
+  zoom(v);if(!uf)return;
+  var e=E[uf],k=v[2]/VB0[2],mx=Math.max.apply(null,e.cid.map(function(i){return D.cidades[i].n}).concat(1));
+  // as maiores primeiro, para as pequenas ficarem por cima e poderem ser tocadas
+  e.cid.forEach(function(i){
+    var c=D.cidades[i],px=4+(c.lon+73.99)*19.32,py=2.6+(5.27-c.lat)*20,r=(10+10*Math.sqrt(c.n/mx))*k,q=document.createElementNS(NS,'g');
+    q.setAttribute('class','pt');q.setAttribute('data-c',i);
+    [['luz',r*2],['nu',r]].forEach(function(o){var x=document.createElementNS(NS,'circle');x.setAttribute('class',o[0]);x.setAttribute('cx',px.toFixed(1));x.setAttribute('cy',py.toFixed(1));x.setAttribute('r',o[1].toFixed(2));q.append(x)});
+    q.addEventListener('click',function(){abre(i===sel?-1:i,true)});g.append(q);
+  });
+}
+function abreUF(u,rola){
+  if(!E[u])return;uf=u;sel=-1;var e=E[u];
+  $('v-br').hidden=true;$('v-uf').hidden=false;$('volta').hidden=false;
+  $('e-nome').textContent=exercito(u);$('e-n').textContent=e.n?gente(e.n)+' · '+e.pos+'º entre os estados':'Nenhum militar por enquanto';
+  cidades(false);nomes(false);foca();
+  if(rola){$('mapa-caixa').scrollIntoView({block:'start'});feito('reconhecimento')}
+}
+function brasil(){uf='';sel=-1;$('v-uf').hidden=true;$('v-br').hidden=false;$('volta').hidden=true;estados(false);foca();$('mapa-caixa').scrollIntoView({block:'nearest'})}
 function mostra(){
+  prepara();
   $('n-total').textContent=pt(D.total);$('n-cor').textContent=pt(Math.min(META,D.alistados));$('n-res').textContent=pt(Math.max(0,D.total-D.alistados));
   var h=D.atualizado.match(/^\d+-(\d+)-(\d+)T(\d+):(\d+)/);$('hora').textContent='Atualizado em '+h[2]+'/'+h[1]+', às '+h[3]+'h'+h[4];
   var x=Math.min(META,D.alistados);$('conta').textContent=pt(x)+' / '+META;$('barra').style.width=Math.max(2,x/META*100)+'%';
   if(x>=META){$('portao').src='portao-aberto.webp';$('portao').alt='Portão aberto, com o campo ao fundo';$('regra').textContent='O portão abriu. A cidade mais pedida ganha o primeiro quartel.'}
-  var g=$('pts'),mx=Math.max.apply(null,D.cidades.map(function(c){return c.n}).concat(1));g.textContent='';
-  // as maiores primeiro, para as pequenas ficarem por cima e poderem ser tocadas
-  D.cidades.forEach(function(c,i){
-    var px=4+(c.lon+73.99)*19.32,py=2.6+(5.27-c.lat)*20,r=8+11*Math.sqrt(c.n/mx),k=document.createElementNS(NS,'g');
-    k.setAttribute('class','pt');k.setAttribute('data-c',i);
-    [['luz',r*2],['nu',r]].forEach(function(o){var q=document.createElementNS(NS,'circle');q.setAttribute('class',o[0]);q.setAttribute('cx',px.toFixed(1));q.setAttribute('cy',py.toFixed(1));q.setAttribute('r',o[1].toFixed(1));k.append(q)});
-    k.addEventListener('click',function(){abre(i,true)});g.append(k);
-    var u=document.querySelector('[data-uf="'+c.uf+'"]');if(u)u.classList.add('tem');
-  });
-  var w=D.aguardando||[];$('sem').hidden=!w.length;$('sem-lista').textContent='';w.forEach(function(x){var li=el('li','','@'+x[0]+' · '+x[1]);li.append(el('span','tarja','Aguardando cidade'));$('sem-lista').append(li)});
-  lista(false);if(D.cidades.length)abre(0,false);
+  // estado com mais militares fica mais claro no mapa
+  var mx=ORD.length?ORD[0].n:0;
+  [].forEach.call(document.querySelectorAll('.uf'),function(p){var u=p.getAttribute('data-uf'),e=E[u],k=e&&e.n?Math.sqrt(e.n/mx):0;p.classList.toggle('tem',k>0);p.style.fill=k?'rgb('+Math.round(47+87*k)+','+Math.round(106+91*k)+','+Math.round(64+18*k)+')':'';p.onclick=function(){abreUF(u,true)}});
+  var w=(D.aguardando||[]).filter(function(x){return !E[x[1]]});$('sem').hidden=!w.length;$('sem-lista').textContent='';w.forEach(function(x){var li=el('li','esp','@'+x[0]);li.append(el('span','tarja','Aguardando cidade'));$('sem-lista').append(li)});
+  estados(false);
 }
 var indo=false,M=document.querySelector('main');
 function carrega(){
@@ -288,7 +355,7 @@ var BIZUS=[['/checklist-da-chegada','Checklist da chegada','o que fazer quando s
  ['/hoteis-de-transito','Hotéis de Trânsito','onde ficar na cidade nova'],['/teste-fisico','Teste Físico','veja o seu conceito em cada prova'],['/soldo-liquido','Soldo Líquido','quanto cai na conta'],
  ['/diarias','Diárias','calcule as da sua viagem'],['/previsao-de-reserva','Previsão de Reserva','quando você pode ir para a reserva'],['/bizu-do-futuro-soldado','Bizu do futuro Soldado','para quem vai entrar como soldado'],
  ['/calculadora-de-ajuda-de-custo','Ajuda de Custo','o valor em cada situação'],['/comparador-de-soldo','Comparador de Soldo','o soldo frente ao salário mínimo']];
-var MIS=[['chamada','Chamada do dia','Toque em Presente!',10,'apresentou'],['reconhecimento','Reconhecimento','Procure seu @ ou toque numa cidade',5,'batedor'],['bizu','Bizu do dia','',5,'leitor'],['reforco','Reforço','',10,'recrutador']];
+var MIS=[['chamada','Chamada do dia','Toque em Presente!',10,'apresentou'],['reconhecimento','Reconhecimento','Procure seu @ ou abra um exército',5,'batedor'],['bizu','Bizu do dia','',5,'leitor'],['reforco','Reforço','',10,'recrutador']];
 function bizu(){var b=BIZUS[Math.floor(new Date(hoje()+'T12:00:00').getTime()/864e5)%BIZUS.length];return {href:b[0]+(APP?'.html':''),t:b[1],s:b[2]}}
 function ganha(id,novas){if(!J.med[id]){J.med[id]=hoje();novas.push(id)}}
 function feito(id,novas){
@@ -311,8 +378,8 @@ function presente(){
   p.hidden=false;desenha();
 }
 function suaCidade(){
-  if(!D||!J.eu)return '';var m=null;for(var i=0;i<D.membros.length;i++)if(D.membros[i][1]===J.eu){m=D.membros[i];break}
-  return m?'Sua cidade, '+D.cidades[m[2]].nome+', está em '+(m[2]+1)+'º no placar.':'';
+  var m=acha(J.eu).m;if(!m)return '';var c=D.cidades[m[2]],e=E[c.uf];
+  return 'Seu exército, '+UF[c.uf]+', está em '+e.pos+'º entre os estados. Sua cidade, '+c.nome+', está em '+(e.cid.indexOf(m[2])+1)+'º no estado.';
 }
 function reforco(){
   var u='https://bizudatropa.com/tropa/',t='Entra na Tropa do Bizu comigo: siga o @bizudatropa e comente a cidade onde você quer servir.';
@@ -339,7 +406,7 @@ function desenha(){
 }
 le();desenha();$('presente').addEventListener('click',presente);
 addEventListener('pageshow',function(){le();desenha()});document.addEventListener('visibilitychange',function(){if(!document.hidden){le();desenha()}});
-$('f').addEventListener('submit',procura);$('c-mais').onclick=function(){nomes(true)};$('cid-mais').onclick=function(){lista(true)};
+$('f').addEventListener('submit',procura);$('c-mais').onclick=function(){nomes(true)};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
 carrega();
 })();
 </script>

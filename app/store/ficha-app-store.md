@@ -45,7 +45,8 @@ SOLDO E CARREIRA
 
 AVANTE, TROPA! (BETA)
 • Responda à chamada todo dia com o botão Presente! e ganhe pontos e medalhas
-• Missões do dia e placar das cidades da Tropa do Bizu
+• Um exército em cada estado: placar dos estados e das cidades da Tropa do Bizu
+• Missões do dia
 • Ache o seu @ e veja a sua patente e a cidade onde você quer servir
 
 E MAIS

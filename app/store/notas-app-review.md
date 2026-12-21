@@ -17,7 +17,7 @@ WHAT CHANGED IN 1.2
 - The home screen shows the tools as a grid of icons.
 - Link to "Grupo de Descontos", a free WhatsApp group. It opens outside the app and is optional.
 - New section "Avante, Tropa!" (beta), a daily check-in game for the followers of our Instagram series "Tropa do Bizu". The user taps "Presente!" once a day to earn points and badges and can complete four daily missions (find a name in the list, open a tool, share the page). Progress is stored only on the device; there is no account.
-- The same section shows a public list compiled by the developer from people who commented on our own Instagram posts: Instagram username, the city the person chose and the order in which they joined. No photos and no free text from users. Usernames are reviewed by the developer before they appear, and anyone can leave the list by sending SAIR by direct message to @bizudatropa on Instagram. The list is downloaded from bizudatropa.com, so this section needs a connection.
+- The same section shows a public list compiled by the developer from people who commented on our own Instagram posts: Instagram username, the city the person chose and the order in which they joined, grouped by Brazilian state (each state is a team, with a ranking of states and of cities). No photos and no free text from users. Usernames are reviewed by the developer before they appear, and anyone can leave the list by sending SAIR by direct message to @bizudatropa on Instagram. The list is downloaded from bizudatropa.com, so this section needs a connection.
 - Updated city data. No new data collection.
 
 HOW TO TEST
@@ -26,7 +26,7 @@ HOW TO TEST
 3. Home > Guarnições: pick a Military Command and a city to open its profile. "Salvar" stores it on the device; "Compartilhar" opens the iOS share sheet.
 4. Tabs: Início, Mapa, Rota (route planner, needs internet; the only place location is requested, and only if the user taps the button), Salvos, Mais.
 5. "Mais" lists all sections: discounts, tools, pay and career, the eight Military Commands, about, contact, privacy policy and app permissions.
-6. Home > "Avante, Tropa!": tap "Presente!" to get the first badge; tap a city in the list to see who chose it. Tapping "Presente!" again the same day is not possible (once a day).
+6. Home > "Avante, Tropa!": tap "Presente!" to get the first badge; tap a state on the map or in the ranking to see its cities and usernames. Tapping "Presente!" again the same day is not possible (once a day).
 7. Airplane Mode: city profiles, guides and calculators still open. Photos, videos, route, the "Avante, Tropa!" list, contribution form and ads need a connection.
 
 INDEPENDENCE

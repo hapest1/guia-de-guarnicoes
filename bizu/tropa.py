@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """Página /tropa/ (Tropa do Bizu, pedido do dono em 21/12/2026): a pessoa procura o próprio @ da série e vê patente,
 número de alistamento, cidade e quem está com ela. No site e no app (1.2); ligada por --tropa.
+Desde 21/12/2026 a tropa é separada por ESTADO (um exército em cada estado, sem regiões): placar geral entre os estados e,
+dentro do estado, placar das cidades e militares (@, cidade, patente). A soma é feita na página, a partir da UF de cada cidade
+de dados.json; quem está "Aguardando cidade" com estado conhecido aparece no exército do estado, com o rótulo, sem contar.
 
 A página é isolada (sem topo, rodapé nem anúncio do site), com noindex e fora do sitemap. Os dados vêm de
 /tropa/dados.json, que NÃO sai daqui nem entra no repositório (é público): quem gera é bizu/tropa_atualiza.py.
