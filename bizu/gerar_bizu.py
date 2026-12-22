@@ -263,21 +263,21 @@ PRIVACIDADE_TROPA = ("Tropa do Bizu: a página /tropa/ mostra o nome de usuário
                      "nos episódios, e a cidade escolhida por quem comentou. Quem quiser sair da lista pode mandar SAIR no direct do @bizudatropa.")
 
 
-# Conta da Tropa do Bizu (etapa B do jogo): texto v3 aprovado pelo usuário em 21/12/2026; não mudar sem novo ok
+# Conta da Tropa do Bizu (etapa B do jogo): texto v4 (apelido temporário) aprovado pelo usuário em 22/12/2026; não mudar sem novo ok
 PRIVACIDADE_CONTA = (
     ("h2", "Conta da Tropa do Bizu"),
     ("p", "Para ver a Tropa do Bizu você não precisa de conta: a busca do @, as cidades e o placar ficam abertos. Para jogar (chamada do dia, "
           "missões, seu soldado e minijogo) você precisa criar uma conta. Qualquer pessoa pode criar; não é preciso ter Instagram."),
     ("p", "Se você criar uma conta, guardamos:"),
-    ("ul", ("o seu @ de jogador (pode ser o mesmo do Instagram ou outro nome) e a cidade onde você quer servir;",
+    ("ul", ("o seu apelido de jogador e a cidade onde você quer servir; se você quiser jogar com o seu @ do Instagram, guardamos também esse @;",
             "o seu e-mail;",
             "a sua senha, protegida (embaralhada), de um jeito que nem a nossa equipe consegue ler;",
             "seus pontos, medalhas, dias seguidos, as missões feitas e o visual do seu soldado.")),
-    ("p", "Para que serve: guardar o seu progresso e mostrar o seu @, a sua patente e a sua cidade na página da Tropa."),
+    ("p", "Para que serve: guardar o seu progresso e mostrar o seu apelido (ou o seu @, depois de confirmado), a sua patente e a sua cidade no jogo."),
     ("p", "Seu e-mail: usamos só para confirmar a conta (mandamos um código), para você recuperar a senha e para avisos da própria conta "
           "(por exemplo, quando a senha é trocada). Ele não aparece na página, não recebe propaganda e não é passado para ninguém."),
-    ("p", "Se o @ que você escolher já estiver na lista da tropa pelo Instagram, pedimos que você confirme que o perfil é seu, mandando um "
-          "código por direct ao @bizudatropa."),
+    ("p", "Se você quiser jogar com o seu @ do Instagram, pedimos que você confirme que o perfil é seu, mandando um código por direct ao "
+          "@bizudatropa. Até a confirmação, você joga com o seu apelido."),
     ("p", "Não vendemos nem passamos esses dados para ninguém. Não pedimos telefone, foto nem documento."),
     ("p", "Onde fica: no servidor do Bizu da Tropa, com conexão protegida (https)."),
     ("p", "Apagar minha conta: no site e no app, em \"Minha conta\", o botão \"Apagar minha conta\" apaga na hora a conta, o e-mail, a senha e o "
