@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Chat da tropa · Avante, Tropa! (beta)</title>
+<meta name="description" content="Chat do jogo Avante, Tropa!: conversa geral, do seu estado, da sua cidade e individual, só para quem tem conta no jogo.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#112519">
+<link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
+:root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif;--l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right))}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;height:100%;overflow:hidden}
+/* a página tem a altura da tela e não rola: só a lista de mensagens rola, e o campo de escrever fica sempre à vista (também com o teclado aberto) */
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--areia);color:var(--tinta);font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+button,textarea{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #1667c9;outline-offset:2px}
+.so-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.dentro{width:100%;max-width:760px;margin:0 auto}
+.topo{flex:none;background:var(--mata);color:var(--creme);padding:max(2px,env(safe-area-inset-top)) var(--r) 0 var(--l)}
+.topo :focus-visible,.faixa :focus-visible{outline-color:#6fb1ff}
+.topo .dentro{display:flex;align-items:center;gap:4px;min-height:46px}
+.volta{flex:none;display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf;white-space:nowrap}
+h1{flex:1;min-width:0;font:400 clamp(19px,6.2vw,27px)/1.1 var(--g);letter-spacing:-.01em;text-transform:uppercase;color:var(--ouro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* as 4 abas: a escolhida fica amarela e afundada */
+.faixa{flex:none;background:var(--mata);padding:4px var(--r) 11px var(--l)}
+.abas{display:grid;grid-template-columns:1fr 1fr 1fr 1.38fr;gap:6px}
+.abas button{position:relative;min-width:0;min-height:46px;padding:4px 1px;border:3px solid var(--tinta);border-radius:13px;background:var(--creme);font:400 clamp(12px,3.7vw,16px)/1.1 var(--g);cursor:pointer;box-shadow:0 4px 0 #000;transition:transform .1s,box-shadow .1s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.abas button[aria-selected=true]{background:var(--ouro);transform:translateY(3px);box-shadow:0 1px 0 #000}
+.bolha{display:inline-block;min-width:22px;height:22px;padding:0 5px;border:2px solid var(--tinta);border-radius:11px;background:#c9301f;color:#fff;font:800 12.5px/18px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.abas .bolha{position:absolute;top:-8px;right:-5px}
+.regras{flex:none;background:#fff7d6;border-bottom:3px solid var(--tinta);padding:6px var(--r) 6px var(--l);font-size:13px;font-weight:600;line-height:1.3;color:#2b2a1a}
+.regras b{font-weight:800}
+main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.sala{flex:none;padding:7px var(--r) 3px var(--l)}
+.sala .dentro{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:30px}
+.sala h2{flex:1;min-width:0;font:400 16px/1.2 var(--g);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* conversa individual: o nome fica inteiro ao lado de "‹ Conversas"; em tela estreita, Bloquear e Denunciar descem para a linha de baixo */
+.sala.priv h2{flex:1 1 9.5em;white-space:normal;overflow-wrap:anywhere}
+.acoes{display:flex;gap:6px;margin-left:auto}
+.mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 12px;border:3px solid var(--tinta);border-radius:12px;background:var(--creme);font-weight:800;font-size:14px;line-height:1.1;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.mini[disabled],.bt[disabled]{opacity:.55;cursor:default}
+.rolo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:7px var(--r) 12px var(--l)}
+.caixa{margin-top:6px;padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere}
+.caixa p.sub{margin-top:6px;font-weight:600;font-size:15px;color:#4a4a38}
+.caixa .bt{width:100%;max-width:340px;margin-top:14px}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 18px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation}
+.bt:active:not([disabled]){transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
+.bt.claro{background:var(--creme)}
+/* mensagens: as dos outros à esquerda, as minhas à direita e amarelas */
+.msgs{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.m{display:flex;align-items:center;gap:1px}
+.m.eu{justify-content:flex-end}
+.balao{min-width:0;max-width:min(100% - 46px,560px);padding:6px 11px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px 14px 14px 4px}
+.m.eu .balao{max-width:min(88%,560px);background:#ffe08a;border-radius:14px 14px 4px 14px}
+.quem{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:1.3}
+.quem b{min-width:0;font-weight:800;color:#1f4a2a;overflow-wrap:anywhere}
+.m.eu .quem b{color:#4a3a00}
+.quem time{flex:none;font-weight:600;color:#55543f;font-variant-numeric:tabular-nums}
+.txt{font-size:16px;line-height:1.36;overflow-wrap:anywhere}
+.pts{flex:none;width:44px;height:44px;padding:0 0 8px;border:0;border-radius:12px;background:none;font:800 24px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#3f3e2c;cursor:pointer;touch-action:manipulation}
+.pula{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;min-height:44px;padding:6px 16px;border:3px solid var(--tinta);border-radius:22px;background:var(--ouro);font-weight:800;font-size:14.5px;white-space:nowrap;cursor:pointer;box-shadow:0 4px 0 var(--tinta)}
+/* aba Individual: pedidos, conversas e bloqueados */
+.conv h3{margin:14px 2px 7px;font:400 15px/1.2 var(--g);text-transform:uppercase}
+.conv h3:first-child{margin-top:4px}
+.conv ul{list-style:none;padding:0;display:grid;gap:7px}
+.conv li{background:var(--creme);border:3px solid var(--tinta);border-radius:14px;overflow:hidden}
+.conv li.pedido{background:#fff7d6}
+.abre{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;min-height:58px;padding:8px 12px;border:0;background:none;text-align:left;cursor:pointer;touch-action:manipulation}
+.abre:focus-visible{outline-offset:-4px}
+.abre b{font-weight:800;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.abre time{font-size:12.5px;font-weight:600;color:#55543f;font-variant-numeric:tabular-nums;white-space:nowrap}
+.abre .previa{grid-column:1;font-size:14.5px;font-weight:500;line-height:1.3;color:#3f3e2c;overflow-wrap:anywhere}
+.abre .previa.est{font-weight:700;color:#6b3d00}
+.abre .bolha{grid-column:2;grid-row:2;justify-self:end}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px 10px}
+.dois .mini{background:var(--ouro)}
+.dois .mini.claro{background:var(--creme)}
+.solto{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:6px 8px 6px 12px}
+.solto b{min-width:0;font-weight:800;overflow-wrap:anywhere}
+/* avisos e o campo de escrever */
+.notas{flex:none;padding:0 var(--r) 0 var(--l)}
+.nota{margin:0 auto 7px;max-width:760px;padding:7px 11px;border:3px solid var(--tinta);border-radius:12px;background:#e3f1d3;font-weight:700;font-size:14.5px;line-height:1.3}
+.nota.rede{background:#fff7d6}
+.nota.ruim{background:#ffd9cf}
+.pe{flex:none;background:var(--creme);border-top:4px solid var(--tinta);padding:8px var(--r) max(8px,env(safe-area-inset-bottom)) var(--l)}
+.pe .nota{margin-bottom:8px}
+.trava{text-align:center;padding:4px 0 6px}
+.trava b{display:block;font-weight:800;font-size:16px;line-height:1.3;text-wrap:balance}
+.trava span{display:block;margin-top:2px;font-size:14.5px;font-weight:600;line-height:1.3;color:#4a4a38}
+.trava .dois{max-width:420px;margin:8px auto 0;padding:0}
+.trava .mini.so{margin-top:8px;background:var(--ouro)}
+form{display:flex;align-items:flex-end;gap:8px}
+textarea{display:block;flex:1;min-width:0;height:50px;min-height:50px;max-height:116px;padding:10px 12px;border:3px solid var(--tinta);border-radius:14px;background:#fff;font-size:16px;line-height:1.4;resize:none;overflow-y:auto}
+textarea::placeholder{color:#6a6955;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lado{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px}
+.conta{font-size:12px;font-weight:700;line-height:1.2;color:#55543f;font-variant-numeric:tabular-nums}
+.conta.cheio{color:#a3200f}
+.envia{min-width:88px;min-height:50px;padding:6px 10px;font-size:16px;border-radius:14px;box-shadow:0 4px 0 var(--tinta)}
+/* folha de opções de uma mensagem: sobe de baixo no celular e fica no meio na tela grande */
+.folha{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,37,25,.62)}
+.folha .cx{width:100%;max-width:480px;max-height:94%;overflow-y:auto;background:var(--creme);border:4px solid var(--tinta);border-bottom:0;border-radius:20px 20px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+.folha h2{font:400 19px/1.2 var(--g);overflow-wrap:anywhere}
+.folha p{margin-top:7px;font-size:15.5px;font-weight:600;line-height:1.36;color:#2b2a1a;overflow-wrap:anywhere}
+.folha .bts{display:grid;gap:11px;margin-top:15px;padding-bottom:5px}
+.folha .bt{width:100%}
+body.teclado .topo{display:none}
+@media (min-width:600px){
+ .faixa{padding-bottom:13px}
+ .regras{font-size:14px;text-align:center}
+ .rolo{padding-top:10px}
+ .folha{align-items:center;padding:20px}
+ .folha .cx{border-bottom:4px solid var(--tinta);border-radius:20px}
+ .envia{min-width:110px}
+}
+@media (max-height:430px){.regras{font-size:12px;padding-top:3px;padding-bottom:3px}.faixa{padding-bottom:8px}.abas button{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+{{GA}}
+</head>
+<body>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Chat da tropa</h1></div></header>
+<div class="faixa"><div class="dentro abas" role="tablist" aria-label="Qual conversa mostrar">
+ <button type="button" role="tab" id="aba-geral" aria-controls="painel" aria-selected="true" tabindex="0">Geral</button>
+ <button type="button" role="tab" id="aba-estado" aria-controls="painel" aria-selected="false" tabindex="-1">Estado</button>
+ <button type="button" role="tab" id="aba-cidade" aria-controls="painel" aria-selected="false" tabindex="-1">Cidade</button>
+ <button type="button" role="tab" id="aba-individual" aria-controls="painel" aria-selected="false" tabindex="-1">Individual<span class="bolha" id="bolha" hidden><span id="bolha-n"></span><span class="so-voz"> novidades</span></span></button>
+</div></div>
+<p class="regras"><span class="dentro" style="display:block"><b>Regras:</b> sem política · sem críticas às Forças Armadas · sem dados pessoais · respeito.</span></p>
+<main id="painel" role="tabpanel" aria-labelledby="aba-geral">
+ <div class="sala" id="sala"><div class="dentro">
+  <button class="mini" id="voltar" type="button" hidden>‹ Conversas</button>
+  <h2 id="titulo">Chat geral</h2>
+  <div class="acoes" id="acoes" hidden><button class="mini" id="top-bloq" type="button">Bloquear</button><button class="mini" id="top-den" type="button">Denunciar</button></div>
+ </div></div>
+ <div class="rolo" id="rolo" tabindex="-1"><div class="dentro">
+  <div class="caixa" id="estado"><p>Carregando o chat…</p><noscript><p class="sub">O chat precisa do JavaScript ligado no navegador.</p></noscript></div>
+  <ol class="msgs" id="lista" aria-live="polite" aria-relevant="additions" aria-label="Mensagens" hidden></ol>
+  <div class="conv" id="conversas" hidden></div>
+ </div></div>
+ <button class="pula" id="novas" type="button" hidden>Novas mensagens ↓</button>
+ <div class="notas">
+  <p class="nota rede" id="rede" role="status" hidden>Sem conexão. Tentando de novo…</p>
+  <p class="nota" id="recado" role="status" hidden></p>
+ </div>
+</main>
+<footer class="pe" id="pe" hidden><div class="dentro">
+ <div class="trava" id="resposta" hidden><b id="resposta-t"></b><div class="dois"><button class="mini" id="aceitar" type="button">Aceitar</button><button class="mini claro" id="recusar" type="button">Recusar</button></div></div>
+ <div class="trava" id="travado" hidden><b id="travado-t"></b><span id="travado-s"></span><button class="mini so" id="travado-b" type="button" hidden></button></div>
+ <p class="nota ruim" id="aviso" role="alert" hidden></p>
+ <form id="form" autocomplete="off">
+  <label class="so-voz" for="txt">Sua mensagem</label>
+  <textarea id="txt" rows="1" maxlength="300" placeholder="Mensagem" enterkeyhint="send" autocapitalize="sentences"></textarea>
+  <div class="lado"><span class="conta" id="conta" aria-label="Caracteres usados">0/300</span><button class="bt envia" id="enviar" type="submit" disabled>Enviar</button></div>
+ </form>
+</div></footer>
+<div class="folha" id="folha" hidden><div class="cx" id="folha-cx" role="dialog" aria-modal="true" aria-labelledby="folha-t"><h2 id="folha-t"></h2><p id="folha-p"></p><div class="bts" id="folha-b"></div></div></div>
+{{REGRAS}}
+{{CONTA}}
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+// GA4: só o nome da aba e o tipo de sala. Nunca @, nome, id ou texto.
+function evento(n,p){try{var G=window.gtag;if(G){p=p||{};p.transport_type='beacon';G('event',n,p)}}catch(e){}}
+function p2(n){return(n<10?'0':'')+n}
+function hm(t){var d=new Date(t*1000);return p2(d.getHours())+':'+p2(d.getMinutes())}
+function dia(t){var d=new Date(t*1000);return p2(d.getDate())+'/'+p2(d.getMonth()+1)}
+function hora(t){return new Date(t*1000).toDateString()===new Date().toDateString()?hm(t):dia(t)+' '+hm(t)}
+function corta(s,n){s=String(s);return s.length>n?s.slice(0,n-1)+'…':s}
+
+var C=window.TROPA_CONTA,APP=!!(C&&C.APP),CASA=APP?'index.html':'./';
+var S=C?C.le():null;
+var ABAS=['geral','estado','cidade','individual'],PADRAO={geral:'Chat geral',estado:'Chat do estado',cidade:'Chat da cidade',individual:'Chat individual'};
+var NEUTRA='Você não pode conversar com este jogador.',REDE={ok:false,erro:'rede',msg:'Sem conexão. Confira a internet e tente de novo.'};
+var aba='geral',com=null,salas={},vez=0,ocupado=false,relogio=null,ultNova=Date.now(),semRede=false,lento=false,parado='';
+var convs=null,bloq=[],pintConv=null,abrindo=false,erroAbrir='';
+var pint={sala:null,ids:[]},caixaK=null,ate=0,tic=null,mandando=false,silencio=0,recadoT=null,fVolta=null;
+var rolo=$('rolo'),lista=$('lista'),conversas=$('conversas'),novas=$('novas'),pe=$('pe'),form=$('form'),txt=$('txt'),enviar=$('enviar'),folha=$('folha'),titulo=$('titulo');
+$('volta').href=CASA;
+
+/* ---------- servidor: um pedido de cada vez, na ordem ---------- */
+var fila=Promise.resolve();
+function pede(a,d){
+  var p=fila.then(function(){return new Promise(function(ok){
+    var feito=false,t=setTimeout(function(){if(!feito){feito=true;ok(REDE)}},20000);
+    function fim(r){if(!feito){feito=true;clearTimeout(t);ok(r&&typeof r==='object'?r:REDE)}}
+    try{C.api(a,d||{}).then(fim,function(){fim(REDE)})}catch(e){fim(REDE)}
+  })});
+  fila=p;return p;
+}
+function salaAtual(){return aba==='individual'?(com?'p:'+com.id:null):aba}
+function sala(s){return salas[s]||(salas[s]={msgs:[],ids:{},desde:0,v:0,info:null})}
+function tipo(s){return s.charAt(0)==='p'?'individual':s}
+
+/* ---------- consulta periódica: 4 s com a página à vista; 8 s depois de 2 min sem mensagem nova; 15 s sem conexão; parada com a página escondida ---------- */
+function passo(){return semRede||lento?15000:(Date.now()-ultNova>120000?8000:4000)}
+function agenda(ms){clearTimeout(relogio);relogio=null;if(!S||parado||document.visibilityState==='hidden')return;relogio=setTimeout(ciclo,ms)}
+function agora(){clearTimeout(relogio);relogio=null;ciclo()}
+function ciclo(){
+  if(ocupado||!S||parado||abrindo||document.visibilityState==='hidden')return;
+  ocupado=true;var minha=vez,s=salaAtual(),sl=s&&sala(s);
+  (s?pede('chat_ler',{sala:s,desde:sl.desde,v:sl.v}):pede('chat_conversas',{})).then(function(r){
+    ocupado=false;
+    if(minha===vez)trata(r,s);
+    agenda(minha===vez?passo():0);
+  });
+}
+function trata(r,s){
+  if(r.erro==='rede'){semRede=true;$('rede').hidden=false;return}
+  semRede=false;$('rede').hidden=true;
+  if(r.erro==='sessao'){S=null;desenha();return}
+  if(!r.ok){
+    if(r.erro==='calma'){lento=true;return}
+    if(s&&s.charAt(0)==='p'){erroAbrir=r.msg||'Não deu para abrir a conversa.';delete salas[s];com=null;vez++;desenha();return}
+    parado=r.msg||'O chat não abriu. Tente de novo daqui a pouco.';desenha();return;
+  }
+  lento=false;marca(r);
+  if(!s){convs=r.conversas||[];desenhaConversas(false);return}
+  var sl=sala(s);
+  if(junta(sl,r))ultNova=Date.now();
+  sl.info={titulo:r.titulo,semCidade:!!r.semCidade,conv:r.conv||null};
+  if(r.com&&com&&r.com.id===com.id){com.nome=r.com.nome;var nm={};nm[com.id]=com.nome;renomeia(sl,nm)}
+  desenhaSala(false);
+}
+// pedidos de conversa e mensagens individuais não lidas (bolinha da aba), silêncio e espera
+function marca(r){
+  if(typeof r.pedidos==='number'){var n=r.pedidos+(r.novas||0);$('bolha').hidden=!n;$('bolha-n').textContent=n>99?'99+':n}
+  if(typeof r.silencio==='number')silencio=r.silencio;
+  if(r.espera>0)pausa(r.espera);
+}
+// o servidor manda sempre o nome de agora (o nome não fica guardado na mensagem). Quando a pessoa troca o apelido ou tem o @ liberado,
+// as mensagens dela que já estão na tela ganham o nome novo assim que chega outra mensagem dela (ou a sala inteira de novo);
+// na conversa individual, a cada leitura. nomes: {id da conta: nome de agora}
+function renomeia(sl,nomes){
+  var mudou={},tem=false;
+  sl.msgs.forEach(function(m){if(typeof nomes[m.de]==='string'&&m.nome!==nomes[m.de]){m.nome=nomes[m.de];mudou[m.id]=m;tem=true}});
+  if(tem)[].forEach.call(lista.children,function(li){
+    var m=mudou[li.dataset.id],b=m&&!m.eu&&li.querySelector('.quem b'),o=b&&li.querySelector('.pts');
+    if(b)b.textContent=m.nome;if(o)o.setAttribute('aria-label','Opções da mensagem de '+m.nome);
+  });
+}
+// junta as mensagens que chegaram às que já estão na tela; devolve quantas são novas e de outra pessoa
+function junta(sl,r){
+  var l=r.msgs||[],n=0,velhas=sl.ids,i;
+  var nomes={};l.forEach(function(m){nomes[m.de]=m.nome});renomeia(sl,nomes);
+  if(r.tudo){
+    var mesma=l.length===sl.msgs.length;
+    for(i=0;mesma&&i<l.length;i++)mesma=l[i].id===sl.msgs[i].id;
+    if(!mesma){sl.msgs=[];sl.ids={};l.forEach(function(m){sl.msgs.push(m);sl.ids[m.id]=1;if(!velhas[m.id]&&!m.eu)n++})}
+  }else l.forEach(function(m){if(!sl.ids[m.id]){sl.msgs.push(m);sl.ids[m.id]=1;if(!m.eu)n++}});
+  sl.msgs.sort(function(a,b){return a.id-b.id});
+  while(sl.msgs.length>200)delete sl.ids[sl.msgs.shift().id];
+  if(l.length)sl.desde=Math.max(r.tudo?0:sl.desde,l[l.length-1].id);else if(r.tudo)sl.desde=0;
+  sl.v=r.v||0;
+  return n;
+}
+
+/* ---------- tela ---------- */
+function caixa(t,o){
+  var c=$('estado');if(t==null){c.hidden=true;caixaK=null;return}
+  o=o||{};var k=[t,o.s||'',o.link?o.link[0]:'',o.bt?o.bt[0]:''].join('|');c.hidden=false;
+  if(k===caixaK)return;caixaK=k;c.textContent='';c.appendChild(el('p','',t));
+  if(o.s)c.appendChild(el('p','sub',o.s));
+  if(o.link){var a=el('a','bt',o.link[0]);a.href=o.link[1];c.appendChild(a)}
+  if(o.bt){var b=el('button','bt',o.bt[0]);b.type='button';b.addEventListener('click',o.bt[1]);c.appendChild(b)}
+}
+function recado(t){var r=$('recado');clearTimeout(recadoT);r.textContent=t||'';r.hidden=!t;if(t)recadoT=setTimeout(function(){r.hidden=true},6000)}
+function aviso(t){var a=$('aviso');a.textContent=t||'';a.hidden=!t;rodape()}
+function noFim(){return rolo.scrollHeight-rolo.scrollTop-rolo.clientHeight<56}
+function fim(){rolo.scrollTop=rolo.scrollHeight;novas.hidden=true}
+function desenha(){
+  ABAS.forEach(function(a){var b=$('aba-'+a),on=a===aba;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
+  $('painel').setAttribute('aria-labelledby','aba-'+aba);
+  var priv=aba==='individual'&&!!com&&!!S&&!parado;
+  $('voltar').hidden=!priv;$('acoes').hidden=!priv;$('sala').className=priv?'sala priv':'sala';novas.hidden=true;
+  if(!S||parado){
+    titulo.textContent=PADRAO[aba];lista.hidden=true;conversas.hidden=true;pe.hidden=true;
+    if(!S)caixa('Entre na sua conta para conversar',{s:'O chat é só para quem tem conta no jogo.',link:['Ir para o jogo',CASA]});
+    else caixa(parado,{bt:['Tentar de novo',function(){parado='';desenha();agora()}],link:['Ir para o jogo',CASA]});
+    return;
+  }
+  if(aba==='individual'&&!com)desenhaConversas(true);else desenhaSala(true);
+}
+// o que vale para a sala aberta: o campo de escrever aparece? há um estado para mostrar? há pedido para responder?
+function estadoDe(s){
+  var inf=sala(s).info,cv=inf&&inf.conv,o={campo:true,st:null,resp:false};
+  if(inf&&inf.semCidade){o.campo=false;return o}
+  if(cv){
+    if(cv.estado==='bloqueada'){o.campo=false;o.st={t:NEUTRA,bt:cv.bloqueei?['Desbloquear',function(){desbloqueia(com.id)}]:null}}
+    else if(cv.estado==='pedido'&&cv.pedi){o.campo=false;o.st={t:'Esperando a pessoa aceitar',s:'Você vai poder mandar outra mensagem quando ela aceitar.'}}
+    else if(cv.estado==='pedido'){o.campo=false;o.resp=true}
+    else if(cv.estado==='recusada'){o.campo=false;o.st={t:'Conversa recusada',s:cv.denovo?'Você pode pedir de novo a partir de '+dia(cv.denovo)+'.':''}}
+  }
+  if(o.campo&&silencio*1000>Date.now()){o.campo=false;o.st={t:'Você não pode mandar mensagens até '+dia(silencio)+' às '+hm(silencio)+', por causa de denúncias.'}}
+  return o;
+}
+function linha(m){
+  var li=el('li',m.eu?'m eu':'m'),b=el('div','balao'),q=el('p','quem');
+  q.appendChild(el('b','',m.eu?'Você':m.nome));
+  var t=el('time','',hora(m.t));t.dateTime=new Date(m.t*1000).toISOString();q.appendChild(t);
+  b.appendChild(q);b.appendChild(el('p','txt',m.txt));li.appendChild(b);li.dataset.id=m.id;
+  if(!m.eu){
+    var o=el('button','pts','⋯');o.type='button';o.setAttribute('aria-label','Opções da mensagem de '+m.nome);o.setAttribute('aria-haspopup','dialog');
+    o.addEventListener('click',function(){abreFolha('menu',m,o)});li.appendChild(o);
+  }
+  return li;
+}
+// põe na tela só o que falta; refaz a lista quando a sala mudou ou alguma mensagem saiu
+function pinta(s,sl,rola){
+  var perto=noFim(),topo=rolo.scrollTop,igual=pint.sala===s&&pint.ids.length<=sl.msgs.length,i,deOutros=0;
+  for(i=0;igual&&i<pint.ids.length;i++)igual=pint.ids[i]===sl.msgs[i].id;
+  var trocou=pint.sala!==s;
+  if(!igual){lista.setAttribute('aria-busy','true');lista.textContent='';pint={sala:s,ids:[]}}
+  for(i=pint.ids.length;i<sl.msgs.length;i++){lista.appendChild(linha(sl.msgs[i]));pint.ids.push(sl.msgs[i].id);if(!sl.msgs[i].eu)deOutros++}
+  lista.removeAttribute('aria-busy');
+  if(rola||trocou||perto)fim();
+  else if(!igual)rolo.scrollTop=topo;
+  else if(deOutros)novas.hidden=false;
+}
+function desenhaSala(troca){
+  var s=salaAtual();if(!s||!S)return;
+  var sl=sala(s),inf=sl.info,e=estadoDe(s),priv=s.charAt(0)==='p',vazia=!sl.msgs.length;
+  titulo.textContent=priv?com.nome:(inf&&inf.titulo?inf.titulo:PADRAO[aba]);
+  conversas.hidden=true;
+  if(!inf&&vazia)caixa('Carregando as mensagens…');
+  else if(inf&&inf.semCidade)caixa('Escolha sua cidade para entrar',{s:'Esta sala é só para quem já escolheu a cidade na conta do jogo.',link:['Ir para o jogo',CASA]});
+  else if(!vazia)caixa(null);
+  else if(e.st)caixa(e.st.t,{s:e.st.s,bt:e.st.bt});
+  else if(priv&&inf.conv&&inf.conv.estado==='nova')caixa('Mande a primeira mensagem para '+com.nome+'.',{s:'A conversa abre quando a pessoa aceitar.'});
+  else caixa('Ninguém falou ainda. Mande a primeira mensagem.');
+  lista.hidden=vazia||!!(inf&&inf.semCidade);
+  if(lista.hidden){lista.textContent='';pint={sala:s,ids:[]};novas.hidden=true}else pinta(s,sl,troca);
+  if(priv){var cv=inf&&inf.conv,meu=!!(cv&&cv.estado==='bloqueada'&&cv.bloqueei);$('top-bloq').textContent=meu?'Desbloquear':'Bloquear';$('top-bloq').hidden=!!(cv&&cv.estado==='bloqueada'&&!cv.bloqueei)}
+  rodape();
+}
+function rodape(){
+  var s=salaAtual();
+  if(!S||parado||!s){pe.hidden=true;return}
+  var sl=sala(s),e=estadoDe(s),st=e.st&&sl.msgs.length?e.st:null;
+  $('travado').hidden=!st;
+  if(st){$('travado-t').textContent=st.t;$('travado-s').textContent=st.s||'';$('travado-s').hidden=!st.s;var b=$('travado-b');b.hidden=!st.bt;if(st.bt){b.textContent=st.bt[0];b.onclick=st.bt[1]}}
+  $('resposta').hidden=!e.resp;if(e.resp)$('resposta-t').textContent=com.nome+' quer conversar com você.';
+  form.hidden=!e.campo;if(!e.campo)$('aviso').hidden=true;
+  pe.hidden=form.hidden&&$('resposta').hidden&&$('travado').hidden;
+  botao();
+}
+
+/* ---------- aba Individual: pedidos primeiro, depois as conversas e os bloqueados ---------- */
+function desenhaConversas(troca){
+  if(aba!=='individual'||com||!S)return;
+  titulo.textContent=PADRAO.individual;lista.hidden=true;pe.hidden=true;novas.hidden=true;
+  if(abrindo){conversas.hidden=true;caixa('Abrindo a conversa…');return}
+  if(convs===null){conversas.hidden=true;caixa(erroAbrir||'Carregando as conversas…');return}
+  if(erroAbrir)caixa(erroAbrir);
+  else if(!convs.length)caixa('Nenhuma conversa ainda.',{s:'Para chamar alguém, toque em ⋯ ao lado de uma mensagem e escolha Conversar.'});
+  else caixa(null);
+  conversas.hidden=false;
+  var k=JSON.stringify([convs,bloq]);
+  if(k!==pintConv){
+    pintConv=k;conversas.textContent='';
+    var ped=convs.filter(function(c){return c.estado==='pedido'&&!c.pedi}),resto=convs.filter(function(c){return!(c.estado==='pedido'&&!c.pedi)}),ul;
+    if(ped.length){conversas.appendChild(el('h3','','Pedidos de conversa'));ul=el('ul');ped.forEach(function(c){ul.appendChild(itemConversa(c,true))});conversas.appendChild(ul)}
+    if(resto.length){conversas.appendChild(el('h3','','Conversas'));ul=el('ul');resto.forEach(function(c){ul.appendChild(itemConversa(c,false))});conversas.appendChild(ul)}
+    if(bloq.length){
+      conversas.appendChild(el('h3','','Bloqueados'));ul=el('ul');
+      bloq.forEach(function(x){var li=el('li'),d=el('div','solto'),b=el('button','mini','Desbloquear');b.type='button';b.setAttribute('aria-label','Desbloquear '+x.nome);
+        b.addEventListener('click',function(){b.disabled=true;desbloqueia(x.id)});d.appendChild(el('b','',x.nome));d.appendChild(b);li.appendChild(d);ul.appendChild(li)});
+      conversas.appendChild(ul);
+    }
+  }
+  if(troca)rolo.scrollTop=0;
+}
+function itemConversa(c,pedido){
+  var li=el('li',pedido?'pedido':''),a=el('button','abre');a.type='button';
+  a.appendChild(el('b','',c.com.nome));
+  if(c.ultima){var t=el('time','',hora(c.ultima.t));t.dateTime=new Date(c.ultima.t*1000).toISOString();a.appendChild(t)}else a.appendChild(el('span'));
+  var est=c.estado==='pedido'?(pedido?'':'Esperando a pessoa aceitar'):c.estado==='recusada'?'Conversa recusada':c.estado==='bloqueada'?NEUTRA:'';
+  a.appendChild(el('span',est?'previa est':'previa',est||(c.ultima?(pedido?'“'+c.ultima.txt+'”':c.ultima.txt):'Sem mensagens')));
+  if(c.novas>0){var n=el('span','bolha',c.novas>99?'99+':c.novas);n.appendChild(el('span','so-voz',' novas'));a.appendChild(n)}
+  a.addEventListener('click',function(){abreConversa(c.com)});li.appendChild(a);
+  if(pedido){
+    var d=el('div','dois'),s=el('button','mini','Aceitar'),n2=el('button','mini claro','Recusar');s.type=n2.type='button';
+    s.setAttribute('aria-label','Aceitar a conversa com '+c.com.nome);n2.setAttribute('aria-label','Recusar a conversa com '+c.com.nome);
+    s.addEventListener('click',function(){responde(c.com,true,[s,n2])});n2.addEventListener('click',function(){responde(c.com,false,[s,n2])});
+    d.appendChild(s);d.appendChild(n2);li.appendChild(d);
+  }
+  return li;
+}
+function carregaBloq(){pede('chat_bloqueados',{}).then(function(r){if(r.ok){bloq=r.bloqueados||[];desenhaConversas(false)}})}
+function vai(a){
+  if(a===aba&&!(a==='individual'&&com))return;
+  aba=a;com=null;vez++;erroAbrir='';ultNova=Date.now();$('aviso').hidden=true;recado('');
+  evento('tropa_chat_aba',{aba:a});
+  desenha();if(S&&!parado){agora();if(a==='individual')carregaBloq()}
+}
+function abreConversa(c){aba='individual';com={id:c.id,nome:c.nome};vez++;erroAbrir='';ultNova=Date.now();$('aviso').hidden=true;recado('');desenha();agora()}
+function semSessao(){S=null;fechaFolha();desenha()}
+function responde(c,aceita,bts){
+  bts.forEach(function(b){b.disabled=true});
+  pede('chat_responder',{sala:'p:'+c.id,aceita:aceita}).then(function(r){
+    bts.forEach(function(b){b.disabled=false});
+    if(r.erro==='sessao')return semSessao();
+    if(!r.ok){recado(r.msg||'Não deu certo. Tente de novo.');pintConv=null;agora();return}
+    if(aceita){var sl=sala('p:'+c.id);if(sl.info)sl.info.conv=r.conv;if(com&&com.id===c.id){desenhaSala(false);agora();txt.focus()}else abreConversa(c)}
+    else{delete salas['p:'+c.id];recado('Conversa recusada.');convs=(convs||[]).filter(function(x){return x.com.id!==c.id});com=null;vez++;desenha();agora()}
+  });
+}
+
+/* ---------- escrever ---------- */
+function conta(){var n=txt.value.length,c=$('conta');c.textContent=n+'/300';c.className=n>=300?'conta cheio':'conta'}
+function cresce(){txt.style.height='auto';txt.style.height=Math.min(116,Math.max(50,txt.scrollHeight+6))+'px'}
+function botao(){
+  var falta=Math.ceil((ate-Date.now())/1000);
+  if(falta>0){enviar.textContent=falta+' s';enviar.setAttribute('aria-label','Espere '+falta+' segundos para enviar')}
+  else{enviar.textContent='Enviar';enviar.removeAttribute('aria-label');if(tic){clearInterval(tic);tic=null}}
+  enviar.disabled=falta>0||mandando||!txt.value.trim();
+}
+function pausa(seg){if(seg>0){ate=Math.max(ate,Date.now()+seg*1000);if(!tic)tic=setInterval(botao,250)}botao()}
+function envia(){
+  var s=salaAtual(),t=txt.value;
+  if(!S||!s||mandando||!t.trim()||Date.now()<ate||form.hidden)return;
+  mandando=true;botao();var minha=vez;
+  pede('chat_enviar',{sala:s,txt:t}).then(function(r){
+    mandando=false;
+    if(r.erro==='sessao')return semSessao();
+    if(r.ok){
+      if(txt.value===t){txt.value='';conta();cresce()}
+      var sl=sala(s);
+      if(r.msg&&!sl.ids[r.msg.id]){sl.msgs.push(r.msg);sl.ids[r.msg.id]=1}
+      if(r.conv&&sl.info)sl.info.conv=r.conv;
+      ultNova=Date.now();evento('tropa_chat_enviar',{sala:tipo(s)});
+      $('aviso').hidden=true;pausa(r.espera||5);
+      if(minha===vez)desenhaSala(true);
+      return;
+    }
+    // recusada: o aviso aparece logo acima do campo e o texto continua lá
+    if(r.silencio)silencio=r.silencio;
+    if(r.espera>0)pausa(r.espera);
+    aviso(r.msg||'Não deu para enviar. Tente de novo.');
+    if(r.erro!=='rede'&&minha===vez&&s.charAt(0)==='p')agora();
+  });
+}
+form.addEventListener('submit',function(e){e.preventDefault();envia()});
+txt.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();envia()}});
+txt.addEventListener('input',function(){conta();cresce();if(!$('aviso').hidden)aviso('');botao()});
+
+/* ---------- opções de uma mensagem: Denunciar, Conversar, Bloquear (com confirmação na própria página) ---------- */
+function abreFolha(modo,m,de){
+  if(de)fVolta=de;else if(folha.hidden)fVolta=document.activeElement;
+  var bs=$('folha-b'),T=$('folha-t'),P=$('folha-p');bs.textContent='';P.hidden=false;
+  function bt(rotulo,fn,claro){var b=el('button',claro?'bt claro':'bt',rotulo);b.type='button';b.addEventListener('click',fn);bs.appendChild(b);return b}
+  if(modo==='menu'){
+    T.textContent=m.nome;P.textContent='“'+corta(m.txt,120)+'”';
+    bt('Denunciar',function(){denuncia(m)},true);
+    if(aba!=='individual')bt('Conversar',function(){fechaFolha(true);abreConversa({id:m.de,nome:m.nome})},true);
+    bt('Bloquear',function(){abreFolha('bloq',m)},true);
+    bt('Fechar',function(){fechaFolha()},true);
+  }else if(modo==='bloq'){
+    T.textContent='Bloquear '+m.nome+'?';
+    P.textContent='Você não vai mais ver as mensagens desta pessoa, e ela não vai poder falar com você na conversa individual. Para desfazer, abra a aba Individual.';
+    bt('Bloquear',function(){bloqueia(m)});bt('Cancelar',function(){fechaFolha()},true);
+  }else if(m){
+    T.textContent='Denunciar a última mensagem de '+m.nome+'?';P.textContent='“'+corta(m.txt,120)+'”';
+    bt('Denunciar',function(){denuncia(m)});bt('Cancelar',function(){fechaFolha()},true);
+  }else{
+    T.textContent='Denunciar';P.textContent='Não há mensagem desta pessoa para denunciar.';bt('Fechar',function(){fechaFolha()},true);
+  }
+  folha.hidden=false;bs.firstChild.focus();
+}
+function fechaFolha(semFoco){
+  if(folha.hidden)return;folha.hidden=true;
+  if(semFoco)return;
+  if(fVolta&&document.contains(fVolta)&&!fVolta.disabled&&fVolta.offsetParent)fVolta.focus();else rolo.focus();
+}
+function trava(sim){[].forEach.call($('folha-b').children,function(b){b.disabled=sim})}
+function tira(id){
+  Object.keys(salas).forEach(function(k){var sl=salas[k];if(sl.ids[id]){delete sl.ids[id];sl.msgs=sl.msgs.filter(function(m){return m.id!==id})}});
+}
+function denuncia(m){
+  trava(true);
+  pede('chat_denunciar',{id:m.id}).then(function(r){
+    trava(false);
+    if(r.erro==='sessao')return semSessao();
+    fechaFolha();
+    if(!r.ok){recado(r.msg||'Não deu para denunciar. Tente de novo.');return}
+    tira(m.id);recado('Denúncia enviada. A mensagem saiu da sua tela.');
+    if(salaAtual())desenhaSala(false);
+  });
+}
+function bloqueia(m){
+  trava(true);
+  pede('chat_bloquear',{quem:m.de}).then(function(r){
+    trava(false);
+    if(r.erro==='sessao')return semSessao();
+    fechaFolha();
+    if(!r.ok){recado(r.msg||'Não deu para bloquear. Tente de novo.');return}
+    Object.keys(salas).forEach(function(k){var sl=salas[k];sl.msgs=sl.msgs.filter(function(x){if(x.de!==m.de)return true;delete sl.ids[x.id];return false})});
+    delete salas['p:'+m.de];pintConv=null;
+    recado('Jogador bloqueado. Para desfazer, abra a aba Individual.');
+    if(com&&com.id===m.de){com=null;vez++;desenha();carregaBloq()}else if(salaAtual())desenhaSala(false);
+    agora();
+  });
+}
+function desbloqueia(id){
+  pede('chat_bloquear',{quem:id,desfaz:true}).then(function(r){
+    if(r.erro==='sessao')return semSessao();
+    if(!r.ok){recado(r.msg||'Não deu para desbloquear. Tente de novo.');pintConv=null;desenhaConversas(false);return}
+    // as mensagens da pessoa voltam: as salas são lidas de novo desde o começo
+    Object.keys(salas).forEach(function(k){salas[k].desde=0});
+    bloq=bloq.filter(function(x){return x.id!==id});recado('Jogador desbloqueado.');
+    if(aba==='individual'&&!com){desenhaConversas(false);carregaBloq()}
+    agora();
+  });
+}
+folha.addEventListener('click',function(e){if(e.target===folha)fechaFolha()});
+document.addEventListener('keydown',function(e){
+  if(folha.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();fechaFolha();return}
+  if(e.key==='Tab'){var bs=$('folha-b').children,a=document.activeElement,i=[].indexOf.call(bs,a);if(!bs.length)return;e.preventDefault();bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].focus()}
+});
+$('top-bloq').addEventListener('click',function(){
+  if(!com)return;var inf=sala('p:'+com.id).info,cv=inf&&inf.conv;
+  if(cv&&cv.estado==='bloqueada'&&cv.bloqueei)desbloqueia(com.id);else abreFolha('bloq',{de:com.id,nome:com.nome},this);
+});
+$('top-den').addEventListener('click',function(){
+  if(!com)return;var l=sala('p:'+com.id).msgs,i,m=null;
+  for(i=l.length-1;i>=0&&!m;i--)if(!l[i].eu)m=l[i];
+  abreFolha('den',m,this);
+});
+$('aceitar').addEventListener('click',function(){if(com)responde(com,true,[$('aceitar'),$('recusar')])});
+$('recusar').addEventListener('click',function(){if(com)responde(com,false,[$('aceitar'),$('recusar')])});
+$('voltar').addEventListener('click',function(){com=null;vez++;erroAbrir='';$('aviso').hidden=true;desenha();agora();carregaBloq();$('aba-individual').focus()});
+novas.addEventListener('click',function(){fim();rolo.focus()});
+rolo.addEventListener('scroll',function(){if(!novas.hidden&&noFim())novas.hidden=true},{passive:true});
+
+/* ---------- abas (setas do teclado passam de uma para outra) ---------- */
+ABAS.forEach(function(a,i){
+  var b=$('aba-'+a);
+  b.addEventListener('click',function(){vai(a)});
+  b.addEventListener('keydown',function(e){
+    var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?ABAS.length-1:-9;
+    if(j===-9)return;e.preventDefault();j=(j+ABAS.length)%ABAS.length;$('aba-'+ABAS[j]).focus();vai(ABAS[j]);
+  });
+});
+
+/* ---------- página escondida: a consulta para; quando volta, lê na hora ---------- */
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(relogio);relogio=null}else agora()});
+window.addEventListener('online',function(){if(semRede)agora()});
+// teclado do celular aberto: a página fica com a altura que sobrou, para o campo de escrever não ficar escondido
+var vv=window.visualViewport;
+if(vv){
+  var ajusta=function(){
+    var perto=noFim(),aberto=window.innerHeight-vv.height>120;
+    document.body.style.height=aberto?vv.height+'px':'';document.body.classList.toggle('teclado',aberto);
+    if(aberto)window.scrollTo(0,0);
+    if(perto)rolo.scrollTop=rolo.scrollHeight;
+  };
+  vv.addEventListener('resize',ajusta);vv.addEventListener('scroll',function(){if(document.body.classList.contains('teclado'))window.scrollTo(0,0)});
+}
+
+/* ---------- começo: chat?com=<id> ou chat?arroba=<nome> abre a conversa direto ---------- */
+if(!C){parado='O chat não abriu. Atualize a página.';desenha();return}
+var Q={};try{location.search.replace(/^\?/,'').split('&').forEach(function(p){var i=p.indexOf('=');if(i>0)Q[decodeURIComponent(p.slice(0,i))]=decodeURIComponent(p.slice(i+1).replace(/\+/g,' '))})}catch(e){}
+var qc=/^[1-9]\d{0,14}$/.test(Q.com||'')?parseInt(Q.com,10):0,qa=typeof Q.arroba==='string'?Q.arroba.slice(0,40):'';
+conta();
+if(S&&(qc||qa)){
+  aba='individual';abrindo=true;desenha();
+  pede('chat_abrir',qc?{com:qc}:{arroba:qa}).then(function(r){
+    abrindo=false;
+    if(r.erro==='sessao')return semSessao();
+    if(r.ok&&r.com)com={id:r.com.id,nome:r.com.nome};else erroAbrir=r.msg||'Não deu para abrir a conversa.';
+    vez++;desenha();agora();if(!com)carregaBloq();
+  });
+}else{desenha();if(S)agora()}
+})();
+</script>
+</body>
+</html>
