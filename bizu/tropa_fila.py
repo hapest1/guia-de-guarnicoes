@@ -46,11 +46,11 @@ def linhas(texto, total):
 
 
 # mesmo filtro de nome do servidor (api.php, nomeRuim): equipe, páginas oficiais, política e palavrão
-RUINS = ("bizudatropa tropadobizu guiadeguarnic admin suporte moderador oficial exercitobrasileiro exercitobr marinhadobrasil forcaaerea "
+RUINS = ("bizudatropa tropadobizu guiadeguarnic admin suporte moderador bizuoficial tropaoficial oficialdobizu oficialdatropa avantetropa exercitobrasileiro exercitobr marinhadobrasil forcaaerea "
          "ministeriodadefesa comandodoexercito bolsonaro bolsomito lulalivre foralula lulaladrao petista porra caralh bucet viado viadinho "
          "cuzao cusao foder fodase fodas merda bosta piroca piroka penis vagina xoxota xereca punheta boquete arrombad nazi hitler nigg "
          "negger estupr pedofil putaria porno vagabund retardad otario babaca cacete filhodaput putinha").split()
-RUINS_EXATOS = "cu fdp vsf tnc pqp lula pt sexo pau puta putas rola rolas".split()
+RUINS_EXATOS = "oficial cu fdp vsf tnc pqp lula pt sexo pau puta putas rola rolas".split()
 
 
 def nome_ruim(a):

@@ -210,7 +210,7 @@ main.espera section.sempre{display:block}
 <header class="topo"><div class="dentro"><a class="volta" href="/">← Bizu da Tropa</a><h1>Avante, Tropa!<span class="beta">beta</span></h1></div></header>
 <main class="lendo">
 <div class="col">
- <div class="cena"><img src="topo-m.webp" srcset="topo-m.webp 768w,topo.webp 1280w" sizes="(min-width:900px) 560px,100vw" width="1280" height="820" alt="Um soldado de capacete na frente da tropa em forma, com o portão trancado ao fundo" fetchpriority="high"></div>
+ <div class="cena"><img id="cena" src="topo-aberto-m.webp" srcset="topo-aberto-m.webp 768w,topo-aberto.webp 1280w" sizes="(min-width:900px) 560px,100vw" width="1280" height="820" alt="Um soldado de capacete na frente da tropa em forma, com o portão aberto ao fundo" fetchpriority="high"></div>
  <ul class="placar"><li><b id="n-total">–</b>militares</li><li><b id="n-cor">–</b>coronéis</li><li><b id="n-res">–</b>na reserva</li></ul>
  <div class="aviso"><p>A lista da tropa entra hoje à noite. Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir.</p><a class="bt" href="https://www.instagram.com/bizudatropa/reel/DhMS-t_JVNM/" target="_blank" rel="noopener">Ver o episódio 1</a></div>
  <p class="hora" id="hora" role="status"></p>
@@ -530,6 +530,8 @@ function mostra(){
   var h=D.atualizado.match(/^\d+-(\d+)-(\d+)T(\d+):(\d+)/);$('hora').textContent='Atualizado em '+h[2]+'/'+h[1]+', às '+h[3]+'h'+h[4];atual();
   var x=Math.min(META,D.alistados);$('conta').textContent=pt(x)+' / '+META;$('barra').style.width=Math.max(2,x/META*100)+'%';
   if(x>=META){$('portao').src='portao-aberto.webp';$('portao').alt='Portão aberto, com o campo ao fundo';$('regra').textContent='O portão abriu. A cidade mais pedida ganha o primeiro quartel.'}
+  // a arte do topo já vem com o portão aberto (meta batida em 21/12/2026); se a lista cair abaixo da meta, volta a do portão trancado
+  else{var ce=$('cena');ce.srcset='topo-m.webp 768w,topo.webp 1280w';ce.src='topo-m.webp';ce.alt='Um soldado de capacete na frente da tropa em forma, com o portão trancado ao fundo'}
   // estado com mais militares fica mais claro no mapa
   var mx=ORD.length?ORD[0].n:0;
   [].forEach.call(document.querySelectorAll('.uf'),function(p){var u=p.getAttribute('data-uf'),e=E[u],k=e&&e.n?Math.sqrt(e.n/mx):0;p.classList.toggle('tem',k>0);p.style.fill=k?'rgb('+Math.round(47+87*k)+','+Math.round(106+91*k)+','+Math.round(64+18*k)+')':'';p.onclick=function(){abreUF(u,true)}});

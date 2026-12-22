@@ -492,18 +492,19 @@ function ve(array $c): array
     }
     return $v;
 }
-// nomes que não entram: equipe, páginas oficiais, política e palavrão (pedido do dono: lista fixa, sem moderação à mão)
+// nomes que não entram: equipe, páginas oficiais, política e palavrão (pedido do dono: lista fixa, sem moderação à mão).
+// "oficial" sozinho no @ é marca pessoal e entra (21/12/2026); fica de fora só quem imita o @bizudatropa ou a Tropa
 function nomeRuim(string $a): bool
 {
     $n = strtr(mb_strtolower($a), ['0' => 'o', '1' => 'i', '3' => 'e', '4' => 'a', '5' => 's', '7' => 't', '.' => '', '_' => '']);
-    foreach (['bizudatropa', 'tropadobizu', 'guiadeguarnic', 'admin', 'suporte', 'moderador', 'oficial', 'exercitobrasileiro', 'exercitobr', 'marinhadobrasil', 'forcaaerea', 'ministeriodadefesa', 'comandodoexercito',
+    foreach (['bizudatropa', 'tropadobizu', 'guiadeguarnic', 'admin', 'suporte', 'moderador', 'bizuoficial', 'tropaoficial', 'oficialdobizu', 'oficialdatropa', 'avantetropa', 'exercitobrasileiro', 'exercitobr', 'marinhadobrasil', 'forcaaerea', 'ministeriodadefesa', 'comandodoexercito',
         'bolsonaro', 'bolsomito', 'lulalivre', 'foralula', 'lulaladrao', 'petista', 'porra', 'caralh', 'bucet', 'viado', 'viadinho', 'cuzao', 'cusao', 'foder', 'fodase', 'fodas', 'merda', 'bosta', 'piroca', 'piroka',
         'penis', 'vagina', 'xoxota', 'xereca', 'punheta', 'boquete', 'arrombad', 'nazi', 'hitler', 'nigg', 'negger', 'estupr', 'pedofil', 'putaria', 'porno', 'vagabund', 'retardad', 'otario', 'babaca', 'cacete', 'filhodaput', 'putinha'] as $p) {
         if (strpos($n, $p) !== false) {
             return true;
         }
     }
-    return in_array($n, ['cu', 'fdp', 'vsf', 'tnc', 'pqp', 'lula', 'pt', 'sexo', 'pau', 'puta', 'putas', 'rola', 'rolas'], true);
+    return in_array($n, ['oficial', 'cu', 'fdp', 'vsf', 'tnc', 'pqp', 'lula', 'pt', 'sexo', 'pau', 'puta', 'putas', 'rola', 'rolas'], true);
 }
 function arrobaDe($x): string
 {
