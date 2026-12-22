@@ -156,6 +156,7 @@ main.espera section.sempre{display:block}
 .jogo p{font-size:14.5px;font-weight:600;color:#4a4a38;line-height:1.3;margin-top:4px}
 .jogo p.meu{color:var(--tinta);background:#e3f1d3;border:2px solid var(--tinta);border-radius:10px;padding:5px 9px;margin-top:8px}
 .jogo .bt{width:100%;margin:12px 0 5px}
+.jogo+.jogo{margin-top:10px}
 .chamado{background:#fff7d6;border:4px solid var(--tinta);border-radius:22px;padding:16px}
 .chamado b{display:block;font:400 clamp(20px,5.6vw,24px)/1.15 var(--g);overflow-wrap:anywhere}
 .chamado p{font-weight:600;margin-top:6px}
@@ -318,9 +319,11 @@ main.espera section.sempre{display:block}
    <div class="av-tx"><p id="av-info"></p><button class="bt claro" id="av-abre" type="button" aria-expanded="false" aria-controls="av-ed">Mudar visual</button></div></div>
    <div class="av-ed" id="av-ed" hidden></div>
    <p class="aviso-ok" id="av-msg" role="status"></p></div></div>
-  <h3>Minijogo</h3>
+  <h3>Minijogos</h3>
   <div class="jogo"><b>Defesa do Quartel</b><p>Zumbis de desenho avançam por 3 caminhos. Arremesse neles e segure o muro por 90 segundos.</p>
    <p class="meu" id="jg-meu"></p><p id="jg-info"></p><a class="bt" id="jg-ir" href="defesa">Jogar</a></div>
+  <div class="jogo"><b>Linha de Frente</b><p>Dois exércitos de desenho se empurram por 3 caminhos. Mande o pelotão certo e derrube a bandeira rival em 75 segundos.</p>
+   <p id="jf-info"></p><a class="bt" id="jf-ir" href="frente">Jogar</a></div>
   <div class="minhas" id="minhas" hidden><p>Suas medalhas</p><ul class="med" id="j-med"></ul></div>
   <p class="aviso-ok" id="j-msg" role="status"></p>
   <div class="minha" id="minha"><h3>Minha conta</h3>
@@ -661,7 +664,7 @@ function acorda(){
   if(logado()){le();desenha();minha()}
   if(C&&Date.now()-VISTO>3e4){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){var d=C&&C.estado==='dono'&&TELA==='dono';leConta();if(logado()||!C||!d)porta()})}
 }
-var MED={apresentou:['🫡','Apresentou-se'],boina:['⭐','Boina'],semana:['🏅','Semana completa'],moldura:['🖼️','Moldura'],batedor:['🧭','Batedor'],leitor:['📘','Leitor de bizu'],recrutador:['📣','Recrutador'],defensor:['🛡️','Defensor do quartel']};
+var MED={apresentou:['🫡','Apresentou-se'],boina:['⭐','Boina'],semana:['🏅','Semana completa'],moldura:['🖼️','Moldura'],batedor:['🧭','Batedor'],leitor:['📘','Leitor de bizu'],recrutador:['📣','Recrutador'],defensor:['🛡️','Defensor do quartel'],frente:['🚩','Vencedor da Linha de Frente']};
 var BIZUS=[['/checklist-da-chegada','Checklist da chegada','o que fazer quando sai a movimentação'],['/calculadora-de-transferencia','Calculadora de Transferência','ajuda de custo, bagagem e passagens'],
  ['/hoteis-de-transito','Hotéis de Trânsito','onde ficar na cidade nova'],['/teste-fisico','Teste Físico','veja o seu conceito em cada prova'],['/soldo-liquido','Soldo Líquido','quanto cai na conta'],
  ['/diarias','Diárias','calcule as da sua viagem'],['/previsao-de-reserva','Previsão de Reserva','quando você pode ir para a reserva'],['/bizu-do-futuro-soldado','Bizu do futuro Soldado','para quem vai entrar como soldado'],
@@ -758,6 +761,7 @@ function desenha(){
   var mm=C&&C.ordem,pf=TROPA.perfil(mm||0,J.pts),df=J.def,bn='Força '+pf.poder+' · Comanda '+pf.tropas+' tropas. Muro de '+pf.muro+' golpes'+(pf.bonus?' e bônus de +'+pf.bonus+'% nos pontos':'')+'.';
   $('jg-meu').textContent='Você joga como '+pf.patente.toLowerCase()+', nível '+pf.nivel+': '+bn;
   $('jg-info').textContent=(df.n<TROPA.VALEM?'Hoje: '+df.n+' de '+TROPA.VALEM+' partidas valendo pontos.':'As '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Agora é treino livre.')+(df.rec?' Seu recorde: '+pt(df.rec)+'.':'');
+  var fr=J.fre;$('jf-info').textContent=(fr.n<TROPA.VALEM?'Hoje: '+fr.n+' de '+TROPA.VALEM+' partidas valendo pontos.':'As '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Agora é treino livre.')+(fr.rec?' Seu recorde: '+pt(fr.rec)+'.':'');
   var b=$('presente'),ja=J.ult===hoje();b.disabled=ja;b.textContent=ja?'Presença confirmada ✓':'Presente! 🫡';
   $('j-seq').textContent=ja?(J.seq>1?J.seq+' dias seguidos. Volte amanhã.':'Volte amanhã para somar 2 dias seguidos.'):J.ult===ontem()?'Você está com '+J.seq+(J.seq>1?' dias seguidos':' dia')+'. Responda hoje para não perder.':J.seq?'Sua sequência recomeça hoje.':'Responda à chamada uma vez por dia.';
   [].forEach.call($('trilha').children,function(li){var d=+li.getAttribute('data-d');li.classList.toggle('ok',d===1?!!J.med.apresentou:d===3?!!J.med.boina:d===7?!!J.med.semana:false)});
@@ -773,9 +777,9 @@ function desenha(){
   t.forEach(function(k){var li=el('li');li.append(el('i','',MED[k][0]),document.createTextNode(MED[k][1]));w.append(li)});
   avDesenha();
 }
-if(APP)$('jg-ir').href='defesa.html';
+if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html'}
 $('av-abre').onclick=function(){var ed=$('av-ed'),ab=ed.hidden;ed.hidden=!ab;this.setAttribute('aria-expanded',ab);this.textContent=ab?'Fechar':'Mudar visual';$('av-msg').textContent='';if(ab)avEditor()};
-contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});
+contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});
 addEventListener('pageshow',function(e){if(e.persisted)acorda()});document.addEventListener('visibilitychange',function(){if(!document.hidden)acorda()});
 $('f').addEventListener('submit',procura);document.addEventListener('visibilitychange',function(){if(D&&!document.hidden)carrega(true)});$('c-mais').onclick=function(){nomes(true)};$('sem-mais').onclick=function(){semUF(true)};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
 carrega();

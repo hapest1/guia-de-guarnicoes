@@ -23,7 +23,7 @@ const PAT = ['Coronel', 'Tenente-coronel', 'Major', 'Capitão', '1º tenente', '
 const VANT = [[20, 60, 12, 40], [18, 50, 11, 35], [16, 42, 10, 30], [14, 35, 10, 25], [12, 28, 9, 20], [11, 22, 9, 17], [9, 16, 8, 14], [8, 12, 8, 11], [7, 9, 7, 8], [6, 7, 7, 6], [5, 5, 7, 3]];
 const BOAS = [100, 80, 60, 50, 40, 35, 30, 25, 20, 15, 10];   // estrelas de boas-vindas, pela patente; soldado: 5
 const MIS = ['chamada' => [10, 'apresentou'], 'reconhecimento' => [5, 'batedor'], 'bizu' => [5, 'leitor'], 'reforco' => [10, 'recrutador']];
-const MEDALHAS = ['apresentou', 'boina', 'semana', 'moldura', 'batedor', 'leitor', 'recrutador', 'defensor'];
+const MEDALHAS = ['apresentou', 'boina', 'semana', 'moldura', 'batedor', 'leitor', 'recrutador', 'defensor', 'frente'];
 const VALEM = 3;
 const NIVEL_MAX = 30;
 
@@ -129,6 +129,15 @@ function db(): PDO
         if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 3) {
             $d->exec('ALTER TABLE militares ADD COLUMN alist INTEGER NOT NULL DEFAULT 0');
             $d->exec('PRAGMA user_version=3');
+        }
+        $d->exec('COMMIT');
+    }
+    if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 4) {
+        // jogo: de qual minijogo é a partida ('def' = Defesa do Quartel, 'fre' = Linha de Frente)
+        $d->exec('BEGIN IMMEDIATE');
+        if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 4) {
+            $d->exec("ALTER TABLE partidas ADD COLUMN jogo TEXT NOT NULL DEFAULT 'def'");
+            $d->exec('PRAGMA user_version=4');
         }
         $d->exec('COMMIT');
     }
@@ -250,11 +259,21 @@ function teto(int $ordem, int $pts): int
     $muro = $v[2] + intdiv(($n - 1) * 4, NIVEL_MAX - 1);
     return (int)ceil(10950 * (1 + $bonus / 100)) + $muro * 20 + 500;
 }
+// o mesmo para a Linha de Frente (frente-motor.js): até 110 pelotões rivais vencidos (30 cada), 6 golpes na bandeira rival (150 cada),
+// vitória (1.000) e 50 por golpe que sobrou na bandeira da pessoa; tudo vezes o bônus, com folga para arredondamento
+function tetoFrente(int $ordem, int $pts): int
+{
+    $v = vantagem($ordem);
+    $n = nivel($pts);
+    $bonus = $v[3] + (int)round(($n - 1) * 20 / (NIVEL_MAX - 1));
+    $muro = $v[2] + intdiv(($n - 1) * 4, NIVEL_MAX - 1);
+    return (int)ceil((110 * 30 + 6 * 150 + 1000 + $muro * 50) * (1 + $bonus / 100)) + 200;
+}
 function progLimpo($x): array
 {
     $x = is_array($x) ? $x : [];
     $J = ['pts' => max(0, (int)($x['pts'] ?? 0)), 'seq' => max(0, (int)($x['seq'] ?? 0)), 'ult' => '', 'melhor' => max(0, (int)($x['melhor'] ?? 0)), 'med' => [], 'dia' => ['d' => hoje(), 'f' => []],
-        'def' => ['rec' => 0, 'tot' => 0, 'n' => 0, 'd' => hoje()], 'av' => []];
+        'def' => ['rec' => 0, 'tot' => 0, 'n' => 0, 'd' => hoje()], 'fre' => ['rec' => 0, 'tot' => 0, 'n' => 0, 'd' => hoje(), 'vit' => 0], 'av' => []];
     $data = '/^\d{4}-\d\d-\d\d$/';
     if (is_string($x['ult'] ?? null) && preg_match($data, $x['ult'])) {
         $J['ult'] = $x['ult'];
@@ -276,6 +295,14 @@ function progLimpo($x): array
         $J['def']['tot'] = max(0, (int)($x['def']['tot'] ?? 0));
         if (($x['def']['d'] ?? '') === hoje()) {
             $J['def']['n'] = max(0, min(VALEM, (int)($x['def']['n'] ?? 0)));
+        }
+    }
+    if (is_array($x['fre'] ?? null)) {
+        $J['fre']['rec'] = max(0, (int)($x['fre']['rec'] ?? 0));
+        $J['fre']['tot'] = max(0, (int)($x['fre']['tot'] ?? 0));
+        $J['fre']['vit'] = max(0, min($J['fre']['tot'], (int)($x['fre']['vit'] ?? 0)));
+        if (($x['fre']['d'] ?? '') === hoje()) {
+            $J['fre']['n'] = max(0, min(VALEM, (int)($x['fre']['n'] ?? 0)));
         }
     }
     if (is_array($x['av'] ?? null)) {
@@ -301,6 +328,8 @@ function progTrazido($x): array
     unset($J['med']['semana'], $J['med']['moldura']);
     $J['def']['rec'] = min($J['def']['rec'], teto(0, $J['pts']));
     $J['def']['tot'] = min($J['def']['tot'], 50);
+    // a Linha de Frente só existe com conta: nada dela vem do aparelho
+    $J['fre'] = ['rec' => 0, 'tot' => 0, 'n' => 0, 'd' => hoje(), 'vit' => 0];
     return $J;
 }
 function ganha(array &$J, string $m): void
@@ -839,7 +868,10 @@ switch ($a) {
         faz('DELETE FROM partidas WHERE fim=0 AND inicio<?', [time() - 3600]);
         $b = bin2hex(random_bytes(16));
         $m = $c['militar_id'] ? um('SELECT uf FROM militares WHERE id=?', [$c['militar_id']]) : null;
-        faz('INSERT INTO partidas(conta_id,bilhete,inicio,teto,uf) VALUES(?,?,?,?,?)', [$c['id'], $b, time(), teto(ordemDe($c['militar_id'] ? (int)$c['militar_id'] : null), progDe($c)['pts']), $m ? $m['uf'] : $c['uf']]);
+        $jogo = ($B['jogo'] ?? '') === 'fre' ? 'fre' : 'def';
+        $ordem = ordemDe($c['militar_id'] ? (int)$c['militar_id'] : null);
+        $pts = progDe($c)['pts'];
+        faz('INSERT INTO partidas(conta_id,bilhete,inicio,teto,uf,jogo) VALUES(?,?,?,?,?,?)', [$c['id'], $b, time(), $jogo === 'fre' ? tetoFrente($ordem, $pts) : teto($ordem, $pts), $m ? $m['uf'] : $c['uf'], $jogo]);
         solta();
         sai(['ok' => true, 'bilhete' => $b]);
 
@@ -854,27 +886,36 @@ switch ($a) {
         }
         $durou = time() - (int)$p['inicio'];
         $relogio = !($TESTE && empty($B['_tempo']));
-        if (!is_int($pontos) || $pontos < 0 || $pontos > (int)$p['teto'] || $durou > 1800 || ($relogio && $durou < ($venceu ? 75 : 6))) {
+        // k: o minijogo do bilhete. Tempo mínimo de uma partida de verdade: Defesa 75 s para vencer (6 s para perder);
+        // Linha de Frente 3 s para vencer (a bandeira rival pode cair cedo) e 7 s para perder ou empatar
+        $k = ($p['jogo'] ?? 'def') === 'fre' ? 'fre' : 'def';
+        $minimo = $k === 'fre' ? ($venceu ? 3 : 7) : ($venceu ? 75 : 6);
+        if (!is_int($pontos) || $pontos < 0 || $pontos > (int)$p['teto'] || $durou > 1800 || ($relogio && $durou < $minimo)) {
             faz('DELETE FROM partidas WHERE id=?', [$p['id']]);
             solta();
-            anota('partida recusada: conta ' . $c['id'] . ', pontos ' . json_encode($pontos) . ', teto ' . $p['teto'] . ', durou ' . $durou . ' s');
+            anota('partida recusada (' . $k . '): conta ' . $c['id'] . ', pontos ' . json_encode($pontos) . ', teto ' . $p['teto'] . ', durou ' . $durou . ' s');
             erro('partida', 'Esta partida não foi registrada. Comece outra.');
         }
         $J = progDe(um('SELECT * FROM contas WHERE id=?', [$c['id']]));
-        $r = ['valeu' => false, 'ganhou' => 0, 'recorde' => false, 'medalha' => false];
-        $J['def']['tot']++;
-        if ($J['def']['n'] < VALEM) {
-            $J['def']['n']++;
+        // cada minijogo tem as suas 3 partidas do dia que valem pontos (5 por jogar + 5 por vencer), o seu recorde e a sua medalha
+        $r = ['jogo' => $k, 'valeu' => false, 'ganhou' => 0, 'recorde' => false, 'medalha' => false];
+        $J[$k]['tot']++;
+        if ($k === 'fre' && $venceu) {
+            $J['fre']['vit']++;
+        }
+        if ($J[$k]['n'] < VALEM) {
+            $J[$k]['n']++;
             $r['valeu'] = true;
             $r['ganhou'] = 5 + ($venceu ? 5 : 0);
             $J['pts'] += $r['ganhou'];
         }
-        if ($pontos > $J['def']['rec']) {
-            $J['def']['rec'] = $pontos;
+        if ($pontos > $J[$k]['rec']) {
+            $J[$k]['rec'] = $pontos;
             $r['recorde'] = true;
         }
-        if ($venceu && !isset($J['med']['defensor'])) {
-            ganha($J, 'defensor');
+        $med = $k === 'fre' ? 'frente' : 'defensor';
+        if ($venceu && !isset($J['med'][$med])) {
+            ganha($J, $med);
             $r['medalha'] = true;
         }
         guardaProg((int)$c['id'], $J);

@@ -15,10 +15,10 @@ import re
 import shutil
 
 AQUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tropa")
-# regras.js, avatar.js e defesa-motor.js não vão soltos para o site: entram colados dentro das páginas (uma fonte só para a página e para o jogo)
+# regras.js, avatar.js, defesa-motor.js e frente-motor.js não vão soltos para o site: entram colados dentro das páginas (uma fonte só para a página e para o jogo)
 # av-<pose>.png (máscaras do avatar) também entram coladas: o servidor do site troca PNG por WebP com perda, e a máscara precisa chegar exata
 # conta.js (etapa B) entra colado também. cidades.json vai solto: a tela de cadastro baixa a lista de municípios e o api.php confere por ela
-FORA = ("modelo.html", "defesa.html", "regras.js", "conta.js", "avatar.js", "defesa-motor.js", "mapa.json",
+FORA = ("modelo.html", "defesa.html", "frente.html", "regras.js", "conta.js", "avatar.js", "defesa-motor.js", "frente-motor.js", "mapa.json",
         "av-frente.png", "av-parado.png", "av-arremesso.png")
 # api.php é o servidor das contas (etapa B): só existe no site; o app fala com https://bizudatropa.com/tropa/api.php
 SO_SITE = ("api.php",)
@@ -67,6 +67,8 @@ def gerar(g, destino, modo="site"):
     # /tropa/ (a página) e /tropa/defesa (minijogo "Defesa do Quartel", etapa A2 de 22/12/2026); o avatar (etapa A3) entra nas duas
     g.gravar(os.path.join(pasta, "index.html"), _monta(g, "modelo.html", (("{{GA}}", ga), ("{{MAPA}}", mapa), ("{{REGRAS}}", regras), ("{{CONTA}}", conta), ("{{AVATAR}}", _avatar(g, ("frente",))))))
     g.gravar(os.path.join(pasta, "defesa.html"), _monta(g, "defesa.html", (("{{GA}}", ga), ("{{REGRAS}}", regras), ("{{CONTA}}", conta), ("{{AVATAR}}", _avatar(g, ("parado", "arremesso", "frente"))), ("{{MOTOR}}", _js(g, "defesa-motor.js")))))
+    # /tropa/frente (minijogo "Linha de Frente", de 22/12/2026): os seus pelotões de costas e os do rival de frente
+    g.gravar(os.path.join(pasta, "frente.html"), _monta(g, "frente.html", (("{{GA}}", ga), ("{{REGRAS}}", regras), ("{{CONTA}}", conta), ("{{AVATAR}}", _avatar(g, ("parado", "frente"))), ("{{MOTOR}}", _js(g, "frente-motor.js")))))
     for nome in os.listdir(AQUI):
         if nome not in FORA and (modo == "site" or nome not in SO_SITE):
             shutil.copyfile(os.path.join(AQUI, nome), os.path.join(pasta, nome))

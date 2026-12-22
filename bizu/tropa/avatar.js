@@ -1,5 +1,5 @@
 /* Avatar do "Avante, Tropa!" (PLANO-GERAL, etapa A3). Uma fonte só: bizu/tropa.py cola este arquivo dentro de
-   /tropa/ (index) e de /tropa/defesa. O visual escolhido fica no aparelho (J.av, junto dos pontos); nada daqui sai
+   /tropa/ (index), de /tropa/defesa e de /tropa/frente. O visual escolhido fica no aparelho (J.av, junto dos pontos); nada daqui sai
    para servidor nem para o GA4. As cores são trocadas por código em cima da arte do soldado (dq-soldado-*.webp),
    com uma máscara por pose (av-*.png, feita por bizu/tropa_mascara.py): cada ponto da máscara diz
    se ali é 1 pele, 2 cabelo, 3 farda escura, 4 farda clara ou 5 boina (valor do cinza = parte x 50). */

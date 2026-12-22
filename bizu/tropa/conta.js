@@ -1,4 +1,4 @@
-/* Conta do jogo "Avante, Tropa!" (PLANO-GERAL, etapa B). bizu/tropa.py cola este arquivo dentro de /tropa/ e de /tropa/defesa.
+/* Conta do jogo "Avante, Tropa!" (PLANO-GERAL, etapa B). bizu/tropa.py cola este arquivo dentro de /tropa/, de /tropa/defesa e de /tropa/frente.
    A conta vive no servidor (/tropa/api.php). Neste aparelho ficam só o código da sessão e uma cópia do que o servidor
    respondeu (tropa_conta_v1), para a página abrir sem esperar. A senha nunca é guardada aqui. Nada disso vai para o GA4. */
 var TROPA_CONTA=(function(){

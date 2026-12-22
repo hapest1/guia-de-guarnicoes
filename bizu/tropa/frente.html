@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Linha de Frente · Avante, Tropa! (beta)</title>
+<meta name="description" content="Minijogo da Tropa do Bizu: dois exércitos de desenho se empurram por 3 caminhos. Mande o pelotão certo e derrube a bandeira rival em 75 segundos.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#112519">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
+:root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--mata);color:var(--tinta);font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #6fb1ff;outline-offset:2px}
+.topo{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 8px 0 14px;padding-top:env(safe-area-inset-top);color:var(--creme)}
+.volta{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:14px;text-decoration:none;color:#d8e6cf;white-space:nowrap}
+.nome{flex:1;min-width:0;text-align:center;font:400 clamp(11px,3.7vw,16px)/1 var(--g);text-transform:uppercase;color:var(--ouro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pausa{flex:none;width:64px;min-height:40px;border:3px solid var(--creme);border-radius:12px;background:none;color:var(--creme);font:400 13px/1 var(--g);cursor:pointer}
+.vago{flex:none;width:64px}
+main{flex:1;min-height:0;display:grid;place-items:center;padding-bottom:env(safe-area-inset-bottom)}
+.palco{position:relative;width:270px;height:480px;font-size:10px;background:var(--mata);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+/* os 3 pelotões: ficam embaixo do campo; o escolhido fica amarelo e afundado */
+.mando{position:absolute;left:0;right:0;bottom:0;height:17.2%;display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;padding:.4em .6em .7em}
+.tp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12em;min-width:0;padding:.2em .1em .3em;border:.25em solid var(--tinta);border-radius:1em;background:var(--creme);color:var(--tinta);cursor:pointer;box-shadow:0 .3em 0 #000;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.tp svg{display:block;flex:none}
+.tp>svg{width:2.5em;height:2.5em}
+.tp b{font:400 .86em/1 var(--g)}
+.tp span{display:inline-flex;align-items:center;gap:.25em;font-size:.84em;font-weight:700;line-height:1;color:#4a4a38}
+.tp span svg{width:1.3em;height:1.3em}
+.tp[aria-pressed=true]{background:var(--ouro);transform:translateY(.18em);box-shadow:0 .12em 0 #000}
+.tp[aria-pressed=true] span{color:var(--tinta)}
+.painel{position:absolute;inset:0;display:grid;place-items:center;padding:1.2em;background:rgba(17,37,25,.55);overflow:auto}
+.cartao{width:100%;max-width:23em;background:var(--creme);border:.28em solid var(--tinta);border-radius:1.4em;padding:1.3em 1.2em 1.4em;text-align:center;box-shadow:0 .4em 0 var(--tinta)}
+.cartao h1,.cartao h2{font:400 2em/1.05 var(--g);letter-spacing:-.01em;text-transform:uppercase}
+.cartao p{font-size:1.06em;font-weight:600;line-height:1.35}
+.como{list-style:none;padding:0;margin:.8em 0;display:grid;gap:.45em;text-align:left}
+.como li{display:flex;gap:.6em;align-items:flex-start;font-size:1.04em;font-weight:600;line-height:1.28}
+.como b{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--ouro);border:.16em solid var(--tinta);font:400 .95em/1 var(--g)}
+.roda{display:flex;flex-direction:column;align-items:flex-start;gap:.12em;margin:.2em 0 .1em;font-size:.94em;font-weight:800}
+.roda>span{display:flex;align-items:center;gap:.3em}
+.roda svg{width:1.5em;height:1.5em;flex:none}
+.roda i{font-style:normal;color:#5b5a45}
+.perfil{margin:.7em 0 .5em;padding:.7em .8em;border:.2em solid var(--tinta);border-radius:1em;background:#e3f1d3}
+.perfil a{font-weight:800;color:inherit}
+.hoje{font-size:.98em!important;color:#4a4a38}
+.teclas{font-size:.92em!important;color:#5b5a45;margin-top:.5em}
+.bt{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:3.2em;margin-top:.9em;padding:.5em 1em;border:.25em solid var(--tinta);border-radius:1em;background:var(--ouro);color:var(--tinta);font:400 1.25em/1.1 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 .3em 0 var(--tinta)}
+.bt:active{transform:translateY(.3em);box-shadow:none}
+.bt[disabled]{opacity:.6;cursor:default}
+.bt.claro{background:var(--creme);font-size:1.05em;min-height:2.9em}
+.placar{font:400 3.6em/1 var(--g);font-variant-numeric:tabular-nums;margin:.15em 0 .1em}
+.rot{font-size:.9em!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b5a45;margin-top:.6em}
+.linhas{list-style:none;padding:0;margin:.7em 0 0;display:grid;gap:.35em}
+.linhas li{font-size:1.02em;font-weight:600;line-height:1.3}
+.linhas li.bom{font-weight:800;background:var(--ouro);border:.16em solid var(--tinta);border-radius:.8em;padding:.3em .6em}
+@media (hover:none){.teclas{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+{{GA}}
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="s-escudo" viewBox="0 0 24 24"><path d="M12 2 21 5v6c0 5.5-3.8 9.7-9 11-5.2-1.3-9-5.5-9-11V5z" fill="#4da3e8" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="s-arremessador" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#ff8a3d" stroke="#14160f" stroke-width="2"/><circle cx="9" cy="9" r="2.2" fill="#fff" opacity=".8"/></symbol>
+ <symbol id="s-corredor" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#ffcd46" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<header class="topo"><a class="volta" id="volta" href="./">← Tropa</a><b class="nome">Linha de Frente</b><button class="pausa" id="pausa" type="button" hidden>Pausar</button><span class="vago" id="vago"></span></header>
+<main id="area">
+<div class="palco" id="palco">
+ <canvas id="tela" width="540" height="960" role="img" aria-label="Campo do jogo: três caminhos de terra, a bandeira rival em cima e a sua bandeira embaixo">Seu navegador não mostra o jogo.</canvas>
+ <div class="mando" id="mando" role="group" aria-label="Pelotão para mandar" hidden>
+  <button class="tp" type="button" data-k="escudo" aria-pressed="true" aria-label="Escudo: vence arremessador"><svg aria-hidden="true"><use href="#s-escudo"/></svg><b>Escudo</b><span aria-hidden="true">vence <svg><use href="#s-arremessador"/></svg></span></button>
+  <button class="tp" type="button" data-k="arremessador" aria-pressed="false" aria-label="Arremessador: vence corredor"><svg aria-hidden="true"><use href="#s-arremessador"/></svg><b>Arremessador</b><span aria-hidden="true">vence <svg><use href="#s-corredor"/></svg></span></button>
+  <button class="tp" type="button" data-k="corredor" aria-pressed="false" aria-label="Corredor: vence escudo"><svg aria-hidden="true"><use href="#s-corredor"/></svg><b>Corredor</b><span aria-hidden="true">vence <svg><use href="#s-escudo"/></svg></span></button>
+ </div>
+ <div class="painel" id="inicio"><div class="cartao">
+  <h1>Linha de Frente</h1>
+  <ol class="como">
+   <li><b>1</b><span>Escolha o pelotão e toque num caminho para mandar.</span></li>
+   <li><b>2</b><span>Cada pelotão vence um e perde para outro:
+    <span class="roda"><span><svg aria-hidden="true"><use href="#s-escudo"/></svg>escudo <i>vence</i> <svg aria-hidden="true"><use href="#s-arremessador"/></svg>arremessador</span><span><svg aria-hidden="true"><use href="#s-arremessador"/></svg>arremessador <i>vence</i> <svg aria-hidden="true"><use href="#s-corredor"/></svg>corredor</span><span><svg aria-hidden="true"><use href="#s-corredor"/></svg>corredor <i>vence</i> <svg aria-hidden="true"><use href="#s-escudo"/></svg>escudo</span></span></span></li>
+   <li><b>3</b><span>Quem atravessa dá um golpe na bandeira. Derrube a bandeira rival ou dê mais golpes em 75 segundos.</span></li>
+  </ol>
+  <p class="perfil" id="i-perfil">Conferindo a sua patente…</p>
+  <p class="hoje" id="i-rival"></p>
+  <p class="hoje" id="i-hoje"></p>
+  <button class="bt" id="comecar" type="button" disabled>Começar</button>
+  <a class="bt" id="i-conta" href="./" hidden>Criar conta ou entrar</a>
+  <p class="teclas">No computador: Q, W e E escolhem o pelotão; 1, 2 e 3 mandam pelo caminho.</p>
+ </div></div>
+ <div class="painel" id="parado" hidden><div class="cartao"><h2>Jogo pausado</h2><button class="bt" id="continuar" type="button">Continuar</button><a class="bt claro" id="sair" href="./">Sair para a Tropa</a></div></div>
+ <div class="painel" id="fim" hidden><div class="cartao" role="status">
+  <h2 id="f-titulo"></h2>
+  <p class="rot">Pontuação</p><p class="placar" id="f-pts">0</p>
+  <ul class="linhas" id="f-linhas"></ul>
+  <button class="bt" id="de-novo" type="button">Jogar de novo</button>
+  <a class="bt claro" id="f-volta" href="./">Voltar para a Tropa</a>
+ </div></div>
+</div>
+</main>
+{{REGRAS}}
+{{CONTA}}
+{{AVATAR}}
+{{MOTOR}}
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},pt=function(n){return Number(n).toLocaleString('pt-BR')};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function evento(n,p){try{var G=window.gtag;if(G){p=p||{};p.transport_type='beacon';G('event',n,p)}}catch(e){}}
+// no app (capacitor://) a página vem dentro do app e os dados vêm do site
+var APP=!!window.GG_APP||location.protocol==='capacitor:';
+function volta(h){['volta','sair','f-volta'].forEach(function(i){$(i).href=h})}
+if(APP)volta('index.html');else try{var rf=new URL(document.referrer);if(rf.origin===location.origin&&/\/tropa\/[\w-]*$/.test(rf.pathname)&&rf.pathname!==location.pathname)volta(rf.pathname)}catch(e){}
+var M=FRENTE,FX=M.FAIXAS,TINTA='#14160f',OURO='#ffcd46',CREME='#fffdf4',VINHO='#4a1620';
+var COR={escudo:'#4da3e8',arremessador:'#ff8a3d',corredor:'#ffcd46'},FORMA={escudo:'M12 2 21 5v6c0 5.5-3.8 9.7-9 11-5.2-1.3-9-5.5-9-11V5z',corredor:'M13 2 4 14h6l-1 8 9-12h-6z'},CAM={};
+try{CAM.escudo=new Path2D(FORMA.escudo);CAM.corredor=new Path2D(FORMA.corredor)}catch(e){CAM={}}
+var tela=$('tela'),cx=tela.getContext('2d'),palco=$('palco'),fundo=document.createElement('canvas'),K=.5;
+var CT=TROPA_CONTA,J=TROPA.le(),P=TROPA.perfil(0,J.pts),ordem=0,uf='',conta=false,bil=null,s=null,rodando=false,pausado=false,acabou=false,ult=0,acc=0,calmo=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+var tipo='escudo',toque=[-9,-9,-9],aviso=null,rival='';
+
+/* ---------- o rival do dia: o exército (de faz de conta) de outro estado, um por dia, igual para todo mundo do mesmo estado ---------- */
+var UF={},DE={AL:'de',GO:'de',MT:'de',MS:'de',MG:'de',PE:'de',RO:'de',RR:'de',SC:'de',SP:'de',SE:'de',BA:'da',PB:'da'};
+'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1]});
+function exercito(u){return 'Exército '+(DE[u]||'do')+' '+UF[u]}
+function rivalHoje(){var l=Object.keys(UF).filter(function(u){return u!==uf}),d=Math.floor(Date.parse(TROPA.hoje()+'T12:00:00Z')/864e5)||0;return l[d%l.length]}
+
+/* ---------- arte: o cenário e o soldado são os mesmos da Defesa do Quartel (dq-*.webp). Enquanto uma imagem não chega
+   (ou se falhar), o desenho simples feito no código entra no lugar, e o jogo funciona do mesmo jeito. ---------- */
+var IMG={},NOMES='cenario soldado-parado soldado-frente bexiga_tinta fumaca estrelinhas'.split(' ');
+// os seus pelotões aparecem de costas, com o visual do seu avatar; os do rival vêm de frente, de farda vinho
+var POSES=['parado','frente'],MASC={},PINT={},FARDA_RIVAL={3:'#5a1f2b',4:'#c58f8a',5:'#2a2a2a'};
+function veste(){
+  var eu=TROPA_AV.cores(TROPA_AV.visual(TROPA.le())),n=0;
+  PINT.meu=IMG['soldado-parado']?TROPA_AV.pinta(IMG['soldado-parado'],MASC.parado,eu):null;
+  PINT.rival=IMG['soldado-frente']?TROPA_AV.pinta(IMG['soldado-frente'],MASC.frente,FARDA_RIVAL):null;
+  if(PINT.meu)n++;if(PINT.rival)n++;
+  tela.setAttribute('data-avatar',n);if(!rodando&&cx)desenha(performance.now()/1000);
+}
+function arte(feito){var falta=NOMES.length+POSES.length,um=function(){if(!--falta)feito()};POSES.forEach(function(p){var i=new Image();i.onload=function(){MASC[p]=i;um()};i.onerror=um;if(window.TROPA_MASC&&TROPA_MASC[p])i.src=TROPA_MASC[p];else um()});NOMES.forEach(function(n){var i=new Image();i.onload=function(){IMG[n]=i;if(n==='cenario'){cenario();if(!s)desenha(0)}um()};i.onerror=um;i.src='dq-'+n+'.webp'})}
+function sombra(x,y,w){cx.fillStyle='rgba(20,22,15,.22)';cx.beginPath();cx.ellipse(x,y,w,w*.27,0,0,6.2832);cx.fill()}
+function forma(cor,l){cx.fillStyle=cor;cx.fill();if(l!==0){cx.lineWidth=l||8;cx.strokeStyle=TINTA;cx.lineJoin='round';cx.stroke()}}
+function caixa(x,y,w,h,r,cor,l){cx.beginPath();r=Math.min(r,w/2,h/2);cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();forma(cor,l)}
+function oval(x,y,rx,ry,cor,l){cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,6.2832);forma(cor,l)}
+function texto(t,x,y,tam,cor,al,borda,max){cx.font='400 '+tam+'px "Archivo Black","Arial Black",system-ui,sans-serif';cx.textAlign=al||'center';cx.textBaseline='middle';if(borda){cx.lineWidth=borda;cx.strokeStyle=TINTA;cx.lineJoin='round';if(max)cx.strokeText(t,x,y,max);else cx.strokeText(t,x,y)}cx.fillStyle=cor;if(max)cx.fillText(t,x,y,max);else cx.fillText(t,x,y)}
+function estrela(x,y,r,cor){cx.beginPath();for(var i=0;i<10;i++){var a=-1.5708+i*.6283,q=i%2?r*.45:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();forma(cor,5)}
+// símbolo do pelotão (o mesmo dos botões): escudo azul, bola laranja (arremessador) e raio amarelo (corredor)
+function icone(k,x,y,r){
+  cx.save();cx.translate(x,y);cx.scale(r/11,r/11);cx.lineWidth=2;cx.lineJoin='round';cx.strokeStyle=TINTA;cx.fillStyle=COR[k];
+  if(k==='arremessador'||!CAM[k]){cx.beginPath();cx.arc(0,0,8.5,0,6.2832);cx.fill();cx.stroke();cx.beginPath();cx.arc(-3,-3,2.2,0,6.2832);cx.fillStyle='rgba(255,255,255,.8)';cx.fill()}
+  else{cx.translate(-12,-12);cx.fill(CAM[k]);cx.stroke(CAM[k])}
+  cx.restore();
+}
+// etiqueta em cima de cada pelotão: clara nos seus, vinho nos do rival
+function marca(k,meu,x,y,r){oval(x,y,r,r,meu?CREME:VINHO,6);icone(k,x,y,r*.66)}
+// cenário fixo, guardado numa tela à parte para não redesenhar a cada quadro
+function cenario(){
+  fundo.width=tela.width;fundo.height=tela.height;var c=cx;cx=fundo.getContext('2d');cx.setTransform(K,0,0,K,0,0);
+  if(IMG.cenario){cx.drawImage(IMG.cenario,0,0,1080,1920);cx=c;return}
+  cx.fillStyle='#86c552';cx.fillRect(0,0,1080,1920);
+  var r=function(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+  for(var i=0;i<46;i++){var gx=r(i)*1080,gy=220+r(i+99)*1200;cx.fillStyle=i%3?'#79b948':'#93cf5f';cx.beginPath();cx.ellipse(gx,gy,30+r(i+7)*50,12+r(i+3)*14,0,0,6.2832);cx.fill()}
+  FX.forEach(function(x){caixa(x-142,150,284,1400,60,'#b9975a',0);caixa(x-128,150,256,1400,54,'#dcc08a',0)});
+  cx=c;
+}
+function hud(){
+  cx.fillStyle='#112519';cx.fillRect(0,0,1080,200);cx.fillStyle=TINTA;cx.fillRect(0,196,1080,8);
+  if(!s)return;
+  var resta=Math.max(0,Math.ceil(M.DUR-s.t)),m=Math.floor(resta/60),g=resta%60;
+  texto('PONTOS',40,50,30,'#b9d6ac','left');texto(pt(s.pts),40,112,70,CREME,'left');
+  texto(m+':'+(g<10?'0':'')+g,540,72,84,resta<=10?OURO:CREME);
+  caixa(390,128,300,30,15,'#2c5a37',6);var k=Math.min(1,s.t/M.DUR);if(k>.02)caixa(393,131,294*k,24,12,OURO,0);
+  texto('VOCÊ × RIVAL',1040,50,30,'#b9d6ac','right');texto(s.golpes[0]+' × '+s.golpes[1],1040,112,70,CREME,'right');
+}
+// bandeiras de cor lisa, com uma forma simples (a sua: amarela com seta; a rival: vermelha com bola). Com a bandeira no chão, o mastro deita.
+function bandeira(x,y,i,t,caiu,abalo){
+  cx.save();cx.translate(x,y);if(caiu)cx.rotate(1.3);else if(abalo&&!calmo)cx.rotate(Math.sin(t*50)*.12);
+  var o=calmo||caiu?0:Math.sin(t*4+i*2)*6;
+  caixa(-6,-104,12,104,5,CREME,5);
+  cx.beginPath();cx.moveTo(6,-100);cx.quadraticCurveTo(44,-108+o,84,-96-o/2);cx.lineTo(84,-50-o/2);cx.quadraticCurveTo(44,-62+o,6,-54);cx.closePath();forma(i?'#e8553d':OURO,5);
+  if(i)oval(44,-77,11,11,CREME,0);else{cx.beginPath();cx.moveTo(32,-90);cx.lineTo(54,-77);cx.lineTo(32,-64);cx.lineWidth=9;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#2c5a37';cx.stroke()}
+  cx.restore();
+}
+// base de cada lado: a faixa com a bandeira, o nome e os golpes que ela ainda aguenta. i: 0 = você (embaixo), 1 = rival (em cima)
+function base(i,t){
+  var y=i?204:1400,h=i?126:120,n=s?s.bandMax[i]:i?M.BANDEIRA:P.muro,v=s?s.band[i]:n,abalo=false,q;
+  if(s)s.fx.forEach(function(e){if(e.k==='golpe'&&e.lado===i&&s.t-e.t<.3)abalo=true});
+  cx.fillStyle=i?VINHO:'#163322';cx.fillRect(0,y,1080,h);cx.fillStyle=TINTA;cx.fillRect(0,i?y+h-8:y,1080,8);
+  var m=y+h/2+(i?-4:4),w=Math.min(40,(470-(n-1)*6)/n),x0=1040-n*(w+6)+6;
+  bandeira(70,y+h-(i?18:10),i,t,v<=0,abalo);
+  texto(i?'EXÉRCITO RIVAL':'A SUA BANDEIRA',190,m-26,24,i?'#f0c4c0':'#b9d6ac','left');
+  texto(i?(UF[rival]||'').toUpperCase():'VOCÊ'+(UF[uf]?' · '+UF[uf].toUpperCase():''),190,m+16,36,CREME,'left',0,x0-210);
+  for(q=0;q<n;q++)caixa(x0+q*(w+6),m-26,w,52,8,q<v?(i?'#e8553d':'#86c552'):'#3b2f2a',5);
+}
+// reserva de pelotões: cada peça cheia é um pelotão pronto; a seguinte vai enchendo
+function reserva(){
+  cx.fillStyle='#112519';cx.fillRect(0,1520,1080,400);
+  if(!s)return;
+  texto('RESERVA',40,1557,30,'#b9d6ac','left');
+  for(var i=0;i<s.cap[0];i++){var x=250+i*96,q=Math.max(0,Math.min(1,s.en[0]-i));caixa(x,1538,84,38,11,'#2c5a37',5);if(q>=1)caixa(x,1538,84,38,11,OURO,5);else if(q>.06)caixa(x+4,1542,76*q,30,8,'#a8924a',0)}
+  texto(Math.floor(s.en[0]+1e-9)+' de '+s.cap[0],1040,1557,34,CREME,'right');
+}
+// um pelotão: boneco de costas (seu) ou de frente (rival), com a etiqueta do tipo em cima e um detalhe do tipo no corpo
+function corpo(meu,L){
+  var im=meu?(PINT.meu||IMG['soldado-parado']):(PINT.rival||IMG['soldado-frente']);
+  if(im){cx.drawImage(im,-L/2,-L*.55,L,L);return}
+  caixa(-L*.2,-L*.16,L*.4,L*.5,L*.12,meu?'#3f7a45':'#7a2f3a',8);oval(0,-L*.27,L*.18,L*.16,meu?'#2c5a37':'#2a2a2a',8);
+}
+function pelotao(u){
+  var x=FX[u.f],L=240,meu=!u.lado,ritmo=u.k==='corredor'?17:u.k==='escudo'?8:11,and=calmo||u.ate?0:Math.sin((s.t-u.nasc)*ritmo),tr=u.ate&&!calmo?Math.sin(s.t*55)*7:0,d=meu?1:-1;
+  sombra(x,u.y+L*.42,L*.27);
+  cx.save();cx.translate(x+tr,u.y+and*5);
+  if(u.k==='corredor'&&!u.ate&&!calmo){cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=8;cx.lineCap='round';cx.beginPath();[-.3,.3].forEach(function(q,j){var y0=d*L*(.12+.14*((s.t*3+j*.5)%1));cx.moveTo(q*L,y0);cx.lineTo(q*L,y0+d*44)});cx.stroke()}
+  if(u.k==='escudo'&&meu)icone('escudo',0,-L*.02,L*.36);
+  corpo(meu,L);
+  if(u.k==='escudo'&&!meu)icone('escudo',0,L*.06,L*.25);
+  if(u.k==='arremessador'){var bx=meu?L*.22:-L*.22,by=-L*.06;if(IMG.bexiga_tinta)cx.drawImage(IMG.bexiga_tinta,bx-34,by-34,68,68);else icone('arremessador',bx,by,30)}
+  cx.restore();
+  marca(u.k,meu,x+tr,u.y-L*.5,36);
+}
+function efeito(e,t){
+  var d=s.t-e.t,i,L=240;
+  if(e.k==='cai'){
+    // quem perde o encontro senta e vê estrelinhas
+    if(d>.7)return;cx.globalAlpha=Math.max(0,1-d/.7);cx.save();cx.translate(e.x,e.y+L*.1);cx.scale(1,.8);corpo(!e.lado,L);cx.restore();
+    if(IMG.estrelinhas){cx.save();cx.translate(e.x,e.y-L*.42);cx.rotate(calmo?0:t*2.2);cx.drawImage(IMG.estrelinhas,-75,-75,150,150);cx.restore()}
+    else for(i=0;i<3;i++){var a=(calmo?0:t*4)+i*2.094;estrela(e.x+Math.cos(a)*70,e.y-L*.42+Math.sin(a)*20,20,OURO)}
+    cx.globalAlpha=1;
+  }else if(e.k==='golpe'){
+    if(d>.7)return;var q=Math.max(0,1-d/.7),yb=e.lado?267:1460,gr=cx.createRadialGradient(e.x,yb,20,e.x,yb,210);
+    gr.addColorStop(0,'rgba(255,255,255,'+(.8*q*q).toFixed(3)+')');gr.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gr;cx.fillRect(e.x-210,yb-210,420,420);
+    cx.globalAlpha=Math.min(1,q*2);var E=180+d*120;
+    if(IMG.estrelinhas)cx.drawImage(IMG.estrelinhas,e.x-E/2,yb-E/2,E,E);else for(i=0;i<3;i++)estrela(e.x-60+i*60,yb-(i%2)*30,24,OURO);
+    cx.globalAlpha=1;
+  }else if(e.k==='pontos'){if(d>.8)return;cx.globalAlpha=Math.max(0,1-d/.8);texto('+'+e.v,e.x,e.y-70-d*120,e.v>=100?62:48,OURO,'center',10);cx.globalAlpha=1}
+}
+function desenha(t){
+  cx.setTransform(K,0,0,K,0,0);
+  var tremor=0,f;if(s&&!calmo)s.fx.forEach(function(e){if(e.k==='golpe'&&!e.lado&&s.t-e.t<.25)tremor=1});
+  if(tremor)cx.translate((Math.random()-.5)*14,(Math.random()-.5)*14);
+  cx.drawImage(fundo,-8,-8,1096,1936);
+  if(s){
+    if(!s.fim)for(f=0;f<3;f++){
+      var lan=s.t-toque[f];if(lan>=0&&lan<.14){cx.fillStyle='rgba(255,255,255,'+(.3*(1-lan/.14))+')';cx.fillRect(FX[f]-118,330,236,1070)}
+      // por onde dá para mandar agora: o pelotão escolhido aparece apagado na entrada do caminho
+      if(rodando&&s.en[0]>=1&&M.livre(s,0,f)){cx.globalAlpha=.55;marca(tipo,true,FX[f],1325,40);cx.globalAlpha=1}
+    }
+    s.fx.forEach(function(e){if(e.k==='cai')efeito(e,t)});
+    s.u.slice().sort(function(a,b){return a.y-b.y}).forEach(pelotao);
+    // poeira do encontro
+    if(IMG.fumaca&&!calmo)for(f=0;f<3;f++){var a=M.frente(s,0,f),b=M.frente(s,1,f);if(a&&b&&a.ate&&b.ate){var z=150+Math.sin(s.t*30)*14;cx.globalAlpha=.8;cx.drawImage(IMG.fumaca,FX[f]-z/2,(a.y+b.y)/2-z/2,z,z);cx.globalAlpha=1}}
+  }
+  base(1,t);base(0,t);
+  if(s){
+    s.fx.forEach(function(e){if(e.k!=='cai')efeito(e,t)});
+    if(aviso&&s.t-aviso.t<.7&&!s.fim)texto(aviso.x,FX[aviso.f],1250,40,CREME,'center',10);
+  }
+  cx.setTransform(K,0,0,K,0,0);hud();reserva();
+}
+function mede(){
+  var a=$('area'),w=Math.floor(Math.min(a.clientWidth,(a.clientHeight-parseFloat(getComputedStyle(a).paddingBottom||0))*9/16)),d=Math.min(2,window.devicePixelRatio||1);
+  if(w<120)return;palco.style.width=w+'px';palco.style.height=Math.round(w*16/9)+'px';palco.style.fontSize=(w/27).toFixed(2)+'px';
+  tela.width=Math.round(w*d);tela.height=Math.round(w*d*16/9);K=tela.width/1080;cenario();desenha(performance.now()/1000);
+}
+
+/* ---------- partida ---------- */
+function textoPerfil(){
+  var p=$('i-perfil'),bonus=P.bonus?' Bônus de +'+P.bonus+'% nos pontos.':'';p.textContent='';
+  if(!conta){p.textContent='Para jogar você precisa de uma conta. É rápido: um @ de jogador, e-mail e senha.';$('i-hoje').textContent='';$('i-rival').textContent='';return}
+  p.append('Você joga como ',el('b','',P.patente),', nível '+P.nivel+': comanda '+P.tropas+' tropas, reserva de '+M.reserva(P)+' pelotões.'+bonus+' A sua bandeira aguenta '+P.muro+' golpes.');
+  $('i-rival').textContent='Hoje o treino é contra o '+exercito(rival)+'.';
+  var d=J.fre,h=d.n<TROPA.VALEM?'Hoje '+(TROPA.VALEM-d.n===1?'falta 1 partida':'faltam '+(TROPA.VALEM-d.n)+' partidas')+' valendo pontos.':'As '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Agora é treino livre.';
+  $('i-hoje').textContent=h+(d.rec?' Seu recorde: '+pt(d.rec)+'.':'');
+}
+var temArte=false,temPerfil=false;
+function pronto(){if(rodando)return;J=TROPA.le();P=TROPA.perfil(ordem,J.pts);rival=rivalHoje();textoPerfil();$('comecar').disabled=!(temArte&&temPerfil&&conta);$('comecar').hidden=!conta;$('i-conta').hidden=conta;if(!conta)$('i-conta').href=$('volta').getAttribute('href')+'#dia';if(!s)desenha(performance.now()/1000)}
+function perfilOk(){temPerfil=true;pronto()}
+function arteOk(){temArte=true;tela.setAttribute('data-arte',Object.keys(IMG).length);veste();pronto()}
+// a patente e o estado vêm da conta: a cópia guardada no aparelho mostra na hora e o servidor confirma (só joga quem tem conta)
+function daConta(){var x=CT.le(),c=x&&x.c;conta=!!(c&&c.estado==='ativa');ordem=conta?c.ordem:0;uf=conta&&UF[c.uf]?c.uf:''}
+function carrega(){
+  daConta();perfilOk();
+  if(conta)CT.manda('estado').then(function(){if(!rodando){daConta();if(temArte)veste();pronto()}});
+}
+function escolhe(k){if(!M.TIPOS[k])return;tipo=k;[].forEach.call(document.querySelectorAll('.tp'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-k')===k?'true':'false')})}
+function comeca(){
+  daConta();if(!conta){pronto();$('fim').hidden=true;$('inicio').hidden=false;return}
+  J=TROPA.le();P=TROPA.perfil(ordem,J.pts);rival=rivalHoje();bil=CT.manda('partida_inicio',{jogo:'fre'});
+  s=M.cria(P,((Date.now()%2147483647)^Math.floor(Math.random()*1e9))||1,1);rodando=true;pausado=false;acabou=false;acc=0;ult=performance.now();toque=[-9,-9,-9];aviso=null;escolhe('escudo');
+  $('inicio').hidden=true;$('fim').hidden=true;$('parado').hidden=true;$('pausa').hidden=false;$('vago').hidden=true;$('mando').hidden=false;tela.focus();
+}
+function quadro(agora){
+  requestAnimationFrame(quadro);
+  if(rodando&&!pausado&&!s.fim){var dt=Math.min(.1,Math.max(0,(agora-ult)/1000));acc+=dt;while(acc>=M.PASSO&&!s.fim){M.passo(s);acc-=M.PASSO}}
+  ult=agora;
+  if(s)desenha(agora/1000);
+  if(s&&s.fim&&!acabou)termina();
+}
+function linha(u,t,bom){u.append(el('li',bom?'bom':'',t))}
+function termina(){
+  acabou=true;rodando=false;$('pausa').hidden=true;$('vago').hidden=false;$('mando').hidden=true;
+  // a tela mostra o resultado na hora; quem registra a partida (pontos, recorde, medalha) é o servidor
+  var ok=s.fim==='venceu',placar=Math.round(s.pts),meu=bil;J=TROPA.le();var r=TROPA.partida(J,placar,ok,'fre');TROPA.grava(J);
+  meu.then(function(b){return b.ok?CT.manda('partida',{bilhete:b.bilhete,pontos:placar,venceu:ok}):b}).then(function(x){
+    if(x.ok||meu!==bil)return;
+    var u=$('f-linhas');u.textContent='';linha(u,x.erro==='rede'?'Sem conexão: esta partida não foi registrada.':x.msg||'Esta partida não foi registrada.');linha(u,'Seus pontos na Tropa não mudaram.');
+    if(x.erro!=='sessao')CT.manda('estado');
+  });
+  evento('tropa_frente',{resultado:s.fim,valeu:r.valeu?1:0});
+  $('f-titulo').textContent=ok?(s.band[1]<=0?'A bandeira rival caiu!':'Vitória no tempo!'):s.fim==='empate'?'Empate!':s.band[0]<=0?'A sua bandeira caiu!':'Derrota no tempo';
+  $('f-pts').textContent=pt(placar);
+  var u=$('f-linhas');u.textContent='';
+  if(r.recorde)linha(u,'Novo recorde!',true);else linha(u,'Seu recorde: '+pt(J.fre.rec));
+  linha(u,'Golpes na bandeira: você '+s.golpes[0]+' × '+s.golpes[1]+' rival');
+  linha(u,'Encontros: venceu '+pt(s.venci)+' · perdeu '+pt(s.perdi));
+  if(s.fim!=='empate'&&s.band[0]>0&&s.band[1]>0&&s.golpes[0]===s.golpes[1])linha(u,'Golpes iguais: o desempate é por encontros vencidos.');
+  if(s.bonus)linha(u,(ok?'Vitória':'Empate')+': +'+pt(s.bonus)+' pontos no placar');
+  if(r.valeu)linha(u,'+'+r.ganhou+' pontos na Tropa (partida '+J.fre.n+' de '+TROPA.VALEM+' de hoje)',true);
+  else linha(u,'Treino livre: as '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Amanhã tem mais.');
+  if(r.medalha)linha(u,'Medalha nova: Vencedor da Linha de Frente',true);
+  if(r.subiu){linha(u,'Você subiu para o nível '+r.subiu+'!',true);var nv=TROPA_AV.abreNo(r.subiu);if(nv.length)linha(u,'Item novo para o seu soldado: '+nv.join(' e ')+'.',true)}
+  setTimeout(function(){$('fim').hidden=false;$('de-novo').focus()},1000);
+}
+function pausa(on){if(!rodando||s.fim||pausado===on)return;pausado=on;$('parado').hidden=!on;$('pausa').hidden=on;$('vago').hidden=!on;ult=performance.now();acc=0;if(on)$('continuar').focus()}
+function manda(f){
+  if(!rodando||pausado||!s||s.fim)return;
+  if(M.manda(s,f,tipo))toque[f]=s.t;else aviso={t:s.t,f:f,x:s.en[0]<1?'Sem reserva':'Aguarde'};
+}
+tela.tabIndex=-1;
+// para os testes verem a partida (o jogo roda no aparelho; quem registra o resultado é o servidor)
+tela.jogo=function(){return s};
+tela.addEventListener('pointerdown',function(e){if(!rodando||pausado)return;e.preventDefault();var r=tela.getBoundingClientRect();manda(Math.min(2,Math.max(0,Math.floor((e.clientX-r.left)/r.width*3))))});
+tela.addEventListener('contextmenu',function(e){e.preventDefault()});
+[].forEach.call(document.querySelectorAll('.tp'),function(b){b.addEventListener('click',function(){escolhe(b.getAttribute('data-k'))})});
+var TECLA={'1':0,'2':1,'3':2,ArrowLeft:0,ArrowUp:1,ArrowRight:2},LETRA={q:'escudo',w:'arremessador',e:'corredor'};
+addEventListener('keydown',function(e){
+  if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(rodando){pausa(!pausado);e.preventDefault()}return}
+  if(!rodando||pausado||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  var l=LETRA[String(e.key).toLowerCase()];
+  if(l){escolhe(l);e.preventDefault()}else if(TECLA[e.key]!=null){manda(TECLA[e.key]);e.preventDefault()}
+});
+$('comecar').onclick=comeca;$('de-novo').onclick=comeca;$('pausa').onclick=function(){pausa(true)};$('continuar').onclick=function(){pausa(false)};
+document.addEventListener('visibilitychange',function(){if(document.hidden)pausa(true)});
+addEventListener('pageshow',function(e){if(e.persisted){veste();pronto()}});
+addEventListener('resize',mede);addEventListener('orientationchange',function(){setTimeout(mede,200)});
+if(document.fonts&&document.fonts.load)document.fonts.load('400 40px "Archivo Black"').then(function(){desenha(performance.now()/1000)}).catch(function(){});
+mede();carrega();arte(arteOk);setTimeout(arteOk,4000);requestAnimationFrame(quadro);
+})();
+</script>
+</body>
+</html>

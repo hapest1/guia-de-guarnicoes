@@ -1,5 +1,5 @@
 /* Regras do jogo "Avante, Tropa!" (PLANO-GERAL, etapas A2 e B). Uma fonte só: bizu/tropa.py cola este arquivo dentro de
-   /tropa/ (index) e de /tropa/defesa. Desde a etapa B o progresso é da conta e quem decide é o servidor (/tropa/api.php, com
+   /tropa/ (index), de /tropa/defesa e de /tropa/frente. Desde a etapa B o progresso é da conta e quem decide é o servidor (/tropa/api.php, com
    as mesmas regras); aqui ficam as contas para a tela e a cópia guardada no aparelho. Nada daqui vai para o GA4. */
 var TROPA=(function(){
 'use strict';
@@ -35,19 +35,21 @@ function ontem(){return dia(-1)}
 function le(){
   var J;try{J=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){J={}}
   if(typeof J!=='object'||!J)J={};J.pts=+J.pts||0;J.seq=+J.seq||0;J.med=J.med||{};if(!J.dia||J.dia.d!==hoje())J.dia={d:hoje(),f:[]};
-  var d=J.def;if(typeof d!=='object'||!d)d=J.def={};d.rec=+d.rec||0;d.tot=+d.tot||0;d.n=+d.n||0;if(d.d!==hoje()){d.d=hoje();d.n=0}
+  // def = Defesa do Quartel, fre = Linha de Frente: recorde, partidas jogadas e quantas já valeram pontos hoje
+  ['def','fre'].forEach(function(k){var d=J[k];if(typeof d!=='object'||!d)d=J[k]={};d.rec=+d.rec||0;d.tot=+d.tot||0;d.n=+d.n||0;if(d.d!==hoje()){d.d=hoje();d.n=0}});
+  J.fre.vit=+J.fre.vit||0;
   return J;
 }
 function grava(J){try{localStorage.setItem(CHAVE,JSON.stringify(J))}catch(e){}}
-// fim de uma partida de Defesa do Quartel. As 3 primeiras do dia valem pontos (5 por jogar + 5 se o quartel ficou de pé);
-// depois é treino livre: não dá ponto, mas o recorde pessoal continua valendo.
-function partida(J,pontos,defendeu){
-  var d=J.def,antes=nivel(J.pts),r={valeu:false,ganhou:0,recorde:false,medalha:false,subiu:0};
+// fim de uma partida de minijogo (jogo: 'def' Defesa do Quartel, que é o padrão, ou 'fre' Linha de Frente). Em cada minijogo,
+// as 3 primeiras do dia valem pontos (5 por jogar + 5 por vencer); depois é treino livre: não dá ponto, mas o recorde pessoal continua valendo.
+function partida(J,pontos,defendeu,jogo){
+  var fre=jogo==='fre',d=fre?J.fre:J.def,m=fre?'frente':'defensor',antes=nivel(J.pts),r={valeu:false,ganhou:0,recorde:false,medalha:false,subiu:0};
   if(d.d!==hoje()){d.d=hoje();d.n=0}
-  d.tot++;
+  d.tot++;if(fre&&defendeu)d.vit++;
   if(d.n<VALEM){d.n++;r.valeu=true;r.ganhou=5+(defendeu?5:0);J.pts+=r.ganhou}
   if(pontos>d.rec){d.rec=pontos;r.recorde=true}
-  if(defendeu&&!J.med.defensor){J.med.defensor=hoje();r.medalha=true}
+  if(defendeu&&!J.med[m]){J.med[m]=hoje();r.medalha=true}
   if(nivel(J.pts)>antes)r.subiu=nivel(J.pts);
   return r;
 }
