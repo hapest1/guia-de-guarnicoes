@@ -5,20 +5,22 @@ var TROPA=(function(){
 // patente pela ordem de alistamento, em blocos de 300 (1–300 coronel ... 3.001–3.300 cabo; de 3.301 em diante, soldado)
 var PAT=['Coronel','Tenente-coronel','Major','Capitão','1º tenente','2º tenente','Subtenente','1º sargento','2º sargento','3º sargento','Cabo'];
 function patente(n){return PAT[Math.floor((n-1)/300)]||'Soldado'}
-// vantagem de quem entrou primeiro, na mesma ordem das patentes: [tropas, % de força e de defesa]. Soldado (e quem ainda não tem número): 6 tropas, sem bônus.
-var VANT=[[10,20],[9,18],[9,16],[8,14],[8,12],[8,10],[7,8],[7,6],[7,5],[7,4],[6,2]];
-function vantagem(n){return (n>0&&VANT[Math.floor((n-1)/300)])||[6,0]}
+// vantagem de quem entrou primeiro, na mesma ordem das patentes (escala aprovada em 21/12/2026):
+// [força, tropas que comanda, golpes que o muro aguenta, bônus em %]. Força e tropas aparecem na ficha e valem na guerra (etapa C);
+// muro e bônus valem na Defesa do Quartel. Soldado (e quem ainda não tem número): 3, 3, muro 6, sem bônus.
+var VANT=[[20,60,12,40],[18,50,11,35],[16,42,10,30],[14,35,10,25],[12,28,9,20],[11,22,9,17],[9,16,8,14],[8,12,8,11],[7,9,7,8],[6,7,7,6],[5,5,7,3]];
+function vantagem(n){return (n>0&&VANT[Math.floor((n-1)/300)])||[3,3,6,0]}
 // nível 1 a 30, ganho jogando: pontos para CHEGAR ao nível n (2: 20, 3: 50, 5: 140, 10: 540, 20: 2.090, 30: 4.640)
 var NIVEL_MAX=30;
 function limiar(n){return 20*(n-1)+5*(n-1)*(n-2)}
 function nivel(pts){var n=1;while(n<NIVEL_MAX&&pts>=limiar(n+1))n++;return n}
-// o nível dá, para qualquer patente, até +4 tropas e +20% de força e de defesa (no nível 30)
+// o nível dá, para qualquer patente, até +4 golpes de muro e +20% de bônus (no nível 30)
 function doNivel(n){return [Math.floor((n-1)*4/(NIVEL_MAX-1)),Math.round((n-1)*20/(NIVEL_MAX-1))]}
 // ordem = número de alistamento (0 se a pessoa não está na lista ou ainda aguarda cidade)
 function perfil(ordem,pts){
-  var v=vantagem(ordem),n=nivel(pts),b=doNivel(n),tropas=v[0]+b[0],bonus=v[1]+b[1];
-  // muro: quantos golpes o quartel aguenta = tropas reforçadas pela defesa
-  return {patente:ordem>0?patente(ordem):'',nivel:n,tropas:tropas,forca:bonus,defesa:bonus,muro:Math.round(tropas*(1+bonus/100))};
+  var v=vantagem(ordem),n=nivel(pts),b=doNivel(n),bonus=v[3]+b[1];
+  // poder = a Força da ficha; forca e defesa = o bônus em %, como o motor do minijogo espera
+  return {patente:ordem>0?patente(ordem):'',nivel:n,poder:v[0],tropas:v[1],muro:v[2]+b[0],bonus:bonus,forca:bonus,defesa:bonus};
 }
 var CHAVE='tropa_jogo_v1',VALEM=3;
 function dt(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}

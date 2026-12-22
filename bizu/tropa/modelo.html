@@ -56,6 +56,7 @@ h2{font:400 clamp(23px,6.4vw,30px)/1.1 var(--g);letter-spacing:-.01em;margin-bot
 .ficha .fig img{width:100%;max-width:150px;height:auto;display:block}
 .dados{padding:14px 14px 10px;min-width:0}
 .quem{font:400 20px/1.15 var(--g);overflow-wrap:anywhere}
+.poder{margin:-4px 0 10px;font-weight:800;font-size:15px;line-height:1.25}
 .patente{display:inline-block;margin:8px 0 10px;background:var(--ouro);border:3px solid var(--tinta);border-radius:10px;padding:4px 12px 5px;font:400 19px/1.15 var(--g);text-transform:uppercase}
 .dados dl{display:grid;gap:7px}
 .dados dt{font-size:13px;font-weight:600;color:#5b5a45;line-height:1.2}
@@ -303,7 +304,7 @@ function procura(ev){
     // a ficha mostra o soldado da pessoa (avatar); se a arte não carregou, entra o boneco da série
     cv.setAttribute('role','img');cv.setAttribute('aria-label','Seu soldado na Tropa do Bizu: '+p.toLowerCase());
     if(avPoe(cv,vz))g.append(cv);else{im.src=figura(p,m[1]);im.alt='Boneco da Tropa do Bizu: '+p.toLowerCase();im.width=224;im.height=440;g.append(im)}
-    d.append(el('p','quem','@'+m[1]),el('p','patente',p));
+    var vt=TROPA.vantagem(m[0]);d.append(el('p','quem','@'+m[1]),el('p','patente',p),el('p','poder','Força '+vt[0]+' · Comanda '+vt[1]+' tropas'));
     [['Alistamento','Nº '+pt(m[0])],['Quer servir em',c.nome+', '+c.uf],['Seu exército',UF[c.uf]+', '+e.pos+'º entre os estados'],['Com você nesse exército',e.n>1?'Mais '+gente(e.n-1):'Por enquanto, só você']].forEach(function(x){var v=el('div');v.append(el('dt','',x[0]),el('dd','',x[1]));dl.append(v)});
     var b=el('button','lig','Ver o meu exército');b.type='button';b.onclick=function(){abreUF(c.uf,true)};
     d.append(dl,b);f.append(g,d);s.append(f);abreUF(c.uf,false);
@@ -492,9 +493,9 @@ function desenha(){
   // nível (1 a 30), ganho com os pontos; vale para qualquer patente
   var nv=TROPA.nivel(J.pts),a0=TROPA.limiar(nv),a1=TROPA.limiar(nv+1),topo=nv>=TROPA.NIVEL_MAX,falta=a1-J.pts;
   $('n-niv').textContent='Nível '+nv;$('n-falta').textContent=topo?'Nível máximo':(falta===1?'Falta 1 ponto':'Faltam '+pt(falta)+' pontos')+' para o nível '+(nv+1);$('n-barra').style.width=(topo?100:Math.max(3,(J.pts-a0)/(a1-a0)*100))+'%';
-  // minijogo: a patente (ordem de alistamento) e o nível dão tropas, força e defesa
-  var mm=acha(J.eu).m,pf=TROPA.perfil(mm?mm[0]:0,J.pts),df=J.def,bn=pf.forca?' e +'+pf.forca+'% de força e de defesa':'';
-  $('jg-meu').textContent=mm?'Você joga como '+pf.patente.toLowerCase()+', nível '+pf.nivel+': '+pf.tropas+' tropas'+bn+'.':'Procure o seu @ para jogar com a sua patente. Sem ele você entra como recruta: '+pf.tropas+' tropas'+bn+'.';
+  // minijogo: a patente (ordem de alistamento) e o nível dão força, tropas, muro e bônus
+  var mm=acha(J.eu).m,pf=TROPA.perfil(mm?mm[0]:0,J.pts),df=J.def,bn='Força '+pf.poder+' · Comanda '+pf.tropas+' tropas. Muro de '+pf.muro+' golpes'+(pf.bonus?' e bônus de +'+pf.bonus+'% nos pontos':'')+'.';
+  $('jg-meu').textContent=mm?'Você joga como '+pf.patente.toLowerCase()+', nível '+pf.nivel+': '+bn:'Procure o seu @ para jogar com a sua patente. Sem ele você entra como recruta: '+bn;
   $('jg-info').textContent=(df.n<TROPA.VALEM?'Hoje: '+df.n+' de '+TROPA.VALEM+' partidas valendo pontos.':'As '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Agora é treino livre.')+(df.rec?' Seu recorde: '+pt(df.rec)+'.':'');
   var b=$('presente'),ja=J.ult===hoje();b.disabled=ja;b.textContent=ja?'Presença confirmada ✓':'Presente! 🫡';
   $('j-seq').textContent=ja?(J.seq>1?J.seq+' dias seguidos. Volte amanhã.':'Volte amanhã para somar 2 dias seguidos.'):J.ult===ontem()?'Você está com '+J.seq+(J.seq>1?' dias seguidos':' dia')+'. Responda hoje para não perder.':J.seq?'Sua sequência recomeça hoje.':'Responda à chamada uma vez por dia.';

@@ -238,7 +238,7 @@ function mede(){
 
 /* ---------- partida ---------- */
 function textoPerfil(){
-  var p=$('i-perfil'),bonus=P.forca?', +'+P.forca+'% de força e de defesa':'',fim=P.tropas+' tropas'+bonus+'. O muro aguenta '+P.muro+' golpes.';p.textContent='';
+  var p=$('i-perfil'),bonus=P.bonus?' Bônus de +'+P.bonus+'% nos pontos.':'',fim='Força '+P.poder+' · Comanda '+P.tropas+' tropas.'+bonus+' O muro aguenta '+P.muro+' golpes.';p.textContent='';
   if(P.patente)p.append('Você joga como ',el('b','',P.patente),', nível '+P.nivel+': '+fim);
   else if(aguarda)p.append('Você ainda aguarda cidade. Por enquanto entra como recruta, nível '+P.nivel+': '+fim);
   else{var a=el('a','','procure o seu @ na Tropa');a.href=$('volta').getAttribute('href');p.append('Para jogar com a sua patente, ',a,'. Sem ele você entra como recruta, nível '+P.nivel+': '+fim)}
