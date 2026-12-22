@@ -347,7 +347,7 @@ main.espera section.sempre{display:block}
    <a class="bt" id="rk-ir" href="ranking">Ver ranking</a></div>
   <h3>Chat</h3>
   <div class="jogo"><b>Chat da tropa</b><p>Converse com a tropa: sala geral, do seu estado, da sua cidade e conversa individual.</p>
-   <a class="bt" id="ch-ir" href="chat">Abrir chat</a></div>
+   <a class="bt" id="bp-ir" href="chat">Abrir chat</a></div>
   <h3>Em breve</h3>
   <ul class="breve" id="breve">
    <li><b>Tarefa do episódio</b><i>Em breve</i><span>Uma tarefa nova a cada episódio.</span></li>
@@ -883,9 +883,9 @@ function desenha(){
   t.forEach(function(k){var li=el('li');li.append(el('i','',MED[k][0]),document.createTextNode(MED[k][1]));w.append(li)});
   avDesenha();
 }
-if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html';$('rk-ir').href='ranking.html';$('ch-ir').href='chat.html'}
+if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html';$('rk-ir').href='ranking.html';$('bp-ir').href='chat.html'}
 $('av-abre').onclick=function(){var ed=$('av-ed'),ab=ed.hidden;ed.hidden=!ab;this.setAttribute('aria-expanded',ab);this.textContent=ab?'Fechar':'Mudar visual';$('av-msg').textContent='';if(ab)avEditor()};
-contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});$('rk-ir').addEventListener('click',function(){evento('tropa_ranking_abrir',{})});$('ch-ir').addEventListener('click',function(){evento('tropa_chat_abrir',{})});
+contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});$('rk-ir').addEventListener('click',function(){evento('tropa_ranking_abrir',{})});$('bp-ir').addEventListener('click',function(){evento('tropa_chat_abrir',{})});
 addEventListener('pageshow',function(e){if(e.persisted)acorda()});document.addEventListener('visibilitychange',function(){if(!document.hidden)acorda()});
 $('f').addEventListener('submit',procura);document.addEventListener('visibilitychange',function(){if(D&&!document.hidden)carrega(true)});$('c-mais').onclick=function(){nomes(true)};$('sem-mais').onclick=function(){semUF(true)};$('c-q').oninput=function(){if(D&&uf)nomes(false)};$('sem-q').oninput=function(){if(D)semUF(false)};$('sem-abre').onclick=function(){semAbre(!SEMA);semUF(false);if(SEMA)evento('tropa_reserva_abrir',{})};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
 carrega();
