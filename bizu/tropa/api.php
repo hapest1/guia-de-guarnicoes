@@ -1201,6 +1201,11 @@ switch ($a) {
         sai(['ok' => true]);
 
     case 'importar':
+        // o arquivo da moderação do chat não guarda linha com mais de 30 dias, mesmo sem denúncia nova (chat.php)
+        if (is_file(__DIR__ . '/chat.php')) {
+            require_once __DIR__ . '/chat.php';
+            chat_poda();
+        }
         importa();
 
     case 'teste_correio':

@@ -278,6 +278,7 @@ PRIVACIDADE_CONTA = (
           "(por exemplo, quando a senha é trocada). Ele não aparece na página, não recebe propaganda e não é passado para ninguém."),
     ("p", "Se você quiser jogar com o seu @ do Instagram, pedimos que você confirme que o perfil é seu, mandando um código por direct ao "
           "@bizudatropa. Até a confirmação, você joga com o seu apelido."),
+    ("p", "Chat da Tropa: o que você escreve aparece para os outros jogadores com o seu apelido ou @. Guardamos só as últimas 200 mensagens de cada sala; as mais antigas são apagadas sozinhas. Mensagens denunciadas ficam guardadas por até 30 dias para a moderação. Conversas individuais ficam visíveis para as duas pessoas e, em caso de denúncia, para a moderação. Não escreva dados pessoais no chat."),
     ("p", "Não vendemos nem passamos esses dados para ninguém. Não pedimos telefone, foto nem documento."),
     ("p", "Onde fica: no servidor do Bizu da Tropa, com conexão protegida (https)."),
     ("p", "Apagar minha conta: no site e no app, em \"Minha conta\", o botão \"Apagar minha conta\" apaga na hora a conta, o e-mail, a senha e o "

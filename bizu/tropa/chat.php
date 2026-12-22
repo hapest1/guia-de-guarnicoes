@@ -353,6 +353,10 @@ function chat_pedido(string $a, array $B): void
 {
     $c = ativa();
     chat_banco();
+    if (meta('chat:poda') !== hoje()) {
+        meta('chat:poda', hoje());
+        chat_poda();
+    }
     switch ($a) {
         case 'chat_ler':
             chat_ler($c, $B);
@@ -488,6 +492,33 @@ function chat_enviar(array $c, array $B): void
     sai($r);
 }
 
+// o arquivo da moderação não guarda linha com mais de 30 dias: as velhas saem a cada denúncia nova, uma vez por dia
+// quando alguém usa o chat e toda vez que a lista da tropa é importada (api.php, 'importar'), mesmo sem denúncia nova
+function chat_poda(): void
+{
+    global $PRIV;
+    $arq = $PRIV . '/relatorios/chat-denuncias.log';
+    $velho = substr(date('c', time() - CHAT_DENUNCIA_DIAS * 86400), 0, 19);
+    $h = @fopen($arq, 'r');
+    if (!$h) {
+        return;
+    }
+    $primeira = (string)fgets($h);
+    fclose($h);
+    // as linhas entram em ordem de data: se a primeira ainda está no prazo, todas estão
+    if ($primeira === '' || strcmp(substr($primeira, 0, 19), $velho) >= 0) {
+        return;
+    }
+    $fica = [];
+    foreach (explode("\n", (string)@file_get_contents($arq)) as $l) {
+        if ($l !== '' && strcmp(substr($l, 0, 19), $velho) >= 0) {
+            $fica[] = $l;
+        }
+    }
+    @file_put_contents($arq, $fica ? implode("\n", $fica) . "\n" : '', LOCK_EX);
+    clearstatcache(true, $arq);
+}
+
 // uma linha por denúncia, para a equipe: data, tipo de sala, id da mensagem, id do autor, id de quem denunciou e o texto
 function chat_registra(string $tipo, array $m, int $quem): void
 {
@@ -496,23 +527,7 @@ function chat_registra(string $tipo, array $m, int $quem): void
     if (!is_dir($PRIV . '/relatorios')) {
         @mkdir($PRIV . '/relatorios', 0700, true);
     }
-    // as linhas com mais de 30 dias saem (a conferência roda quando a linha mais antiga passou do prazo)
-    $velho = date('c', time() - CHAT_DENUNCIA_DIAS * 86400);
-    $h = @fopen($arq, 'r');
-    $primeira = $h ? (string)fgets($h) : '';
-    if ($h) {
-        fclose($h);
-    }
-    if ($primeira !== '' && strcmp(substr($primeira, 0, 19), substr($velho, 0, 19)) < 0) {
-        $fica = [];
-        foreach (explode("\n", (string)@file_get_contents($arq)) as $l) {
-            if ($l !== '' && strcmp(substr($l, 0, 19), substr($velho, 0, 19)) >= 0) {
-                $fica[] = $l;
-            }
-        }
-        @file_put_contents($arq, $fica ? implode("\n", $fica) . "\n" : '', LOCK_EX);
-        clearstatcache(true, $arq);
-    }
+    chat_poda();
     // o arquivo não passa de uns 500 KB: quando passa, a metade mais antiga sai
     if ((int)@filesize($arq) > 500000) {
         $tudo = (string)@file_get_contents($arq);
