@@ -527,10 +527,12 @@ function logado(): array
     }
     return $c;
 }
+// quem pode jogar: a conta ativa e também a que espera a liberação do @ (decisão de 22/12/2026). Enquanto espera, a pessoa
+// joga como soldado, sem número e sem aparecer na lista; os pontos ficam na conta e seguem com ela quando o @ é liberado.
 function ativa(): array
 {
     $c = logado();
-    if ($c['estado'] !== 'ativa') {
+    if ($c['estado'] !== 'ativa' && $c['estado'] !== 'dono') {
         erro('dono', 'Falta confirmar o seu @ para jogar.');
     }
     return $c;
@@ -557,11 +559,14 @@ function ve(array $c): array
         $J['av'] = new stdClass();
     }
     $v = ['estado' => $c['estado'], 'arroba' => (string)($c['arroba'] ?? ''), 'email' => $c['email'], 'cidade' => $m && $m['cidade'] !== '' ? $m['cidade'] : $c['cidade'], 'uf' => $m && $m['cidade'] !== '' ? $m['uf'] : $c['uf'],
-        'ordem' => $o, 'patente' => $m ? ($o > 0 ? patente($o) : 'Soldado') : '', 'estrelas' => (int)$c['estrelas'], 'prog' => $J, 'hoje' => hoje(), 'agora' => (int)round(microtime(true) * 1000)];
+        'ordem' => $o, 'patente' => $m ? ($o > 0 ? patente($o) : 'Soldado') : ($c['estado'] === 'dono' ? 'Soldado' : ''), 'estrelas' => (int)$c['estrelas'], 'prog' => $J, 'hoje' => hoje(), 'agora' => (int)round(microtime(true) * 1000)];
     if ($c['estado'] === 'dono') {
         $ig = um('SELECT id FROM militares WHERE chave=?', [mb_strtolower((string)$c['dono_arroba'])]);
         $tomado = !$ig || um("SELECT id FROM contas WHERE militar_id=? AND estado='ativa'", [$ig['id']]);
         $v['dono'] = ['arroba' => (string)$c['dono_arroba'], 'codigo' => (string)$c['dono_codigo'], 'tomado' => (bool)$tomado];
+    } elseif ($c['estado'] === 'ativa' && (string)$c['dono_codigo'] !== '' && (string)$c['dono_arroba'] !== '') {
+        // conta do jogo cujo @ apareceu depois na lista do Instagram: joga normalmente e prova por direct que o @ é dela
+        $v['dono'] = ['arroba' => (string)$c['dono_arroba'], 'codigo' => (string)$c['dono_codigo'], 'tomado' => false, 'conflito' => true];
     }
     return $v;
 }
@@ -662,8 +667,10 @@ function alista(array $c, string $arroba, ?array $ig = null): void
     }
     fila();
     $o = ordemDe($id);
+    $boas = $o > 0 ? (BOAS[intdiv($o - 1, 300)] ?? 5) : 5;
     faz("UPDATE contas SET estado='ativa', militar_id=?, arroba=?, chave=?, dono_arroba=NULL, dono_codigo=NULL, cod_hash=NULL, estrelas=estrelas+? WHERE id=?",
-        [$id, $arroba, mb_strtolower($arroba), $o > 0 ? (BOAS[intdiv($o - 1, 300)] ?? 5) : 5, $c['id']]);
+        [$id, $arroba, mb_strtolower($arroba), $boas, $c['id']]);
+    meta('boas:' . $c['id'], (string)$boas);
     gera();
 }
 function apagaConta(array $c): void
@@ -678,8 +685,9 @@ function apagaConta(array $c): void
 
 /* ---------- pedido ---------- */
 $a = is_string($_GET['a'] ?? null) ? $_GET['a'] : '';
-$bruto = (string)file_get_contents('php://input', false, null, 0, 20001);
-if (strlen($bruto) > 20000) {
+$maximo = $a === 'liberar' ? 400000 : 20000;
+$bruto = (string)file_get_contents('php://input', false, null, 0, $maximo + 1);
+if (strlen($bruto) > $maximo) {
     erro('grande', 'Pedido grande demais.');
 }
 if ($bruto !== '') {
@@ -804,15 +812,60 @@ switch ($a) {
         $arroba = arrobaDe($B['arroba'] ?? '');
         limite('arroba:c' . $c['id'], 10, 3600);
         tranca();
+        // lê de novo com a porta trancada: dois pedidos ao mesmo tempo não alistam a mesma conta duas vezes
+        $c = um('SELECT * FROM contas WHERE id=?', [$c['id']]);
+        if (!$c || $c['estado'] !== 'dono') {
+            erro('pedido', 'O seu @ já está confirmado.');
+        }
         $res = reservado($arroba, (int)$c['id']);
         if ($res !== '') {
-            faz('UPDATE contas SET dono_arroba=?, dono_codigo=? WHERE id=?', [$res, donoCodigo(), $c['id']]);
+            // pediu de novo o mesmo @: o código não muda (a pessoa pode já ter mandado o primeiro por direct)
+            if (mb_strtolower($res) !== mb_strtolower((string)$c['dono_arroba']) || (string)$c['dono_codigo'] === '') {
+                faz('UPDATE contas SET dono_arroba=?, dono_codigo=? WHERE id=?', [$res, donoCodigo(), $c['id']]);
+            }
         } else {
             alista($c, $arroba);
         }
         $v = ve($c);
         solta();
         sai(['ok' => true, 'conta' => $v]);
+
+    case 'liberar':
+        // A lista dos @ liberados (contagem/liberados.csv) chega sozinha do computador da equipe, assinada. Aqui fica só a
+        // chave PÚBLICA, que confere a assinatura (pasta privada, liberar.pub); a chave que assina nunca sai daquele computador.
+        // Sem assinatura certa, nada é gravado: quem só conhece o próprio código não consegue liberar a si mesmo.
+        $csv = is_string($B['csv'] ?? null) ? $B['csv'] : '';
+        $qd = is_int($B['quando'] ?? null) ? $B['quando'] : 0;
+        $as = base64_decode(is_string($B['assinatura'] ?? null) ? $B['assinatura'] : '', true);
+        $pub = (string)@file_get_contents($PRIV . '/liberar.pub');
+        if ($pub === '' || !function_exists('openssl_verify')) {
+            limite('liberar:' . ip(), 30, 600);
+            erro('liberar', 'O envio automático está desligado.');
+        }
+        if (!is_string($as) || $as === '' || abs(time() - $qd) > 600 || @openssl_verify("tropa-liberar\n" . $qd . "\n" . $csv, $as, $pub, OPENSSL_ALGO_SHA256) !== 1) {
+            // o limite por endereço só conta envio recusado: quem assina certo não fica preso atrás das tentativas de estranhos
+            limite('liberar:' . ip(), 30, 600);
+            erro('liberar', 'Envio recusado.');
+        }
+        foreach (preg_split('/\R/', $csv) as $l) {
+            if ($l !== '' && !preg_match('/^[@A-Za-z0-9._ ;,-]{1,80}$/', $l)) {
+                erro('liberar', 'A lista tem uma linha errada.');
+            }
+        }
+        // um envio só vale uma vez, e só se for mais novo que o último aceito
+        tranca();
+        if ($qd <= (int)meta('liberar_quando')) {
+            erro('liberar', 'Envio repetido.');
+        }
+        meta('liberar_quando', (string)$qd);
+        // grava com a porta ainda trancada: dois envios ao mesmo tempo não deixam a lista mais velha no lugar
+        $arq = $PRIV . '/entrada/liberados.csv';
+        if (@file_put_contents($arq . '.novo', $csv, LOCK_EX) !== strlen($csv) || !@rename($arq . '.novo', $arq)) {
+            anota('liberar: não gravou a lista');
+            erro('servidor', 'Algo deu errado do nosso lado. Tente de novo em instantes.');
+        }
+        solta();
+        importa(true);
 
     case 'presente':
         $c = ativa();
@@ -1009,12 +1062,15 @@ switch ($a) {
 erro('pedido', 'Pedido inválido.');
 
 /* ---------- lista do Instagram (entrada/instagram.json) e @ liberados (entrada/liberados.csv) ----------
-   Os dois arquivos chegam à pasta privada pelo painel do servidor. Qualquer um pode chamar ?a=importar: ela só lê esses
-   arquivos, não aceita dado nenhum de fora e responde só com números. O relato com os @ fica na pasta privada. */
-function importa(): void
+   A lista do Instagram chega à pasta privada pelo painel do servidor; a dos liberados chega pelo painel ou sozinha, assinada
+   (?a=liberar). Qualquer um pode chamar ?a=importar: ela só lê esses arquivos, não aceita dado nenhum de fora e responde só
+   com números. O relato com os @ fica na pasta privada. */
+function importa(bool $assinado = false): void
 {
     global $PRIV;
-    limite('importar:' . ip(), 20, 600);
+    if (!$assinado) {
+        limite('importar:' . ip(), 20, 600);
+    }
     $arq = $PRIV . '/entrada/instagram.json';
     $lib = $PRIV . '/entrada/liberados.csv';
     $txt = (string)@file_get_contents($arq);
@@ -1049,6 +1105,21 @@ function importa(): void
         erro('importar', 'A lista encolheu demais. Nada foi mudado.');
     }
     $r = ['novos' => 0, 'mudados' => 0, 'saidos' => 0, 'conflitos' => 0, 'liberados' => 0, 'recusados' => 0];
+    $subiu = [];
+    $pede = [];
+    // quem já entrou pela lista do Instagram antes de existir esta anotação: fica anotado o que recebeu de boas-vindas
+    foreach (todos("SELECT c.id, c.militar_id FROM contas c JOIN militares m ON m.id=c.militar_id LEFT JOIN meta t ON t.k='boas:'||c.id WHERE c.estado='ativa' AND m.origem='ig' AND t.k IS NULL") as $c) {
+        $o = ordemDe((int)$c['militar_id']);
+        meta('boas:' . $c['id'], (string)($o > 0 ? (BOAS[intdiv($o - 1, 300)] ?? 5) : 5));
+    }
+    // os códigos que a equipe conferiu no direct: @ (minúsculo) => códigos
+    $provou = [];
+    foreach (preg_split('/\R/', $ltx) as $l) {
+        $p = array_map('trim', explode(';', str_replace(',', ';', $l)));
+        if (count($p) >= 2 && preg_match('/^BIZU-[A-Z0-9]{6}$/', strtoupper($p[1]))) {
+            $provou[mb_strtolower(ltrim($p[0], '@'))][] = strtoupper($p[1]);
+        }
+    }
     $rel = ['Importação de ' . date('d/m/Y H:i:s'), 'Lista: ' . count($linhas) . ' linhas, total de seguidores ' . $in['total']];
     foreach ($linhas as $l) {
         [$o, $arroba, $cidade, $uf, $lat, $lon, $mostrar] = $l;
@@ -1056,9 +1127,33 @@ function importa(): void
         $k = mb_strtolower($arroba);
         $m = um('SELECT * FROM militares WHERE chave=?', [$k]);
         if ($m && $m['origem'] === 'jogo') {
-            $r['conflitos']++;
-            $rel[] = 'CONFLITO: @' . $arroba . ' comentou no Instagram, mas esse @ já é de uma conta do jogo. Ficou como está.';
-            continue;
+            // o @ já é de uma conta do jogo. A pessoa vê um código na tela e manda por direct; conferido, a linha dela passa
+            // a ser a do Instagram e ela entra na fila pelo comentário. Até lá, fica como está.
+            $cc = um("SELECT * FROM contas WHERE militar_id=? AND estado='ativa'", [$m['id']]);
+            if ($cc && (string)$cc['dono_codigo'] !== '' && in_array((string)$cc['dono_codigo'], $provou[$k] ?? [], true)) {
+                faz("UPDATE militares SET origem='ig' WHERE id=?", [$m['id']]);
+                faz('UPDATE contas SET dono_arroba=NULL, dono_codigo=NULL WHERE id=?', [$cc['id']]);
+                $m['origem'] = 'ig';
+                $subiu[] = [(int)$cc['id'], (int)$m['id']];
+                $r['liberados']++;
+                $rel[] = 'LIBERADO: @' . $arroba . ' (conta do jogo que provou ser dona do @)';
+            } else {
+                if ($fonte === 'seguidor') {
+                    // só segue o perfil: é soldado do mesmo jeito, não há o que provar
+                    continue;
+                }
+                if ($cc) {
+                    // o código, uma vez dado, não muda (a pessoa pode já ter mandado por direct)
+                    if ((string)$cc['dono_codigo'] === '' || (string)$cc['dono_arroba'] === '') {
+                        $cc['dono_codigo'] = (string)$cc['dono_codigo'] !== '' ? (string)$cc['dono_codigo'] : donoCodigo();
+                        faz('UPDATE contas SET dono_arroba=?, dono_codigo=? WHERE id=?', [$arroba, $cc['dono_codigo'], $cc['id']]);
+                    }
+                    $pede[(int)$cc['id']] = true;
+                }
+                $r['conflitos']++;
+                $rel[] = 'CONFLITO: @' . $arroba . ' comentou no Instagram, mas esse @ já é de uma conta do jogo. ' . ($cc ? 'Deve mandar ' . $cc['dono_codigo'] . ' por direct.' : 'Ficou como está.');
+                continue;
+            }
         }
         $tem = $cidade !== '';
         if ($m) {
@@ -1082,6 +1177,12 @@ function importa(): void
         $seq = (int)um('SELECT COALESCE(MAX(seq),0)+1 n FROM militares')['n'];
         faz("INSERT INTO militares(arroba,chave,origem,cidade,uf,lat,lon,seq,mostrar,criado,fonte) VALUES(?,?,'ig',?,?,?,?,?,?,?,?)", [$arroba, $k, $cidade, $uf, $tem ? (float)$lat : null, $tem ? (float)$lon : null, $seq, $mostrar ? 1 : 0, time(), $fonte]);
         $r['novos']++;
+    }
+    // código de dono que não serve mais (o @ saiu da lista ou agora só segue o perfil): some da tela da conta, mas fica guardado
+    foreach (todos("SELECT id FROM contas WHERE estado='ativa' AND dono_arroba IS NOT NULL AND dono_codigo IS NOT NULL") as $c) {
+        if (!isset($pede[(int)$c['id']])) {
+            faz('UPDATE contas SET dono_arroba=NULL WHERE id=?', [$c['id']]);
+        }
     }
     // quem saiu da lista do Instagram: sai daqui também; se tem conta, continua como militar do jogo
     foreach (todos("SELECT * FROM militares WHERE origem='ig'") as $m) {
@@ -1144,6 +1245,16 @@ function importa(): void
                 faz('UPDATE militares SET alist=? WHERE id=?', [(int)$vagas[$i], $m['id']]);
                 $r['reordenados']++;
             }
+        }
+    }
+    // conta do jogo que provou ser dona do @ e ganhou número: recebe a diferença das estrelas de boas-vindas (já tinha as 5 de soldado)
+    foreach ($subiu as [$cid, $mid]) {
+        $o = ordemDe($mid);
+        $alvo = $o > 0 ? (BOAS[intdiv($o - 1, 300)] ?? 5) : 5;
+        $ja = max(5, (int)meta('boas:' . $cid));   // o que a conta já recebeu de boas-vindas: sair da lista e voltar não paga de novo
+        if ($alvo > $ja) {
+            faz('UPDATE contas SET estrelas=estrelas+? WHERE id=?', [$alvo - $ja, $cid]);
+            meta('boas:' . $cid, (string)$alvo);
         }
     }
     // @ liberados pela equipe: "arroba;codigo" (o código que a pessoa mandou por direct)

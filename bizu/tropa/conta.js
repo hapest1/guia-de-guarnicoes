@@ -9,7 +9,7 @@ function le(){try{var x=JSON.parse(localStorage.getItem(CH));return x&&typeof x=
 // o progresso que o jogo usa (tropa_jogo_v1) passa a ser cópia do que está na conta
 function espelha(c){
   if(!c)return;TROPA.acerta(c.agora);
-  if(c.estado==='ativa'&&c.prog){var J=JSON.parse(JSON.stringify(c.prog));J.c=1;J.eu=c.arroba;TROPA.grava(J)}
+  if((c.estado==='ativa'||c.estado==='dono')&&c.prog){var J=JSON.parse(JSON.stringify(c.prog));J.c=1;J.eu=c.arroba;TROPA.grava(J)}
 }
 function sai(){try{localStorage.removeItem(CH);localStorage.removeItem('tropa_jogo_v1')}catch(e){}}
 function guarda(r,vez){

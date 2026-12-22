@@ -251,7 +251,7 @@ function pronto(){if(rodando)return;J=TROPA.le();P=TROPA.perfil(ordem,J.pts);tex
 function perfilOk(){temPerfil=true;pronto()}
 function arteOk(){temArte=true;tela.setAttribute('data-arte',Object.keys(IMG).length);veste();pronto()}
 // a patente vem da conta: a cópia guardada no aparelho mostra na hora e o servidor confirma (etapa B: só joga quem tem conta)
-function daConta(){var x=CT.le(),c=x&&x.c;conta=!!(c&&c.estado==='ativa');ordem=conta?c.ordem:0}
+function daConta(){var x=CT.le(),c=x&&x.c;conta=!!(c&&(c.estado==='ativa'||c.estado==='dono'));ordem=conta?c.ordem:0}
 function carrega(){
   daConta();perfilOk();
   if(conta)CT.manda('estado').then(function(){if(!rodando){daConta();if(temArte)veste();pronto()}});
