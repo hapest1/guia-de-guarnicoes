@@ -46,12 +46,17 @@ class Tropa(unittest.TestCase):
     def test_furo_na_ordem_avisa(self):
         self.assertTrue(self.ok("1,soldado01,Recife,PE,,sim\n3,soldado03,Recife,PE,,sim\n")[1])
 
-    def test_aguardando_cidade(self):
-        d, av = self.ok("1,soldado01,Recife,PE,,sim\n2,soldado02,Aguardando cidade,rs,,sim\n3,soldado03,Natal,RN,,sim\n4,soldado04,aguardando cidade,BA,,nao\n5,soldado05,Recife,PE,,sim\n")
-        self.assertEqual(d["membros"], [[1, "soldado01", 0], [2, "soldado03", 1], [3, "soldado05", 0]])
-        self.assertEqual((d["alistados"], len(d["cidades"]), d["aguardando"], av), (3, 2, [["soldado02", "RS"]], []))
+    def test_alistado_sem_cidade(self):
+        # sem cidade (vazia ou "Aguardando cidade"): tem número pela ordem, conta no estado e fica fora das cidades
+        d, av = self.ok("1,soldado01,Recife,PE,,sim\n2,soldado02,Aguardando cidade,rs,,sim\n3,soldado03,Natal,RN,,sim\n4,soldado04,,BA,,nao\n5,soldado05,Recife,PE,,sim\n6,soldado06,,,,sim\n7,soldado07,,RS,,sim\n")
+        self.assertEqual(d["membros"], [[1, "soldado01", 0], [3, "soldado03", 1], [5, "soldado05", 0]])
+        self.assertEqual((d["alistados"], len(d["cidades"]), av), (7, 2, []))
+        self.assertEqual(d["aguardando"], [["soldado02", "RS", 2], ["soldado06", "", 6], ["soldado07", "RS", 7]])
+        self.assertEqual(d["sc"], {"RS": 2, "BA": 1})
+        self.assertEqual(sum(c["n"] for c in d["cidades"]) + sum(d["sc"].values()) + 1, d["alistados"])
         self.assertNotIn("soldado04", json.dumps(d))
         self.erro("1,soldado01,Aguardando cidade,XX,,sim\n", "estado não achado")
+        self.erro("1,soldado01,,XX,,sim\n", "estado não achado")
 
     def test_ponto_e_virgula_e_bom(self):
         d, _ = montar("\ufeff" + (CAB + "1,soldado01,Santa Maria,RS,,sim\n").replace(",", ";"), 5, AGORA, L)

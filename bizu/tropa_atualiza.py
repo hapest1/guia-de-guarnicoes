@@ -5,7 +5,8 @@
 
 Lê ordem,arroba,cidade,uf,data_alistamento,mostrar e o total de seguidores, confere tudo e grava dados.json (na pasta
 site/ ao lado do CSV, ou em --saida). Quem está com mostrar=nao conta na cidade, mas o @ não entra no arquivo.
-Cidade "Aguardando cidade" (só o estado) aparece na busca, mas não conta em número nenhum nem ocupa posição.
+Cidade vazia (ou "Aguardando cidade") é alistado sem cidade: tem número e patente pela ordem, conta no estado (se
+disse o estado) e escolhe a cidade ao criar a conta do jogo. Fica fora das cidades e do mapa até lá.
 A data de alistamento também não entra. Se algo estiver errado, para e não grava nada.
     --proxima HH:MM   hora da próxima atualização marcada (a página mostra a contagem regressiva); sem isso, só a hora
     --conferir   baixa a lista que está no ar e compara com a gravada (rodar depois de enviar)"""
@@ -56,9 +57,9 @@ def montar(texto, total, agora, lugares):
         m = sem(l["mostrar"])
         if m not in ("sim", "nao"):
             erros.append("linha %d: mostrar precisa ser sim ou nao (%r)" % (i, l["mostrar"]))
-        sem_cidade = sem(l["cidade"]) == "aguardando cidade"
+        sem_cidade = sem(l["cidade"]) in ("", "aguardando cidade")
         c = lugares.get((sem(l["cidade"]), l["uf"].upper()))
-        if sem_cidade and l["uf"].upper() not in {u for _, u in lugares}:
+        if sem_cidade and l["uf"] and l["uf"].upper() not in {u for _, u in lugares}:
             erros.append("linha %d: estado não achado (%r)" % (i, l["uf"]))
         elif not c and not sem_cidade:
             erros.append("linha %d: cidade não achada (%s %s)" % (i, l["cidade"], l["uf"]))
@@ -74,16 +75,22 @@ def montar(texto, total, agora, lugares):
         raise ValueError("\n".join(erros))
     if max(ordens) != len(ordens):
         avisos.append("a ordem vai até %d, mas há %d pessoas" % (max(ordens), len(ordens)))
-    # o número de alistamento é a posição entre quem já disse a cidade; quem disser depois entra no fim da lista
-    gente = [(n, a, c, ver) for n, (_, a, c, ver) in enumerate(sorted(gente, key=lambda x: x[0]), 1)]
+    # o número de alistamento é a posição na ordem do comentário, com ou sem cidade
+    num = {o: n for n, o in enumerate(sorted(ordens), 1)}
+    gente = [(num[o], a, c, ver) for o, a, c, ver in sorted(gente, key=lambda x: x[0])]
+    espera = [(num[o], a, uf, ver) for o, a, uf, ver in sorted(espera)]
+    sc = {}
+    for _, _, uf, _ in espera:
+        if uf:
+            sc[uf] = sc.get(uf, 0) + 1
     conta = {}
     for o, a, c, _ in gente:
         conta.setdefault(tuple(c), [0, o])[0] += 1
     cidades = sorted(conta, key=lambda c: (-conta[c][0], conta[c][1]))
-    return {"atualizado": agora, "total": total, "alistados": len(gente),
+    return {"atualizado": agora, "total": total, "alistados": len(gente) + len(espera),
             "cidades": [{"nome": c[0], "uf": c[1], "lat": c[2], "lon": c[3], "n": conta[c][0]} for c in cidades],
             "membros": [[o, a, cidades.index(tuple(c))] for o, a, c, ver in gente if ver],
-            "aguardando": [[a, uf] for _, a, uf, ver in sorted(espera) if ver]}, avisos
+            "aguardando": [[a, uf, n] for n, a, uf, ver in espera if ver], "sc": sc}, avisos
 
 
 # Regiões do DF que as pessoas citam como cidade (não são municípios)

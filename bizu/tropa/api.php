@@ -4,8 +4,9 @@
    erro de uso vem como {ok:false, erro, msg}. A sessão é um código guardado no aparelho e mandado no corpo (tok), sem cookie.
    Dados: SQLite numa pasta FORA do site (../../tropa-privado), criada aqui. Não há chave nem senha neste arquivo: o segredo
    do servidor nasce de random_bytes e fica só no banco. Senha das contas: password_hash. Cobrança: não existe aqui.
-   Fila única: cada militar (do Instagram ou do jogo) tem um número fixo de chegada (seq); o número de alistamento é a
-   posição entre quem já tem cidade. A cada mudança o servidor regrava /tropa/dados.json, no mesmo formato de sempre. */
+   Fila única: cada militar (do Instagram ou do jogo) tem um lugar de chegada (seq); o número de alistamento é a posição
+   nessa fila. Quem comentou sem dizer a cidade também é alistado, com número e patente: a cidade a pessoa escolhe ao criar
+   a conta do jogo. A cada mudança o servidor regrava /tropa/dados.json. */
 declare(strict_types=1);
 error_reporting(0);
 ini_set('display_errors', '0');
@@ -110,6 +111,15 @@ function db(): PDO
         $d->exec('CREATE TABLE IF NOT EXISTS limites(chave TEXT PRIMARY KEY, n INTEGER NOT NULL, ate INTEGER NOT NULL)');
         $d->exec('CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL)');
         $d->exec('PRAGMA user_version=1');
+        $d->exec('COMMIT');
+    }
+    if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 2) {
+        // fonte: de onde veio o @ do Instagram ('comentario' ou 'seguidor'). Seguidor entra como alistado sem cidade.
+        $d->exec('BEGIN IMMEDIATE');
+        if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 2) {
+            $d->exec("ALTER TABLE militares ADD COLUMN fonte TEXT NOT NULL DEFAULT ''");
+            $d->exec('PRAGMA user_version=2');
+        }
         $d->exec('COMMIT');
     }
     return $BANCO = $d;
@@ -306,11 +316,11 @@ function ordemDe(?int $militar): int
     if (!$militar) {
         return 0;
     }
-    $m = um('SELECT seq, cidade FROM militares WHERE id=?', [$militar]);
-    if (!$m || $m['cidade'] === '') {
+    $m = um('SELECT seq FROM militares WHERE id=?', [$militar]);
+    if (!$m) {
         return 0;
     }
-    return (int)um("SELECT COUNT(*) n FROM militares WHERE cidade<>'' AND seq<=?", [$m['seq']])['n'];
+    return (int)um('SELECT COUNT(*) n FROM militares WHERE seq<=?', [$m['seq']])['n'];
 }
 function gera(): array
 {
@@ -319,15 +329,21 @@ function gera(): array
     $cid = [];
     $gente = [];
     $espera = [];
+    $sc = [];
     $n = 0;
     foreach ($l as $m) {
+        $n++;
+        // alistado sem cidade: tem número e patente como todos e conta para o exército do estado, se disse o estado.
+        // Fica fora das cidades e do mapa até escolher a cidade na conta do jogo. Vai em "aguardando": [@, uf, número].
         if ($m['cidade'] === '') {
+            if ($m['uf'] !== '') {
+                $sc[$m['uf']] = ($sc[$m['uf']] ?? 0) + 1;
+            }
             if ((int)$m['mostrar']) {
-                $espera[] = [$m['arroba'], $m['uf']];
+                $espera[] = [$m['arroba'], $m['uf'], $n];
             }
             continue;
         }
-        $n++;
         $k = $m['cidade'] . '|' . $m['uf'] . '|' . $m['lat'] . '|' . $m['lon'];
         if (!isset($cid[$k])) {
             $cid[$k] = ['nome' => $m['cidade'], 'uf' => $m['uf'], 'lat' => (float)$m['lat'], 'lon' => (float)$m['lon'], 'n' => 0, 'pri' => $n];
@@ -351,7 +367,7 @@ function gera(): array
         $cidades[] = $c;
     }
     $jogo = (int)um("SELECT COUNT(*) n FROM militares WHERE origem='jogo'")['n'];
-    $d = ['atualizado' => date('Y-m-d\TH:i') . ':00-03:00', 'total' => (int)meta('ig_total') + $jogo, 'alistados' => $n, 'cidades' => $cidades, 'membros' => $membros, 'aguardando' => $espera];
+    $d = ['atualizado' => date('Y-m-d\TH:i') . ':00-03:00', 'total' => max((int)meta('ig_total') + $jogo, $n), 'alistados' => $n, 'cidades' => $cidades, 'membros' => $membros, 'aguardando' => $espera, 'sc' => $sc ?: new stdClass()];
     $prox = meta('proxima');
     if ($prox !== '') {
         $d['proxima'] = $prox;
@@ -929,7 +945,7 @@ function importa(): void
     $linhas = $in['linhas'];
     $vistos = [];
     foreach ($linhas as $l) {
-        if (!is_array($l) || count($l) !== 7 || !is_int($l[0]) || !is_string($l[1]) || !preg_match('/^[A-Za-z0-9._]{1,30}$/', $l[1]) || !is_string($l[2]) || !is_string($l[3]) || !preg_match('/^[A-Z]{2}$/', $l[3])
+        if (!is_array($l) || (count($l) !== 7 && (count($l) !== 8 || !in_array($l[7], ['comentario', 'seguidor'], true))) || !is_int($l[0]) || !is_string($l[1]) || !preg_match('/^[A-Za-z0-9._]{1,30}$/', $l[1]) || !is_string($l[2]) || !is_string($l[3]) || !preg_match($l[2] === '' ? '/^([A-Z]{2})?$/' : '/^[A-Z]{2}$/', $l[3])
             || ($l[2] !== '' && (!is_numeric($l[4]) || !is_numeric($l[5]))) || isset($vistos[mb_strtolower($l[1])])) {
             erro('importar', 'A lista tem uma linha errada.');
         }
@@ -947,6 +963,7 @@ function importa(): void
     $rel = ['Importação de ' . date('d/m/Y H:i:s'), 'Lista: ' . count($linhas) . ' linhas, total de seguidores ' . $in['total']];
     foreach ($linhas as $l) {
         [$o, $arroba, $cidade, $uf, $lat, $lon, $mostrar] = $l;
+        $fonte = (string)($l[7] ?? '');
         $k = mb_strtolower($arroba);
         $m = um('SELECT * FROM militares WHERE chave=?', [$k]);
         if ($m && $m['origem'] === 'jogo') {
@@ -964,9 +981,9 @@ function importa(): void
                 $lon = $m['lon'];
                 $tem = true;
             }
-            $igual = $m['arroba'] === $arroba && $m['cidade'] === $cidade && $m['uf'] === $uf && (int)$m['mostrar'] === ($mostrar ? 1 : 0) && (!$tem || ((float)$m['lat'] === (float)$lat && (float)$m['lon'] === (float)$lon));
+            $igual = $m['arroba'] === $arroba && ($fonte === '' || $m['fonte'] === $fonte) && $m['cidade'] === $cidade && $m['uf'] === $uf && (int)$m['mostrar'] === ($mostrar ? 1 : 0) && (!$tem || ((float)$m['lat'] === (float)$lat && (float)$m['lon'] === (float)$lon));
             if (!$igual) {
-                faz('UPDATE militares SET arroba=?, cidade=?, uf=?, lat=?, lon=?, mostrar=? WHERE id=?', [$arroba, $cidade, $uf, $tem ? (float)$lat : null, $tem ? (float)$lon : null, $mostrar ? 1 : 0, $m['id']]);
+                faz('UPDATE militares SET arroba=?, cidade=?, uf=?, lat=?, lon=?, mostrar=?, fonte=? WHERE id=?', [$arroba, $cidade, $uf, $tem ? (float)$lat : null, $tem ? (float)$lon : null, $mostrar ? 1 : 0, $fonte !== '' ? $fonte : $m['fonte'], $m['id']]);
                 $r['mudados']++;
             }
             continue;
@@ -974,7 +991,7 @@ function importa(): void
         // cadastro ainda sem confirmar o e-mail que tinha pego este nome: passa a ter de provar que é dono
         faz("UPDATE contas SET dono_arroba=?, arroba=NULL, chave=NULL WHERE chave=? AND estado='codigo'", [$arroba, $k]);
         $seq = (int)um('SELECT COALESCE(MAX(seq),0)+1 n FROM militares')['n'];
-        faz("INSERT INTO militares(arroba,chave,origem,cidade,uf,lat,lon,seq,mostrar,criado) VALUES(?,?,'ig',?,?,?,?,?,?,?)", [$arroba, $k, $cidade, $uf, $tem ? (float)$lat : null, $tem ? (float)$lon : null, $seq, $mostrar ? 1 : 0, time()]);
+        faz("INSERT INTO militares(arroba,chave,origem,cidade,uf,lat,lon,seq,mostrar,criado,fonte) VALUES(?,?,'ig',?,?,?,?,?,?,?,?)", [$arroba, $k, $cidade, $uf, $tem ? (float)$lat : null, $tem ? (float)$lon : null, $seq, $mostrar ? 1 : 0, time(), $fonte]);
         $r['novos']++;
     }
     // quem saiu da lista do Instagram: sai daqui também; se tem conta, continua como militar do jogo
@@ -991,6 +1008,30 @@ function importa(): void
         $r['saidos']++;
         $rel[] = 'SAIU: @' . $m['arroba'] . ($c ? ' (tem conta: continua como militar do jogo)' : '');
     }
+    // o número de quem já entrou não muda: gente nova vai para o fim da fila. Só quando a lista pede ("reordenar": true)
+    // os @ do Instagram são postos na ordem da coluna ordem (a do comentário); as contas do jogo ficam onde entraram.
+    $ig = ($in['reordenar'] ?? false) === true ? todos("SELECT id, chave, seq FROM militares WHERE origem='ig' ORDER BY seq") : [];
+    $vagas = array_column($ig, 'seq');
+    $pos = [];
+    foreach ($linhas as $i => $l) {
+        $pos[mb_strtolower($l[1])] = $i;
+    }
+    usort($ig, function ($a, $b) use ($pos) {
+        return ($pos[$a['chave']] ?? PHP_INT_MAX) <=> ($pos[$b['chave']] ?? PHP_INT_MAX) ?: $a['seq'] <=> $b['seq'];
+    });
+    $muda = [];
+    foreach ($ig as $i => $m) {
+        if ((int)$m['seq'] !== (int)$vagas[$i]) {
+            $muda[(int)$m['id']] = (int)$vagas[$i];
+        }
+    }
+    foreach ($muda as $id => $s) {
+        faz('UPDATE militares SET seq=? WHERE id=?', [-$id, $id]);
+    }
+    foreach ($muda as $id => $s) {
+        faz('UPDATE militares SET seq=? WHERE id=?', [$s, $id]);
+    }
+    $r['reordenados'] = count($muda);
     // @ liberados pela equipe: "arroba;codigo" (o código que a pessoa mandou por direct)
     foreach (preg_split('/\R/', $ltx) as $l) {
         $p = array_map('trim', explode(';', str_replace(',', ';', $l)));

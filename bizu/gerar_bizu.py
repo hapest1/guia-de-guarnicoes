@@ -259,8 +259,8 @@ def pagina_html(s, rel, modo):
 
 
 # frase aprovada pelo usuário em 21/12/2026; não mudar sem novo ok
-PRIVACIDADE_TROPA = ("Tropa do Bizu: a página /tropa/ mostra o nome de usuário do Instagram, a cidade escolhida e a ordem de quem comentou "
-                     "publicamente nos episódios do @bizudatropa. Quem quiser sair da lista pode mandar SAIR no direct do @bizudatropa.")
+PRIVACIDADE_TROPA = ("Tropa do Bizu: a página /tropa/ mostra o nome de usuário do Instagram de quem segue o @bizudatropa ou comentou "
+                     "nos episódios, e a cidade escolhida por quem comentou. Quem quiser sair da lista pode mandar SAIR no direct do @bizudatropa.")
 
 
 # Conta da Tropa do Bizu (etapa B do jogo): texto v3 aprovado pelo usuário em 21/12/2026; não mudar sem novo ok
@@ -281,7 +281,7 @@ PRIVACIDADE_CONTA = (
     ("p", "Não vendemos nem passamos esses dados para ninguém. Não pedimos telefone, foto nem documento."),
     ("p", "Onde fica: no servidor do Bizu da Tropa, com conexão protegida (https)."),
     ("p", "Apagar minha conta: no site e no app, em \"Minha conta\", o botão \"Apagar minha conta\" apaga na hora a conta, o e-mail, a senha e o "
-          "progresso guardado nela (pontos, medalhas e visual do soldado). Se o seu @ entrou na lista pelos comentários do Instagram, ele "
+          "progresso guardado nela (pontos, medalhas e visual do soldado). Se o seu @ entrou na lista pelos comentários ou por seguir o @bizudatropa, ele "
           "continua lá enquanto estiver nos comentários dos episódios; para sair da lista também, mande SAIR no direct do @bizudatropa. "
           "Se você entrou só pelo jogo, o seu @ sai da lista junto com a conta."),
     ("p", "Dúvidas: pelo contato da página Sobre."),
@@ -307,6 +307,9 @@ def privacidade(s, rel):
     s = trocar(s, "Como o %s usa" % GUIA, "Como o %s usa" % novo, rel)
     s = trocar(s, "O app %s traz" % GUIA, "O app %s traz" % MARCA, rel)
     if COM_TROPA:
+        # abertura aprovada pelo usuário em 21/12/2026: o jogo da Tropa pede conta; ler o site, não
+        s = trocar(s, "independente. Não pedimos cadastro. Só recebemos",
+                   "independente. Para ler o site não pedimos cadastro. Só o jogo da Tropa pede conta, explicada abaixo. Só recebemos", rel)
         fim = "pelo formulário de contribuições, descrito abaixo.</p>"
         nl = "\r\n" if "\r\n" in s else "\n"
         s = trocar(s, fim, fim + nl + "  <p>" + PRIVACIDADE_TROPA + "</p>", rel)
