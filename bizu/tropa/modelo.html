@@ -716,7 +716,7 @@ function minha(){
     $('d-joga').textContent=tm?'Peça outro @ ou cancele o pedido, aqui embaixo. Você continua jogando como '+nomeC()+'.':cf?'Enquanto isso, você continua jogando normalmente.':'Enquanto isso, jogue como '+nomeC()+'.';
     $('d-a').textContent=cf?'':'Mande este código por direct ao @bizudatropa, usando o perfil ';$('d-arroba').textContent='@'+d.arroba;$('d-cod').textContent=d.codigo;
     $('d-tx').textContent=cf?' apareceu na lista da tropa pelo Instagram. Para entrar na fila das patentes pelo seu comentário, mande este código por direct ao @bizudatropa, usando esse perfil:':':';
-    $('d-como').hidden=$('d-ver').hidden=tm;$('d-outro-ab').hidden=cf;if(cf)fecha('d-outro');else if(tm&&$('d-outro').hidden){$('d-outro').hidden=false;$('d-outro-ab').setAttribute('aria-expanded','true')}
+    $('d-como').hidden=$('d-ver').hidden=tm;$('d-outro-ab').hidden=cf||tm;if(cf)fecha('d-outro');else if(tm&&$('d-outro').hidden){$('d-outro').hidden=false;$('d-outro-ab').setAttribute('aria-expanded','true')}
   }else{$('d-nota').textContent='';fecha('d-outro')}
   if(LIB){LIB=0;if(C.estado==='ativa'){QUER='';boasVindas(true);carrega(true)}}
 }
