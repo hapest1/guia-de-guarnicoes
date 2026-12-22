@@ -96,6 +96,9 @@ h2{font:400 clamp(23px,6.4vw,30px)/1.1 var(--g);letter-spacing:-.01em;margin-bot
 .cid button[aria-pressed=true]{background:var(--ouro)}
 .cid span{flex:1;min-width:0}.cid small{font-size:13px;font-weight:600;color:#5b5a45;margin-left:6px}.cid button[aria-pressed=true] small{color:#3d3512}.cid b{font:400 20px/1 var(--g);font-variant-numeric:tabular-nums}
 .mais{margin-top:12px;margin-bottom:5px;width:100%}
+/* busca dentro de cada lista de nomes (22/12/2026): filtra na hora, 12 por vez */
+.filtro{margin:12px 0}.filtro input{display:block;width:100%;height:50px;border:3px solid var(--tinta);border-radius:14px;background:#fff;color:var(--tinta);padding:0 14px;font-size:17px;font-weight:700;-webkit-appearance:none;appearance:none}.filtro input::placeholder{color:#6d6a58;font-weight:500}.filtro input::-webkit-search-cancel-button{display:none}
+.ninguem{margin-top:12px;font-weight:700}
 .portao{border:4px solid var(--tinta);border-radius:22px;overflow:hidden;background:var(--creme)}
 .portao img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;max-height:300px;border-bottom:4px solid var(--tinta)}
 .portao div.t{padding:14px 16px 18px}
@@ -380,11 +383,11 @@ main.espera section.sempre{display:block}
   <div class="mapa" id="mapa-caixa"><button class="vb" id="volta" type="button" hidden>← Todos os estados</button><svg id="mapa" viewBox="-22 -8 826 802" role="group" aria-label="Mapa do Brasil com os estados">{{MAPA}}<g id="pts"></g></svg></div>
   <div id="v-br"><h3 class="tit">Placar dos exércitos</h3>
    <ul class="cid" id="est"></ul><button class="bt claro mais" id="est-mais" type="button">Ver mais</button>
-   <div class="placa" id="sem" hidden><h3>Na reserva</h3><p>Soldados que seguem a tropa e ainda não comentaram a cidade onde querem servir.</p><p class="sem-n"><b id="sem-n">–</b> <span id="sem-u">soldados</span></p><button class="bt claro mais" id="sem-abre" type="button" aria-expanded="false" aria-controls="sem-caixa">Ver soldados na reserva</button><div id="sem-caixa" hidden><ul class="nomes" id="sem-lista"></ul><button class="bt claro mais" id="sem-mais" type="button" hidden>Ver mais</button></div></div></div>
+   <div class="placa" id="sem" hidden><h3>Na reserva</h3><p>Soldados que seguem a tropa e ainda não comentaram a cidade onde querem servir.</p><p class="sem-n"><b id="sem-n">–</b> <span id="sem-u">soldados</span></p><button class="bt claro mais" id="sem-abre" type="button" aria-expanded="false" aria-controls="sem-caixa">Ver soldados na reserva</button><div id="sem-caixa" hidden><div class="filtro"><input id="sem-q" type="search" placeholder="Buscar @" aria-label="Buscar @ na reserva" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="40"></div><p class="ninguem" id="sem-nada" role="status" hidden>Ninguém com esse nome</p><ul class="nomes" id="sem-lista"></ul><button class="bt claro mais" id="sem-mais" type="button" hidden>Ver mais</button></div></div></div>
   <div id="v-uf" hidden>
    <div class="placa" id="exe"><h3 id="e-nome"></h3><p id="e-n"></p>
     <div id="e-cid"><h4>Placar das cidades</h4><ul class="cid" id="cid"></ul><button class="bt claro mais" id="cid-mais" type="button" hidden>Ver mais</button></div></div>
-   <div class="placa" id="placa"><h3 id="c-nome"></h3><p id="c-n"></p><ul class="nomes" id="c-lista"></ul><button class="bt claro mais" id="c-mais" type="button" hidden>Ver mais</button><button class="lig" id="c-todo" type="button" hidden>Ver o exército todo</button></div>
+   <div class="placa" id="placa"><h3 id="c-nome"></h3><p id="c-n"></p><div class="filtro" id="c-f"><input id="c-q" type="search" placeholder="Buscar @" aria-label="Buscar @ nesta lista" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="40"></div><p class="ninguem" id="c-nada" role="status" hidden>Ninguém com esse nome</p><ul class="nomes" id="c-lista"></ul><button class="bt claro mais" id="c-mais" type="button" hidden>Ver mais</button><button class="lig" id="c-todo" type="button" hidden>Ver o exército todo</button></div>
   </div>
  </section>
 </div>
@@ -445,7 +448,7 @@ function procura(ev){
   if(!D){s.append(el('div','nao','A lista ainda está carregando. Tente de novo em alguns segundos.'));carrega();return}
   var r=acha(a),m=r.m,z=r.z;
   // o @ procurado vai para o começo da lista dele, mesmo que estivesse escondido atrás do "Ver mais"
-  ach=m?m[1]:z?z[0]:'';
+  ach=m?m[1]:z?z[0]:'';if(m||z){$('c-q').value='';$('sem-q').value=''}
   if(!ev.auto||m||z)mede(m||z?'achou':'nao_achou');
   // sem conta, o @ procurado fica em destaque na lista do estado (só na tela); com conta, o destaque é o @ da conta
   if(m||z){feito('reconhecimento');if(!logado()){eu=m?m[1]:z[0];desenha()}}
@@ -494,9 +497,11 @@ function atual(){
 
 // militares do exército (estado todo) ou só de uma cidade dele: @, cidade e patente
 // listas curtas: 12 nomes e "Ver mais" de 12 em 12. A conta só volta a 12 quando muda o estado ou a cidade
-var NN=0,NK='',NC=0,NU='',NE=0;
+// busca da lista (campo "Buscar @"): sem maiúsculas, sem acento e sem o "@". Mudou o texto, a lista volta a 12
+var NN=0,NK='',NC=0,NU='',NE=0,NQ='',SEMQ='';
+function filtro(v){v=String(v||'').toLowerCase().replace(/@/g,'');if(v.normalize)v=v.normalize('NFD').replace(/[\u0300-\u036f]/g,'');return v.replace(/\s+/g,' ').trim()}
 function nomes(mais){
-  var k=uf+':'+sel;NN=mais?NN+POR:k===NK&&NN?NN:POR;NK=k;
+  var k=uf+':'+sel;if(k!==NK)$('c-q').value='';var q=filtro($('c-q').value);NN=mais?NN+POR:k===NK&&NN&&q===NQ?NN:POR;NK=k;NQ=q;
   var e=E[uf],c=sel>=0?D.cidades[sel]:null,u=$('c-lista');u.textContent='';
   var l=D.membros.filter(function(m){return c?m[2]===sel:D.cidades[m[2]].uf===uf});
   l=l.map(function(m){return [m[0]||1e9,m[1],m[2]]});
@@ -505,6 +510,7 @@ function nomes(mais){
   if(eu||ach)l.sort(function(a,b){return (b[1]===eu)-(a[1]===eu)||(b[1]===ach)-(a[1]===ach)||a[0]-b[0]});
   $('c-nome').textContent=c?c.nome+', '+c.uf:'Militares do exército';
   $('c-n').textContent=c?gente(c.n)+(c.n===1?' quer servir aqui':' querem servir aqui'):e.n||e.esp.length?'Por ordem de alistamento.':'Ninguém escolheu este estado ainda. Quer servir aqui? Comente a cidade no último episódio e seja o primeiro.';
+  $('c-f').hidden=!l.length;if(q)l=l.filter(function(m){return filtro(m[1]).indexOf(q)>=0});$('c-nada').hidden=!q||l.length>0;
   l.slice(0,NN).forEach(function(m){var li=el('li',(m[2]<0?'sc':'')+(m[1]===eu?' eu':m[1]===ach?' ach':''),'@'+m[1]);li.append(el('small','',(c?'':(m[2]<0?'Cidade a escolher':D.cidades[m[2]].nome)+' · ')+patente(m[0]<1e9?m[0]:0)));u.append(li)});
   $('c-mais').hidden=l.length<=NN;$('c-todo').hidden=!c;
 }
@@ -561,11 +567,12 @@ var SEMN=0,SEMA=false;
 function semAbre(a){SEMA=a;$('sem-caixa').hidden=!a;var b=$('sem-abre');b.setAttribute('aria-expanded',a);b.textContent=a?'Esconder soldados na reserva':'Ver soldados na reserva'}
 function reserva(){if(uf)brasil(false);semAbre(true);semUF(false)}
 function semUF(mais){
-  SEMN=mais?SEMN+POR:SEMN||POR;
+  var q=SEMA?filtro($('sem-q').value):'';SEMN=mais?SEMN+POR:q===SEMQ&&SEMN?SEMN:POR;SEMQ=q;
   var w=(D.aguardando||[]).filter(function(x){return !E[x[1]]}),u=$('sem-lista'),n=Math.max(w.length,D.total-D.alistados);$('sem').hidden=!w.length;u.textContent='';
   $('sem-n').textContent=pt(n);$('sem-u').textContent=n===1?'soldado':'soldados';
   if(!SEMA)return;
   if(eu||ach)w.sort(function(a,b){return (b[0]===eu)-(a[0]===eu)||(b[0]===ach)-(a[0]===ach)||(a[2]||0)-(b[2]||0)});
+  if(q)w=w.filter(function(x){return filtro(x[0]).indexOf(q)>=0});$('sem-nada').hidden=!q||w.length>0;
   w.slice(0,SEMN).forEach(function(x){u.append(el('li','sc'+(x[0]===eu?' eu':x[0]===ach?' ach':''),'@'+x[0]))});
   $('sem-mais').hidden=w.length<=SEMN;
 }
@@ -838,7 +845,7 @@ if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html';$('rk-ir').h
 $('av-abre').onclick=function(){var ed=$('av-ed'),ab=ed.hidden;ed.hidden=!ab;this.setAttribute('aria-expanded',ab);this.textContent=ab?'Fechar':'Mudar visual';$('av-msg').textContent='';if(ab)avEditor()};
 contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});$('rk-ir').addEventListener('click',function(){evento('tropa_ranking_abrir',{})});
 addEventListener('pageshow',function(e){if(e.persisted)acorda()});document.addEventListener('visibilitychange',function(){if(!document.hidden)acorda()});
-$('f').addEventListener('submit',procura);document.addEventListener('visibilitychange',function(){if(D&&!document.hidden)carrega(true)});$('c-mais').onclick=function(){nomes(true)};$('sem-mais').onclick=function(){semUF(true)};$('sem-abre').onclick=function(){semAbre(!SEMA);semUF(false);if(SEMA)evento('tropa_reserva_abrir',{})};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
+$('f').addEventListener('submit',procura);document.addEventListener('visibilitychange',function(){if(D&&!document.hidden)carrega(true)});$('c-mais').onclick=function(){nomes(true)};$('sem-mais').onclick=function(){semUF(true)};$('c-q').oninput=function(){if(D&&uf)nomes(false)};$('sem-q').oninput=function(){if(D)semUF(false)};$('sem-abre').onclick=function(){semAbre(!SEMA);semUF(false);if(SEMA)evento('tropa_reserva_abrir',{})};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
 carrega();
 })();
 </script>
