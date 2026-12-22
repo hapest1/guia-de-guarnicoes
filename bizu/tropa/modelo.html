@@ -332,9 +332,11 @@ main.espera section.sempre{display:block}
    <p class="meu" id="jg-meu"></p><p id="jg-info"></p><a class="bt" id="jg-ir" href="defesa">Jogar</a></div>
   <div class="jogo"><b>Linha de Frente</b><p>Dois exércitos de desenho se empurram por 3 caminhos. Mande o pelotão certo e derrube a bandeira rival em 75 segundos.</p>
    <p id="jf-info"></p><a class="bt" id="jf-ir" href="frente">Jogar</a></div>
+  <h3>Ranking</h3>
+  <div class="jogo"><b>Ranking da tropa</b><p>Estados, cidades e todos os jogadores, pelos pontos do jogo. Veja em que posição você está.</p>
+   <a class="bt" id="rk-ir" href="ranking">Ver ranking</a></div>
   <h3>Em breve</h3>
   <ul class="breve" id="breve">
-   <li><b>Ranking</b><i>Em breve</i><span>Estados, cidades e jogadores.</span></li>
    <li><b>Chat da tropa</b><i>Em breve</i><span>Geral, do estado, da cidade e individual.</span></li>
    <li><b>Tarefa do episódio</b><i>Em breve</i><span>Uma tarefa nova a cada episódio.</span></li>
    <li><b>Guerra semanal</b><i>Em breve</i><span>Os exércitos dos estados disputam a semana.</span></li>
@@ -832,9 +834,9 @@ function desenha(){
   t.forEach(function(k){var li=el('li');li.append(el('i','',MED[k][0]),document.createTextNode(MED[k][1]));w.append(li)});
   avDesenha();
 }
-if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html'}
+if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html';$('rk-ir').href='ranking.html'}
 $('av-abre').onclick=function(){var ed=$('av-ed'),ab=ed.hidden;ed.hidden=!ab;this.setAttribute('aria-expanded',ab);this.textContent=ab?'Fechar':'Mudar visual';$('av-msg').textContent='';if(ab)avEditor()};
-contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});
+contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});$('rk-ir').addEventListener('click',function(){evento('tropa_ranking_abrir',{})});
 addEventListener('pageshow',function(e){if(e.persisted)acorda()});document.addEventListener('visibilitychange',function(){if(!document.hidden)acorda()});
 $('f').addEventListener('submit',procura);document.addEventListener('visibilitychange',function(){if(D&&!document.hidden)carrega(true)});$('c-mais').onclick=function(){nomes(true)};$('sem-mais').onclick=function(){semUF(true)};$('sem-abre').onclick=function(){semAbre(!SEMA);semUF(false);if(SEMA)evento('tropa_reserva_abrir',{})};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
 carrega();

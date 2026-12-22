@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ranking · Avante, Tropa! (beta)</title>
+<meta name="description" content="Ranking do jogo Avante, Tropa!: a disputa entre os estados, entre as cidades e entre todos os jogadores.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#112519">
+<link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
+:root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:var(--areia);color:var(--tinta);font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #1667c9;outline-offset:3px}
+.so-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.topo{background:var(--mata);color:var(--creme);padding:4px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));padding-top:max(4px,env(safe-area-inset-top))}
+.topo :focus-visible{outline-color:#6fb1ff}
+.dentro{max-width:720px;margin:0 auto}
+.volta{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf}
+h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px}
+main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+/* aviso de quem ainda não entrou na conta: o cartão inteiro é o link */
+.entre{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;margin-bottom:12px;padding:8px 14px;background:#fff7d6;border:3px solid var(--tinta);border-radius:14px;font-weight:700;font-size:15px;line-height:1.3;text-decoration:none}
+.entre i{flex:none;font:400 22px/1 var(--g);font-style:normal}
+/* as 3 abas: a escolhida fica amarela e afundada */
+.abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding-bottom:4px}
+.abas button{min-height:50px;padding:6px 2px;border:4px solid var(--tinta);border-radius:14px;background:var(--creme);font:400 clamp(13px,4.3vw,17px)/1.1 var(--g);cursor:pointer;box-shadow:0 4px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.abas button[aria-selected=true]{background:var(--ouro);transform:translateY(4px);box-shadow:0 0 0 var(--tinta)}
+.painel{margin-top:14px}
+.lista{list-style:none;padding:0;display:grid;gap:7px}
+.lista li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.lista li.eu{background:var(--ouro)}
+.pos{display:grid;place-items:center;font:400 16px/1 var(--g);font-variant-numeric:tabular-nums}
+.pos.longa{font-size:13px}
+.med{display:block;width:36px;height:44px}
+.med text{font:400 14px/1 var(--g);fill:var(--tinta)}
+.m1{color:#ffcd46}.m2{color:#cfd5d9}.m3{color:#dd9257}
+.lista li.eu .m1{color:#fff3c4}
+.quem{min-width:0}
+.quem b{display:block;font-weight:800;font-size:16.5px;line-height:1.22;overflow-wrap:anywhere}
+.quem small{display:block;font-size:13.5px;font-weight:600;line-height:1.32;color:#5b5a45;overflow-wrap:anywhere}
+.lista li.eu small,.voce small{color:#3d3512}
+.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
+.val{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.val b{font:400 19px/1.05 var(--g);font-variant-numeric:tabular-nums}
+.val small{font-size:12.5px;font-weight:600;line-height:1.3;color:#5b5a45}
+/* "Conversar": o desenho tem 32 px e a área de toque tem 44 px */
+.fala{position:relative;display:inline-flex;align-items:center;min-height:32px;margin-top:5px;padding:0 10px;border:2px solid var(--tinta);border-radius:10px;background:#fff;font-weight:700;font-size:13.5px;text-decoration:none}
+.fala::after{content:"";position:absolute;inset:-8px -4px}
+/* a posição de quem joga, quando a linha dela não está entre as que aparecem: fica presa embaixo da tela, com um fundo que cobre a lista que passa por trás */
+.voce{position:sticky;bottom:0;z-index:1;padding:12px 0 calc(15px + env(safe-area-inset-bottom));background:linear-gradient(rgba(239,227,196,0),var(--areia) 12px)}
+.faixa{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;background:var(--ouro);border:4px solid var(--tinta);border-radius:16px;box-shadow:0 5px 0 var(--tinta)}
+.voce+.mais{margin-top:4px}
+.voce .quem b{font:400 17px/1.15 var(--g)}
+.voce .quem{flex:1}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation}
+.bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
+.bt[disabled]{opacity:.6;cursor:default}
+.bt.claro{background:var(--creme)}
+.mais{width:100%;margin-top:16px}
+.caixa{padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance}
+.caixa .bt{width:100%;max-width:360px;margin-top:14px}
+.pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.pe p{font-size:13.5px;font-weight:600;line-height:1.3;color:#4a4a38;font-variant-numeric:tabular-nums}
+.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px;border-width:3px;border-radius:13px;box-shadow:0 4px 0 var(--tinta)}
+@media (min-width:600px){
+ main{padding-top:20px}
+ .lista li{grid-template-columns:46px minmax(0,1fr) auto;gap:14px;padding:10px 16px 10px 10px}
+ .quem b{font-size:17.5px}
+ .val b{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+{{GA}}
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="medalha" viewBox="0 0 36 44"><path d="M7 1.5h8l4.5 12h-8z" fill="#2c5a37" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><path d="M29 1.5h-8l-4.5 12h8z" fill="#86c552" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="27.5" r="13.5" fill="currentColor" stroke="#14160f" stroke-width="3"/><circle cx="18" cy="27.5" r="9.6" fill="none" stroke="#14160f" stroke-opacity=".22" stroke-width="1.5"/></symbol>
+</defs></svg>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Ranking</h1></div></header>
+<main><div class="dentro">
+ <a class="entre" id="entre" href="./" hidden><span>Entre na sua conta para ver a sua posição</span><i aria-hidden="true">›</i></a>
+ <div class="abas" role="tablist" aria-label="Qual ranking mostrar">
+  <button type="button" role="tab" id="aba-estados" aria-controls="painel" aria-selected="true" tabindex="0">Estados</button>
+  <button type="button" role="tab" id="aba-cidades" aria-controls="painel" aria-selected="false" tabindex="-1">Cidades</button>
+  <button type="button" role="tab" id="aba-geral" aria-controls="painel" aria-selected="false" tabindex="-1">Geral</button>
+ </div>
+ <section class="painel" id="painel" role="tabpanel" aria-labelledby="aba-estados">
+  <div class="caixa" id="estado" role="status">
+   <p id="estado-t">Carregando o ranking…</p>
+   <button class="bt" id="de-novo" type="button" hidden>Tentar de novo</button>
+   <a class="bt" id="jogar" href="./" hidden>Ir para o jogo</a>
+  </div>
+  <ol class="lista" id="lista" role="list" hidden></ol>
+  <div class="voce" id="voce" hidden><div class="faixa"><div class="quem"><b id="voce-t"></b><small id="voce-n"></small></div><div class="val" id="voce-v"><b id="voce-p"></b><small id="voce-r"></small></div></div></div>
+  <button class="bt claro mais" id="mais" type="button" hidden>Ver mais</button>
+ </section>
+ <div class="pe" id="pe" hidden><p id="hora" role="status"></p><button class="bt claro" id="atualizar" type="button">Atualizar</button></div>
+</div></main>
+{{REGRAS}}
+{{CONTA}}
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},pt=function(n){return Number(n).toLocaleString('pt-BR')};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+// GA4: só o nome da aba; nunca @, nome ou número de conta
+function evento(n,p){try{var G=window.gtag;if(G){p=p||{};p.transport_type='beacon';G('event',n,p)}}catch(e){}}
+var CT=TROPA_CONTA,APP=CT.APP,CASA=APP?'index.html':'./',ABAS=['estados','cidades','geral'],PASSO=12,NS='http://www.w3.org/2000/svg';
+var UF={};
+'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1]});
+var aba='estados',vis={estados:PASSO,cidades:PASSO,geral:PASSO},dados=null,lendo=false,falha='';
+var abas=ABAS.map(function(a){return $('aba-'+a)}),lista=$('lista');
+['volta','entre','jogar'].forEach(function(i){$(i).href=CASA});
+
+function gente(n){return n===1?'1 jogador':pt(n)+' jogadores'}
+function lugar(c,u){return c?c+(u?'-'+u:''):u||''}
+function minha(a,x,eu){return !!eu&&(a==='geral'?x.id===eu.id:a==='estados'?x.uf===eu.uf:x.nome===eu.cidade&&x.uf===eu.uf)}
+// medalha de desenho para os 3 primeiros; do 4º em diante, só o número
+function posicao(n){
+  var p=el('span','pos'+(n>99?' longa':''));
+  if(n>3){p.textContent=n+'º';return p}
+  var s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use'),t=document.createElementNS(NS,'text');
+  s.setAttribute('class','med m'+n);s.setAttribute('viewBox','0 0 36 44');s.setAttribute('aria-hidden','true');
+  u.setAttribute('href','#medalha');t.setAttribute('x','18');t.setAttribute('y','32.5');t.setAttribute('text-anchor','middle');t.textContent=n;
+  s.append(u,t);p.append(s,el('span','so-voz',n+'º'));return p;
+}
+// o nome entra só como texto; depois de ponto ou de sublinhado a linha pode quebrar
+function poeNome(b,s){String(s).split(/([._])/).forEach(function(t,i){if(t)b.append(document.createTextNode(t));if(i%2)b.append(document.createElement('wbr'))})}
+function pontos(v,n){v.append(el('b','',pt(n)),el('small','',n===1?'ponto':'pontos'))}
+// uma linha da lista. Tudo o que vem do servidor entra como texto (textContent)
+function linha(a,x,n,eu){
+  var li=el('li',minha(a,x,eu)?'eu':''),q=el('div','quem'),v=el('div','val'),b;
+  if(a==='geral'){
+    b=el('b');poeNome(b,x.nome);q.append(b,el('small','',x.patente+' · nível '+x.nivel));
+    if(x.cidade||x.uf)q.append(el('small','',lugar(x.cidade,x.uf)));
+    if(li.className)b.append(el('span','tag','Você'));
+  }else{
+    b=el('b','',a==='estados'?UF[x.uf]||x.uf:lugar(x.nome,x.uf));q.append(b,el('small','',gente(x.n)));
+    if(li.className)b.append(el('span','tag',a==='estados'?'Seu estado':'Sua cidade'));
+  }
+  pontos(v,x.pts);
+  // conversa: só para quem entrou na conta, só com o chat no ar e nunca na própria linha
+  if(a==='geral'&&dados.chat&&eu&&!li.className&&x.id===parseInt(x.id,10)){
+    var f=el('a','fala','Conversar');f.href=(APP?'chat.html':'chat')+'?com='+x.id;f.setAttribute('aria-label','Conversar com '+x.nome);v.append(f);
+  }
+  li.append(posicao(n),q,v);return li;
+}
+function avisa(t,b){$('estado').hidden=!t;$('estado-t').textContent=t||'';$('de-novo').hidden=b!=='de-novo';$('jogar').hidden=b!=='jogar'}
+function desenha(foco){
+  $('entre').hidden=!!(dados?dados.eu:CT.le());
+  if(!dados){
+    lista.hidden=true;$('voce').hidden=true;$('mais').hidden=true;$('pe').hidden=true;
+    if(falha)avisa(falha,'de-novo');else avisa('Carregando o ranking…');
+    return;
+  }
+  var l=dados[aba],eu=dados.eu,n=Math.min(vis[aba],l.length),i,meu=-1,novo=null;
+  lista.textContent='';
+  for(i=0;i<l.length;i++)if(minha(aba,l[i],eu)){meu=i;break}
+  for(i=0;i<n;i++){var li=linha(aba,l[i],i+1,eu);if(i===foco)novo=li;lista.append(li)}
+  lista.hidden=!n;$('mais').hidden=n>=l.length;
+  if(n)avisa('');else avisa('Ainda não há pontos. Jogue a Defesa do Quartel para abrir o placar.','jogar');
+  // a linha "Você": quando a pessoa (ou o estado, ou a cidade dela) não está entre as linhas que aparecem
+  var p=eu?(aba==='geral'?eu.pos:aba==='estados'?eu.posUf:eu.posCidade):0,fora=!!n&&p>0&&(meu<0||meu>=n);
+  $('voce').hidden=!fora;
+  if(fora){
+    $('voce-t').textContent=(aba==='geral'?'Você: ':aba==='estados'?'Seu estado: ':'Sua cidade: ')+pt(p)+'º';
+    $('voce-n').textContent=aba==='geral'?eu.nome:aba==='estados'?UF[eu.uf]||eu.uf:lugar(eu.cidade,eu.uf);
+    var tem=aba==='geral'?eu.pts:meu>=0?l[meu].pts:null;
+    $('voce-v').hidden=tem===null;
+    if(tem!==null){$('voce-p').textContent=pt(tem);$('voce-r').textContent=tem===1?'ponto':'pontos'}
+  }
+  $('pe').hidden=false;
+  var d=new Date(dados.atualizado*1000),h=isNaN(d)?'':('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  $('hora').textContent=lendo?'Atualizando…':falha?falha:h?'Atualizado às '+h:'';
+  if(novo){novo.tabIndex=-1;try{novo.focus({preventScroll:true})}catch(e){novo.focus()}}
+}
+function carrega(){
+  if(lendo)return;
+  lendo=true;falha='';$('atualizar').disabled=true;desenha();
+  CT.api('ranking',{}).then(function(r){
+    lendo=false;$('atualizar').disabled=false;
+    if(r&&r.ok===true&&Array.isArray(r.estados)&&Array.isArray(r.cidades)&&Array.isArray(r.geral))dados=r;
+    else falha=r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='calma'?'Muitos pedidos seguidos. Espere um pouco e tente de novo.':'O ranking não abriu agora. Tente de novo em instantes.';
+    desenha();
+  });
+}
+function escolhe(a,daPessoa){
+  if(ABAS.indexOf(a)<0||(a===aba&&daPessoa))return;
+  aba=a;
+  abas.forEach(function(b,i){var on=ABAS[i]===a;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
+  $('painel').setAttribute('aria-labelledby','aba-'+a);
+  desenha();
+  if(daPessoa){evento('tropa_ranking_aba',{aba:a});try{history.replaceState(null,'','#'+a)}catch(e){}}
+}
+abas.forEach(function(b,i){
+  b.addEventListener('click',function(){escolhe(ABAS[i],true)});
+  b.addEventListener('keydown',function(e){
+    var k=e.key,j=k==='ArrowRight'||k==='ArrowDown'?(i+1)%3:k==='ArrowLeft'||k==='ArrowUp'?(i+2)%3:k==='Home'?0:k==='End'?2:-1;
+    if(j<0||e.ctrlKey||e.metaKey||e.altKey)return;
+    e.preventDefault();escolhe(ABAS[j],true);abas[j].focus();
+  });
+});
+$('mais').onclick=function(){var de=vis[aba];vis[aba]=de+PASSO;desenha(de)};
+$('atualizar').onclick=carrega;$('de-novo').onclick=carrega;
+addEventListener('pageshow',function(e){if(e.persisted)carrega()});
+// a aba pode vir no endereço: ranking#geral, ranking#cidades
+escolhe((location.hash||'').slice(1),false);
+carrega();
+})();
+</script>
+</body>
+</html>

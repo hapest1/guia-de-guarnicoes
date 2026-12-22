@@ -675,12 +675,30 @@ function alista(array $c, string $arroba, ?array $ig = null): void
 }
 function apagaConta(array $c): void
 {
+    // as mensagens, conversas, bloqueios e denúncias do chat vão embora junto com a conta
+    if (is_file(__DIR__ . '/chat.php')) {
+        require_once __DIR__ . '/chat.php';
+        chat_apaga((int)$c['id']);
+    }
     faz('DELETE FROM sessoes WHERE conta_id=?', [$c['id']]);
     faz('DELETE FROM partidas WHERE conta_id=?', [$c['id']]);
     faz('DELETE FROM contas WHERE id=?', [$c['id']]);
     if ($c['militar_id'] && faz("DELETE FROM militares WHERE id=? AND origem='jogo'", [$c['militar_id']])) {
         gera();
     }
+}
+
+// onde a pessoa está (cidade e estado): o lugar do militar, se ele tem cidade; senão, o da conta
+function lugarDe(array $c): array
+{
+    $m = $c['militar_id'] ? um('SELECT cidade, uf FROM militares WHERE id=?', [$c['militar_id']]) : null;
+    return $m && $m['cidade'] !== '' ? [(string)$m['cidade'], (string)$m['uf']] : [(string)$c['cidade'], (string)$c['uf']];
+}
+// nome que os outros jogadores veem (ranking e chat): o @ só de quem já teve o @ confirmado. Quem espera a liberação
+// aparece com um apelido de recruta, para ninguém se passar por dono de um @ que ainda não provou ser dele
+function nomeDe(array $c): string
+{
+    return $c['estado'] === 'ativa' && (string)($c['arroba'] ?? '') !== '' ? '@' . $c['arroba'] : 'Recruta ' . (1000 + (int)$c['id']);
 }
 
 /* ---------- pedido ---------- */
@@ -701,6 +719,16 @@ if ($a !== 'importar' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     erro('pedido', 'Pedido inválido.');
 }
 db();
+
+// o ranking e o chat moram em arquivos próprios (ranking.php e chat.php), que só funcionam chamados daqui
+if ($a === 'ranking' && is_file(__DIR__ . '/ranking.php')) {
+    require_once __DIR__ . '/ranking.php';
+    ranking_pedido($B);
+}
+if (strncmp($a, 'chat_', 5) === 0 && is_file(__DIR__ . '/chat.php')) {
+    require_once __DIR__ . '/chat.php';
+    chat_pedido($a, $B);
+}
 
 switch ($a) {
     case 'criar':
