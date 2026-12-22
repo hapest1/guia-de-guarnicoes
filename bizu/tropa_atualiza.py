@@ -7,6 +7,7 @@ Lê ordem,arroba,cidade,uf,data_alistamento,mostrar e o total de seguidores, con
 site/ ao lado do CSV, ou em --saida). Quem está com mostrar=nao conta na cidade, mas o @ não entra no arquivo.
 Cidade "Aguardando cidade" (só o estado) aparece na busca, mas não conta em número nenhum nem ocupa posição.
 A data de alistamento também não entra. Se algo estiver errado, para e não grava nada.
+    --proxima HH:MM   hora da próxima atualização marcada (a página mostra a contagem regressiva); sem isso, só a hora
     --conferir   baixa a lista que está no ar e compara com a gravada (rodar depois de enviar)"""
 import argparse
 import csv
@@ -101,6 +102,7 @@ def main():
     p.add_argument("csv")
     p.add_argument("--total", type=int)
     p.add_argument("--saida")
+    p.add_argument("--proxima")
     p.add_argument("--conferir", action="store_true")
     a = p.parse_args()
     saida = a.saida or os.path.join(os.path.dirname(os.path.abspath(a.csv)), "site", "dados.json")
@@ -122,6 +124,16 @@ def main():
         d, avisos = montar(texto, a.total, datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:00-03:00"), lugares())
     except ValueError as e:
         sys.exit("PAREI, nada foi gravado:\n%s" % e)
+    if a.proxima:
+        if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", a.proxima):
+            sys.exit("PAREI: --proxima tem de ser HH:MM")
+        agora = datetime.datetime.now()
+        quando = agora.replace(hour=int(a.proxima[:2]), minute=int(a.proxima[3:]), second=0, microsecond=0)
+        if quando <= agora:
+            quando += datetime.timedelta(days=1)
+        if quando - agora > datetime.timedelta(hours=6):
+            sys.exit("PAREI: --proxima está a mais de 6 horas daqui")
+        d["proxima"] = quando.strftime("%Y-%m-%dT%H:%M:00-03:00")
     if os.path.exists(saida):
         with open(saida, encoding="utf-8") as f:
             antes = json.load(f)

@@ -42,6 +42,7 @@ section{padding:0 16px;margin-top:28px}
 .hora+section,#chamado+section{margin-top:14px}
 h2{font:400 clamp(23px,6.4vw,30px)/1.1 var(--g);letter-spacing:-.01em;margin-bottom:10px}
 .busca{background:var(--verde);border:4px solid var(--tinta);border-radius:22px;padding:16px;color:var(--creme)}
+.atual{margin-top:10px;font-size:13.5px;font-weight:700;line-height:1.35;color:#e9f0d8;font-variant-numeric:tabular-nums}
 .busca label{display:block;font:400 clamp(25px,7.4vw,32px)/1.1 var(--g);margin-bottom:12px;color:#fff}
 .linha{display:flex;gap:8px}
 .linha input{flex:1;min-width:0;height:58px;border:4px solid var(--tinta);border-radius:16px;background:var(--creme);color:var(--tinta);padding:0 14px;font-size:20px;font-weight:700}
@@ -225,7 +226,8 @@ main.espera section.sempre{display:block}
  </div></section>
  <section><div class="busca">
   <form id="f" autocomplete="off" novalidate><label for="q">Digite seu @</label>
-   <div class="linha"><input id="q" type="text" placeholder="@seunome" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="search"><button class="bt" type="submit">Procurar</button></div></form>
+   <div class="linha"><input id="q" type="text" placeholder="@seunome" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="search"><button class="bt" type="submit">Procurar</button></div>
+   <p class="atual" id="atual" hidden><span id="at-h"></span><span id="at-p"></span></p></form>
   <div class="saida" id="saida" aria-live="polite" hidden></div>
  </div></section>
 </div>
@@ -296,7 +298,7 @@ function procura(ev){
   s.textContent='';s.hidden=false;
   if(!D){s.append(el('div','nao','A lista ainda está carregando. Tente de novo em alguns segundos.'));carrega();return}
   var r=acha(a),m=r.m,z=r.z;
-  mede(m||z?'achou':'nao_achou');
+  if(!ev.auto||m||z)mede(m||z?'achou':'nao_achou');
   if(m||z){feito('reconhecimento');eu=m?m[1]:z[0];J.eu=eu;grava();desenha()}
   if(m){
     var c=D.cidades[m[2]],e=E[c.uf],p=patente(m[0]),vz=AV.visual(J),mo=AV.moldura(vz),f=el('div','ficha'+(mo?' moldura':'')),g=el('div','fig'),im=el('img'),cv=el('canvas','av-c'),d=el('div','dados'),dl=el('dl');
@@ -312,10 +314,25 @@ function procura(ev){
     var n=el('div','nao');
     if(z){n.append(el('p','quem','@'+z[0]),el('span','tarja','Aguardando cidade'),el('p','est',r.uf?exercito(r.uf):z[1]),el('p','','Falta só a cidade. Comente no último episódio a cidade onde você quer servir e entre como '+patente(D.alistados+1).toLowerCase()+'.'));
       if(r.uf){var w=el('button','lig','Ver o exército do estado');w.type='button';w.onclick=function(){abreUF(r.uf,true)};n.append(w);abreUF(r.uf,false)}}
-    else n.append(el('b','','Ainda não achamos você na tropa.'),el('p','','Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir. A lista é atualizada todo dia, às 20h.'));
+    else n.append(el('b','','Ainda não achamos o seu @.'),el('p','','Se você comentou a sua cidade agora, ele entra na próxima atualização.'));
     var k=el('a','bt',z?'Ver o último episódio':'Abrir o @bizudatropa');k.href=z?$('ep').href:'https://www.instagram.com/bizudatropa/';k.target='_blank';k.rel='noopener';n.append(k);s.append(n);
   }
-  $('q').blur();s.scrollIntoView({block:'nearest'});
+  BUSCA=m?'':a;
+  if(!ev.auto){$('q').blur();s.scrollIntoView({block:'nearest'})}
+}
+// aviso ao lado da busca: hora da lista e contagem regressiva até a próxima rodada marcada (D.proxima); sem rodada, só a hora
+var BUSCA='',PROX=0,ESP=0,relo=0,dois=function(n){return (n<10?'0':'')+n};
+function tique(){
+  var f=PROX?PROX-Date.now():NaN,t='';
+  if(f>0&&f<=216e5){var x=Math.ceil(f/1000),mi=Math.floor(x/60);t=' · próxima em '+(mi>=60?Math.floor(mi/60)+':':'')+dois(mi%60)+':'+dois(x%60)}
+  else if(f<=0&&f>-9e5){t=' · atualizando…';if(Date.now()-ESP>2e4){ESP=Date.now();carrega(true)}}
+  if($('at-p').textContent!==t)$('at-p').textContent=t;
+}
+function atual(){
+  var h=D.atualizado.match(/T(\d+):(\d+)/);if(!h)return;
+  $('at-h').textContent='Lista atualizada às '+h[1]+':'+h[2];$('atual').hidden=false;
+  PROX=D.proxima?Date.parse(D.proxima):0;if(isNaN(PROX))PROX=0;
+  tique();if(!relo)relo=setInterval(tique,1000);
 }
 
 // militares do exército (estado todo) ou só de uma cidade dele: @, cidade e patente
@@ -377,7 +394,7 @@ function brasil(){uf='';sel=-1;$('v-uf').hidden=true;$('v-br').hidden=false;$('v
 function mostra(){
   prepara();
   $('n-total').textContent=pt(D.total);$('n-cor').textContent=pt(Math.min(META,D.alistados));$('n-res').textContent=pt(Math.max(0,D.total-D.alistados));
-  var h=D.atualizado.match(/^\d+-(\d+)-(\d+)T(\d+):(\d+)/);$('hora').textContent='Atualizado em '+h[2]+'/'+h[1]+', às '+h[3]+'h'+h[4];
+  var h=D.atualizado.match(/^\d+-(\d+)-(\d+)T(\d+):(\d+)/);$('hora').textContent='Atualizado em '+h[2]+'/'+h[1]+', às '+h[3]+'h'+h[4];atual();
   var x=Math.min(META,D.alistados);$('conta').textContent=pt(x)+' / '+META;$('barra').style.width=Math.max(2,x/META*100)+'%';
   if(x>=META){$('portao').src='portao-aberto.webp';$('portao').alt='Portão aberto, com o campo ao fundo';$('regra').textContent='O portão abriu. A cidade mais pedida ganha o primeiro quartel.'}
   // estado com mais militares fica mais claro no mapa
@@ -387,9 +404,12 @@ function mostra(){
   estados(false);
 }
 var indo=false,M=document.querySelector('main');
-function carrega(){
+function carrega(ja){
   if(indo)return;indo=true;
-  fetch(BASE+'dados.json?t='+Math.floor(Date.now()/12e4),{cache:'no-store'}).then(function(r){if(r.status===404)throw 404;if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;M.className='';mostra();desenha();chamado()}).catch(function(e){if(D)return;M.className=e===404?'espera':'';if(e!==404)$('hora').textContent='A lista não carregou. Confira a internet e abra a página de novo.'}).then(function(){indo=false});
+  fetch(BASE+'dados.json?t='+Math.floor(Date.now()/(ja?1:12e4)),{cache:'no-store'}).then(function(r){if(r.status===404)throw 404;if(!r.ok)throw 0;return r.json()}).then(function(j){
+    // lista nova no meio da visita: refaz os números e, se a pessoa procurou um @ que não estava, procura de novo
+    if(D){if(j.atualizado===D.atualizado&&j.proxima===D.proxima)return;var u=uf;D=j;mostra();if(u&&E[u])abreUF(u,false);if(BUSCA&&limpa($('q').value)===BUSCA)procura({preventDefault:function(){},auto:true});desenha();return}
+    D=j;M.className='';mostra();desenha();chamado()}).catch(function(e){if(D)return;M.className=e===404?'espera':'';if(e!==404)$('hora').textContent='A lista não carregou. Confira a internet e abra a página de novo.'}).then(function(){indo=false});
 }
 /* ---------- Jogo, etapa A (22/12/2026): sem conta. Pontos, dias seguidos e medalhas ficam só neste aparelho.
    Nada disso sai do aparelho; o GA4 recebe só o evento (tropa_presente com a sequência, tropa_missao com a missão), nunca o @.
@@ -516,7 +536,7 @@ if(APP)$('jg-ir').href='defesa.html';
 $('av-abre').onclick=function(){var ed=$('av-ed'),ab=ed.hidden;ed.hidden=!ab;this.setAttribute('aria-expanded',ab);this.textContent=ab?'Fechar':'Mudar visual';$('av-msg').textContent='';if(ab)avEditor()};
 le();desenha();avCarrega();$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});
 addEventListener('pageshow',function(){le();desenha()});document.addEventListener('visibilitychange',function(){if(!document.hidden){le();desenha()}});
-$('f').addEventListener('submit',procura);$('c-mais').onclick=function(){nomes(true)};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
+$('f').addEventListener('submit',procura);document.addEventListener('visibilitychange',function(){if(D&&!document.hidden)carrega(true)});$('c-mais').onclick=function(){nomes(true)};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
 carrega();
 })();
 </script>
