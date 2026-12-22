@@ -206,9 +206,15 @@ main.espera section.sempre{display:block}
 .bem{background:#fff7d6;border:3px solid var(--tinta);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-weight:700}
 .minha{margin-top:20px;border-top:3px solid var(--tinta)}.minha>p{font-weight:700;overflow-wrap:anywhere}
 .minha-l{display:flex;flex-wrap:wrap;gap:0 20px}
-/* quem espera a liberação do @ já joga: o aviso com o código fica no alto do jogo. "Em breve": as etapas que ainda vêm */
+/* quem pediu o @ do Instagram joga com o apelido: um aviso pequeno com o código fica no alto do jogo. "Em breve": as etapas que ainda vêm */
 .esp{background:#fff;border:3px solid var(--tinta);border-radius:16px;padding:12px 14px;margin-bottom:14px}.esp p{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
-.esp .prazo{margin-top:12px;background:#e3f1d3;border:2px solid var(--tinta);border-radius:10px;padding:7px 10px;font-size:14.5px;font-weight:600}
+.esp .esp-t{background:#e3f1d3;border:2px solid var(--tinta);border-radius:10px;padding:7px 10px;font-size:14.5px;font-weight:600;line-height:1.35}.esp-t b{display:block}
+.esp .esp-p{margin-top:9px;font-size:14.5px;line-height:1.35}
+.esp-c{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.esp .codigo{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:6px;border-width:2px;border-radius:12px;font-size:clamp(16px,4.7vw,20px);letter-spacing:.02em;white-space:nowrap}
+.porta .esp-c .bt{width:auto;flex:1 0 auto;margin-top:0;min-height:48px;padding:6px 10px;font-size:15.5px;border-width:3px;border-radius:12px;box-shadow:none}.esp-c .bt:active{transform:none}
+.porta #d-direct{margin:10px 0 5px;min-height:48px;font-size:16px}
+.esp .minha-l{margin-top:4px;gap:0 18px}.esp .minha-l .lig{display:inline-block;width:auto;margin-top:0;text-align:left;font-size:14.5px}
+.linha-ap{display:flex;gap:8px}.linha-ap input{flex:1 1 auto;min-width:0}.porta .linha-ap .bt,.minha .linha-ap .bt{width:auto;flex:none;margin-top:0;min-height:54px;padding:8px 14px;font-size:16px;box-shadow:none}.linha-ap .bt:active{transform:none}
 .breve{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .breve li{border:2px dashed #7d7960;border-radius:12px;background:#f6f1de;padding:8px 10px;font-size:13px;font-weight:600;color:#4a4a38;line-height:1.3}
 .breve b{display:block;font:400 16.5px/1.15 var(--g);color:var(--tinta)}
@@ -239,16 +245,16 @@ main.espera section.sempre{display:block}
    </div>
    <form data-tela="criar" id="t-criar" novalidate hidden>
     <h3>Criar conta</h3>
-    <label for="c-arroba">Seu @ de jogador</label>
-    <input id="c-arroba" type="text" maxlength="31" placeholder="@seunome" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
-    <p class="dica">Pode ser o mesmo do Instagram ou outro nome.</p>
+    <label for="c-apelido">Seu apelido</label>
+    <div class="linha-ap"><input id="c-apelido" type="text" maxlength="20" placeholder="Ex.: Recruta 4821" autocorrect="off" spellcheck="false" autocomplete="nickname" enterkeyhint="next"><button class="bt claro" type="button" id="c-sugere">Sugerir</button></div>
+    <p class="dica">Você joga na hora com ele. Se quiser usar o seu @ do Instagram, é só pedir depois, dentro do jogo.</p>
     <label for="c-cidade">Cidade onde você quer servir</label>
     <div class="sug"><input id="c-cidade" type="text" maxlength="60" placeholder="Digite e escolha na lista" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="c-sug" aria-autocomplete="list"><ul id="c-sug" role="listbox" aria-label="Cidades" hidden></ul></div>
     <label for="c-email">E-mail</label>
     <input id="c-email" type="email" maxlength="120" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email">
     <label for="c-senha">Senha (8 caracteres ou mais)</label>
     <input id="c-senha" type="password" maxlength="200" autocomplete="new-password">
-    <p class="priv">Para jogar você precisa de uma conta. Ela guarda seus pontos, medalhas, dias seguidos e o visual do seu soldado para você não perder nada se trocar de aparelho. Pedimos só um @ de jogador, um e-mail e uma senha. O e-mail serve só para confirmar a conta, recuperar a senha e para avisos da sua conta. Você pode apagar a conta quando quiser, em "Apagar minha conta". <a id="c-priv" href="/privacidade">Ver a política de privacidade</a></p>
+    <p class="priv">Para jogar você precisa de uma conta. Ela guarda seus pontos, medalhas, dias seguidos e o visual do seu soldado para você não perder nada se trocar de aparelho. Pedimos só um apelido, um e-mail e uma senha. O e-mail serve só para confirmar a conta, recuperar a senha e para avisos da sua conta. Você pode apagar a conta quando quiser, em "Apagar minha conta". <a id="c-priv" href="/privacidade">Ver a política de privacidade</a></p>
     <p class="erro" role="alert"></p>
     <button class="bt" type="submit">Criar conta</button>
     <button class="lig" type="button" data-vai="entrada">Voltar</button>
@@ -265,7 +271,7 @@ main.espera section.sempre{display:block}
    </form>
    <form data-tela="entrar" id="t-entrar" novalidate hidden>
     <h3>Entrar</h3>
-    <label for="e-quem">E-mail ou @ de jogador</label>
+    <label for="e-quem">E-mail, apelido ou @</label>
     <input id="e-quem" type="text" maxlength="120" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
     <label for="e-senha">Senha</label>
     <input id="e-senha" type="password" maxlength="200" autocomplete="current-password">
@@ -298,19 +304,20 @@ main.espera section.sempre{display:block}
   <div id="jogo" hidden>
   <p class="bem" id="bem" role="status" hidden></p>
   <div class="porta esp" id="espera" hidden>
-   <h3 id="d-tit">Seu @ está esperando a liberação</h3>
-   <p><b id="d-arroba"></b> <span id="d-tx">já está na lista da tropa pelo Instagram. Para jogar com ele, mande este código por direct ao @bizudatropa, usando esse perfil:</span></p>
-   <p class="codigo" id="d-cod"></p>
-   <a class="bt" id="d-direct" href="https://ig.me/m/bizudatropa" target="_blank" rel="noopener">Abrir o direct</a>
-   <button class="bt claro" type="button" id="d-copia">Copiar o código</button>
-   <p class="prazo"><b>Liberação em até 30 min, das 8h às 22h.</b> <span id="d-enq">Enquanto isso, você já joga como soldado e ninguém mais pega o seu @.</span></p>
-   <button class="bt claro" type="button" id="d-ver">Já mandei, conferir</button>
+   <p class="esp-t"><b id="d-tit"></b> <span id="d-joga"></span></p>
+   <div id="d-como">
+    <p class="esp-p"><span id="d-a"></span><b id="d-arroba"></b><span id="d-tx"></span></p>
+    <div class="esp-c"><p class="codigo" id="d-cod"></p><button class="bt claro" type="button" id="d-copia" aria-label="Copiar o código">Copiar</button></div>
+    <a class="bt" id="d-direct" href="https://ig.me/m/bizudatropa" target="_blank" rel="noopener">Abrir o direct</a>
+   </div>
+   <div class="minha-l"><button class="lig" type="button" id="d-ver">Já mandei, conferir</button><button class="lig" type="button" id="d-outro-ab" aria-expanded="false" aria-controls="d-outro">Trocar ou cancelar</button></div>
    <p class="nota" id="d-nota" role="status"></p>
-   <form id="d-outro" novalidate>
-    <label for="d-novo">Ou jogue com outro @</label>
+   <form id="d-outro" novalidate hidden>
+    <label for="d-novo">Outro @ do Instagram</label>
     <input id="d-novo" type="text" maxlength="31" placeholder="@outronome" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
     <p class="erro" role="alert"></p>
-    <button class="bt claro" type="submit">Usar este @</button>
+    <button class="bt claro" type="submit">Pedir este @</button>
+    <button class="lig" type="button" id="d-cancela">Cancelar o pedido</button>
    </form>
   </div>
   <div class="nivel"><b id="n-niv">Nível 1</b><span id="n-falta"></span><i aria-hidden="true"><u id="n-barra"></u></i></div>
@@ -356,7 +363,17 @@ main.espera section.sempre{display:block}
   <p class="aviso-ok" id="j-msg" role="status"></p>
   <div class="minha" id="minha"><h3>Minha conta</h3>
    <p id="m-quem"></p>
-   <div class="minha-l"><button class="lig" type="button" id="m-sair">Sair</button><button class="lig" type="button" id="m-senha-ab" aria-expanded="false" aria-controls="m-senha">Trocar senha</button><button class="lig" type="button" id="m-apaga-ab" aria-expanded="false" aria-controls="m-apaga">Apagar minha conta</button></div>
+   <div class="minha-l"><button class="lig" type="button" id="m-ap-ab" aria-expanded="false" aria-controls="m-ap" hidden>Trocar apelido</button><button class="lig" type="button" id="m-ig-ab" aria-expanded="false" aria-controls="m-ig" hidden>Usar meu @ do Instagram</button><button class="lig" type="button" id="m-sair">Sair</button><button class="lig" type="button" id="m-senha-ab" aria-expanded="false" aria-controls="m-senha">Trocar senha</button><button class="lig" type="button" id="m-apaga-ab" aria-expanded="false" aria-controls="m-apaga">Apagar minha conta</button></div>
+   <form id="m-ap" novalidate hidden>
+    <label for="m-ap-n">Novo apelido</label>
+    <div class="linha-ap"><input id="m-ap-n" type="text" maxlength="20" autocorrect="off" spellcheck="false" autocomplete="nickname"><button class="bt claro" type="button" id="m-ap-sug">Sugerir</button></div>
+    <p class="erro" role="alert"></p><button class="bt claro" type="submit">Trocar apelido</button>
+   </form>
+   <form id="m-ig" novalidate hidden>
+    <p class="dica">Você manda um código por direct ao @bizudatropa, usando o seu perfil. Quando o @ for confirmado, ele entra no lugar do apelido, e os seus pontos, patente, cidade e medalhas continuam.</p>
+    <label for="m-ig-n">Seu @ do Instagram</label><input id="m-ig-n" type="text" maxlength="31" placeholder="@seunome" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
+    <p class="erro" role="alert"></p><button class="bt claro" type="submit">Pedir meu @</button>
+   </form>
    <form id="m-senha" novalidate hidden>
     <label for="m-s1">Senha atual</label><input id="m-s1" type="password" maxlength="200" autocomplete="current-password">
     <label for="m-s2">Nova senha (8 caracteres ou mais)</label><input id="m-s2" type="password" maxlength="200" autocomplete="new-password">
@@ -603,10 +620,18 @@ function carrega(ja){
 /* ---------- Jogo, etapas A e B: para jogar é preciso conta (decisão do dono em 21/12/2026). Pontos, dias seguidos e medalhas
    são da conta e quem decide é o servidor (api.php); a página mostra na hora e confere com a resposta.
    O GA4 recebe só o evento (tropa_presente com a sequência, tropa_missao com a missão, tropa_conta com a etapa), nunca o @ nem o e-mail. ---------- */
-var CT=TROPA_CONTA,C=null,TELA='entrada',EMAIL='',VISTO=0,LIB=0,TROCA=0,J={},hoje=TROPA.hoje,ontem=TROPA.ontem;
-// joga quem tem conta: a ativa e também a que espera a liberação do @ (estado "dono": soldado, sem número, até a equipe conferir o direct)
+var CT=TROPA_CONTA,C=null,TELA='entrada',EMAIL='',VISTO=0,LIB=0,QUER='',SUGN=0,J={},hoje=TROPA.hoje,ontem=TROPA.ontem;
+// joga quem tem conta: a que joga com o apelido (estado "dono": soldado, sem número) e a que já teve o @ do Instagram confirmado ("ativa")
 function logado(){return !!(C&&(C.estado==='ativa'||C.estado==='dono'))}
-function esperando(){return !!(C&&C.estado==='dono')}
+// o nome que aparece: o @ só depois de confirmado; antes disso, o apelido (nunca escrito com @)
+function nomeC(){return C?(C.nome||(C.arroba?'@'+C.arroba:C.apelido||'')):''}
+function apelidoDe(v){return String(v).replace(/\s+/g,' ').trim()}
+var APRUIM='O apelido precisa ter de 3 a 20 letras ou números. Pode ter espaço, ponto ou sublinhado no meio.',IGRUIM='O @ precisa ter de 3 a 30 letras, números, ponto ou sublinhado.';
+// "Sugerir": o servidor devolve um "Recruta NNNN" livre. Sem "sempre", só preenche o campo que está vazio
+function sugere(i,sempre){
+  if(!sempre&&i.value.trim())return;var n=++SUGN;
+  CT.api('apelido_sugere',{}).then(function(r){if(n!==SUGN||(!sempre&&i.value.trim()))return;if(!r.ok||!r.apelido){if(sempre&&r.msg)erroEm(i.form,r.msg);return}erroEm(i.form,'');i.value=r.apelido;if(document.activeElement===i)try{i.select()}catch(e){}});
+}
 function souEu(a){return logado()&&!!C.arroba&&String(a).toLowerCase()===C.arroba.toLowerCase()}
 function leConta(){var era=logado(),tinha=!!(C&&C.dono),s=CT.le();C=s&&s.c?s.c:null;if(logado())eu=C.arroba;else if(era)eu='';if(tinha&&C&&C.estado==='ativa'&&!C.dono)LIB=1}
 function le(){J=TROPA.le()}
@@ -633,17 +658,18 @@ function envia(f,a,d,ok,falha){
   CT.api(a,d).then(function(r){[].forEach.call(bs,function(b){b.disabled=false});if(r.ok)ok(r);else if(!falha||!falha(r))erroEm(f,r.msg||'Não deu certo. Tente de novo.')});
 }
 function arrobaDe(v){v=String(v).trim().replace(/^[@\uff20]+/,'');return /^[A-Za-z0-9._]{3,30}$/.test(v)?v:''}
-// entrou (conta nova confirmada, login ou senha nova): mostra o jogo; se o @ ainda espera a liberação, o aviso com o código vem no alto
+// entrou (conta nova confirmada, login ou senha nova): mostra o jogo; se há um @ pedido, o aviso com o código vem no alto
 function entrou(){
   var antes=logado();leConta();if(!C){tela('entrar');return}
-  evento('tropa_conta',{etapa:esperando()?'dono':'ativa'});VISTO=Date.now();porta();
+  evento('tropa_conta',{etapa:C.estado==='ativa'?'ativa':C.dono?'dono':'apelido'});VISTO=Date.now();porta();
   if(logado()&&!antes){carrega(true);$('dia').scrollIntoView({block:'start'})}
 }
 function boasVindas(lib){
   var b=$('bem'),q=C.ordem?'Você é o nº '+pt(C.ordem)+' da tropa, '+C.patente.toLowerCase()+',':'Você entra na tropa como soldado';
-  b.textContent=esperando()?'Conta criada. Você já joga como soldado enquanto o seu @ é liberado.':lib?(lib==='troca'?'Pronto, agora você joga com o @'+C.arroba+'. ':'@'+C.arroba+' liberado. ')+q+' e tem '+pt(C.estrelas)+(C.estrelas===1?' estrela.':' estrelas.'):'Conta criada. '+q+' e ganhou '+pt(C.estrelas)+' estrelas de boas-vindas.';b.hidden=false;
+  b.textContent=lib?'@'+C.arroba+' confirmado. '+q+' e tem '+pt(C.estrelas)+(C.estrelas===1?' estrela.':' estrelas.'):'Conta criada. Você já joga como '+nomeC()+' e ganhou '+pt(C.estrelas)+(C.estrelas===1?' estrela':' estrelas')+' de boas-vindas.'+(C.dono?'':QUER?' Quer jogar com o @'+QUER+'? Peça em "Minha conta".':' Quer usar o seu @ do Instagram? Peça em "Minha conta".');b.hidden=false;
 }
-function abreCriar(a){a=arrobaDe(a||'');if(a)$('c-arroba').value=a;tela('criar');$('dia').scrollIntoView({block:'start'});evento('tropa_conta',{etapa:'abrir'});try{$(a?'c-cidade':'c-arroba').focus({preventScroll:true})}catch(e){}}
+// "a" é o @ que a pessoa procurou antes de criar a conta: fica guardado só para já vir escrito no pedido do @, depois
+function abreCriar(a){QUER=arrobaDe(a||'');tela('criar');sugere($('c-apelido'),false);$('dia').scrollIntoView({block:'start'});evento('tropa_conta',{etapa:'abrir'});try{$('c-apelido').focus({preventScroll:true});$('c-apelido').select()}catch(e){}}
 function sair(){CT.api('sair');CT.sai();TELA='entrada';$('bem').hidden=true;porta();$('saida').hidden=true}
 // cidade do cadastro: a pessoa digita e escolhe na lista dos municípios (cidades.json, baixado só quando abre o cadastro)
 var CID=null,cidIndo=false,ESC=null,cidNo=-1;
@@ -677,49 +703,63 @@ function cidEscolhida(){
   var l=cidAcha(),q=semAc(i.value.split(',')[0]),ex=l.filter(function(c){return c[2]===q});return ex.length===1?ex[0]:l.length===1?l[0]:null;
 }
 function minha(){
-  var d=C.dono;$('m-quem').textContent='@'+(C.arroba||(d?d.arroba+' (aguardando liberação)':''))+' · '+(C.patente||'Soldado')+' · '+C.cidade+', '+C.uf+(C.ordem?' · Nº '+pt(C.ordem):'')+' · ⭐ '+pt(C.estrelas)+(C.estrelas===1?' estrela':' estrelas');
-  // o @ ainda espera a equipe conferir o direct: o código fica à vista e a pessoa joga assim mesmo
+  var d=C.dono,ap=C.estado==='dono',cf=!!(d&&d.conflito),tm=!!(d&&d.tomado);
+  $('m-quem').textContent=nomeC()+' · '+(C.patente||'Soldado')+' · '+C.cidade+', '+C.uf+(C.ordem?' · Nº '+pt(C.ordem):'')+' · ⭐ '+pt(C.estrelas)+(C.estrelas===1?' estrela':' estrelas');
+  // trocar o apelido e pedir o @ do Instagram: só para quem ainda joga com o apelido; com um pedido aberto, o pedido se resolve no aviso do alto
+  $('m-ap-ab').hidden=!ap;$('m-ig-ab').hidden=!ap||!!d;
+  if(!ap)fecha('m-ap');if(!ap||d)fecha('m-ig');
+  if(QUER&&ap&&!d&&!$('m-ig-n').value)$('m-ig-n').value='@'+QUER;
+  // o @ pedido espera a equipe conferir o direct: um aviso pequeno com o código, e a pessoa joga com o apelido
   $('espera').hidden=!d;
   if(d){
-    $('d-arroba').textContent='@'+d.arroba;$('d-cod').textContent=d.codigo;$('d-outro').hidden=!!d.conflito;
-    $('d-tit').textContent=d.conflito?'Confirme que o @ é seu':'Seu @ está esperando a liberação';
-    $('d-tx').textContent=d.conflito?'apareceu na lista da tropa pelo Instagram. Para entrar na fila das patentes pelo seu comentário, mande este código por direct ao @bizudatropa, usando esse perfil:':'já está na lista da tropa pelo Instagram. Para jogar com ele, mande este código por direct ao @bizudatropa, usando esse perfil:';
-    $('d-enq').textContent=d.conflito?'Enquanto isso, você continua jogando normalmente.':'Enquanto isso, você já joga como soldado e ninguém mais pega o seu @.';
-    if(d.tomado)$('d-nota').textContent='Esse @ já foi confirmado por outra pessoa. Escolha outro @ abaixo.';
-  }else $('d-nota').textContent='';
-  if(LIB){var tr=TROCA;LIB=TROCA=0;if(C.estado==='ativa'){boasVindas(tr?'troca':true);carrega(true)}}
+    $('d-tit').textContent=tm?'O @'+d.arroba+' já foi confirmado por outra pessoa.':cf?'Confirme que o @ é seu.':'Seu @ será confirmado em até 30 min, das 8h às 22h.';
+    $('d-joga').textContent=tm?'Peça outro @ ou cancele o pedido, aqui embaixo. Você continua jogando como '+nomeC()+'.':cf?'Enquanto isso, você continua jogando normalmente.':'Enquanto isso, jogue como '+nomeC()+'.';
+    $('d-a').textContent=cf?'':'Mande este código por direct ao @bizudatropa, usando o perfil ';$('d-arroba').textContent='@'+d.arroba;$('d-cod').textContent=d.codigo;
+    $('d-tx').textContent=cf?' apareceu na lista da tropa pelo Instagram. Para entrar na fila das patentes pelo seu comentário, mande este código por direct ao @bizudatropa, usando esse perfil:':':';
+    $('d-como').hidden=$('d-ver').hidden=tm;$('d-outro-ab').hidden=cf;if(cf)fecha('d-outro');else if(tm&&$('d-outro').hidden){$('d-outro').hidden=false;$('d-outro-ab').setAttribute('aria-expanded','true')}
+  }else{$('d-nota').textContent='';fecha('d-outro')}
+  if(LIB){LIB=0;if(C.estado==='ativa'){QUER='';boasVindas(true);carrega(true)}}
 }
-function abreForm(bt,f){var ab=$(f).hidden;['m-senha','m-apaga'].forEach(function(x){$(x).hidden=true});['m-senha-ab','m-apaga-ab'].forEach(function(x){$(x).setAttribute('aria-expanded','false')});$(f).hidden=!ab;bt.setAttribute('aria-expanded',ab?'true':'false');$('m-msg').textContent='';if(ab)$(f).querySelector('input').focus()}
+var FORMS=['m-ap','m-ig','m-senha','m-apaga'];
+function fecha(f){$(f).hidden=true;$(f+'-ab').setAttribute('aria-expanded','false')}
+function abreForm(bt,f){var ab=$(f).hidden;FORMS.forEach(fecha);$(f).hidden=!ab;bt.setAttribute('aria-expanded',ab?'true':'false');$('m-msg').textContent='';if(ab)$(f).querySelector('input').focus()}
 function contaLiga(){
   $('p-criar').onclick=function(){abreCriar('')};$('p-entrar').onclick=function(){tela('entrar');$('e-quem').focus()};
   [].forEach.call($('portaria').querySelectorAll('[data-vai]'),function(b){b.onclick=function(){tela(b.getAttribute('data-vai'))}});
   if(APP)$('c-priv').href='/privacidade.html';
   $('c-cidade').addEventListener('input',cidSug);$('c-cidade').addEventListener('keydown',cidTecla);$('c-cidade').addEventListener('blur',function(){setTimeout(function(){if(document.activeElement===$('c-cidade'))return;$('c-sug').hidden=true;$('c-cidade').setAttribute('aria-expanded','false')},150)});
   $('t-criar').addEventListener('submit',function(ev){
-    ev.preventDefault();var f=this,a=arrobaDe($('c-arroba').value),c=cidEscolhida(),e=$('c-email').value.trim(),s=$('c-senha').value;
-    if(!a)return erroEm(f,'O @ precisa ter de 3 a 30 letras, números, ponto ou sublinhado.');
+    ev.preventDefault();var f=this,a=apelidoDe($('c-apelido').value),c=cidEscolhida(),e=$('c-email').value.trim(),s=$('c-senha').value;
+    if(a&&(a.length<3||a.length>20))return erroEm(f,APRUIM);
     if(!c)return erroEm(f,'Escolha a cidade na lista.');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return erroEm(f,'Confira o e-mail.');
     if(s.length<8)return erroEm(f,'A senha precisa ter pelo menos 8 caracteres.');
-    var d={arroba:a,cidade:c[0],uf:c[1],email:e,senha:s},v=TROPA.le();if(!v.c&&v.pts>0)d.prog=v;try{d.de=localStorage.getItem('tropa_de')||''}catch(x){}
+    var d={apelido:a,cidade:c[0],uf:c[1],email:e,senha:s},v=TROPA.le();if(!v.c&&v.pts>0)d.prog=v;try{d.de=localStorage.getItem('tropa_de')||''}catch(x){}
     envia(f,'criar',d,function(r){EMAIL=r.email;$('c-senha').value='';tela('codigo');evento('tropa_conta',{etapa:'codigo'});$('k-cod').focus()});
   });
   $('t-codigo').addEventListener('submit',function(ev){ev.preventDefault();var nova=true;envia(this,'confirmar',{email:EMAIL,codigo:$('k-cod').value},function(){$('k-cod').value='';entrou();if(logado()&&nova)boasVindas()})});
   $('k-de-novo').onclick=function(){var f=$('t-codigo'),n=f.querySelector('.nota');erroEm(f,'');n.textContent='';CT.api('reenviar',{email:EMAIL}).then(function(r){if(r.ok)n.textContent='Mandamos outro código. Vale o mais novo.';else erroEm(f,r.msg)})};
   $('t-entrar').addEventListener('submit',function(ev){
-    ev.preventDefault();var f=this,q=$('e-quem').value.trim(),s=$('e-senha').value;if(!q||!s)return erroEm(f,'Digite o e-mail (ou @) e a senha.');
+    ev.preventDefault();var f=this,q=$('e-quem').value.trim(),s=$('e-senha').value;if(!q||!s)return erroEm(f,'Digite o e-mail (ou apelido) e a senha.');
     envia(f,'entrar',{quem:q,senha:s},function(){$('e-senha').value='';entrou()},function(r){if(r.erro!=='confirmar')return false;EMAIL=r.email;tela('codigo');$('t-codigo').querySelector('.nota').textContent='Falta confirmar o e-mail. Digite o código que mandamos, ou peça outro.';return true});
   });
   $('t-esqueci').addEventListener('submit',function(ev){ev.preventDefault();var f=this,e=$('s-email').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return erroEm(f,'Confira o e-mail.');envia(f,'esqueci',{email:e},function(){EMAIL=e;tela('nova');$('n-cod').focus()})});
   $('t-nova').addEventListener('submit',function(ev){ev.preventDefault();var f=this,s=$('n-senha').value;if(s.length<8)return erroEm(f,'A senha precisa ter pelo menos 8 caracteres.');envia(f,'nova_senha',{email:EMAIL,codigo:$('n-cod').value,senha:s},function(){$('n-cod').value=$('n-senha').value='';entrou()})});
   $('d-copia').onclick=function(){var t=$('d-cod').textContent,n=$('d-nota'),ok=function(){n.textContent='Código copiado. Agora cole no direct do @bizudatropa.'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(function(){n.textContent='Copie o código acima e mande no direct.'});else n.textContent='Copie o código acima e mande no direct.'};
-  $('d-ver').onclick=function(){var n=$('d-nota');n.textContent='Conferindo…';CT.api('estado').then(function(r){if(!r.ok&&r.erro!=='sessao'){n.textContent=r.msg;return}n.textContent='';entrou();if(C&&C.dono&&!C.dono.tomado)n.textContent='Ainda não foi liberado. Liberação em até 30 min, das 8h às 22h.'})};
-  $('d-outro').addEventListener('submit',function(ev){ev.preventDefault();var f=this,a=arrobaDe($('d-novo').value);if(!a)return erroEm(f,'O @ precisa ter de 3 a 30 letras, números, ponto ou sublinhado.');envia(f,'trocar_arroba',{arroba:a},function(){$('d-novo').value='';$('d-nota').textContent='';TROCA=1;entrou()})});
-  // enquanto espera, a página pergunta sozinha ao servidor (1 vez por minuto, só com a página à vista) se o @ já foi liberado
+  $('d-ver').onclick=function(){var n=$('d-nota');n.textContent='Conferindo…';CT.api('estado').then(function(r){if(!r.ok&&r.erro!=='sessao'){n.textContent=r.msg;return}n.textContent='';entrou();if(C&&C.dono&&!C.dono.tomado)n.textContent='Ainda não foi confirmado. A conferência leva até 30 min, das 8h às 22h.'})};
+  $('d-outro-ab').onclick=function(){var f=$('d-outro'),ab=f.hidden;f.hidden=!ab;this.setAttribute('aria-expanded',ab?'true':'false');erroEm(f,'');if(ab)$('d-novo').focus()};
+  $('d-outro').addEventListener('submit',function(ev){ev.preventDefault();var f=this,a=arrobaDe($('d-novo').value);if(!a)return erroEm(f,IGRUIM);envia(f,'trocar_arroba',{arroba:a},function(){$('d-novo').value='';$('d-nota').textContent='';fecha('d-outro');porta()})});
+  $('d-cancela').onclick=function(){var b=this,n=$('d-nota');b.disabled=true;CT.api('trocar_arroba',{arroba:''}).then(function(r){b.disabled=false;if(!r.ok){n.textContent=r.msg||'Não deu certo. Tente de novo.';return}porta();if(!C)return;var m=$('bem');m.textContent='Pedido cancelado. Você continua jogando como '+nomeC()+'.';m.hidden=false})};
+  // apelido: trocar (só enquanto joga com ele) e pedir o @ do Instagram
+  $('c-sugere').onclick=function(){sugere($('c-apelido'),true)};$('m-ap-sug').onclick=function(){sugere($('m-ap-n'),true)};
+  $('m-ap-ab').onclick=function(){if($('m-ap').hidden)$('m-ap-n').value=C.apelido||'';abreForm(this,'m-ap')};$('m-ig-ab').onclick=function(){abreForm(this,'m-ig')};
+  $('m-ap').addEventListener('submit',function(ev){ev.preventDefault();var f=this,a=apelidoDe($('m-ap-n').value);if(a.length<3||a.length>20)return erroEm(f,APRUIM);envia(f,'trocar_apelido',{apelido:a},function(){fecha('m-ap');porta();if(C)$('m-msg').textContent='Apelido trocado. Agora você joga como '+nomeC()+'.'})});
+  $('m-ig').addEventListener('submit',function(ev){ev.preventDefault();var f=this,a=arrobaDe($('m-ig-n').value);if(!a)return erroEm(f,IGRUIM);envia(f,'trocar_arroba',{arroba:a},function(){$('m-ig-n').value='';QUER='';$('bem').hidden=true;porta();evento('tropa_conta',{etapa:'pedir'});$('dia').scrollIntoView({block:'start'})})});
+  // com um @ pedido, a página pergunta sozinha ao servidor (1 vez por minuto, só com a página à vista) se ele já foi confirmado
   setInterval(function(){if(C&&C.dono&&!document.hidden&&!CT.pend()){VISTO=Date.now();CT.api('estado').then(function(r){if(r.ok&&!CT.pend())sinc()})}},6e4);
   $('m-sair').onclick=function(){evento('tropa_conta',{etapa:'sair'});sair();$('dia').scrollIntoView({block:'start'})};
   $('m-senha-ab').onclick=function(){abreForm(this,'m-senha')};$('m-apaga-ab').onclick=function(){abreForm(this,'m-apaga')};
-  $('m-senha').addEventListener('submit',function(ev){ev.preventDefault();var f=this,n=$('m-s2').value;if(n.length<8)return erroEm(f,'A senha precisa ter pelo menos 8 caracteres.');envia(f,'trocar_senha',{senha:$('m-s1').value,nova:n},function(){$('m-s1').value=$('m-s2').value='';f.hidden=true;$('m-senha-ab').setAttribute('aria-expanded','false');$('m-msg').textContent='Senha trocada.'})});
+  $('m-senha').addEventListener('submit',function(ev){ev.preventDefault();var f=this,n=$('m-s2').value;if(n.length<8)return erroEm(f,'A senha precisa ter pelo menos 8 caracteres.');envia(f,'trocar_senha',{senha:$('m-s1').value,nova:n},function(){$('m-s1').value=$('m-s2').value='';fecha('m-senha');$('m-msg').textContent='Senha trocada.'})});
   $('m-apaga').addEventListener('submit',function(ev){ev.preventDefault();var f=this;if(!$('m-s3').value)return erroEm(f,'Digite a sua senha.');envia(f,'apagar',{senha:$('m-s3').value},function(){$('m-s3').value='';f.hidden=true;evento('tropa_conta',{etapa:'apagar'});CT.sai();TELA='entrada';$('bem').hidden=true;porta();$('saida').hidden=true;$('portaria').querySelector('.porta-t').textContent='Conta apagada. Quando quiser voltar, é só criar outra.';carrega(true);$('dia').scrollIntoView({block:'start'})})});
 }
 // a página voltou a aparecer: relê a conta (o minijogo pode ter mudado os pontos) e confere com o servidor

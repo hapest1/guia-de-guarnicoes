@@ -6,11 +6,11 @@ if (!function_exists('sai')) { http_response_code(404); exit; }
    liberação do @. O estado vem da cidade. A resposta leva só o que aparece na tela: nunca e-mail, sessão ou código.
    A conta é feita no máximo uma vez por minuto e fica guardada em meta('ranking_cache'). */
 
-// nome que os outros veem: a regra de nomeDe(); quem está na lista com "não mostrar" também aparece como recruta
+// nome que os outros veem: a regra de nomeDe(); quem está na lista com "não mostrar" também aparece com o apelido
 function ranking_nome(array $c): string
 {
     if ($c['mostrar'] !== null && !(int)$c['mostrar']) {
-        return 'Recruta ' . (1000 + (int)$c['id']);
+        return apelidoDaConta($c);
     }
     return nomeDe($c);
 }
@@ -23,7 +23,7 @@ function ranking_conta(array $B): ?array
     if (!$s || (int)$s['visto'] <= time() - 180 * 86400) {
         return null;
     }
-    $c = um('SELECT c.id, c.arroba, c.estado, m.mostrar FROM contas c LEFT JOIN militares m ON m.id=c.militar_id WHERE c.id=?', [$s['conta_id']]);
+    $c = um('SELECT c.id, c.arroba, c.apelido, c.estado, m.mostrar FROM contas c LEFT JOIN militares m ON m.id=c.militar_id WHERE c.id=?', [$s['conta_id']]);
     if (!$c || ($c['estado'] !== 'ativa' && $c['estado'] !== 'dono')) {
         return null;
     }
@@ -37,7 +37,7 @@ function ranking_conta(array $B): ?array
 // faz a conta inteira: 2 consultas, sem depender das funções JSON do SQLite
 function ranking_calcula(): array
 {
-    $l = todos("SELECT c.id, c.arroba, c.estado, c.prog, c.cidade, c.uf, m.cidade mcidade, m.uf muf, m.alist, m.mostrar
+    $l = todos("SELECT c.id, c.arroba, c.apelido, c.estado, c.prog, c.cidade, c.uf, m.cidade mcidade, m.uf muf, m.alist, m.mostrar
         FROM contas c LEFT JOIN militares m ON m.id=c.militar_id WHERE c.estado IN ('ativa','dono')");
     // lugar na fila das patentes (quantos têm alist>0 e alist <= o da pessoa), de todos de uma vez
     $fila = [];

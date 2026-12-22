@@ -274,7 +274,7 @@ function mede(){
 /* ---------- partida ---------- */
 function textoPerfil(){
   var p=$('i-perfil'),bonus=P.bonus?' Bônus de +'+P.bonus+'% nos pontos.':'';p.textContent='';
-  if(!conta){p.textContent='Para jogar você precisa de uma conta. É rápido: um @ de jogador, e-mail e senha.';$('i-hoje').textContent='';$('i-rival').textContent='';return}
+  if(!conta){p.textContent='Para jogar você precisa de uma conta. É rápido: um apelido, e-mail e senha.';$('i-hoje').textContent='';$('i-rival').textContent='';return}
   p.append('Você joga como ',el('b','',P.patente),', nível '+P.nivel+': comanda '+P.tropas+' tropas, reserva de '+M.reserva(P)+' pelotões.'+bonus+' A sua bandeira aguenta '+P.muro+' golpes.');
   $('i-rival').textContent='Hoje o treino é contra o '+exercito(rival)+'.';
   var d=J.fre,h=d.n<TROPA.VALEM?'Hoje '+(TROPA.VALEM-d.n===1?'falta 1 partida':'faltam '+(TROPA.VALEM-d.n)+' partidas')+' valendo pontos.':'As '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Agora é treino livre.';

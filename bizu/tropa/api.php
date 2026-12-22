@@ -141,6 +141,19 @@ function db(): PDO
         }
         $d->exec('COMMIT');
     }
+    if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 5) {
+        // apelido: o nome com que a conta joga enquanto não tem um @ confirmado (22/12/2026). apelido_chave: o apelido sem
+        // acento, espaço nem pontuação, para dois apelidos iguais aos olhos não existirem. Quem já tinha conta ganha "Recruta NNNN".
+        $d->exec('BEGIN IMMEDIATE');
+        if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 5) {
+            $d->exec('ALTER TABLE contas ADD COLUMN apelido TEXT');
+            $d->exec('ALTER TABLE contas ADD COLUMN apelido_chave TEXT');
+            $d->exec("UPDATE contas SET apelido='Recruta '||(1000+id), apelido_chave='recruta'||(1000+id)");
+            $d->exec('CREATE UNIQUE INDEX IF NOT EXISTS contas_apelido ON contas(apelido_chave)');
+            $d->exec('PRAGMA user_version=5');
+        }
+        $d->exec('COMMIT');
+    }
     return $BANCO = $d;
 }
 function um(string $sql, array $p = []): ?array
@@ -527,8 +540,9 @@ function logado(): array
     }
     return $c;
 }
-// quem pode jogar: a conta ativa e também a que espera a liberação do @ (decisão de 22/12/2026). Enquanto espera, a pessoa
-// joga como soldado, sem número e sem aparecer na lista; os pontos ficam na conta e seguem com ela quando o @ é liberado.
+// quem pode jogar: toda conta com o e-mail confirmado. Estado 'dono' = joga com o apelido (com ou sem pedido de @ à espera
+// do direct): soldado, sem número e fora da lista dos @; os pontos ficam na conta e seguem com ela quando o @ é liberado.
+// Estado 'ativa' = o @ foi confirmado e a conta é um militar da lista.
 function ativa(): array
 {
     $c = logado();
@@ -558,12 +572,11 @@ function ve(array $c): array
     if (!$J['av']) {
         $J['av'] = new stdClass();
     }
-    $v = ['estado' => $c['estado'], 'arroba' => (string)($c['arroba'] ?? ''), 'email' => $c['email'], 'cidade' => $m && $m['cidade'] !== '' ? $m['cidade'] : $c['cidade'], 'uf' => $m && $m['cidade'] !== '' ? $m['uf'] : $c['uf'],
+    $v = ['estado' => $c['estado'], 'arroba' => (string)($c['arroba'] ?? ''), 'apelido' => (string)($c['apelido'] ?? ''), 'nome' => nomeDe($c), 'email' => $c['email'], 'cidade' => $m && $m['cidade'] !== '' ? $m['cidade'] : $c['cidade'], 'uf' => $m && $m['cidade'] !== '' ? $m['uf'] : $c['uf'],
         'ordem' => $o, 'patente' => $m ? ($o > 0 ? patente($o) : 'Soldado') : ($c['estado'] === 'dono' ? 'Soldado' : ''), 'estrelas' => (int)$c['estrelas'], 'prog' => $J, 'hoje' => hoje(), 'agora' => (int)round(microtime(true) * 1000)];
-    if ($c['estado'] === 'dono') {
-        $ig = um('SELECT id FROM militares WHERE chave=?', [mb_strtolower((string)$c['dono_arroba'])]);
-        $tomado = !$ig || um("SELECT id FROM contas WHERE militar_id=? AND estado='ativa'", [$ig['id']]);
-        $v['dono'] = ['arroba' => (string)$c['dono_arroba'], 'codigo' => (string)$c['dono_codigo'], 'tomado' => (bool)$tomado];
+    if ($c['estado'] === 'dono' && (string)$c['dono_arroba'] !== '' && (string)$c['dono_codigo'] !== '') {
+        // pediu um @: o código fica à vista até a equipe conferir o direct. "tomado" = outra pessoa confirmou esse @ antes
+        $v['dono'] = ['arroba' => (string)$c['dono_arroba'], 'codigo' => (string)$c['dono_codigo'], 'tomado' => arrobaTomado((string)$c['dono_arroba'])];
     } elseif ($c['estado'] === 'ativa' && (string)$c['dono_codigo'] !== '' && (string)$c['dono_arroba'] !== '') {
         // conta do jogo cujo @ apareceu depois na lista do Instagram: joga normalmente e prova por direct que o @ é dela
         $v['dono'] = ['arroba' => (string)$c['dono_arroba'], 'codigo' => (string)$c['dono_codigo'], 'tomado' => false, 'conflito' => true];
@@ -594,6 +607,71 @@ function arrobaDe($x): string
         erro('arroba', 'Esse @ não pode ser usado. Escolha outro.');
     }
     return $a;
+}
+// ---- apelido de jogador ----
+// chave do apelido: minúsculo, sem acento, só letras e números ("João_Silva 7" e "joao silva7" são o mesmo apelido)
+function apelidoChave(string $a): string
+{
+    $n = strtr(mb_strtolower($a), ['á' => 'a', 'à' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'å' => 'a', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'í' => 'i', 'ì' => 'i', 'î' => 'i', 'ï' => 'i',
+        'ó' => 'o', 'ò' => 'o', 'ô' => 'o', 'õ' => 'o', 'ö' => 'o', 'ø' => 'o', 'ú' => 'u', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'ñ' => 'n', 'ý' => 'y', 'ÿ' => 'y']);
+    return (string)preg_replace('/[^a-z0-9]/', '', $n);
+}
+// para comparar com os @: além da chave, os números que imitam letras viram a letra ("j0a0" imita "joao")
+function apelidoCara(string $a): string
+{
+    return strtr(apelidoChave($a), ['0' => 'o', '1' => 'i', '3' => 'e', '4' => 'a', '5' => 's', '7' => 't']);
+}
+// por que o apelido não serve ('' = serve). Não pode: nome da lista fixa (equipe, marca, política, palavrão), a marca Bizu,
+// imitar um @ que está na lista da tropa ou que já é de uma conta, nem repetir o apelido de outra conta.
+function apelidoProblema(string $a, int $menos = 0): string
+{
+    if (mb_strlen($a) < 3 || mb_strlen($a) > 20 || !preg_match('/^[A-Za-zÀ-ÖØ-öø-ÿ0-9](?:[A-Za-zÀ-ÖØ-öø-ÿ0-9]|[ ._](?![ ._]))*$/u', $a) || preg_match('/[ ._]$/', $a) || strlen(apelidoChave($a)) < 3) {
+        return 'O apelido precisa ter de 3 a 20 letras ou números. Pode ter espaço, ponto ou sublinhado no meio.';
+    }
+    $k = apelidoChave($a);
+    if (nomeRuim($k) || strpos(apelidoCara($a), 'bizu') !== false) {
+        return 'Esse apelido não pode ser usado. Escolha outro.';
+    }
+    $cara = apelidoCara($a);
+    foreach (todos('SELECT chave FROM militares UNION SELECT chave FROM contas WHERE chave IS NOT NULL') as $m) {
+        if (apelidoCara((string)$m['chave']) === $cara) {
+            return 'Esse apelido imita um @. Escolha outro. Se o @ for seu, peça o seu @ depois, dentro do jogo.';
+        }
+    }
+    if (um('SELECT id FROM contas WHERE apelido_chave=? AND id<>?', [$k, $menos])) {
+        return 'Esse apelido já está em uso. Escolha outro.';
+    }
+    return '';
+}
+function apelidoDe($x, int $menos = 0): string
+{
+    $a = trim((string)preg_replace('/\s+/u', ' ', is_string($x) ? $x : ''));
+    $p = apelidoProblema($a, $menos);
+    if ($p !== '') {
+        erro('apelido', $p);
+    }
+    return $a;
+}
+// apelido que o sistema sugere: "Recruta" e 4 números, ainda livre
+function apelidoNovo(): string
+{
+    for ($i = 0; $i < 60; $i++) {
+        $a = 'Recruta ' . ($i < 40 ? random_int(1000, 9999) : random_int(10000, 999999));
+        if (apelidoProblema($a) === '') {
+            return $a;
+        }
+    }
+    throw new RuntimeException('sem apelido livre');
+}
+// esse @ já tem dono confirmado (ou está fora de uso na lista)? Então ninguém mais consegue jogar com ele
+function arrobaTomado(string $a): bool
+{
+    $k = mb_strtolower($a);
+    if (um('SELECT id FROM contas WHERE chave=?', [$k])) {
+        return true;
+    }
+    $m = um('SELECT * FROM militares WHERE chave=?', [$k]);
+    return $m && ($m['origem'] !== 'ig' || !(int)$m['mostrar'] || um("SELECT id FROM contas WHERE militar_id=? AND estado='ativa'", [$m['id']]));
 }
 function senhaDe($x): string
 {
@@ -668,9 +746,11 @@ function alista(array $c, string $arroba, ?array $ig = null): void
     fila();
     $o = ordemDe($id);
     $boas = $o > 0 ? (BOAS[intdiv($o - 1, 300)] ?? 5) : 5;
+    // quem já jogava com o apelido recebeu as 5 de soldado ao criar a conta: agora vem só a diferença
+    $ja = (int)meta('boas:' . $c['id']);
     faz("UPDATE contas SET estado='ativa', militar_id=?, arroba=?, chave=?, dono_arroba=NULL, dono_codigo=NULL, cod_hash=NULL, estrelas=estrelas+? WHERE id=?",
-        [$id, $arroba, mb_strtolower($arroba), $boas, $c['id']]);
-    meta('boas:' . $c['id'], (string)$boas);
+        [$id, $arroba, mb_strtolower($arroba), max(0, $boas - $ja), $c['id']]);
+    meta('boas:' . $c['id'], (string)max($boas, $ja));
     gera();
 }
 function apagaConta(array $c): void
@@ -694,11 +774,26 @@ function lugarDe(array $c): array
     $m = $c['militar_id'] ? um('SELECT cidade, uf FROM militares WHERE id=?', [$c['militar_id']]) : null;
     return $m && $m['cidade'] !== '' ? [(string)$m['cidade'], (string)$m['uf']] : [(string)$c['cidade'], (string)$c['uf']];
 }
-// nome que os outros jogadores veem (ranking e chat): o @ só de quem já teve o @ confirmado. Quem espera a liberação
-// aparece com um apelido de recruta, para ninguém se passar por dono de um @ que ainda não provou ser dele
+// nome que os outros jogadores veem (ranking e chat): o @ só de quem já teve o @ confirmado. Os outros aparecem com o
+// apelido, sem @, para ninguém se passar por dono de um @ que ainda não provou ser dele
+function apelidoDaConta(array $c): string
+{
+    static $visto = [];
+    $id = (int)$c['id'];
+    if (array_key_exists('apelido', $c)) {
+        $ap = (string)$c['apelido'];
+    } else {
+        // quem chama sem a coluna do apelido (uma lista do chat, por exemplo): lê uma vez só por conta
+        if (!isset($visto[$id])) {
+            $visto[$id] = (string)(um('SELECT apelido FROM contas WHERE id=?', [$id])['apelido'] ?? '');
+        }
+        $ap = $visto[$id];
+    }
+    return $ap !== '' ? $ap : 'Recruta ' . (1000 + $id);
+}
 function nomeDe(array $c): string
 {
-    return $c['estado'] === 'ativa' && (string)($c['arroba'] ?? '') !== '' ? '@' . $c['arroba'] : 'Recruta ' . (1000 + (int)$c['id']);
+    return $c['estado'] === 'ativa' && (string)($c['arroba'] ?? '') !== '' ? '@' . $c['arroba'] : apelidoDaConta($c);
 }
 
 /* ---------- pedido ---------- */
@@ -731,9 +826,23 @@ if (strncmp($a, 'chat_', 5) === 0 && is_file(__DIR__ . '/chat.php')) {
 }
 
 switch ($a) {
+    case 'apelido_sugere':
+        // o botão "Sugerir" do cadastro: um "Recruta NNNN" que ainda está livre
+        limite('sugere:' . ip(), 120, 600);
+        sai(['ok' => true, 'apelido' => apelidoNovo()]);
+
     case 'criar':
-        $arroba = arrobaDe($B['arroba'] ?? '');
+        // conta nova: joga na hora com um apelido (o que a pessoa escolheu ou um "Recruta NNNN"). O @ do Instagram é
+        // pedido depois, dentro do jogo, e só vale com o código conferido no direct.
+        $quer = trim(is_string($B['apelido'] ?? null) ? $B['apelido'] : '');
+        // página aberta antes da troca ainda manda o @ no cadastro (e não manda apelido): vale como pedido de @, com código
+        $velho = !array_key_exists('apelido', $B) && is_string($B['arroba'] ?? null) && trim($B['arroba']) !== '' ? arrobaDe($B['arroba']) : '';
         $email = emailDe($B['email'] ?? '');
+        if ($quer !== '') {
+            // o cadastro da própria pessoa que ficou a meio caminho não segura o apelido contra ela
+            $meio = um("SELECT id FROM contas WHERE email_chave=? AND estado='codigo'", [mb_strtolower($email)]);
+            apelidoDe($quer, $meio ? (int)$meio['id'] : 0);
+        }
         $senha = senhaDe($B['senha'] ?? '');
         $cid = cidadeDe($B['cidade'] ?? '', $B['uf'] ?? '');
         limite('criar:' . ip(), 40, 3600);
@@ -747,10 +856,16 @@ switch ($a) {
         if ($ja) {
             faz('DELETE FROM contas WHERE id=?', [$ja['id']]);
         }
-        $res = reservado($arroba);
+        // conferido de novo com a porta trancada: dois cadastros ao mesmo tempo não ficam com o mesmo apelido
+        $apelido = $quer !== '' ? apelidoDe($quer) : apelidoNovo();
+        $pede = null;
+        if ($velho !== '') {
+            $res = reservado($velho);
+            $pede = $res !== '' ? $res : $velho;
+        }
         $de = is_string($B['de'] ?? null) && preg_match('/^[A-Za-z0-9._]{1,30}$/', $B['de']) && um('SELECT id FROM militares WHERE chave=?', [mb_strtolower($B['de'])]) ? $B['de'] : '';
-        faz("INSERT INTO contas(arroba,chave,email,email_chave,senha,estado,dono_arroba,cidade,uf,lat,lon,prog,de,criado) VALUES(?,?,?,?,?,'codigo',?,?,?,?,?,?,?,?)",
-            [$res === '' ? $arroba : null, $res === '' ? mb_strtolower($arroba) : null, $email, $ek, password_hash($senha, PASSWORD_DEFAULT), $res === '' ? null : $res,
+        faz("INSERT INTO contas(apelido,apelido_chave,email,email_chave,senha,estado,dono_arroba,cidade,uf,lat,lon,prog,de,criado) VALUES(?,?,?,?,?,'codigo',?,?,?,?,?,?,?,?)",
+            [$apelido, apelidoChave($apelido), $email, $ek, password_hash($senha, PASSWORD_DEFAULT), $pede,
                 $cid[0], $cid[1], $cid[2], $cid[3], json_encode(progTrazido($B['prog'] ?? null), JSON_UNESCAPED_UNICODE), $de, time()]);
         $c = um('SELECT * FROM contas WHERE email_chave=?', [$ek]);
         $foi = mandaCodigo($c, 'conta');
@@ -759,7 +874,7 @@ switch ($a) {
             anota('correio falhou (criar)');
             erro('correio', 'Não conseguimos mandar o código agora. Tente de novo em alguns minutos.');
         }
-        sai(['ok' => true, 'etapa' => 'codigo', 'email' => $email]);
+        sai(['ok' => true, 'etapa' => 'codigo', 'email' => $email, 'apelido' => $apelido]);
 
     case 'reenviar':
         $email = emailDe($B['email'] ?? '');
@@ -785,12 +900,12 @@ switch ($a) {
             erro('codigo_velho', 'Esse cadastro venceu. Crie a conta de novo.');
         }
         confere($c, 'conta', is_string($B['codigo'] ?? null) ? $B['codigo'] : '');
-        if ($c['dono_arroba'] !== null) {
-            // @ reservado (está na lista pelo Instagram): só joga com ele depois que a equipe conferir o código mandado por direct
-            faz("UPDATE contas SET estado='dono', dono_codigo=?, cod_hash=NULL WHERE id=?", [donoCodigo(), $c['id']]);
-        } else {
-            alista($c, (string)$c['arroba']);
-        }
+        // e-mail confirmado: a conta já joga, com o apelido, como soldado, e recebe as 5 estrelas de boas-vindas do soldado.
+        // (cadastro antigo que ficou a meio caminho com um @ pedido: o pedido continua, com o código para o direct)
+        $pediu = (string)($c['dono_arroba'] ?? '') !== '' ? (string)$c['dono_arroba'] : (string)($c['arroba'] ?? '');
+        faz("UPDATE contas SET estado='dono', arroba=NULL, chave=NULL, dono_arroba=?, dono_codigo=?, cod_hash=NULL, estrelas=estrelas+5 WHERE id=?",
+            [$pediu !== '' ? $pediu : null, $pediu !== '' ? donoCodigo() : null, $c['id']]);
+        meta('boas:' . $c['id'], '5');
         $t = sessaoNova((int)$c['id']);
         $v = ve($c);
         solta();
@@ -802,6 +917,10 @@ switch ($a) {
         limite('entrar:' . ip(), 120, 900);
         $k = mb_strtolower(preg_replace('/^[@\x{FF20}]+/u', '', $quem));
         $c = strpos($k, '@') !== false ? um('SELECT * FROM contas WHERE email_chave=?', [$k]) : um('SELECT * FROM contas WHERE chave=?', [$k]);
+        if (!$c && strpos($k, '@') === false && apelidoChave($quem) !== '') {
+            // quem ainda joga com o apelido também entra por ele
+            $c = um('SELECT * FROM contas WHERE apelido_chave=? AND chave IS NULL', [apelidoChave($quem)]);
+        }
         if ($c) {
             limite('entrar:c' . $c['id'], 10, 900);
         }
@@ -811,7 +930,7 @@ switch ($a) {
             $falsa = meta('falsa', password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT));
         }
         if (!password_verify($senha, $c ? $c['senha'] : $falsa) || !$c) {
-            erro('entrar', 'E-mail (ou @) e senha não conferem.');
+            erro('entrar', 'E-mail (ou apelido) e senha não conferem.');
         }
         if ($c['estado'] === 'codigo') {
             erro('confirmar', 'Falta confirmar o e-mail. Digite o código que mandamos.', ['email' => $c['email']]);
@@ -831,11 +950,34 @@ switch ($a) {
         faz('DELETE FROM sessoes WHERE tok=?', [hash('sha256', $t)]);
         sai(['ok' => true]);
 
+    case 'trocar_apelido':
+        // só enquanto joga com o apelido: depois de confirmado o @, o nome da conta é o @
+        $c = logado();
+        if ($c['estado'] !== 'dono') {
+            erro('pedido', 'Você já joga com o seu @.');
+        }
+        apelidoDe($B['apelido'] ?? '', (int)$c['id']);
+        if (!($TESTE && empty($B['_limites']))) {
+            limite('apelido:c' . $c['id'], 5, 86400);
+        }
+        tranca();
+        $ap = apelidoDe($B['apelido'] ?? '', (int)$c['id']);
+        faz('UPDATE contas SET apelido=?, apelido_chave=? WHERE id=?', [$ap, apelidoChave($ap), $c['id']]);
+        meta('ranking_cache', '');
+        $v = ve($c);
+        solta();
+        sai(['ok' => true, 'conta' => $v]);
+
     case 'trocar_arroba':
-        // quem pediu um @ reservado pode desistir dele e entrar já com outro
+        // pedir o @ do Instagram (ou trocar o @ pedido, ou desistir do pedido com arroba vazio). Todo @ passa pela prova
+        // de dono: a pessoa manda o código por direct daquele perfil e a equipe confere. Até lá, joga com o apelido.
         $c = logado();
         if ($c['estado'] !== 'dono') {
             erro('pedido', 'O seu @ já está confirmado.');
+        }
+        if (trim(is_string($B['arroba'] ?? null) ? $B['arroba'] : '') === '') {
+            faz("UPDATE contas SET dono_arroba=NULL, dono_codigo=NULL WHERE id=? AND estado='dono'", [$c['id']]);
+            sai(['ok' => true, 'conta' => ve($c)]);
         }
         $arroba = arrobaDe($B['arroba'] ?? '');
         limite('arroba:c' . $c['id'], 10, 3600);
@@ -846,13 +988,10 @@ switch ($a) {
             erro('pedido', 'O seu @ já está confirmado.');
         }
         $res = reservado($arroba, (int)$c['id']);
-        if ($res !== '') {
-            // pediu de novo o mesmo @: o código não muda (a pessoa pode já ter mandado o primeiro por direct)
-            if (mb_strtolower($res) !== mb_strtolower((string)$c['dono_arroba']) || (string)$c['dono_codigo'] === '') {
-                faz('UPDATE contas SET dono_arroba=?, dono_codigo=? WHERE id=?', [$res, donoCodigo(), $c['id']]);
-            }
-        } else {
-            alista($c, $arroba);
+        $alvo = $res !== '' ? $res : $arroba;
+        // pediu de novo o mesmo @: o código não muda (a pessoa pode já ter mandado o primeiro por direct)
+        if (mb_strtolower($alvo) !== mb_strtolower((string)$c['dono_arroba']) || (string)$c['dono_codigo'] === '') {
+            faz('UPDATE contas SET dono_arroba=?, dono_codigo=? WHERE id=?', [$alvo, donoCodigo(), $c['id']]);
         }
         $v = ve($c);
         solta();
@@ -1158,7 +1297,7 @@ function importa(bool $assinado = false): void
             // o @ já é de uma conta do jogo. A pessoa vê um código na tela e manda por direct; conferido, a linha dela passa
             // a ser a do Instagram e ela entra na fila pelo comentário. Até lá, fica como está.
             $cc = um("SELECT * FROM contas WHERE militar_id=? AND estado='ativa'", [$m['id']]);
-            if ($cc && (string)$cc['dono_codigo'] !== '' && in_array((string)$cc['dono_codigo'], $provou[$k] ?? [], true)) {
+            if ($cc && (((string)$cc['dono_codigo'] !== '' && in_array((string)$cc['dono_codigo'], $provou[$k] ?? [], true)) || meta('provou:' . $cc['id']) === $k)) {
                 faz("UPDATE militares SET origem='ig' WHERE id=?", [$m['id']]);
                 faz('UPDATE contas SET dono_arroba=NULL, dono_codigo=NULL WHERE id=?', [$cc['id']]);
                 $m['origem'] = 'ig';
@@ -1296,22 +1435,29 @@ function importa(bool $assinado = false): void
         if (!$c) {
             continue;
         }
-        $m = um("SELECT * FROM militares WHERE chave=? AND origem='ig'", [mb_strtolower($arroba)]);
-        if (!$m || um("SELECT id FROM contas WHERE militar_id=? AND estado='ativa'", [$m['id']])) {
+        $m = um('SELECT * FROM militares WHERE chave=?', [mb_strtolower($arroba)]);
+        if (arrobaTomado($arroba)) {
             $r['recusados']++;
-            $rel[] = 'NÃO LIBERADO: @' . $arroba . ' (não está mais na lista ou já tem dono)';
+            $rel[] = 'NÃO LIBERADO: @' . $arroba . ' (já tem dono ou está fora de uso na lista)';
             continue;
         }
-        alista($c, (string)$m['arroba'], $m);
+        if ($m) {
+            alista($c, (string)$m['arroba'], $m);
+        } else {
+            // o @ não está na lista do Instagram: a pessoa provou pelo direct que é dona e entra como militar do jogo (soldado).
+            // Fica anotado que provou: se o @ aparecer depois na lista, a linha dela passa a ser a do Instagram sem novo código
+            alista($c, (string)$c['dono_arroba']);
+            meta('provou:' . $c['id'], mb_strtolower($arroba));
+        }
         $r['liberados']++;
-        $rel[] = 'LIBERADO: @' . $m['arroba'];
+        $rel[] = 'LIBERADO: @' . ($m ? $m['arroba'] : $c['dono_arroba'] . ' (fora da lista: entra como militar do jogo)');
     }
     meta('ig_total', (string)$in['total']);
     meta('proxima', is_string($in['proxima'] ?? null) && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:00-03:00$/', $in['proxima']) ? $in['proxima'] : '');
     meta('importado', $marca);
     $d = gera();
-    $r['pedindo'] = (int)um("SELECT COUNT(*) n FROM contas WHERE estado='dono'")['n'];
-    foreach (todos("SELECT dono_arroba, dono_codigo FROM contas WHERE estado='dono' ORDER BY id") as $c) {
+    $r['pedindo'] = (int)um("SELECT COUNT(*) n FROM contas WHERE estado='dono' AND dono_arroba IS NOT NULL AND dono_codigo IS NOT NULL")['n'];
+    foreach (todos("SELECT dono_arroba, dono_codigo FROM contas WHERE estado='dono' AND dono_arroba IS NOT NULL AND dono_codigo IS NOT NULL ORDER BY id") as $c) {
         $rel[] = 'PEDINDO O @: @' . $c['dono_arroba'] . ' deve mandar ' . $c['dono_codigo'] . ' por direct';
     }
     solta();
