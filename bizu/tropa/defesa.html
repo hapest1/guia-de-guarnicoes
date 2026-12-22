@@ -67,6 +67,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-selec
   <p class="perfil" id="i-perfil">Conferindo a sua patente…</p>
   <p class="hoje" id="i-hoje"></p>
   <button class="bt" id="comecar" type="button" disabled>Começar</button>
+  <a class="bt" id="i-conta" href="./" hidden>Criar conta ou entrar</a>
   <p class="teclas">No computador: teclas 1, 2 e 3 ou as setas.</p>
  </div></div>
  <div class="painel" id="parado" hidden><div class="cartao"><h2>Jogo pausado</h2><button class="bt" id="continuar" type="button">Continuar</button><a class="bt claro" id="sair" href="./">Sair para a Tropa</a></div></div>
@@ -80,6 +81,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-selec
 </div>
 </main>
 {{REGRAS}}
+{{CONTA}}
 {{AVATAR}}
 {{MOTOR}}
 <script>
@@ -95,7 +97,7 @@ function volta(h){['volta','sair','f-volta'].forEach(function(i){$(i).href=h})}
 if(APP)volta('index.html');else try{var rf=new URL(document.referrer);if(rf.origin===location.origin&&/\/tropa\/[\w-]*$/.test(rf.pathname)&&rf.pathname!==location.pathname)volta(rf.pathname)}catch(e){}
 var M=DEFESA,FX=M.FAIXAS,TINTA='#14160f',OURO='#ffcd46',CREME='#fffdf4';
 var tela=$('tela'),cx=tela.getContext('2d'),palco=$('palco'),fundo=document.createElement('canvas'),K=.5;
-var J=TROPA.le(),P=TROPA.perfil(0,J.pts),ordem=0,aguarda=false,s=null,rodando=false,pausado=false,acabou=false,ult=0,acc=0,calmo=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+var CT=TROPA_CONTA,J=TROPA.le(),P=TROPA.perfil(0,J.pts),ordem=0,conta=false,bil=null,s=null,rodando=false,pausado=false,acabou=false,ult=0,acc=0,calmo=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- arte (21/12/2026): arquivos dq-*.webp, na mesma pasta. Enquanto uma imagem não chega (ou se falhar),
    o desenho simples feito no código entra no lugar, e o jogo funciona do mesmo jeito. ---------- */
@@ -239,27 +241,25 @@ function mede(){
 /* ---------- partida ---------- */
 function textoPerfil(){
   var p=$('i-perfil'),bonus=P.bonus?' Bônus de +'+P.bonus+'% nos pontos.':'',fim='Força '+P.poder+' · Comanda '+P.tropas+' tropas.'+bonus+' O muro aguenta '+P.muro+' golpes.';p.textContent='';
+  if(!conta){p.textContent='Para jogar você precisa de uma conta. É rápido: um @ de jogador, e-mail e senha.';$('i-hoje').textContent='';return}
   if(P.patente)p.append('Você joga como ',el('b','',P.patente),', nível '+P.nivel+': '+fim);
-  else if(aguarda)p.append('Você ainda aguarda cidade. Por enquanto entra como recruta, nível '+P.nivel+': '+fim);
-  else{var a=el('a','','procure o seu @ na Tropa');a.href=$('volta').getAttribute('href');p.append('Para jogar com a sua patente, ',a,'. Sem ele você entra como recruta, nível '+P.nivel+': '+fim)}
+  else p.append('Você joga como recruta, nível '+P.nivel+': '+fim);
   var d=J.def,h=d.n<TROPA.VALEM?'Hoje '+(TROPA.VALEM-d.n===1?'falta 1 partida':'faltam '+(TROPA.VALEM-d.n)+' partidas')+' valendo pontos.':'As '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Agora é treino livre.';
   $('i-hoje').textContent=h+(d.rec?' Seu recorde: '+pt(d.rec)+'.':'');
 }
 var temArte=false,temPerfil=false;
-function pronto(){if(rodando)return;J=TROPA.le();P=TROPA.perfil(ordem,J.pts);textoPerfil();$('comecar').disabled=!(temArte&&temPerfil)}
+function pronto(){if(rodando)return;J=TROPA.le();P=TROPA.perfil(ordem,J.pts);textoPerfil();$('comecar').disabled=!(temArte&&temPerfil&&conta);$('comecar').hidden=!conta;$('i-conta').hidden=conta;if(!conta)$('i-conta').href=$('volta').getAttribute('href')+'#dia'}
 function perfilOk(){temPerfil=true;pronto()}
 function arteOk(){temArte=true;tela.setAttribute('data-arte',Object.keys(IMG).length);veste();pronto()}
-// a patente vem do @ que a pessoa procurou na Tropa (guardado só neste aparelho) e da lista pública do site
+// a patente vem da conta: a cópia guardada no aparelho mostra na hora e o servidor confirma (etapa B: só joga quem tem conta)
+function daConta(){var x=CT.le(),c=x&&x.c;conta=!!(c&&c.estado==='ativa');ordem=conta?c.ordem:0}
 function carrega(){
-  if(!J.eu){perfilOk();return}
-  var espera=setTimeout(perfilOk,2500),eu=String(J.eu).toLowerCase();
-  fetch(BASE+'dados.json?t='+Math.floor(Date.now()/12e4),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
-    for(var i=0;i<d.membros.length;i++)if(d.membros[i][1].toLowerCase()===eu){ordem=d.membros[i][0];break}
-    if(!ordem)aguarda=(d.aguardando||[]).some(function(x){return x[0].toLowerCase()===eu});
-  }).catch(function(){}).then(function(){clearTimeout(espera);perfilOk()});
+  daConta();perfilOk();
+  if(conta)CT.manda('estado').then(function(){if(!rodando){daConta();if(temArte)veste();pronto()}});
 }
 function comeca(){
-  J=TROPA.le();P=TROPA.perfil(ordem,J.pts);
+  daConta();if(!conta){pronto();$('fim').hidden=true;$('inicio').hidden=false;return}
+  J=TROPA.le();P=TROPA.perfil(ordem,J.pts);bil=CT.manda('partida_inicio');
   s=M.cria(P,((Date.now()%2147483647)^Math.floor(Math.random()*1e9))||1);rodando=true;pausado=false;acabou=false;acc=0;ult=performance.now();vistoCombo=1;
   $('inicio').hidden=true;$('fim').hidden=true;$('parado').hidden=true;$('pausa').hidden=false;$('vago').hidden=true;tela.focus();
 }
@@ -273,7 +273,13 @@ function quadro(agora){
 function linha(u,t,bom){u.append(el('li',bom?'bom':'',t))}
 function termina(){
   acabou=true;rodando=false;$('pausa').hidden=true;$('vago').hidden=false;
-  var ok=s.fim==='defendeu';J=TROPA.le();var r=TROPA.partida(J,s.pts,ok);TROPA.grava(J);
+  // a tela mostra o resultado na hora; quem registra a partida (pontos, recorde, medalha) é o servidor
+  var ok=s.fim==='defendeu',placar=Math.round(s.pts),meu=bil;J=TROPA.le();var r=TROPA.partida(J,s.pts,ok);TROPA.grava(J);
+  meu.then(function(b){return b.ok?CT.manda('partida',{bilhete:b.bilhete,pontos:placar,venceu:ok}):b}).then(function(x){
+    if(x.ok||meu!==bil)return;
+    var u=$('f-linhas');u.textContent='';linha(u,x.erro==='rede'?'Sem conexão: esta partida não foi registrada.':x.msg||'Esta partida não foi registrada.');linha(u,'Seus pontos na Tropa não mudaram.');
+    if(x.erro!=='sessao')CT.manda('estado');
+  });
   evento('tropa_defesa',{resultado:ok?'defendeu':'caiu',valeu:r.valeu?1:0});
   $('f-titulo').textContent=ok?'Quartel defendido!':'O muro caiu!';$('f-pts').textContent=pt(s.pts);
   var u=$('f-linhas');u.textContent='';

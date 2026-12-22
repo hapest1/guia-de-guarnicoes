@@ -185,6 +185,22 @@ main.espera section.sempre{display:block}
  main.espera{display:block;max-width:720px}.aviso{margin-inline:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* etapa B: conta para jogar (criar, entrar, confirmar o e-mail, confirmar o @, minha conta) */
+.porta label,.minha label{display:block;font-weight:800;font-size:15px;margin:14px 0 5px}
+.porta input,.minha input{width:100%;height:54px;border:3px solid var(--tinta);border-radius:14px;background:#fff;color:var(--tinta);padding:0 12px;font-size:17px;font-weight:600}
+.porta input::placeholder{color:#6d6a58;font-weight:500}
+.porta h3{margin-top:2px}.porta .bt,.minha .bt{width:100%;margin-top:14px}
+.porta .lig,.minha form .lig{display:block;width:100%;text-align:center;margin-top:6px}
+.porta-t{font-weight:700;font-size:16.5px}.porta-ig{margin-top:16px;font-size:14.5px;text-align:center}
+.dica,.priv{font-size:13.5px;line-height:1.45;color:#3d3c2c;margin-top:6px}.priv{margin-top:14px}
+.erro{color:#8f1d12;font-weight:800;font-size:14.5px;margin-top:12px}.erro:empty,.nota:empty{display:none}
+.nota{font-weight:700;font-size:14.5px;margin-top:12px}
+.sug ul{list-style:none;margin:5px 0 0;padding:0;border:3px solid var(--tinta);border-radius:14px;background:#fff;overflow:hidden}
+.sug li{display:flex;align-items:center;min-height:46px;padding:8px 12px;font-weight:700;font-size:16px;cursor:pointer}.sug li+li{border-top:1px solid #d9d2b8}.sug li[aria-selected=true],.sug li:hover{background:var(--ouro)}
+.codigo{font:400 clamp(24px,7.4vw,30px)/1.1 var(--g);letter-spacing:.04em;text-align:center;background:#fff7d6;border:3px dashed var(--tinta);border-radius:14px;padding:14px 8px;margin:12px 0 2px;-webkit-user-select:all;user-select:all}
+.bem{background:#fff7d6;border:3px solid var(--tinta);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-weight:700}
+.minha{margin-top:20px;border-top:3px solid var(--tinta)}.minha>p{font-weight:700;overflow-wrap:anywhere}
+.minha-l{display:flex;flex-wrap:wrap;gap:0 20px}
 </style>
 <script>/* convite: guarda o ?de= (o @ de quem chamou) e tira do endereço antes de qualquer medição, para o @ nunca chegar ao GA4 */
 (function(){try{var m=location.search.match(/[?&]de=([^&]*)/);if(!m)return;window.TROPA_DE=decodeURIComponent(m[1]);var q=location.search.replace(/([?&])de=[^&]*&?/,'$1').replace(/[?&]$/,'');history.replaceState(null,'',location.pathname+q+location.hash)}catch(e){}})();</script>
@@ -200,7 +216,91 @@ main.espera section.sempre{display:block}
  <p class="hora" id="hora" role="status"></p>
  <section id="chamado" hidden><div class="chamado" role="status"><b id="ch-t"></b><p>Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir.</p><button class="bt" id="ch-ir" type="button">Ver o exército</button></div></section>
  <section class="sempre" aria-labelledby="t-dia"><div class="dia" id="dia">
-  <div class="dia-topo"><h2 id="t-dia">Hoje na tropa</h2><span class="pts"><b id="j-pts">0</b> pontos</span></div>
+  <div class="dia-topo"><h2 id="t-dia">Hoje na tropa</h2><span class="pts" id="pts-topo" hidden><b id="j-pts">0</b> pontos</span></div>
+  <div class="porta" id="portaria">
+   <div data-tela="entrada">
+    <p class="porta-t">Crie sua conta para jogar: chamada do dia, missões, seu soldado e o minijogo.</p>
+    <button class="bt" type="button" id="p-criar">Criar conta</button>
+    <button class="bt claro" type="button" id="p-entrar">Já tenho conta</button>
+    <p class="porta-ig">Siga o <a href="https://www.instagram.com/bizudatropa/" target="_blank" rel="noopener">@bizudatropa</a> e acompanhe a série.</p>
+   </div>
+   <form data-tela="criar" id="t-criar" novalidate hidden>
+    <h3>Criar conta</h3>
+    <label for="c-arroba">Seu @ de jogador</label>
+    <input id="c-arroba" type="text" maxlength="31" placeholder="@seunome" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
+    <p class="dica">Pode ser o mesmo do Instagram ou outro nome.</p>
+    <label for="c-cidade">Cidade onde você quer servir</label>
+    <div class="sug"><input id="c-cidade" type="text" maxlength="60" placeholder="Digite e escolha na lista" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="c-sug" aria-autocomplete="list"><ul id="c-sug" role="listbox" aria-label="Cidades" hidden></ul></div>
+    <label for="c-email">E-mail</label>
+    <input id="c-email" type="email" maxlength="120" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email">
+    <label for="c-senha">Senha (8 caracteres ou mais)</label>
+    <input id="c-senha" type="password" maxlength="200" autocomplete="new-password">
+    <p class="priv">Para jogar você precisa de uma conta. Ela guarda seus pontos, medalhas, dias seguidos e o visual do seu soldado para você não perder nada se trocar de aparelho. Pedimos só um @ de jogador, um e-mail e uma senha. O e-mail serve só para confirmar a conta, recuperar a senha e para avisos da sua conta. Você pode apagar a conta quando quiser, em "Apagar minha conta". <a id="c-priv" href="/privacidade">Ver a política de privacidade</a></p>
+    <p class="erro" role="alert"></p>
+    <button class="bt" type="submit">Criar conta</button>
+    <button class="lig" type="button" data-vai="entrada">Voltar</button>
+   </form>
+   <form data-tela="codigo" id="t-codigo" novalidate hidden>
+    <h3>Confirme seu e-mail</h3>
+    <p>Mandamos um código de 6 números para <b id="k-email"></b>. Se não chegar em 1 minuto, olhe a caixa de spam.</p>
+    <label for="k-cod">Código</label>
+    <input id="k-cod" type="text" maxlength="8" inputmode="numeric" autocomplete="one-time-code" placeholder="000000">
+    <p class="erro" role="alert"></p><p class="nota" role="status"></p>
+    <button class="bt" type="submit">Confirmar</button>
+    <button class="lig" type="button" id="k-de-novo">Mandar outro código</button>
+    <button class="lig" type="button" data-vai="criar">Trocar o e-mail</button>
+   </form>
+   <div data-tela="dono" hidden>
+    <h3>Confirme que o @ é seu</h3>
+    <p><b id="d-arroba"></b> já está na lista da tropa pelo Instagram. Para jogar com ele, mande este código por direct ao @bizudatropa, usando esse perfil:</p>
+    <p class="codigo" id="d-cod"></p>
+    <a class="bt" id="d-direct" href="https://ig.me/m/bizudatropa" target="_blank" rel="noopener">Abrir o direct</a>
+    <button class="bt claro" type="button" id="d-copia">Copiar o código</button>
+    <p class="dica">A equipe confere o direct e libera o seu @. Enquanto isso, ninguém mais pega ele.</p>
+    <button class="bt claro" type="button" id="d-ver">Já mandei, conferir</button>
+    <p class="nota" id="d-nota" role="status"></p>
+    <form id="d-outro" novalidate>
+     <label for="d-novo">Ou jogue agora com outro @</label>
+     <input id="d-novo" type="text" maxlength="31" placeholder="@outronome" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
+     <p class="erro" role="alert"></p>
+     <button class="bt claro" type="submit">Usar este @</button>
+    </form>
+    <button class="lig" type="button" id="d-sair">Sair</button>
+   </div>
+   <form data-tela="entrar" id="t-entrar" novalidate hidden>
+    <h3>Entrar</h3>
+    <label for="e-quem">E-mail ou @ de jogador</label>
+    <input id="e-quem" type="text" maxlength="120" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
+    <label for="e-senha">Senha</label>
+    <input id="e-senha" type="password" maxlength="200" autocomplete="current-password">
+    <p class="erro" role="alert"></p>
+    <button class="bt" type="submit">Entrar</button>
+    <button class="lig" type="button" data-vai="esqueci">Esqueci a senha</button>
+    <button class="lig" type="button" data-vai="entrada">Voltar</button>
+   </form>
+   <form data-tela="esqueci" id="t-esqueci" novalidate hidden>
+    <h3>Esqueci a senha</h3>
+    <p>Digite o e-mail da conta. Mandamos um código para você criar outra senha.</p>
+    <label for="s-email">E-mail</label>
+    <input id="s-email" type="email" maxlength="120" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email">
+    <p class="erro" role="alert"></p>
+    <button class="bt" type="submit">Mandar código</button>
+    <button class="lig" type="button" data-vai="entrar">Voltar</button>
+   </form>
+   <form data-tela="nova" id="t-nova" novalidate hidden>
+    <h3>Nova senha</h3>
+    <p>Se esse e-mail tem conta, o código de 6 números já foi enviado. Olhe também a caixa de spam.</p>
+    <label for="n-cod">Código</label>
+    <input id="n-cod" type="text" maxlength="8" inputmode="numeric" autocomplete="one-time-code" placeholder="000000">
+    <label for="n-senha">Nova senha (8 caracteres ou mais)</label>
+    <input id="n-senha" type="password" maxlength="200" autocomplete="new-password">
+    <p class="erro" role="alert"></p>
+    <button class="bt" type="submit">Trocar a senha e entrar</button>
+    <button class="lig" type="button" data-vai="entrar">Voltar</button>
+   </form>
+  </div>
+  <div id="jogo" hidden>
+  <p class="bem" id="bem" role="status" hidden></p>
   <div class="nivel"><b id="n-niv">Nível 1</b><span id="n-falta"></span><i aria-hidden="true"><u id="n-barra"></u></i></div>
   <button class="bt presente" id="presente" type="button">Presente! 🫡</button>
   <p class="seq" id="j-seq">Responda à chamada uma vez por dia.</p>
@@ -209,7 +309,7 @@ main.espera section.sempre{display:block}
    <li data-d="1"><b>1 dia</b>10 pontos e medalha</li>
    <li data-d="3"><b>3 dias</b>Boina preta</li>
    <li data-d="7"><b>7 dias</b>Semana completa e moldura</li>
-   <li data-d="30" class="trava"><b>30 dias</b>Farda especial e mural (com conta)</li>
+   <li data-d="30" class="trava"><b>30 dias</b>Farda especial e mural</li>
   </ol>
   <h3>Missões de hoje</h3>
   <ul class="missoes" id="missoes"></ul>
@@ -223,6 +323,21 @@ main.espera section.sempre{display:block}
    <p class="meu" id="jg-meu"></p><p id="jg-info"></p><a class="bt" id="jg-ir" href="defesa">Jogar</a></div>
   <div class="minhas" id="minhas" hidden><p>Suas medalhas</p><ul class="med" id="j-med"></ul></div>
   <p class="aviso-ok" id="j-msg" role="status"></p>
+  <div class="minha" id="minha"><h3>Minha conta</h3>
+   <p id="m-quem"></p>
+   <div class="minha-l"><button class="lig" type="button" id="m-sair">Sair</button><button class="lig" type="button" id="m-senha-ab" aria-expanded="false" aria-controls="m-senha">Trocar senha</button><button class="lig" type="button" id="m-apaga-ab" aria-expanded="false" aria-controls="m-apaga">Apagar minha conta</button></div>
+   <form id="m-senha" novalidate hidden>
+    <label for="m-s1">Senha atual</label><input id="m-s1" type="password" maxlength="200" autocomplete="current-password">
+    <label for="m-s2">Nova senha (8 caracteres ou mais)</label><input id="m-s2" type="password" maxlength="200" autocomplete="new-password">
+    <p class="erro" role="alert"></p><button class="bt claro" type="submit">Trocar senha</button>
+   </form>
+   <form id="m-apaga" novalidate hidden>
+    <p class="dica">Apaga na hora a conta, o e-mail, a senha e o progresso guardado nela (pontos, medalhas e visual do soldado). Não dá para desfazer.</p>
+    <label for="m-s3">Digite a sua senha para confirmar</label><input id="m-s3" type="password" maxlength="200" autocomplete="current-password">
+    <p class="erro" role="alert"></p><button class="bt claro" type="submit">Apagar minha conta</button>
+   </form>
+   <p class="aviso-ok" id="m-msg" role="status"></p></div>
+  </div>
  </div></section>
  <section><div class="busca">
   <form id="f" autocomplete="off" novalidate><label for="q">Digite seu @</label>
@@ -256,6 +371,7 @@ main.espera section.sempre{display:block}
 </div>
 </main>
 {{REGRAS}}
+{{CONTA}}
 {{AVATAR}}
 <script>
 (function(){
@@ -299,13 +415,14 @@ function procura(ev){
   if(!D){s.append(el('div','nao','A lista ainda está carregando. Tente de novo em alguns segundos.'));carrega();return}
   var r=acha(a),m=r.m,z=r.z;
   if(!ev.auto||m||z)mede(m||z?'achou':'nao_achou');
-  if(m||z){feito('reconhecimento');eu=m?m[1]:z[0];J.eu=eu;grava();desenha()}
+  // sem conta, o @ procurado fica em destaque na lista do estado (só na tela); com conta, o destaque é o @ da conta
+  if(m||z){feito('reconhecimento');if(!logado()){eu=m?m[1]:z[0];desenha()}}
   if(m){
-    var c=D.cidades[m[2]],e=E[c.uf],p=patente(m[0]),vz=AV.visual(J),mo=AV.moldura(vz),f=el('div','ficha'+(mo?' moldura':'')),g=el('div','fig'),im=el('img'),cv=el('canvas','av-c'),d=el('div','dados'),dl=el('dl');
+    var c=D.cidades[m[2]],e=E[c.uf],p=patente(m[0]),meu=souEu(m[1]),vz=AV.visual(J),mo=meu?AV.moldura(vz):'',f=el('div','ficha'+(meu?' minha-f':'')+(mo?' moldura':'')),g=el('div','fig'),im=el('img'),cv=el('canvas','av-c'),d=el('div','dados'),dl=el('dl');
     if(mo)f.style.setProperty('--mold',mo);
-    // a ficha mostra o soldado da pessoa (avatar); se a arte não carregou, entra o boneco da série
+    // a ficha de quem está na própria conta mostra o soldado da pessoa (avatar); nas outras, ou se a arte não carregou, entra o boneco da série
     cv.setAttribute('role','img');cv.setAttribute('aria-label','Seu soldado na Tropa do Bizu: '+p.toLowerCase());
-    if(avPoe(cv,vz))g.append(cv);else{im.src=figura(p,m[1]);im.alt='Boneco da Tropa do Bizu: '+p.toLowerCase();im.width=224;im.height=440;g.append(im)}
+    if(meu&&avPoe(cv,vz))g.append(cv);else{im.src=figura(p,m[1]);im.alt='Boneco da Tropa do Bizu: '+p.toLowerCase();im.width=224;im.height=440;g.append(im)}
     var vt=TROPA.vantagem(m[0]);d.append(el('p','quem','@'+m[1]),el('p','patente',p),el('p','poder','Força '+vt[0]+' · Comanda '+vt[1]+' tropas'));
     [['Alistamento','Nº '+pt(m[0])],['Quer servir em',c.nome+', '+c.uf],['Seu exército',UF[c.uf]+', '+e.pos+'º entre os estados'],['Com você nesse exército',e.n>1?'Mais '+gente(e.n-1):'Por enquanto, só você']].forEach(function(x){var v=el('div');v.append(el('dt','',x[0]),el('dd','',x[1]));dl.append(v)});
     var b=el('button','lig','Ver o meu exército');b.type='button';b.onclick=function(){abreUF(c.uf,true)};
@@ -315,7 +432,8 @@ function procura(ev){
     if(z){n.append(el('p','quem','@'+z[0]),el('span','tarja','Aguardando cidade'),el('p','est',r.uf?exercito(r.uf):z[1]),el('p','','Falta só a cidade. Comente no último episódio a cidade onde você quer servir e entre como '+patente(D.alistados+1).toLowerCase()+'.'));
       if(r.uf){var w=el('button','lig','Ver o exército do estado');w.type='button';w.onclick=function(){abreUF(r.uf,true)};n.append(w);abreUF(r.uf,false)}}
     else n.append(el('b','','Ainda não achamos o seu @.'),el('p','','Se você comentou a sua cidade agora, ele entra na próxima atualização.'));
-    var k=el('a','bt',z?'Ver o último episódio':'Abrir o @bizudatropa');k.href=z?$('ep').href:'https://www.instagram.com/bizudatropa/';k.target='_blank';k.rel='noopener';n.append(k);s.append(n);
+    var cj=null;if(!z&&!C){cj=el('button','bt','Criar conta e jogar');cj.type='button';cj.onclick=function(){abreCriar(a)};n.append(cj)}
+    var k=el('a','bt'+(cj?' claro':''),z?'Ver o último episódio':'Abrir o @bizudatropa');k.href=z?$('ep').href:'https://www.instagram.com/bizudatropa/';k.target='_blank';k.rel='noopener';n.append(k);s.append(n);
   }
   BUSCA=m?'':a;
   if(!ev.auto){$('q').blur();s.scrollIntoView({block:'nearest'})}
@@ -408,16 +526,120 @@ function carrega(ja){
   if(indo)return;indo=true;
   fetch(BASE+'dados.json?t='+Math.floor(Date.now()/(ja?1:12e4)),{cache:'no-store'}).then(function(r){if(r.status===404)throw 404;if(!r.ok)throw 0;return r.json()}).then(function(j){
     // lista nova no meio da visita: refaz os números e, se a pessoa procurou um @ que não estava, procura de novo
-    if(D){if(j.atualizado===D.atualizado&&j.proxima===D.proxima)return;var u=uf;D=j;mostra();if(u&&E[u])abreUF(u,false);if(BUSCA&&limpa($('q').value)===BUSCA)procura({preventDefault:function(){},auto:true});desenha();return}
+    if(D){if(j.atualizado===D.atualizado&&j.proxima===D.proxima&&j.total===D.total&&j.membros.length===D.membros.length&&(j.aguardando||[]).length===(D.aguardando||[]).length)return;var u=uf;D=j;mostra();if(u&&E[u])abreUF(u,false);if(BUSCA&&limpa($('q').value)===BUSCA)procura({preventDefault:function(){},auto:true});desenha();return}
     D=j;M.className='';mostra();desenha();chamado()}).catch(function(e){if(D)return;M.className=e===404?'espera':'';if(e!==404)$('hora').textContent='A lista não carregou. Confira a internet e abra a página de novo.'}).then(function(){indo=false});
 }
-/* ---------- Jogo, etapa A (22/12/2026): sem conta. Pontos, dias seguidos e medalhas ficam só neste aparelho.
-   Nada disso sai do aparelho; o GA4 recebe só o evento (tropa_presente com a sequência, tropa_missao com a missão), nunca o @.
-   CONTA: endereço da conta opcional (etapa B). Enquanto for null, o convite só avisa que ela vem. ---------- */
-var CONTA=null,J={},dt=TROPA.dt,hoje=TROPA.hoje;
-function ontem(){var d=new Date();d.setDate(d.getDate()-1);return dt(d)}
+/* ---------- Jogo, etapas A e B: para jogar é preciso conta (decisão do dono em 21/12/2026). Pontos, dias seguidos e medalhas
+   são da conta e quem decide é o servidor (api.php); a página mostra na hora e confere com a resposta.
+   O GA4 recebe só o evento (tropa_presente com a sequência, tropa_missao com a missão, tropa_conta com a etapa), nunca o @ nem o e-mail. ---------- */
+var CT=TROPA_CONTA,C=null,TELA='entrada',EMAIL='',VISTO=0,J={},hoje=TROPA.hoje,ontem=TROPA.ontem;
+function logado(){return !!(C&&C.estado==='ativa')}
+function souEu(a){return logado()&&String(a).toLowerCase()===C.arroba.toLowerCase()}
+function leConta(){var era=logado(),s=CT.le();C=s&&s.c?s.c:null;if(logado())eu=C.arroba;else if(era)eu=''}
 function le(){J=TROPA.le()}
 function grava(){TROPA.grava(J)}
+// resposta de um pedido do jogo: se o servidor recusou, avisa e volta ao que está guardado na conta
+function volta(r){
+  if(r&&!r.ok&&r.erro!=='sessao'){aviso(r.msg||'Não deu certo. Tente de novo.');if(r.erro!=='rede'&&r.erro!=='calma')CT.manda('estado').then(function(){if(!CT.pend())sinc()})}
+  if(!CT.pend())sinc();return r;
+}
+function sinc(){var a=logado(),o=C&&C.ordem;leConta();if(a!==logado()||!logado())porta();else{le();desenha();minha();if(o!==C.ordem)carrega(true)}}
+function tela(n){
+  TELA=n;var P=$('portaria');[].forEach.call(P.children,function(e){e.hidden=e.getAttribute('data-tela')!==n});
+  [].forEach.call(P.querySelectorAll('.erro,.nota'),function(e){e.textContent=''});
+  if(n==='criar')cidCarrega();
+  if(n==='codigo')$('k-email').textContent=EMAIL;
+  if(n==='dono'&&C&&C.dono){$('d-arroba').textContent='@'+C.dono.arroba;$('d-cod').textContent=C.dono.codigo;if(C.dono.tomado)$('d-nota').textContent='Esse @ já foi confirmado por outra pessoa. Escolha outro @ abaixo.'}
+}
+function porta(){
+  leConta();var at=logado();$('jogo').hidden=!at;$('portaria').hidden=at;$('pts-topo').hidden=!at;
+  if(at){le();desenha();minha()}else{le();tela(C&&C.estado==='dono'?'dono':TELA==='dono'?'entrada':TELA)}
+}
+function erroEm(f,t){f.querySelector('.erro').textContent=t;return false}
+function envia(f,a,d,ok,falha){
+  var bs=f.querySelectorAll('button[type=submit]');erroEm(f,'');[].forEach.call(bs,function(b){b.disabled=true});
+  CT.api(a,d).then(function(r){[].forEach.call(bs,function(b){b.disabled=false});if(r.ok)ok(r);else if(!falha||!falha(r))erroEm(f,r.msg||'Não deu certo. Tente de novo.')});
+}
+function arrobaDe(v){v=String(v).trim().replace(/^[@\uff20]+/,'');return /^[A-Za-z0-9._]{3,30}$/.test(v)?v:''}
+// entrou (conta nova confirmada, login ou senha nova): mostra o jogo, ou o passo de confirmar o @
+function entrou(){
+  var antes=logado();leConta();if(!C){tela('entrar');return}
+  evento('tropa_conta',{etapa:logado()?'ativa':'dono'});VISTO=Date.now();porta();
+  if(logado()&&!antes){carrega(true);$('dia').scrollIntoView({block:'start'})}
+}
+function boasVindas(){var b=$('bem');b.textContent='Conta criada. Você é o nº '+pt(C.ordem)+' da tropa, '+C.patente.toLowerCase()+', e ganhou '+pt(C.estrelas)+' estrelas de boas-vindas.';b.hidden=false}
+function abreCriar(a){a=arrobaDe(a||'');if(a)$('c-arroba').value=a;tela('criar');$('dia').scrollIntoView({block:'start'});evento('tropa_conta',{etapa:'abrir'});try{$(a?'c-cidade':'c-arroba').focus({preventScroll:true})}catch(e){}}
+function sair(){CT.api('sair');CT.sai();TELA='entrada';$('bem').hidden=true;porta();$('saida').hidden=true}
+// cidade do cadastro: a pessoa digita e escolhe na lista dos municípios (cidades.json, baixado só quando abre o cadastro)
+var CID=null,cidIndo=false,ESC=null,cidNo=-1;
+function semAc(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s-]+/g,' ').trim()}
+function cidCarrega(){
+  if(CID||cidIndo)return;cidIndo=true;
+  fetch('cidades.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){CID=l.map(function(c){return [c[0],c[1],semAc(c[0])]});cidSug()}).catch(function(){}).then(function(){cidIndo=false});
+}
+function cidAcha(){
+  var v=$('c-cidade').value,q=semAc(v.split(',')[0]),u=(v.split(',')[1]||'').trim().toUpperCase(),a=[],b=[],c0=[];
+  if(!CID||q.length<2)return [];
+  for(var k=0;k<CID.length;k++){var c=CID[k],p=c[2].indexOf(q);if(u&&c[1].indexOf(u)!==0)continue;if(c[2]===q)c0.push(c);else if(p===0){if(a.length<8)a.push(c)}else if(p>0&&b.length<8)b.push(c)}
+  return c0.concat(a,b).slice(0,8);
+}
+function cidPega(c){ESC=c;$('c-cidade').value=c[0]+', '+c[1];cidSug()}
+function cidSug(){
+  var i=$('c-cidade'),u=$('c-sug'),l=ESC&&i.value===ESC[0]+', '+ESC[1]?[]:cidAcha();u.textContent='';cidNo=-1;
+  if(l.length)ESC=null;
+  l.forEach(function(c,n){var li=el('li','',c[0]+', '+c[1]);li.setAttribute('role','option');li.id='c-sug-'+n;li.setAttribute('aria-selected','false');li.addEventListener('pointerdown',function(e){e.preventDefault()});li.addEventListener('click',function(){cidPega(c);try{$('c-email').focus()}catch(e){}});li.dado=c;u.append(li)});
+  u.hidden=!l.length;i.setAttribute('aria-expanded',l.length?'true':'false');i.removeAttribute('aria-activedescendant');
+}
+function cidTecla(e){
+  var u=$('c-sug'),n=u.children.length;if(!n||u.hidden)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cidNo=(cidNo+(e.key==='ArrowDown'?1:-1)+n)%n;[].forEach.call(u.children,function(li,k){li.setAttribute('aria-selected',k===cidNo?'true':'false')});$('c-cidade').setAttribute('aria-activedescendant','c-sug-'+cidNo)}
+  else if(e.key==='Enter'){e.preventDefault();cidPega(u.children[cidNo<0?0:cidNo].dado)}
+  else if(e.key==='Escape'){u.hidden=true}
+}
+// vale a cidade tocada na lista ou, se a pessoa só digitou, o nome que bate com uma cidade só
+function cidEscolhida(){
+  var i=$('c-cidade');if(ESC&&i.value===ESC[0]+', '+ESC[1])return ESC;
+  var l=cidAcha(),q=semAc(i.value.split(',')[0]),ex=l.filter(function(c){return c[2]===q});return ex.length===1?ex[0]:l.length===1?l[0]:null;
+}
+function minha(){$('m-quem').textContent='@'+C.arroba+' · '+C.cidade+', '+C.uf+(C.ordem?' · Nº '+pt(C.ordem):'')+' · ⭐ '+pt(C.estrelas)+(C.estrelas===1?' estrela':' estrelas')}
+function abreForm(bt,f){var ab=$(f).hidden;['m-senha','m-apaga'].forEach(function(x){$(x).hidden=true});['m-senha-ab','m-apaga-ab'].forEach(function(x){$(x).setAttribute('aria-expanded','false')});$(f).hidden=!ab;bt.setAttribute('aria-expanded',ab?'true':'false');$('m-msg').textContent='';if(ab)$(f).querySelector('input').focus()}
+function contaLiga(){
+  $('p-criar').onclick=function(){abreCriar('')};$('p-entrar').onclick=function(){tela('entrar');$('e-quem').focus()};
+  [].forEach.call($('portaria').querySelectorAll('[data-vai]'),function(b){b.onclick=function(){tela(b.getAttribute('data-vai'))}});
+  if(APP)$('c-priv').href='/privacidade.html';
+  $('c-cidade').addEventListener('input',cidSug);$('c-cidade').addEventListener('keydown',cidTecla);$('c-cidade').addEventListener('blur',function(){setTimeout(function(){if(document.activeElement===$('c-cidade'))return;$('c-sug').hidden=true;$('c-cidade').setAttribute('aria-expanded','false')},150)});
+  $('t-criar').addEventListener('submit',function(ev){
+    ev.preventDefault();var f=this,a=arrobaDe($('c-arroba').value),c=cidEscolhida(),e=$('c-email').value.trim(),s=$('c-senha').value;
+    if(!a)return erroEm(f,'O @ precisa ter de 3 a 30 letras, números, ponto ou sublinhado.');
+    if(!c)return erroEm(f,'Escolha a cidade na lista.');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return erroEm(f,'Confira o e-mail.');
+    if(s.length<8)return erroEm(f,'A senha precisa ter pelo menos 8 caracteres.');
+    var d={arroba:a,cidade:c[0],uf:c[1],email:e,senha:s},v=TROPA.le();if(!v.c&&v.pts>0)d.prog=v;try{d.de=localStorage.getItem('tropa_de')||''}catch(x){}
+    envia(f,'criar',d,function(r){EMAIL=r.email;$('c-senha').value='';tela('codigo');evento('tropa_conta',{etapa:'codigo'});$('k-cod').focus()});
+  });
+  $('t-codigo').addEventListener('submit',function(ev){ev.preventDefault();var nova=true;envia(this,'confirmar',{email:EMAIL,codigo:$('k-cod').value},function(){$('k-cod').value='';entrou();if(logado()&&nova)boasVindas()})});
+  $('k-de-novo').onclick=function(){var f=$('t-codigo'),n=f.querySelector('.nota');erroEm(f,'');n.textContent='';CT.api('reenviar',{email:EMAIL}).then(function(r){if(r.ok)n.textContent='Mandamos outro código. Vale o mais novo.';else erroEm(f,r.msg)})};
+  $('t-entrar').addEventListener('submit',function(ev){
+    ev.preventDefault();var f=this,q=$('e-quem').value.trim(),s=$('e-senha').value;if(!q||!s)return erroEm(f,'Digite o e-mail (ou @) e a senha.');
+    envia(f,'entrar',{quem:q,senha:s},function(){$('e-senha').value='';entrou()},function(r){if(r.erro!=='confirmar')return false;EMAIL=r.email;tela('codigo');$('t-codigo').querySelector('.nota').textContent='Falta confirmar o e-mail. Digite o código que mandamos, ou peça outro.';return true});
+  });
+  $('t-esqueci').addEventListener('submit',function(ev){ev.preventDefault();var f=this,e=$('s-email').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return erroEm(f,'Confira o e-mail.');envia(f,'esqueci',{email:e},function(){EMAIL=e;tela('nova');$('n-cod').focus()})});
+  $('t-nova').addEventListener('submit',function(ev){ev.preventDefault();var f=this,s=$('n-senha').value;if(s.length<8)return erroEm(f,'A senha precisa ter pelo menos 8 caracteres.');envia(f,'nova_senha',{email:EMAIL,codigo:$('n-cod').value,senha:s},function(){$('n-cod').value=$('n-senha').value='';entrou()})});
+  $('d-copia').onclick=function(){var t=$('d-cod').textContent,n=$('d-nota'),ok=function(){n.textContent='Código copiado. Agora cole no direct do @bizudatropa.'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(function(){n.textContent='Copie o código acima e mande no direct.'});else n.textContent='Copie o código acima e mande no direct.'};
+  $('d-ver').onclick=function(){var n=$('d-nota');n.textContent='Conferindo…';CT.api('estado').then(function(r){if(!r.ok&&r.erro!=='sessao'){n.textContent=r.msg;return}entrou();if(logado())boasVindas();if(C&&C.estado==='dono'&&!C.dono.tomado)$('d-nota').textContent='Ainda não foi liberado. A equipe confere os directs ao longo do dia.'})};
+  $('d-outro').addEventListener('submit',function(ev){ev.preventDefault();var f=this,a=arrobaDe($('d-novo').value);if(!a)return erroEm(f,'O @ precisa ter de 3 a 30 letras, números, ponto ou sublinhado.');envia(f,'trocar_arroba',{arroba:a},function(){$('d-novo').value='';entrou();if(logado())boasVindas()})});
+  $('d-sair').onclick=function(){evento('tropa_conta',{etapa:'sair'});sair()};
+  $('m-sair').onclick=function(){evento('tropa_conta',{etapa:'sair'});sair();$('dia').scrollIntoView({block:'start'})};
+  $('m-senha-ab').onclick=function(){abreForm(this,'m-senha')};$('m-apaga-ab').onclick=function(){abreForm(this,'m-apaga')};
+  $('m-senha').addEventListener('submit',function(ev){ev.preventDefault();var f=this,n=$('m-s2').value;if(n.length<8)return erroEm(f,'A senha precisa ter pelo menos 8 caracteres.');envia(f,'trocar_senha',{senha:$('m-s1').value,nova:n},function(){$('m-s1').value=$('m-s2').value='';f.hidden=true;$('m-senha-ab').setAttribute('aria-expanded','false');$('m-msg').textContent='Senha trocada.'})});
+  $('m-apaga').addEventListener('submit',function(ev){ev.preventDefault();var f=this;if(!$('m-s3').value)return erroEm(f,'Digite a sua senha.');envia(f,'apagar',{senha:$('m-s3').value},function(){$('m-s3').value='';f.hidden=true;evento('tropa_conta',{etapa:'apagar'});CT.sai();TELA='entrada';$('bem').hidden=true;porta();$('saida').hidden=true;$('portaria').querySelector('.porta-t').textContent='Conta apagada. Quando quiser voltar, é só criar outra.';carrega(true);$('dia').scrollIntoView({block:'start'})})});
+}
+// a página voltou a aparecer: relê a conta (o minijogo pode ter mudado os pontos) e confere com o servidor
+function acorda(){
+  var a=logado();leConta();if(a!==logado()){porta();return}
+  if(logado()){le();desenha();minha()}
+  if(C&&Date.now()-VISTO>3e4){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){var d=C&&C.estado==='dono'&&TELA==='dono';leConta();if(logado()||!C||!d)porta()})}
+}
 var MED={apresentou:['🫡','Apresentou-se'],boina:['⭐','Boina'],semana:['🏅','Semana completa'],moldura:['🖼️','Moldura'],batedor:['🧭','Batedor'],leitor:['📘','Leitor de bizu'],recrutador:['📣','Recrutador'],defensor:['🛡️','Defensor do quartel']};
 var BIZUS=[['/checklist-da-chegada','Checklist da chegada','o que fazer quando sai a movimentação'],['/calculadora-de-transferencia','Calculadora de Transferência','ajuda de custo, bagagem e passagens'],
  ['/hoteis-de-transito','Hotéis de Trânsito','onde ficar na cidade nova'],['/teste-fisico','Teste Físico','veja o seu conceito em cada prova'],['/soldo-liquido','Soldo Líquido','quanto cai na conta'],
@@ -427,22 +649,20 @@ var MIS=[['chamada','Chamada do dia','Toque em Presente!',10,'apresentou'],['rec
 function bizu(){var b=BIZUS[Math.floor(new Date(hoje()+'T12:00:00').getTime()/864e5)%BIZUS.length];return {href:b[0]+(APP?'.html':''),t:b[1],s:b[2]}}
 function ganha(id,novas){if(!J.med[id]){J.med[id]=hoje();novas.push(id)}}
 function feito(id,novas){
-  novas=novas||[];if(J.dia.d!==hoje())J.dia={d:hoje(),f:[]};if(J.dia.f.indexOf(id)>=0)return novas;
-  var m=MIS.filter(function(x){return x[0]===id})[0];J.dia.f.push(id);J.pts+=m[3];ganha(m[4],novas);grava();evento('tropa_missao',{missao:id});
+  novas=novas||[];if(!logado())return novas;if(J.dia.d!==hoje())J.dia={d:hoje(),f:[]};if(J.dia.f.indexOf(id)>=0)return novas;
+  var m=MIS.filter(function(x){return x[0]===id})[0];J.dia.f.push(id);J.pts+=m[3];ganha(m[4],novas);grava();evento('tropa_missao',{missao:id});if(id!=='chamada')CT.manda('missao',{id:id}).then(volta);
   if(id!=='chamada'){aviso('+'+m[3]+' pontos: '+m[1]+(novas.length?'. Medalha nova: '+MED[novas[0]][1]:'')+'.')}
   desenha();return novas;
 }
 function aviso(t){$('j-msg').textContent=t}
 function presente(){
-  if(J.ult===hoje())return;var novas=[];
+  if(!logado()||J.ult===hoje())return;var novas=[];
   J.seq=J.ult===ontem()?J.seq+1:1;J.ult=hoje();J.melhor=Math.max(J.melhor||0,J.seq);
   if(J.seq>=3)ganha('boina',novas);if(J.seq>=7){ganha('semana',novas);ganha('moldura',novas)}
-  feito('chamada',novas);evento('tropa_presente',{sequencia:J.seq});
+  feito('chamada',novas);CT.manda('presente').then(volta);evento('tropa_presente',{sequencia:J.seq});$('bem').hidden=true;
   var p=$('premio');p.textContent='';p.append(el('b','','+10 pontos'),el('p','',J.seq===1?'Presença confirmada. Volte amanhã para começar a sequência.':'Presença confirmada: '+J.seq+' dias seguidos.'));
   if(novas.length){var u=el('ul','med');novas.forEach(function(k){var li=el('li');li.append(el('i','',MED[k][0]),document.createTextNode(MED[k][1]));u.append(li)});p.append(u)}
   var c=suaCidade();if(c)p.append(el('p','',c));
-  var k=el('p','convite',CONTA?'Quer guardar seus dias e pontos em qualquer aparelho? Crie uma conta. É opcional e leva junto o que você já tem.':'Seus dias e pontos ficam guardados neste aparelho. Em breve, uma conta opcional vai guardar tudo em qualquer aparelho.');p.append(k);
-  if(CONTA){var a=el('a','bt claro','Criar conta e guardar');a.href=CONTA;p.append(a)}
   p.hidden=false;desenha();
 }
 function suaCidade(){
@@ -451,7 +671,7 @@ function suaCidade(){
 }
 function reforco(){
   // quem já está na lista manda o próprio link: quem abrir vê quem chamou e o exército dele
-  var mb=acha(J.eu).m,u='https://bizudatropa.com/tropa/'+(mb?'?de='+encodeURIComponent(mb[1]):''),t='Entra na Tropa do Bizu comigo: siga o @bizudatropa e comente a cidade onde você quer servir.';
+  var u='https://bizudatropa.com/tropa/'+(logado()?'?de='+encodeURIComponent(C.arroba):''),t='Entra na Tropa do Bizu comigo: siga o @bizudatropa e comente a cidade onde você quer servir.';
   if(navigator.share){navigator.share({title:'Tropa do Bizu',text:t,url:u}).then(function(){feito('reforco')}).catch(function(){});return}
   var ok=function(){feito('reforco');aviso('Link copiado. Mande para um amigo e ganhe os pontos do Reforço.')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t+' '+u).then(ok).catch(function(){aviso(t+' '+u)});else aviso(t+' '+u);
@@ -459,12 +679,12 @@ function reforco(){
 // quem chegou por um convite vê quem chamou e o exército dele. Só vale @ que está na lista pública; texto solto no endereço nunca aparece.
 function chamado(){
   var de=limpa(window.TROPA_DE||''),m=de?acha(de).m:null;window.TROPA_DE='';
-  if(!m||String(J.eu||'').toLowerCase()===de)return;
+  if(!m||souEu(de))return;
   var u=D.cidades[m[2]].uf;$('ch-t').textContent='@'+m[1]+' chamou você para o '+exercito(u)+'.';
   $('ch-ir').onclick=function(){abreUF(u,true)};$('chamado').hidden=false;evento('tropa_convite',{etapa:'chegou'});
-  if(!J.de){J.de=m[1];grava()}
+  if(!C)try{localStorage.setItem('tropa_de',m[1])}catch(e){}
 }
-/* ---------- Avatar, etapa A3: pele, cabelo, farda, boina e moldura. A escolha fica em J.av, só neste aparelho.
+/* ---------- Avatar, etapa A3: pele, cabelo, farda, boina e moldura. A escolha fica em J.av, guardada na conta.
    O GA4 recebe só tropa_avatar com a parte mexida (uma vez por parte, por visita), nunca o @ nem o visual. ---------- */
 var AV=TROPA_AV,avArte=null,avUlt={k:'',f:null},avMediu={};
 function avFig(v){
@@ -495,7 +715,7 @@ function avEditor(){
 function avEscolhe(pa,it){
   var k=pa[0],r=it[4];
   if(!AV.livre(it,J)){var ft=r.n?TROPA.limiar(r.n)-J.pts:0;$('av-msg').textContent=pa[2]+' '+it[1]+': abre '+(r.n?'no nível '+r.n+'. '+(ft===1?'Falta 1 ponto.':'Faltam '+pt(ft)+' pontos.'):'com '+AV.falta(it)+' de chamada.');return}
-  if(typeof J.av!=='object'||!J.av)J.av={};J.av[k]=it[0];grava();
+  if(typeof J.av!=='object'||!J.av)J.av={};J.av[k]=it[0];grava();CT.manda('avatar',{av:J.av}).then(volta);
   $('av-msg').textContent=it[0]==='m0'?'Guardado: sem moldura.':'Guardado: '+AV.rotulo(pa,it)+'.';
   if(!avMediu[k]){avMediu[k]=1;evento('tropa_avatar',{parte:pa[1]})}
   desenha();
@@ -503,7 +723,7 @@ function avEscolhe(pa,it){
 function avDesenha(){
   if(!avArte)return;var v=AV.visual(J),mo=AV.moldura(v),px=AV.proximo(J);
   [].forEach.call(document.querySelectorAll('canvas.av-c'),function(c){avPoe(c,v)});
-  [].forEach.call(document.querySelectorAll('.ficha,.av-fig'),function(e){e.classList.toggle(e.classList.contains('ficha')?'moldura':'mold',!!mo);if(mo)e.style.setProperty('--mold',mo);else e.style.removeProperty('--mold')});
+  [].forEach.call(document.querySelectorAll('.ficha.minha-f,.av-fig'),function(e){e.classList.toggle(e.classList.contains('ficha')?'moldura':'mold',!!mo);if(mo)e.style.setProperty('--mold',mo);else e.style.removeProperty('--mold')});
   $('av-info').textContent='Escolha pele, cabelo, farda, boina e moldura. '+(px?'Próximo item: '+px.nome+', no nível '+px.n+'.':'Você já abriu todos os itens de nível.');
   $('av-bloco').hidden=false;if(!$('av-ed').hidden)avEditor();
 }
@@ -514,8 +734,8 @@ function desenha(){
   var nv=TROPA.nivel(J.pts),a0=TROPA.limiar(nv),a1=TROPA.limiar(nv+1),topo=nv>=TROPA.NIVEL_MAX,falta=a1-J.pts;
   $('n-niv').textContent='Nível '+nv;$('n-falta').textContent=topo?'Nível máximo':(falta===1?'Falta 1 ponto':'Faltam '+pt(falta)+' pontos')+' para o nível '+(nv+1);$('n-barra').style.width=(topo?100:Math.max(3,(J.pts-a0)/(a1-a0)*100))+'%';
   // minijogo: a patente (ordem de alistamento) e o nível dão força, tropas, muro e bônus
-  var mm=acha(J.eu).m,pf=TROPA.perfil(mm?mm[0]:0,J.pts),df=J.def,bn='Força '+pf.poder+' · Comanda '+pf.tropas+' tropas. Muro de '+pf.muro+' golpes'+(pf.bonus?' e bônus de +'+pf.bonus+'% nos pontos':'')+'.';
-  $('jg-meu').textContent=mm?'Você joga como '+pf.patente.toLowerCase()+', nível '+pf.nivel+': '+bn:'Procure o seu @ para jogar com a sua patente. Sem ele você entra como recruta: '+bn;
+  var mm=C&&C.ordem,pf=TROPA.perfil(mm||0,J.pts),df=J.def,bn='Força '+pf.poder+' · Comanda '+pf.tropas+' tropas. Muro de '+pf.muro+' golpes'+(pf.bonus?' e bônus de +'+pf.bonus+'% nos pontos':'')+'.';
+  $('jg-meu').textContent=mm?'Você joga como '+pf.patente.toLowerCase()+', nível '+pf.nivel+': '+bn:'Você joga como recruta, nível '+pf.nivel+': '+bn;
   $('jg-info').textContent=(df.n<TROPA.VALEM?'Hoje: '+df.n+' de '+TROPA.VALEM+' partidas valendo pontos.':'As '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Agora é treino livre.')+(df.rec?' Seu recorde: '+pt(df.rec)+'.':'');
   var b=$('presente'),ja=J.ult===hoje();b.disabled=ja;b.textContent=ja?'Presença confirmada ✓':'Presente! 🫡';
   $('j-seq').textContent=ja?(J.seq>1?J.seq+' dias seguidos. Volte amanhã.':'Volte amanhã para somar 2 dias seguidos.'):J.ult===ontem()?'Você está com '+J.seq+(J.seq>1?' dias seguidos':' dia')+'. Responda hoje para não perder.':J.seq?'Sua sequência recomeça hoje.':'Responda à chamada uma vez por dia.';
@@ -534,8 +754,8 @@ function desenha(){
 }
 if(APP)$('jg-ir').href='defesa.html';
 $('av-abre').onclick=function(){var ed=$('av-ed'),ab=ed.hidden;ed.hidden=!ab;this.setAttribute('aria-expanded',ab);this.textContent=ab?'Fechar':'Mudar visual';$('av-msg').textContent='';if(ab)avEditor()};
-le();desenha();avCarrega();$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});
-addEventListener('pageshow',function(){le();desenha()});document.addEventListener('visibilitychange',function(){if(!document.hidden){le();desenha()}});
+contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});
+addEventListener('pageshow',function(e){if(e.persisted)acorda()});document.addEventListener('visibilitychange',function(){if(!document.hidden)acorda()});
 $('f').addEventListener('submit',procura);document.addEventListener('visibilitychange',function(){if(D&&!document.hidden)carrega(true)});$('c-mais').onclick=function(){nomes(true)};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
 carrega();
 })();

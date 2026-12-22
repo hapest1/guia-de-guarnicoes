@@ -23,6 +23,7 @@ Uso: python bizu/gerar_bizu.py            (os dois alvos)
 Textos: bizu/textos.json. Logo e ícones: bizu/marca/ (ver LEIAME.md lá).
 """
 import datetime
+import html
 import io
 import json
 import os
@@ -262,6 +263,43 @@ PRIVACIDADE_TROPA = ("Tropa do Bizu: a página /tropa/ mostra o nome de usuário
                      "publicamente nos episódios do @bizudatropa. Quem quiser sair da lista pode mandar SAIR no direct do @bizudatropa.")
 
 
+# Conta da Tropa do Bizu (etapa B do jogo): texto v3 aprovado pelo usuário em 21/12/2026; não mudar sem novo ok
+PRIVACIDADE_CONTA = (
+    ("h2", "Conta da Tropa do Bizu"),
+    ("p", "Para ver a Tropa do Bizu você não precisa de conta: a busca do @, as cidades e o placar ficam abertos. Para jogar (chamada do dia, "
+          "missões, seu soldado e minijogo) você precisa criar uma conta. Qualquer pessoa pode criar; não é preciso ter Instagram."),
+    ("p", "Se você criar uma conta, guardamos:"),
+    ("ul", ("o seu @ de jogador (pode ser o mesmo do Instagram ou outro nome) e a cidade onde você quer servir;",
+            "o seu e-mail;",
+            "a sua senha, protegida (embaralhada), de um jeito que nem a nossa equipe consegue ler;",
+            "seus pontos, medalhas, dias seguidos, as missões feitas e o visual do seu soldado.")),
+    ("p", "Para que serve: guardar o seu progresso e mostrar o seu @, a sua patente e a sua cidade na página da Tropa."),
+    ("p", "Seu e-mail: usamos só para confirmar a conta (mandamos um código), para você recuperar a senha e para avisos da própria conta "
+          "(por exemplo, quando a senha é trocada). Ele não aparece na página, não recebe propaganda e não é passado para ninguém."),
+    ("p", "Se o @ que você escolher já estiver na lista da tropa pelo Instagram, pedimos que você confirme que o perfil é seu, mandando um "
+          "código por direct ao @bizudatropa."),
+    ("p", "Não vendemos nem passamos esses dados para ninguém. Não pedimos telefone, foto nem documento."),
+    ("p", "Onde fica: no servidor do Bizu da Tropa, com conexão protegida (https)."),
+    ("p", "Apagar minha conta: no site e no app, em \"Minha conta\", o botão \"Apagar minha conta\" apaga na hora a conta, o e-mail, a senha e o "
+          "progresso guardado nela (pontos, medalhas e visual do soldado). Se o seu @ entrou na lista pelos comentários do Instagram, ele "
+          "continua lá enquanto estiver nos comentários dos episódios; para sair da lista também, mande SAIR no direct do @bizudatropa. "
+          "Se você entrou só pelo jogo, o seu @ sai da lista junto com a conta."),
+    ("p", "Dúvidas: pelo contato da página Sobre."),
+)
+
+
+def _privacidade_conta(nl):
+    b = []
+    for tipo, t in PRIVACIDADE_CONTA:
+        if tipo == "h2":
+            b.append('  <h2 id="conta" style="font-size:1.4rem;text-transform:uppercase;margin:24px 0 8px">%s</h2>' % t)
+        elif tipo == "ul":
+            b.append("  <ul>" + "".join("<li>%s</li>" % html.escape(x, quote=False) for x in t) + "</ul>")
+        else:
+            b.append("  <p>%s</p>" % html.escape(t, quote=False))
+    return nl.join(b) + nl
+
+
 def privacidade(s, rel):
     """Mudança de texto legal aprovada pelo usuário em 04/12/2026: o nome passa a ser "Bizu da Tropa (antes Guia de Guarnições)"."""
     novo = "%s (antes %s)" % (MARCA, GUIA)
@@ -270,7 +308,11 @@ def privacidade(s, rel):
     s = trocar(s, "O app %s traz" % GUIA, "O app %s traz" % MARCA, rel)
     if COM_TROPA:
         fim = "pelo formulário de contribuições, descrito abaixo.</p>"
-        s = trocar(s, fim, fim + ("\r\n" if "\r\n" in s else "\n") + "  <p>" + PRIVACIDADE_TROPA + "</p>", rel)
+        nl = "\r\n" if "\r\n" in s else "\n"
+        s = trocar(s, fim, fim + nl + "  <p>" + PRIVACIDADE_TROPA + "</p>", rel)
+        # a seção da conta entra logo antes de "Seus direitos"
+        direitos = '  <h2 style="font-size:1.4rem;text-transform:uppercase;margin:24px 0 8px">Seus direitos</h2>'
+        s = trocar(s, direitos, _privacidade_conta(nl) + direitos, rel)
     return trocar(s, "Atualizada em novembro de 2026", "Atualizada em dezembro de 2026", rel)
 
 

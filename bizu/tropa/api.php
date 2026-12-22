@@ -1,0 +1,1028 @@
+<?php
+/* Conta do jogo "Avante, Tropa!" (PLANO-GERAL, etapa B, 21/12/2026). Um arquivo só: /tropa/api.php?a=<ação>.
+   Pedido: POST com JSON no corpo (Content-Type text/plain, para não haver pré-consulta no app). Resposta: JSON, sempre 200;
+   erro de uso vem como {ok:false, erro, msg}. A sessão é um código guardado no aparelho e mandado no corpo (tok), sem cookie.
+   Dados: SQLite numa pasta FORA do site (../../tropa-privado), criada aqui. Não há chave nem senha neste arquivo: o segredo
+   do servidor nasce de random_bytes e fica só no banco. Senha das contas: password_hash. Cobrança: não existe aqui.
+   Fila única: cada militar (do Instagram ou do jogo) tem um número fixo de chegada (seq); o número de alistamento é a
+   posição entre quem já tem cidade. A cada mudança o servidor regrava /tropa/dados.json, no mesmo formato de sempre. */
+declare(strict_types=1);
+error_reporting(0);
+ini_set('display_errors', '0');
+ini_set('serialize_precision', '-1');
+date_default_timezone_set('America/Sao_Paulo');
+
+// modo de teste: só no servidor embutido do PHP, na máquina de quem testa, e só com a variável ligada
+$TESTE = PHP_SAPI === 'cli-server' && getenv('TROPA_TESTE') === '1';
+$PRIV = $TESTE ? (string)getenv('TROPA_PRIVADO') : dirname(__DIR__, 2) . '/tropa-privado';
+$CORPO = [];
+const DE_QUEM = 'conta@bizudatropa.com';
+const PAT = ['Coronel', 'Tenente-coronel', 'Major', 'Capitão', '1º tenente', '2º tenente', 'Subtenente', '1º sargento', '2º sargento', '3º sargento', 'Cabo'];
+const VANT = [[20, 60, 12, 40], [18, 50, 11, 35], [16, 42, 10, 30], [14, 35, 10, 25], [12, 28, 9, 20], [11, 22, 9, 17], [9, 16, 8, 14], [8, 12, 8, 11], [7, 9, 7, 8], [6, 7, 7, 6], [5, 5, 7, 3]];
+const BOAS = [100, 80, 60, 50, 40, 35, 30, 25, 20, 15, 10];   // estrelas de boas-vindas, pela patente; soldado: 5
+const MIS = ['chamada' => [10, 'apresentou'], 'reconhecimento' => [5, 'batedor'], 'bizu' => [5, 'leitor'], 'reforco' => [10, 'recrutador']];
+const MEDALHAS = ['apresentou', 'boina', 'semana', 'moldura', 'batedor', 'leitor', 'recrutador', 'defensor'];
+const VALEM = 3;
+const NIVEL_MAX = 30;
+
+function sai(array $r): void
+{
+    http_response_code(200);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('X-Robots-Tag: noindex');
+    echo json_encode($r, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+function erro(string $c, string $msg, array $mais = []): void
+{
+    if (!empty($GLOBALS['TRANCADO'])) {
+        $GLOBALS['TRANCADO'] = false;
+        try {
+            $GLOBALS['BANCO']->exec('ROLLBACK');
+        } catch (Throwable $e) {
+        }
+    }
+    sai(['ok' => false, 'erro' => $c, 'msg' => $msg] + $mais);
+}
+function anota(string $t): void
+{
+    global $PRIV;
+    @file_put_contents($PRIV . '/erros.log', date('c') . ' ' . $t . "\n", FILE_APPEND | LOCK_EX);
+}
+set_exception_handler(function (Throwable $e) {
+    anota(get_class($e) . ': ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine());
+    erro('servidor', 'Algo deu errado do nosso lado. Tente de novo em instantes.');
+});
+
+/* ---------- origem do pedido ---------- */
+$orig = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($orig !== '' && (in_array($orig, ['https://bizudatropa.com', 'https://www.bizudatropa.com', 'capacitor://localhost', 'ionic://localhost'], true)
+    || ($TESTE && preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#', $orig)))) {
+    header('Access-Control-Allow-Origin: ' . $orig);
+    header('Vary: Origin');
+    header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type');
+    header('Access-Control-Max-Age: 86400');
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
+/* ---------- banco ---------- */
+function db(): PDO
+{
+    global $PRIV, $BANCO;
+    if ($BANCO instanceof PDO) {
+        return $BANCO;
+    }
+    if ($PRIV === '') {
+        throw new RuntimeException('sem pasta privada');
+    }
+    foreach ([$PRIV, $PRIV . '/entrada', $PRIV . '/relatorios'] as $p) {
+        if (!is_dir($p)) {
+            mkdir($p, 0700, true);
+        }
+    }
+    if (!is_file($PRIV . '/.htaccess')) {
+        file_put_contents($PRIV . '/.htaccess', "Require all denied\n");
+    }
+    $d = new PDO('sqlite:' . $PRIV . '/tropa.sqlite');
+    $d->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $d->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    $d->exec('PRAGMA busy_timeout=5000');
+    $d->exec('PRAGMA journal_mode=WAL');
+    if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 1) {
+        $d->exec('BEGIN IMMEDIATE');
+        $d->exec("CREATE TABLE IF NOT EXISTS militares(id INTEGER PRIMARY KEY, arroba TEXT NOT NULL, chave TEXT NOT NULL UNIQUE, origem TEXT NOT NULL,
+            cidade TEXT NOT NULL DEFAULT '', uf TEXT NOT NULL DEFAULT '', lat REAL, lon REAL, seq INTEGER NOT NULL UNIQUE, mostrar INTEGER NOT NULL DEFAULT 1, criado INTEGER NOT NULL)");
+        $d->exec("CREATE TABLE IF NOT EXISTS contas(id INTEGER PRIMARY KEY, militar_id INTEGER, arroba TEXT, chave TEXT UNIQUE, email TEXT NOT NULL, email_chave TEXT NOT NULL UNIQUE,
+            senha TEXT NOT NULL, estado TEXT NOT NULL, cod_hash TEXT, cod_exp INTEGER NOT NULL DEFAULT 0, cod_tent INTEGER NOT NULL DEFAULT 0, cod_tipo TEXT NOT NULL DEFAULT '',
+            cod_envio INTEGER NOT NULL DEFAULT 0, dono_arroba TEXT, dono_codigo TEXT, cidade TEXT NOT NULL, uf TEXT NOT NULL, lat REAL, lon REAL, prog TEXT NOT NULL DEFAULT '{}',
+            estrelas INTEGER NOT NULL DEFAULT 0, de TEXT NOT NULL DEFAULT '', criado INTEGER NOT NULL, visto INTEGER NOT NULL DEFAULT 0)");
+        $d->exec('CREATE INDEX IF NOT EXISTS contas_militar ON contas(militar_id)');
+        $d->exec('CREATE TABLE IF NOT EXISTS sessoes(tok TEXT PRIMARY KEY, conta_id INTEGER NOT NULL, criado INTEGER NOT NULL, visto INTEGER NOT NULL)');
+        $d->exec('CREATE INDEX IF NOT EXISTS sessoes_conta ON sessoes(conta_id)');
+        $d->exec("CREATE TABLE IF NOT EXISTS partidas(id INTEGER PRIMARY KEY, conta_id INTEGER NOT NULL, bilhete TEXT NOT NULL UNIQUE, inicio INTEGER NOT NULL, fim INTEGER NOT NULL DEFAULT 0,
+            dia TEXT NOT NULL DEFAULT '', teto INTEGER NOT NULL DEFAULT 0, pontos INTEGER NOT NULL DEFAULT 0, venceu INTEGER NOT NULL DEFAULT 0, valeu INTEGER NOT NULL DEFAULT 0, uf TEXT NOT NULL DEFAULT '')");
+        $d->exec('CREATE INDEX IF NOT EXISTS partidas_conta ON partidas(conta_id, dia)');
+        $d->exec('CREATE TABLE IF NOT EXISTS limites(chave TEXT PRIMARY KEY, n INTEGER NOT NULL, ate INTEGER NOT NULL)');
+        $d->exec('CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+        $d->exec('PRAGMA user_version=1');
+        $d->exec('COMMIT');
+    }
+    return $BANCO = $d;
+}
+function um(string $sql, array $p = []): ?array
+{
+    $s = db()->prepare($sql);
+    $s->execute($p);
+    $r = $s->fetch();
+    return $r === false ? null : $r;
+}
+function todos(string $sql, array $p = []): array
+{
+    $s = db()->prepare($sql);
+    $s->execute($p);
+    return $s->fetchAll();
+}
+function faz(string $sql, array $p = []): int
+{
+    $s = db()->prepare($sql);
+    $s->execute($p);
+    return $s->rowCount();
+}
+function meta(string $k, ?string $v = null): string
+{
+    if ($v !== null) {
+        faz('INSERT INTO meta(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v', [$k, $v]);
+        return $v;
+    }
+    $r = um('SELECT v FROM meta WHERE k=?', [$k]);
+    return $r ? (string)$r['v'] : '';
+}
+function segredo(): string
+{
+    static $s = '';
+    if ($s === '') {
+        $s = meta('segredo');
+        if ($s === '') {
+            faz('INSERT OR IGNORE INTO meta(k,v) VALUES(?,?)', ['segredo', bin2hex(random_bytes(32))]);
+            $s = meta('segredo');
+        }
+    }
+    return $s;
+}
+function tranca(): void
+{
+    db()->exec('BEGIN IMMEDIATE');
+    $GLOBALS['TRANCADO'] = true;
+}
+function solta(): void
+{
+    db()->exec('COMMIT');
+    $GLOBALS['TRANCADO'] = false;
+}
+
+/* ---------- limites de uso (por IP e por conta). O IP nunca é guardado: só um resumo embaralhado. ---------- */
+function ip(): string
+{
+    return substr(hash_hmac('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? ''), segredo()), 0, 20);
+}
+// os limites por endereço são folgados de propósito: no celular, muita gente sai para a internet pelo mesmo endereço da operadora
+function limite(string $k, int $max, int $janela): void
+{
+    global $TESTE, $CORPO;
+    if ($TESTE && empty($CORPO['_limites'])) {
+        return;
+    }
+    $t = time();
+    $r = um('SELECT n, ate FROM limites WHERE chave=?', [$k]);
+    if (!$r || (int)$r['ate'] < $t) {
+        faz('INSERT INTO limites(chave,n,ate) VALUES(?,1,?) ON CONFLICT(chave) DO UPDATE SET n=1, ate=excluded.ate', [$k, $t + $janela]);
+        if (random_int(1, 50) === 1) {
+            faz('DELETE FROM limites WHERE ate<?', [$t]);
+        }
+        return;
+    }
+    if ((int)$r['n'] >= $max) {
+        erro('calma', 'Muitas tentativas. Espere um pouco e tente de novo.');
+    }
+    faz('UPDATE limites SET n=n+1 WHERE chave=?', [$k]);
+}
+
+/* ---------- regras do jogo (as mesmas de regras.js) ---------- */
+function hoje(): string
+{
+    return date('Y-m-d');
+}
+function ontem(): string
+{
+    return date('Y-m-d', time() - 86400);
+}
+function patente(int $n): string
+{
+    return $n > 0 ? (PAT[intdiv($n - 1, 300)] ?? 'Soldado') : '';
+}
+function vantagem(int $n): array
+{
+    return $n > 0 ? (VANT[intdiv($n - 1, 300)] ?? [3, 3, 6, 0]) : [3, 3, 6, 0];
+}
+function limiar(int $n): int
+{
+    return 20 * ($n - 1) + 5 * ($n - 1) * ($n - 2);
+}
+function nivel(int $pts): int
+{
+    $n = 1;
+    while ($n < NIVEL_MAX && $pts >= limiar($n + 1)) {
+        $n++;
+    }
+    return $n;
+}
+// maior pontuação possível numa partida, para o perfil da pessoa (bônus em % e golpes do muro), com folga para arredondamento
+function teto(int $ordem, int $pts): int
+{
+    $v = vantagem($ordem);
+    $n = nivel($pts);
+    $bonus = $v[3] + (int)round(($n - 1) * 20 / (NIVEL_MAX - 1));
+    $muro = $v[2] + intdiv(($n - 1) * 4, NIVEL_MAX - 1);
+    return (int)ceil(10950 * (1 + $bonus / 100)) + $muro * 20 + 500;
+}
+function progLimpo($x): array
+{
+    $x = is_array($x) ? $x : [];
+    $J = ['pts' => max(0, (int)($x['pts'] ?? 0)), 'seq' => max(0, (int)($x['seq'] ?? 0)), 'ult' => '', 'melhor' => max(0, (int)($x['melhor'] ?? 0)), 'med' => [], 'dia' => ['d' => hoje(), 'f' => []],
+        'def' => ['rec' => 0, 'tot' => 0, 'n' => 0, 'd' => hoje()], 'av' => []];
+    $data = '/^\d{4}-\d\d-\d\d$/';
+    if (is_string($x['ult'] ?? null) && preg_match($data, $x['ult'])) {
+        $J['ult'] = $x['ult'];
+    }
+    foreach (MEDALHAS as $m) {
+        if (isset($x['med'][$m]) && is_string($x['med'][$m]) && preg_match($data, $x['med'][$m])) {
+            $J['med'][$m] = $x['med'][$m];
+        }
+    }
+    if (is_array($x['dia'] ?? null) && ($x['dia']['d'] ?? '') === hoje() && is_array($x['dia']['f'] ?? null)) {
+        foreach (array_keys(MIS) as $m) {
+            if (in_array($m, $x['dia']['f'], true)) {
+                $J['dia']['f'][] = $m;
+            }
+        }
+    }
+    if (is_array($x['def'] ?? null)) {
+        $J['def']['rec'] = max(0, (int)($x['def']['rec'] ?? 0));
+        $J['def']['tot'] = max(0, (int)($x['def']['tot'] ?? 0));
+        if (($x['def']['d'] ?? '') === hoje()) {
+            $J['def']['n'] = max(0, min(VALEM, (int)($x['def']['n'] ?? 0)));
+        }
+    }
+    if (is_array($x['av'] ?? null)) {
+        foreach (['p', 'c', 'f', 'b', 'm'] as $k) {
+            if (is_string($x['av'][$k] ?? null) && preg_match('/^[a-z0-9]{1,8}$/', $x['av'][$k])) {
+                $J['av'][$k] = $x['av'][$k];
+            }
+        }
+    }
+    return $J;
+}
+// o que a pessoa jogou no aparelho antes de existir conta entra junto, com teto (ninguém começa na frente por mexer no aparelho)
+function progTrazido($x): array
+{
+    $J = progLimpo($x);
+    $J['pts'] = min($J['pts'], 200);
+    $J['seq'] = min($J['seq'], 3);
+    $J['melhor'] = min($J['melhor'], 3);
+    if ($J['ult'] !== hoje() && $J['ult'] !== ontem()) {
+        $J['ult'] = '';
+        $J['seq'] = 0;
+    }
+    unset($J['med']['semana'], $J['med']['moldura']);
+    $J['def']['rec'] = min($J['def']['rec'], teto(0, $J['pts']));
+    $J['def']['tot'] = min($J['def']['tot'], 50);
+    return $J;
+}
+function ganha(array &$J, string $m): void
+{
+    if (!isset($J['med'][$m])) {
+        $J['med'][$m] = hoje();
+    }
+}
+function feito(array &$J, string $id): bool
+{
+    if (in_array($id, $J['dia']['f'], true)) {
+        return false;
+    }
+    $J['dia']['f'][] = $id;
+    $J['pts'] += MIS[$id][0];
+    ganha($J, MIS[$id][1]);
+    return true;
+}
+
+/* ---------- fila única e dados.json ---------- */
+function ordemDe(?int $militar): int
+{
+    if (!$militar) {
+        return 0;
+    }
+    $m = um('SELECT seq, cidade FROM militares WHERE id=?', [$militar]);
+    if (!$m || $m['cidade'] === '') {
+        return 0;
+    }
+    return (int)um("SELECT COUNT(*) n FROM militares WHERE cidade<>'' AND seq<=?", [$m['seq']])['n'];
+}
+function gera(): array
+{
+    global $TESTE;
+    $l = todos('SELECT arroba, cidade, uf, lat, lon, mostrar FROM militares ORDER BY seq');
+    $cid = [];
+    $gente = [];
+    $espera = [];
+    $n = 0;
+    foreach ($l as $m) {
+        if ($m['cidade'] === '') {
+            if ((int)$m['mostrar']) {
+                $espera[] = [$m['arroba'], $m['uf']];
+            }
+            continue;
+        }
+        $n++;
+        $k = $m['cidade'] . '|' . $m['uf'] . '|' . $m['lat'] . '|' . $m['lon'];
+        if (!isset($cid[$k])) {
+            $cid[$k] = ['nome' => $m['cidade'], 'uf' => $m['uf'], 'lat' => (float)$m['lat'], 'lon' => (float)$m['lon'], 'n' => 0, 'pri' => $n];
+        }
+        $cid[$k]['n']++;
+        $gente[] = [$n, $m['arroba'], $k, (int)$m['mostrar']];
+    }
+    uasort($cid, function ($a, $b) {
+        return $b['n'] <=> $a['n'] ?: $a['pri'] <=> $b['pri'];
+    });
+    $idx = array_flip(array_keys($cid));
+    $membros = [];
+    foreach ($gente as $g) {
+        if ($g[3]) {
+            $membros[] = [$g[0], $g[1], $idx[$g[2]]];
+        }
+    }
+    $cidades = [];
+    foreach ($cid as $c) {
+        unset($c['pri']);
+        $cidades[] = $c;
+    }
+    $jogo = (int)um("SELECT COUNT(*) n FROM militares WHERE origem='jogo'")['n'];
+    $d = ['atualizado' => date('Y-m-d\TH:i') . ':00-03:00', 'total' => (int)meta('ig_total') + $jogo, 'alistados' => $n, 'cidades' => $cidades, 'membros' => $membros, 'aguardando' => $espera];
+    $prox = meta('proxima');
+    if ($prox !== '') {
+        $d['proxima'] = $prox;
+    }
+    $pasta = $TESTE && getenv('TROPA_PUBLICO') ? (string)getenv('TROPA_PUBLICO') : __DIR__;
+    $tmp = $pasta . '/dados.json.' . bin2hex(random_bytes(4)) . '.novo';
+    $ok = file_put_contents($tmp, json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) !== false;
+    // a troca é de uma vez só (rename). Onde o sistema não deixa trocar um arquivo que está sendo lido
+    // (Windows, no servidor de teste), tenta de novo e, por último, escreve por cima.
+    for ($k = 0, $posto = false; $ok && !$posto && $k < 3; $k++) {
+        $posto = @rename($tmp, $pasta . '/dados.json');
+        if (!$posto) {
+            usleep(30000);
+        }
+    }
+    if ($ok && !$posto) {
+        $posto = @copy($tmp, $pasta . '/dados.json');
+        @unlink($tmp);
+    }
+    if (!$ok || !$posto) {
+        @unlink($tmp);
+        throw new RuntimeException('dados.json não foi gravado');
+    }
+    return $d;
+}
+
+/* ---------- conta ---------- */
+function correio(string $para, string $assunto, string $texto): bool
+{
+    global $TESTE, $PRIV;
+    $texto .= "\n\nTropa do Bizu · bizudatropa.com/tropa\nSe não foi você, é só ignorar esta mensagem.";
+    if ($TESTE) {
+        return file_put_contents($PRIV . '/correio.log', json_encode(['de' => DE_QUEM, 'para' => $para, 'assunto' => $assunto, 'texto' => $texto], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX) !== false;
+    }
+    $h = 'From: Tropa do Bizu <' . DE_QUEM . ">\r\nReply-To: " . DE_QUEM . "\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
+    return (bool)@mail($para, '=?UTF-8?B?' . base64_encode($assunto) . '?=', str_replace("\n", "\r\n", $texto), $h, '-f' . DE_QUEM);
+}
+function codigoNovo(int $conta, string $tipo): string
+{
+    $c = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    faz('UPDATE contas SET cod_hash=?, cod_exp=?, cod_tent=0, cod_tipo=?, cod_envio=? WHERE id=?', [hash_hmac('sha256', $c, segredo()), time() + 1800, $tipo, time(), $conta]);
+    return $c;
+}
+function mandaCodigo(array $conta, string $tipo): bool
+{
+    $c = codigoNovo((int)$conta['id'], $tipo);
+    return $tipo === 'senha'
+        ? correio($conta['email'], 'Código para trocar a senha: ' . $c, "Seu código para trocar a senha da Tropa do Bizu é:\n\n" . $c . "\n\nEle vale por 30 minutos.")
+        : correio($conta['email'], 'Seu código da Tropa do Bizu: ' . $c, "Seu código para confirmar a conta na Tropa do Bizu é:\n\n" . $c . "\n\nEle vale por 30 minutos.");
+}
+// confere o código de 6 números; 5 tentativas por código
+function confere(array $conta, string $tipo, string $codigo): void
+{
+    if ($conta['cod_tipo'] !== $tipo || !$conta['cod_hash'] || (int)$conta['cod_exp'] < time()) {
+        erro('codigo_velho', 'Esse código venceu. Peça um código novo.');
+    }
+    if ((int)$conta['cod_tent'] >= 5) {
+        erro('codigo_velho', 'Muitas tentativas com esse código. Peça um código novo.');
+    }
+    if (!hash_equals((string)$conta['cod_hash'], hash_hmac('sha256', preg_replace('/\D/', '', $codigo), segredo()))) {
+        faz('UPDATE contas SET cod_tent=cod_tent+1 WHERE id=?', [$conta['id']]);
+        solta();
+        erro('codigo', 'Código errado. Confira os 6 números e tente de novo.');
+    }
+}
+function sessaoNova(int $conta): string
+{
+    $t = bin2hex(random_bytes(32));
+    faz('INSERT INTO sessoes(tok,conta_id,criado,visto) VALUES(?,?,?,?)', [hash('sha256', $t), $conta, time(), time()]);
+    return $t;
+}
+function logado(): array
+{
+    global $CORPO;
+    $t = is_string($CORPO['tok'] ?? null) ? $CORPO['tok'] : '';
+    $s = preg_match('/^[a-f0-9]{64}$/', $t) ? um('SELECT * FROM sessoes WHERE tok=?', [hash('sha256', $t)]) : null;
+    $c = $s && (int)$s['visto'] > time() - 180 * 86400 ? um('SELECT * FROM contas WHERE id=?', [$s['conta_id']]) : null;
+    if (!$c || $c['estado'] === 'codigo') {
+        erro('sessao', 'Entre de novo na sua conta.');
+    }
+    if ((int)$s['visto'] < time() - 3600) {
+        faz('UPDATE sessoes SET visto=? WHERE tok=?', [time(), $s['tok']]);
+        faz('UPDATE contas SET visto=? WHERE id=?', [time(), $c['id']]);
+    }
+    return $c;
+}
+function ativa(): array
+{
+    $c = logado();
+    if ($c['estado'] !== 'ativa') {
+        erro('dono', 'Falta confirmar o seu @ para jogar.');
+    }
+    return $c;
+}
+function progDe(array $c): array
+{
+    return progLimpo(json_decode((string)$c['prog'], true));
+}
+function guardaProg(int $conta, array $J): void
+{
+    faz('UPDATE contas SET prog=? WHERE id=?', [json_encode($J, JSON_UNESCAPED_UNICODE), $conta]);
+}
+// o que a página recebe sobre a conta (nunca a senha; o e-mail vai só para a própria pessoa)
+function ve(array $c): array
+{
+    $c = um('SELECT * FROM contas WHERE id=?', [$c['id']]);
+    $m = $c['militar_id'] ? um('SELECT * FROM militares WHERE id=?', [$c['militar_id']]) : null;
+    $o = ordemDe($c['militar_id'] ? (int)$c['militar_id'] : null);
+    $J = progDe($c);
+    if (!$J['med']) {
+        $J['med'] = new stdClass();
+    }
+    if (!$J['av']) {
+        $J['av'] = new stdClass();
+    }
+    $v = ['estado' => $c['estado'], 'arroba' => (string)($c['arroba'] ?? ''), 'email' => $c['email'], 'cidade' => $m && $m['cidade'] !== '' ? $m['cidade'] : $c['cidade'], 'uf' => $m && $m['cidade'] !== '' ? $m['uf'] : $c['uf'],
+        'ordem' => $o, 'patente' => patente($o), 'estrelas' => (int)$c['estrelas'], 'prog' => $J, 'hoje' => hoje(), 'agora' => (int)round(microtime(true) * 1000)];
+    if ($c['estado'] === 'dono') {
+        $ig = um('SELECT id FROM militares WHERE chave=?', [mb_strtolower((string)$c['dono_arroba'])]);
+        $tomado = !$ig || um("SELECT id FROM contas WHERE militar_id=? AND estado='ativa'", [$ig['id']]);
+        $v['dono'] = ['arroba' => (string)$c['dono_arroba'], 'codigo' => (string)$c['dono_codigo'], 'tomado' => (bool)$tomado];
+    }
+    return $v;
+}
+// nomes que não entram: equipe, páginas oficiais, política e palavrão (pedido do dono: lista fixa, sem moderação à mão)
+function nomeRuim(string $a): bool
+{
+    $n = strtr(mb_strtolower($a), ['0' => 'o', '1' => 'i', '3' => 'e', '4' => 'a', '5' => 's', '7' => 't', '.' => '', '_' => '']);
+    foreach (['bizudatropa', 'tropadobizu', 'guiadeguarnic', 'admin', 'suporte', 'moderador', 'oficial', 'exercitobrasileiro', 'exercitobr', 'marinhadobrasil', 'forcaaerea', 'ministeriodadefesa', 'comandodoexercito',
+        'bolsonaro', 'bolsomito', 'lulalivre', 'foralula', 'lulaladrao', 'petista', 'porra', 'caralh', 'bucet', 'viado', 'viadinho', 'cuzao', 'cusao', 'foder', 'fodase', 'fodas', 'merda', 'bosta', 'piroca', 'piroka',
+        'penis', 'vagina', 'xoxota', 'xereca', 'punheta', 'boquete', 'arrombad', 'nazi', 'hitler', 'nigg', 'negger', 'estupr', 'pedofil', 'putaria', 'porno', 'vagabund', 'retardad', 'otario', 'babaca', 'cacete', 'filhodaput', 'putinha'] as $p) {
+        if (strpos($n, $p) !== false) {
+            return true;
+        }
+    }
+    return in_array($n, ['cu', 'fdp', 'vsf', 'tnc', 'pqp', 'lula', 'pt', 'sexo', 'pau', 'puta', 'putas', 'rola', 'rolas'], true);
+}
+function arrobaDe($x): string
+{
+    $a = preg_replace('/^[@\x{FF20}]+/u', '', trim(is_string($x) ? $x : ''));
+    if (!preg_match('/^[A-Za-z0-9._]{3,30}$/', $a)) {
+        erro('arroba', 'O @ precisa ter de 3 a 30 letras, números, ponto ou sublinhado.');
+    }
+    if (nomeRuim($a)) {
+        erro('arroba', 'Esse @ não pode ser usado. Escolha outro.');
+    }
+    return $a;
+}
+function senhaDe($x): string
+{
+    $s = is_string($x) ? $x : '';
+    if (strlen($s) < 8 || strlen($s) > 200) {
+        erro('senha', 'A senha precisa ter pelo menos 8 caracteres.');
+    }
+    return $s;
+}
+function emailDe($x): string
+{
+    $e = trim(is_string($x) ? $x : '');
+    if (strlen($e) > 120 || !filter_var($e, FILTER_VALIDATE_EMAIL)) {
+        erro('email', 'Confira o e-mail.');
+    }
+    return $e;
+}
+function cidadeDe($nome, $uf): array
+{
+    $l = json_decode((string)@file_get_contents(__DIR__ . '/cidades.json'), true);
+    if (!is_array($l)) {
+        throw new RuntimeException('cidades.json não abriu');
+    }
+    foreach ($l as $c) {
+        if ($c[0] === $nome && $c[1] === $uf) {
+            return $c;
+        }
+    }
+    erro('cidade', 'Escolha a cidade na lista.');
+    return [];
+}
+// o @ está livre, é de alguém ou está reservado para quem comenta no Instagram? Devolve '' (livre) ou o @ reservado, como está na lista.
+function reservado(string $a, int $menos = 0): string
+{
+    $k = mb_strtolower($a);
+    $usado = 'Esse @ já está em uso. Escolha outro.';
+    $m = um('SELECT * FROM militares WHERE chave=?', [$k]);
+    if (um('SELECT id FROM contas WHERE chave=? AND id<>?', [$k, $menos])) {
+        erro('arroba', $usado);
+    }
+    if (!$m) {
+        return '';
+    }
+    if ($m['origem'] !== 'ig' || !(int)$m['mostrar'] || um("SELECT id FROM contas WHERE militar_id=? AND estado='ativa'", [$m['id']])) {
+        erro('arroba', $usado);
+    }
+    return (string)$m['arroba'];
+}
+function donoCodigo(): string
+{
+    $l = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $c = '';
+    for ($i = 0; $i < 6; $i++) {
+        $c .= $l[random_int(0, 31)];
+    }
+    return 'BIZU-' . $c;
+}
+// conta confirmada vira militar: entra no fim da fila única, ganha as estrelas da patente e aparece na lista
+function alista(array $c, string $arroba, ?array $ig = null): void
+{
+    if ($ig) {
+        $id = (int)$ig['id'];
+        if ($ig['cidade'] === '') {
+            faz('UPDATE militares SET cidade=?, uf=?, lat=?, lon=? WHERE id=?', [$c['cidade'], $c['uf'], $c['lat'], $c['lon'], $id]);
+        }
+    } else {
+        $seq = (int)um('SELECT COALESCE(MAX(seq),0)+1 n FROM militares')['n'];
+        faz("INSERT INTO militares(arroba,chave,origem,cidade,uf,lat,lon,seq,mostrar,criado) VALUES(?,?,'jogo',?,?,?,?,?,1,?)", [$arroba, mb_strtolower($arroba), $c['cidade'], $c['uf'], $c['lat'], $c['lon'], $seq, time()]);
+        $id = (int)db()->lastInsertId();
+    }
+    $o = ordemDe($id);
+    faz("UPDATE contas SET estado='ativa', militar_id=?, arroba=?, chave=?, dono_arroba=NULL, dono_codigo=NULL, cod_hash=NULL, estrelas=estrelas+? WHERE id=?",
+        [$id, $arroba, mb_strtolower($arroba), $o > 0 ? (BOAS[intdiv($o - 1, 300)] ?? 5) : 5, $c['id']]);
+    gera();
+}
+function apagaConta(array $c): void
+{
+    faz('DELETE FROM sessoes WHERE conta_id=?', [$c['id']]);
+    faz('DELETE FROM partidas WHERE conta_id=?', [$c['id']]);
+    faz('DELETE FROM contas WHERE id=?', [$c['id']]);
+    if ($c['militar_id'] && faz("DELETE FROM militares WHERE id=? AND origem='jogo'", [$c['militar_id']])) {
+        gera();
+    }
+}
+
+/* ---------- pedido ---------- */
+$a = is_string($_GET['a'] ?? null) ? $_GET['a'] : '';
+$bruto = (string)file_get_contents('php://input', false, null, 0, 20001);
+if (strlen($bruto) > 20000) {
+    erro('grande', 'Pedido grande demais.');
+}
+if ($bruto !== '') {
+    $CORPO = json_decode($bruto, true);
+    if (!is_array($CORPO)) {
+        erro('pedido', 'Pedido inválido.');
+    }
+}
+$B = $CORPO;
+if ($a !== 'importar' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    erro('pedido', 'Pedido inválido.');
+}
+db();
+
+switch ($a) {
+    case 'criar':
+        $arroba = arrobaDe($B['arroba'] ?? '');
+        $email = emailDe($B['email'] ?? '');
+        $senha = senhaDe($B['senha'] ?? '');
+        $cid = cidadeDe($B['cidade'] ?? '', $B['uf'] ?? '');
+        limite('criar:' . ip(), 40, 3600);
+        tranca();
+        faz("DELETE FROM contas WHERE estado='codigo' AND criado<?", [time() - 86400]);
+        $ek = mb_strtolower($email);
+        $ja = um('SELECT * FROM contas WHERE email_chave=?', [$ek]);
+        if ($ja && $ja['estado'] !== 'codigo') {
+            erro('email', 'Esse e-mail já tem conta. Toque em "Já tenho conta" para entrar.');
+        }
+        if ($ja) {
+            faz('DELETE FROM contas WHERE id=?', [$ja['id']]);
+        }
+        $res = reservado($arroba);
+        $de = is_string($B['de'] ?? null) && preg_match('/^[A-Za-z0-9._]{1,30}$/', $B['de']) && um('SELECT id FROM militares WHERE chave=?', [mb_strtolower($B['de'])]) ? $B['de'] : '';
+        faz("INSERT INTO contas(arroba,chave,email,email_chave,senha,estado,dono_arroba,cidade,uf,lat,lon,prog,de,criado) VALUES(?,?,?,?,?,'codigo',?,?,?,?,?,?,?,?)",
+            [$res === '' ? $arroba : null, $res === '' ? mb_strtolower($arroba) : null, $email, $ek, password_hash($senha, PASSWORD_DEFAULT), $res === '' ? null : $res,
+                $cid[0], $cid[1], $cid[2], $cid[3], json_encode(progTrazido($B['prog'] ?? null), JSON_UNESCAPED_UNICODE), $de, time()]);
+        $c = um('SELECT * FROM contas WHERE email_chave=?', [$ek]);
+        $foi = mandaCodigo($c, 'conta');
+        solta();
+        if (!$foi) {
+            anota('correio falhou (criar)');
+            erro('correio', 'Não conseguimos mandar o código agora. Tente de novo em alguns minutos.');
+        }
+        sai(['ok' => true, 'etapa' => 'codigo', 'email' => $email]);
+
+    case 'reenviar':
+        $email = emailDe($B['email'] ?? '');
+        limite('reenviar:' . ip(), 40, 3600);
+        tranca();
+        $c = um("SELECT * FROM contas WHERE email_chave=? AND estado='codigo'", [mb_strtolower($email)]);
+        if ($c && (int)$c['cod_envio'] > time() - 60 && !($TESTE && empty($B['_limites']))) {
+            erro('calma', 'Acabamos de mandar um código. Espere 1 minuto para pedir outro.');
+        }
+        if ($c) {
+            limite('reenviar:c' . $c['id'], 4, 3600);
+            mandaCodigo($c, 'conta');
+        }
+        solta();
+        sai(['ok' => true]);
+
+    case 'confirmar':
+        $email = emailDe($B['email'] ?? '');
+        limite('confirmar:' . ip(), 120, 900);
+        tranca();
+        $c = um("SELECT * FROM contas WHERE email_chave=? AND estado='codigo'", [mb_strtolower($email)]);
+        if (!$c) {
+            erro('codigo_velho', 'Esse cadastro venceu. Crie a conta de novo.');
+        }
+        confere($c, 'conta', is_string($B['codigo'] ?? null) ? $B['codigo'] : '');
+        if ($c['dono_arroba'] !== null) {
+            // @ reservado (está na lista pelo Instagram): só joga com ele depois que a equipe conferir o código mandado por direct
+            faz("UPDATE contas SET estado='dono', dono_codigo=?, cod_hash=NULL WHERE id=?", [donoCodigo(), $c['id']]);
+        } else {
+            alista($c, (string)$c['arroba']);
+        }
+        $t = sessaoNova((int)$c['id']);
+        $v = ve($c);
+        solta();
+        sai(['ok' => true, 'tok' => $t, 'conta' => $v]);
+
+    case 'entrar':
+        $quem = trim(is_string($B['quem'] ?? null) ? $B['quem'] : '');
+        $senha = is_string($B['senha'] ?? null) ? $B['senha'] : '';
+        limite('entrar:' . ip(), 120, 900);
+        $k = mb_strtolower(preg_replace('/^[@\x{FF20}]+/u', '', $quem));
+        $c = strpos($k, '@') !== false ? um('SELECT * FROM contas WHERE email_chave=?', [$k]) : um('SELECT * FROM contas WHERE chave=?', [$k]);
+        if ($c) {
+            limite('entrar:c' . $c['id'], 10, 900);
+        }
+        // sem conta, confere contra uma senha qualquer, para a resposta demorar o mesmo
+        $falsa = meta('falsa');
+        if ($falsa === '') {
+            $falsa = meta('falsa', password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT));
+        }
+        if (!password_verify($senha, $c ? $c['senha'] : $falsa) || !$c) {
+            erro('entrar', 'E-mail (ou @) e senha não conferem.');
+        }
+        if ($c['estado'] === 'codigo') {
+            erro('confirmar', 'Falta confirmar o e-mail. Digite o código que mandamos.', ['email' => $c['email']]);
+        }
+        tranca();
+        $t = sessaoNova((int)$c['id']);
+        $v = ve($c);
+        solta();
+        sai(['ok' => true, 'tok' => $t, 'conta' => $v]);
+
+    case 'estado':
+        $c = logado();
+        sai(['ok' => true, 'conta' => ve($c)]);
+
+    case 'sair':
+        $t = is_string($B['tok'] ?? null) ? $B['tok'] : '';
+        faz('DELETE FROM sessoes WHERE tok=?', [hash('sha256', $t)]);
+        sai(['ok' => true]);
+
+    case 'trocar_arroba':
+        // quem pediu um @ reservado pode desistir dele e entrar já com outro
+        $c = logado();
+        if ($c['estado'] !== 'dono') {
+            erro('pedido', 'O seu @ já está confirmado.');
+        }
+        $arroba = arrobaDe($B['arroba'] ?? '');
+        limite('arroba:c' . $c['id'], 10, 3600);
+        tranca();
+        $res = reservado($arroba, (int)$c['id']);
+        if ($res !== '') {
+            faz('UPDATE contas SET dono_arroba=?, dono_codigo=? WHERE id=?', [$res, donoCodigo(), $c['id']]);
+        } else {
+            alista($c, $arroba);
+        }
+        $v = ve($c);
+        solta();
+        sai(['ok' => true, 'conta' => $v]);
+
+    case 'presente':
+        $c = ativa();
+        tranca();
+        $J = progDe(um('SELECT * FROM contas WHERE id=?', [$c['id']]));
+        if ($J['ult'] !== hoje()) {
+            $J['seq'] = $J['ult'] === ontem() ? $J['seq'] + 1 : 1;
+            $J['ult'] = hoje();
+            $J['melhor'] = max($J['melhor'], $J['seq']);
+            if ($J['seq'] >= 3) {
+                ganha($J, 'boina');
+            }
+            if ($J['seq'] >= 7) {
+                ganha($J, 'semana');
+                ganha($J, 'moldura');
+            }
+            feito($J, 'chamada');
+            guardaProg((int)$c['id'], $J);
+        }
+        $v = ve($c);
+        solta();
+        sai(['ok' => true, 'conta' => $v]);
+
+    case 'missao':
+        $c = ativa();
+        $id = is_string($B['id'] ?? null) ? $B['id'] : '';
+        if (!isset(MIS[$id]) || $id === 'chamada') {
+            erro('pedido', 'Missão desconhecida.');
+        }
+        tranca();
+        $J = progDe(um('SELECT * FROM contas WHERE id=?', [$c['id']]));
+        if (feito($J, $id)) {
+            guardaProg((int)$c['id'], $J);
+        }
+        $v = ve($c);
+        solta();
+        sai(['ok' => true, 'conta' => $v]);
+
+    case 'avatar':
+        $c = ativa();
+        tranca();
+        $J = progDe(um('SELECT * FROM contas WHERE id=?', [$c['id']]));
+        $J['av'] = progLimpo(['av' => $B['av'] ?? null])['av'];
+        guardaProg((int)$c['id'], $J);
+        $v = ve($c);
+        solta();
+        sai(['ok' => true, 'conta' => $v]);
+
+    case 'partida_inicio':
+        $c = ativa();
+        limite('partida:c' . $c['id'], 120, 3600);
+        tranca();
+        faz('DELETE FROM partidas WHERE fim=0 AND inicio<?', [time() - 3600]);
+        $b = bin2hex(random_bytes(16));
+        $m = $c['militar_id'] ? um('SELECT uf FROM militares WHERE id=?', [$c['militar_id']]) : null;
+        faz('INSERT INTO partidas(conta_id,bilhete,inicio,teto,uf) VALUES(?,?,?,?,?)', [$c['id'], $b, time(), teto(ordemDe($c['militar_id'] ? (int)$c['militar_id'] : null), progDe($c)['pts']), $m ? $m['uf'] : $c['uf']]);
+        solta();
+        sai(['ok' => true, 'bilhete' => $b]);
+
+    case 'partida':
+        $c = ativa();
+        $pontos = $B['pontos'] ?? null;
+        $venceu = !empty($B['venceu']);
+        tranca();
+        $p = um('SELECT * FROM partidas WHERE bilhete=? AND conta_id=?', [is_string($B['bilhete'] ?? null) ? $B['bilhete'] : '', $c['id']]);
+        if (!$p || (int)$p['fim'] > 0) {
+            erro('partida', 'Esta partida não foi registrada. Comece outra.');
+        }
+        $durou = time() - (int)$p['inicio'];
+        $relogio = !($TESTE && empty($B['_tempo']));
+        if (!is_int($pontos) || $pontos < 0 || $pontos > (int)$p['teto'] || $durou > 1800 || ($relogio && $durou < ($venceu ? 75 : 6))) {
+            faz('DELETE FROM partidas WHERE id=?', [$p['id']]);
+            solta();
+            anota('partida recusada: conta ' . $c['id'] . ', pontos ' . json_encode($pontos) . ', teto ' . $p['teto'] . ', durou ' . $durou . ' s');
+            erro('partida', 'Esta partida não foi registrada. Comece outra.');
+        }
+        $J = progDe(um('SELECT * FROM contas WHERE id=?', [$c['id']]));
+        $r = ['valeu' => false, 'ganhou' => 0, 'recorde' => false, 'medalha' => false];
+        $J['def']['tot']++;
+        if ($J['def']['n'] < VALEM) {
+            $J['def']['n']++;
+            $r['valeu'] = true;
+            $r['ganhou'] = 5 + ($venceu ? 5 : 0);
+            $J['pts'] += $r['ganhou'];
+        }
+        if ($pontos > $J['def']['rec']) {
+            $J['def']['rec'] = $pontos;
+            $r['recorde'] = true;
+        }
+        if ($venceu && !isset($J['med']['defensor'])) {
+            ganha($J, 'defensor');
+            $r['medalha'] = true;
+        }
+        guardaProg((int)$c['id'], $J);
+        faz('UPDATE partidas SET fim=?, dia=?, pontos=?, venceu=?, valeu=? WHERE id=?', [time(), hoje(), $pontos, $venceu ? 1 : 0, $r['valeu'] ? 1 : 0, $p['id']]);
+        $v = ve($c);
+        solta();
+        sai(['ok' => true, 'conta' => $v, 'partida' => $r]);
+
+    case 'esqueci':
+        $email = emailDe($B['email'] ?? '');
+        limite('esqueci:' . ip(), 30, 3600);
+        tranca();
+        $c = um("SELECT * FROM contas WHERE email_chave=? AND estado<>'codigo'", [mb_strtolower($email)]);
+        if ($c && ((int)$c['cod_envio'] <= time() - 60 || ($TESTE && empty($B['_limites'])))) {
+            limite('esqueci:c' . $c['id'], 4, 3600);
+            mandaCodigo($c, 'senha');
+        }
+        solta();
+        // a resposta é a mesma com ou sem conta, para ninguém descobrir quem tem cadastro
+        sai(['ok' => true]);
+
+    case 'nova_senha':
+        $email = emailDe($B['email'] ?? '');
+        $senha = senhaDe($B['senha'] ?? '');
+        limite('nova:' . ip(), 120, 900);
+        tranca();
+        $c = um("SELECT * FROM contas WHERE email_chave=? AND estado<>'codigo'", [mb_strtolower($email)]);
+        if (!$c) {
+            erro('codigo_velho', 'Esse código venceu. Peça um código novo.');
+        }
+        confere($c, 'senha', is_string($B['codigo'] ?? null) ? $B['codigo'] : '');
+        faz('UPDATE contas SET senha=?, cod_hash=NULL WHERE id=?', [password_hash($senha, PASSWORD_DEFAULT), $c['id']]);
+        faz('DELETE FROM sessoes WHERE conta_id=?', [$c['id']]);
+        $t = sessaoNova((int)$c['id']);
+        $v = ve($c);
+        solta();
+        correio($c['email'], 'Sua senha da Tropa do Bizu foi trocada', 'A senha da sua conta na Tropa do Bizu foi trocada agora. Se não foi você, toque em "Esqueci a senha" na página e crie outra.');
+        sai(['ok' => true, 'tok' => $t, 'conta' => $v]);
+
+    case 'trocar_senha':
+        $c = logado();
+        limite('senha:c' . $c['id'], 10, 900);
+        if (!password_verify(is_string($B['senha'] ?? null) ? $B['senha'] : '', $c['senha'])) {
+            erro('senha_atual', 'A senha atual não confere.');
+        }
+        $nova = senhaDe($B['nova'] ?? '');
+        tranca();
+        faz('UPDATE contas SET senha=? WHERE id=?', [password_hash($nova, PASSWORD_DEFAULT), $c['id']]);
+        faz('DELETE FROM sessoes WHERE conta_id=? AND tok<>?', [$c['id'], hash('sha256', (string)$B['tok'])]);
+        solta();
+        correio($c['email'], 'Sua senha da Tropa do Bizu foi trocada', 'A senha da sua conta na Tropa do Bizu foi trocada agora. Se não foi você, toque em "Esqueci a senha" na página e crie outra.');
+        sai(['ok' => true]);
+
+    case 'apagar':
+        $c = logado();
+        limite('apagar:c' . $c['id'], 10, 900);
+        if (!password_verify(is_string($B['senha'] ?? null) ? $B['senha'] : '', $c['senha'])) {
+            erro('senha_atual', 'A senha não confere.');
+        }
+        tranca();
+        apagaConta($c);
+        solta();
+        sai(['ok' => true]);
+
+    case 'importar':
+        importa();
+
+    case 'teste_correio':
+        // só no modo de teste: a última mensagem que "saiu" para um e-mail
+        if (!$TESTE) {
+            break;
+        }
+        $ult = null;
+        foreach (@file($PRIV . '/correio.log', FILE_IGNORE_NEW_LINES) ?: [] as $l) {
+            $m = json_decode($l, true);
+            if ($m && mb_strtolower($m['para']) === mb_strtolower((string)($B['email'] ?? ''))) {
+                $ult = $m;
+            }
+        }
+        sai(['ok' => (bool)$ult, 'correio' => $ult]);
+
+    case 'teste_prog':
+        // só no modo de teste: põe o progresso da conta num ponto conhecido
+        if (!$TESTE) {
+            break;
+        }
+        $c = logado();
+        guardaProg((int)$c['id'], progLimpo($B['prog'] ?? null));
+        sai(['ok' => true, 'conta' => ve($c)]);
+}
+erro('pedido', 'Pedido inválido.');
+
+/* ---------- lista do Instagram (entrada/instagram.json) e @ liberados (entrada/liberados.csv) ----------
+   Os dois arquivos chegam à pasta privada pelo painel do servidor. Qualquer um pode chamar ?a=importar: ela só lê esses
+   arquivos, não aceita dado nenhum de fora e responde só com números. O relato com os @ fica na pasta privada. */
+function importa(): void
+{
+    global $PRIV;
+    limite('importar:' . ip(), 20, 600);
+    $arq = $PRIV . '/entrada/instagram.json';
+    $lib = $PRIV . '/entrada/liberados.csv';
+    $txt = (string)@file_get_contents($arq);
+    $ltx = (string)@file_get_contents($lib);
+    if ($txt === '') {
+        erro('importar', 'Não há lista para importar.');
+    }
+    $marca = hash('sha256', $txt . "\0" . $ltx);
+    if (meta('importado') === $marca) {
+        sai(['ok' => true, 'nada' => true]);
+    }
+    $in = json_decode($txt, true);
+    if (!is_array($in) || !is_int($in['total'] ?? null) || !is_array($in['linhas'] ?? null) || !$in['linhas']) {
+        erro('importar', 'A lista não abriu.');
+    }
+    $linhas = $in['linhas'];
+    $vistos = [];
+    foreach ($linhas as $l) {
+        if (!is_array($l) || count($l) !== 7 || !is_int($l[0]) || !is_string($l[1]) || !preg_match('/^[A-Za-z0-9._]{1,30}$/', $l[1]) || !is_string($l[2]) || !is_string($l[3]) || !preg_match('/^[A-Z]{2}$/', $l[3])
+            || ($l[2] !== '' && (!is_numeric($l[4]) || !is_numeric($l[5]))) || isset($vistos[mb_strtolower($l[1])])) {
+            erro('importar', 'A lista tem uma linha errada.');
+        }
+        $vistos[mb_strtolower($l[1])] = true;
+    }
+    usort($linhas, function ($a, $b) {
+        return $a[0] <=> $b[0];
+    });
+    tranca();
+    $antes = (int)um("SELECT COUNT(*) n FROM militares WHERE origem='ig'")['n'];
+    if ($antes > 0 && count($linhas) < $antes - max(5, (int)floor($antes * .2))) {
+        erro('importar', 'A lista encolheu demais. Nada foi mudado.');
+    }
+    $r = ['novos' => 0, 'mudados' => 0, 'saidos' => 0, 'conflitos' => 0, 'liberados' => 0, 'recusados' => 0];
+    $rel = ['Importação de ' . date('d/m/Y H:i:s'), 'Lista: ' . count($linhas) . ' linhas, total de seguidores ' . $in['total']];
+    foreach ($linhas as $l) {
+        [$o, $arroba, $cidade, $uf, $lat, $lon, $mostrar] = $l;
+        $k = mb_strtolower($arroba);
+        $m = um('SELECT * FROM militares WHERE chave=?', [$k]);
+        if ($m && $m['origem'] === 'jogo') {
+            $r['conflitos']++;
+            $rel[] = 'CONFLITO: @' . $arroba . ' comentou no Instagram, mas esse @ já é de uma conta do jogo. Ficou como está.';
+            continue;
+        }
+        $tem = $cidade !== '';
+        if ($m) {
+            // sem cidade no Instagram, mas a pessoa já disse a cidade na conta do jogo: vale a da conta
+            if (!$tem && $m['cidade'] !== '' && um("SELECT id FROM contas WHERE militar_id=? AND estado='ativa'", [$m['id']])) {
+                $cidade = $m['cidade'];
+                $uf = $m['uf'];
+                $lat = $m['lat'];
+                $lon = $m['lon'];
+                $tem = true;
+            }
+            $igual = $m['arroba'] === $arroba && $m['cidade'] === $cidade && $m['uf'] === $uf && (int)$m['mostrar'] === ($mostrar ? 1 : 0) && (!$tem || ((float)$m['lat'] === (float)$lat && (float)$m['lon'] === (float)$lon));
+            if (!$igual) {
+                faz('UPDATE militares SET arroba=?, cidade=?, uf=?, lat=?, lon=?, mostrar=? WHERE id=?', [$arroba, $cidade, $uf, $tem ? (float)$lat : null, $tem ? (float)$lon : null, $mostrar ? 1 : 0, $m['id']]);
+                $r['mudados']++;
+            }
+            continue;
+        }
+        // cadastro ainda sem confirmar o e-mail que tinha pego este nome: passa a ter de provar que é dono
+        faz("UPDATE contas SET dono_arroba=?, arroba=NULL, chave=NULL WHERE chave=? AND estado='codigo'", [$arroba, $k]);
+        $seq = (int)um('SELECT COALESCE(MAX(seq),0)+1 n FROM militares')['n'];
+        faz("INSERT INTO militares(arroba,chave,origem,cidade,uf,lat,lon,seq,mostrar,criado) VALUES(?,?,'ig',?,?,?,?,?,?,?)", [$arroba, $k, $cidade, $uf, $tem ? (float)$lat : null, $tem ? (float)$lon : null, $seq, $mostrar ? 1 : 0, time()]);
+        $r['novos']++;
+    }
+    // quem saiu da lista do Instagram: sai daqui também; se tem conta, continua como militar do jogo
+    foreach (todos("SELECT * FROM militares WHERE origem='ig'") as $m) {
+        if (isset($vistos[$m['chave']])) {
+            continue;
+        }
+        $c = um("SELECT * FROM contas WHERE militar_id=? AND estado='ativa'", [$m['id']]);
+        if ($c) {
+            faz("UPDATE militares SET origem='jogo', mostrar=1, cidade=?, uf=?, lat=?, lon=? WHERE id=?", $m['cidade'] !== '' ? [$m['cidade'], $m['uf'], $m['lat'], $m['lon'], $m['id']] : [$c['cidade'], $c['uf'], $c['lat'], $c['lon'], $m['id']]);
+        } else {
+            faz('DELETE FROM militares WHERE id=?', [$m['id']]);
+        }
+        $r['saidos']++;
+        $rel[] = 'SAIU: @' . $m['arroba'] . ($c ? ' (tem conta: continua como militar do jogo)' : '');
+    }
+    // @ liberados pela equipe: "arroba;codigo" (o código que a pessoa mandou por direct)
+    foreach (preg_split('/\R/', $ltx) as $l) {
+        $p = array_map('trim', explode(';', str_replace(',', ';', $l)));
+        if (count($p) < 2 || !preg_match('/^BIZU-[A-Z0-9]{6}$/', strtoupper($p[1]))) {
+            continue;
+        }
+        $arroba = ltrim($p[0], '@');
+        $c = um("SELECT * FROM contas WHERE estado='dono' AND dono_codigo=? AND lower(dono_arroba)=?", [strtoupper($p[1]), mb_strtolower($arroba)]);
+        if (!$c) {
+            continue;
+        }
+        $m = um("SELECT * FROM militares WHERE chave=? AND origem='ig'", [mb_strtolower($arroba)]);
+        if (!$m || um("SELECT id FROM contas WHERE militar_id=? AND estado='ativa'", [$m['id']])) {
+            $r['recusados']++;
+            $rel[] = 'NÃO LIBERADO: @' . $arroba . ' (não está mais na lista ou já tem dono)';
+            continue;
+        }
+        alista($c, (string)$m['arroba'], $m);
+        $r['liberados']++;
+        $rel[] = 'LIBERADO: @' . $m['arroba'];
+    }
+    meta('ig_total', (string)$in['total']);
+    meta('proxima', is_string($in['proxima'] ?? null) && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:00-03:00$/', $in['proxima']) ? $in['proxima'] : '');
+    meta('importado', $marca);
+    $d = gera();
+    $r['pedindo'] = (int)um("SELECT COUNT(*) n FROM contas WHERE estado='dono'")['n'];
+    foreach (todos("SELECT dono_arroba, dono_codigo FROM contas WHERE estado='dono' ORDER BY id") as $c) {
+        $rel[] = 'PEDINDO O @: @' . $c['dono_arroba'] . ' deve mandar ' . $c['dono_codigo'] . ' por direct';
+    }
+    solta();
+    $rel[] = 'Resultado: ' . json_encode($r);
+    @file_put_contents($PRIV . '/relatorios/importar-' . date('Ymd-His') . '.txt', implode("\n", $rel) . "\n");
+    @file_put_contents($PRIV . '/relatorios/ultimo.txt', implode("\n", $rel) . "\n");
+    sai(['ok' => true] + $r + ['total' => $d['total'], 'alistados' => $d['alistados'], 'atualizado' => $d['atualizado']]);
+}

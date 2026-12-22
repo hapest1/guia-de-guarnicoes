@@ -1,5 +1,6 @@
-/* Regras do jogo "Avante, Tropa!" (PLANO-GERAL, etapa A2). Uma fonte só: bizu/tropa.py cola este arquivo dentro de
-   /tropa/ (index) e de /tropa/defesa. Tudo fica no aparelho (localStorage); nada daqui sai para servidor nem para o GA4. */
+/* Regras do jogo "Avante, Tropa!" (PLANO-GERAL, etapas A2 e B). Uma fonte só: bizu/tropa.py cola este arquivo dentro de
+   /tropa/ (index) e de /tropa/defesa. Desde a etapa B o progresso é da conta e quem decide é o servidor (/tropa/api.php, com
+   as mesmas regras); aqui ficam as contas para a tela e a cópia guardada no aparelho. Nada daqui vai para o GA4. */
 var TROPA=(function(){
 'use strict';
 // patente pela ordem de alistamento, em blocos de 300 (1–300 coronel ... 3.001–3.300 cabo; de 3.301 em diante, soldado)
@@ -24,7 +25,12 @@ function perfil(ordem,pts){
 }
 var CHAVE='tropa_jogo_v1',VALEM=3;
 function dt(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function hoje(){return dt(new Date())}
+// o dia do jogo é o do servidor (horário de Brasília), não o do relógio do aparelho: acerta() recebe a hora do servidor
+var DESVIO=0;
+function acerta(ms){if(ms>0)DESVIO=ms-Date.now()}
+function dia(n){return new Date(Date.now()+DESVIO-108e5+n*864e5).toISOString().slice(0,10)}
+function hoje(){return dia(0)}
+function ontem(){return dia(-1)}
 function le(){
   var J;try{J=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){J={}}
   if(typeof J!=='object'||!J)J={};J.pts=+J.pts||0;J.seq=+J.seq||0;J.med=J.med||{};if(!J.dia||J.dia.d!==hoje())J.dia={d:hoje(),f:[]};
@@ -44,6 +50,6 @@ function partida(J,pontos,defendeu){
   if(nivel(J.pts)>antes)r.subiu=nivel(J.pts);
   return r;
 }
-return {PAT:PAT,patente:patente,vantagem:vantagem,nivel:nivel,limiar:limiar,doNivel:doNivel,perfil:perfil,NIVEL_MAX:NIVEL_MAX,VALEM:VALEM,dt:dt,hoje:hoje,le:le,grava:grava,partida:partida};
+return {PAT:PAT,patente:patente,vantagem:vantagem,nivel:nivel,limiar:limiar,doNivel:doNivel,perfil:perfil,NIVEL_MAX:NIVEL_MAX,VALEM:VALEM,dt:dt,hoje:hoje,ontem:ontem,acerta:acerta,le:le,grava:grava,partida:partida};
 })();
 if(typeof module!=='undefined')module.exports=TROPA;
