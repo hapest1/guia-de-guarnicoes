@@ -515,11 +515,14 @@ function abreUF(u,rola){
 }
 function brasil(){uf='';sel=-1;$('v-uf').hidden=true;$('v-br').hidden=false;$('volta').hidden=true;estados(false);foca();$('mapa-caixa').scrollIntoView({block:'nearest'})}
 // alistados que ainda não disseram nem o estado (seguidores do perfil, por exemplo): por ordem de alistamento, em blocos
-function semUF(todos){
+// quem ainda vai escolher estado e cidade (seguidores do perfil): a lista abre aos poucos, 120 nomes por toque
+var SEMN=0;
+function semUF(mais){
+  SEMN=mais?SEMN+2*POR:SEMN||POR;
   var w=(D.aguardando||[]).filter(function(x){return !E[x[1]]}),u=$('sem-lista');$('sem').hidden=!w.length;u.textContent='';
   if(eu)w.sort(function(a,b){return (b[0]===eu)-(a[0]===eu)||(a[2]||0)-(b[2]||0)});
-  (todos?w:w.slice(0,POR)).forEach(function(x){var li=el('li','sc'+(x[0]===eu?' eu':''),'@'+x[0]);if(x[2])li.append(el('small','',patente(x[2])));u.append(li)});
-  var b=$('sem-mais');b.hidden=todos||w.length<=POR;b.textContent='Ver mais '+pt(w.length-POR);
+  w.slice(0,SEMN).forEach(function(x){var li=el('li','sc'+(x[0]===eu?' eu':''),'@'+x[0]);if(x[2])li.append(el('small','',patente(x[2])));u.append(li)});
+  var b=$('sem-mais');b.hidden=w.length<=SEMN;b.textContent='Ver mais '+pt(Math.min(2*POR,w.length-SEMN));
 }
 function mostra(){
   prepara();
