@@ -140,7 +140,7 @@ main.espera section.sempre{display:block}
 .med li{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--tinta);border-radius:20px;padding:3px 10px 3px 4px;font-weight:700;font-size:13.5px;background:#fff}
 .med li i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ouro);border:2px solid var(--tinta);font-size:13px}
 .minhas{margin-top:14px}.minhas p{font-size:13.5px;font-weight:600;color:#5b5a45;margin-bottom:6px}
-.ficha.moldura{border-color:var(--ouro);box-shadow:0 0 0 4px var(--tinta),0 0 0 9px var(--ouro)}
+.ficha.moldura{border-color:var(--mold,var(--ouro));box-shadow:0 0 0 4px var(--tinta),0 0 0 9px var(--mold,var(--ouro))}
 .cid .pos{flex:none;min-width:30px;font:400 15px/1 var(--g)}
 .aviso-ok{margin-top:8px;font-size:14px;font-weight:700;text-align:center;min-height:20px}
 /* etapa A2 (22/12/2026): nível, minijogo "Defesa do Quartel" e convite com o @ de quem chamou */
@@ -158,6 +158,22 @@ main.espera section.sempre{display:block}
 .chamado b{display:block;font:400 clamp(20px,5.6vw,24px)/1.15 var(--g);overflow-wrap:anywhere}
 .chamado p{font-weight:600;margin-top:6px}
 .chamado .bt{width:100%;margin:14px 0 5px}
+/* etapa A3: avatar. O soldado da pessoa, com as cores trocadas por código em cima da arte; fica só neste aparelho */
+.av{border:3px solid var(--tinta);border-radius:16px;background:#fff;padding:12px}
+.av-topo{display:flex;gap:14px;align-items:center}
+.av-fig{flex:none;width:92px;border:3px solid var(--tinta);border-radius:14px;background:linear-gradient(to top,var(--grama) 34px,#8fd3f2 34px);padding:6px 10px 8px}
+.av-fig.mold{border-color:var(--mold);box-shadow:0 0 0 3px var(--tinta),0 0 0 7px var(--mold);margin:7px}
+.av-fig canvas,.ficha .fig canvas{display:block;width:100%;height:auto}
+.ficha .fig canvas{max-width:150px}
+.av-tx{flex:1;min-width:0}
+.av-tx p{font-size:14.5px;font-weight:600;color:#4a4a38;line-height:1.3}
+.av-tx .bt{width:100%;margin:10px 0 5px;min-height:48px;font-size:16px}
+.av-ed h4{font:400 16px/1.15 var(--g);margin:14px 0 6px}
+.av-op{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.av-op button{width:100%;min-height:76px;display:grid;justify-items:center;align-content:start;gap:4px;background:#fff;border:3px solid transparent;border-radius:12px;padding:5px 1px;cursor:pointer;font-size:12px;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.av-op button i{display:grid;place-items:center;width:44px;height:44px;border:3px solid var(--tinta);border-radius:50%;font-style:normal;font-weight:800;font-size:18px}
+.av-op button[aria-pressed=true]{border-color:var(--tinta);background:var(--ouro)}
+.av-op button.trava{color:#5b5a45}.av-op button.trava i{opacity:.5}
 @media (max-width:359px){.dados{padding-inline:11px}.patente{font-size:16px;padding-inline:9px}.quem{font-size:18px}}
 @media (min-width:900px){
  .topo{padding-inline:24px}main{max-width:1128px;margin:0 auto;padding:22px 24px 48px;display:grid;grid-template-columns:1.08fr 1fr;gap:0 32px;grid-template-rows:auto 1fr;align-items:start}
@@ -189,12 +205,17 @@ main.espera section.sempre{display:block}
   <div class="premio" id="premio" role="status" hidden></div>
   <ol class="trilha" id="trilha" aria-label="Recompensas por dias seguidos">
    <li data-d="1"><b>1 dia</b>10 pontos e medalha</li>
-   <li data-d="3"><b>3 dias</b>Boina</li>
+   <li data-d="3"><b>3 dias</b>Boina preta</li>
    <li data-d="7"><b>7 dias</b>Semana completa e moldura</li>
    <li data-d="30" class="trava"><b>30 dias</b>Farda especial e mural (com conta)</li>
   </ol>
   <h3>Missões de hoje</h3>
   <ul class="missoes" id="missoes"></ul>
+  <div id="av-bloco" hidden><h3>Seu soldado</h3>
+  <div class="av"><div class="av-topo"><div class="av-fig" id="av-fig"><canvas class="av-c" id="av-tela" width="168" height="336" role="img" aria-label="Seu soldado, com o visual que você escolheu"></canvas></div>
+   <div class="av-tx"><p id="av-info"></p><button class="bt claro" id="av-abre" type="button" aria-expanded="false" aria-controls="av-ed">Mudar visual</button></div></div>
+   <div class="av-ed" id="av-ed" hidden></div>
+   <p class="aviso-ok" id="av-msg" role="status"></p></div></div>
   <h3>Minijogo</h3>
   <div class="jogo"><b>Defesa do Quartel</b><p>Zumbis de desenho avançam por 3 caminhos. Arremesse neles e segure o muro por 90 segundos.</p>
    <p class="meu" id="jg-meu"></p><p id="jg-info"></p><a class="bt" id="jg-ir" href="defesa">Jogar</a></div>
@@ -232,6 +253,7 @@ main.espera section.sempre{display:block}
 </div>
 </main>
 {{REGRAS}}
+{{AVATAR}}
 <script>
 (function(){
 'use strict';
@@ -276,8 +298,11 @@ function procura(ev){
   mede(m||z?'achou':'nao_achou');
   if(m||z){feito('reconhecimento');eu=m?m[1]:z[0];J.eu=eu;grava();desenha()}
   if(m){
-    var c=D.cidades[m[2]],e=E[c.uf],p=patente(m[0]),f=el('div','ficha'+(J.med.moldura?' moldura':'')),g=el('div','fig'),im=el('img'),d=el('div','dados'),dl=el('dl');
-    im.src=figura(p,m[1]);im.alt='Boneco da Tropa do Bizu: '+p.toLowerCase();im.width=224;im.height=440;g.append(im);
+    var c=D.cidades[m[2]],e=E[c.uf],p=patente(m[0]),vz=AV.visual(J),mo=AV.moldura(vz),f=el('div','ficha'+(mo?' moldura':'')),g=el('div','fig'),im=el('img'),cv=el('canvas','av-c'),d=el('div','dados'),dl=el('dl');
+    if(mo)f.style.setProperty('--mold',mo);
+    // a ficha mostra o soldado da pessoa (avatar); se a arte não carregou, entra o boneco da série
+    cv.setAttribute('role','img');cv.setAttribute('aria-label','Seu soldado na Tropa do Bizu: '+p.toLowerCase());
+    if(avPoe(cv,vz))g.append(cv);else{im.src=figura(p,m[1]);im.alt='Boneco da Tropa do Bizu: '+p.toLowerCase();im.width=224;im.height=440;g.append(im)}
     d.append(el('p','quem','@'+m[1]),el('p','patente',p));
     [['Alistamento','Nº '+pt(m[0])],['Quer servir em',c.nome+', '+c.uf],['Seu exército',UF[c.uf]+', '+e.pos+'º entre os estados'],['Com você nesse exército',e.n>1?'Mais '+gente(e.n-1):'Por enquanto, só você']].forEach(function(x){var v=el('div');v.append(el('dt','',x[0]),el('dd','',x[1]));dl.append(v)});
     var b=el('button','lig','Ver o meu exército');b.type='button';b.onclick=function(){abreUF(c.uf,true)};
@@ -418,6 +443,49 @@ function chamado(){
   $('ch-ir').onclick=function(){abreUF(u,true)};$('chamado').hidden=false;evento('tropa_convite',{etapa:'chegou'});
   if(!J.de){J.de=m[1];grava()}
 }
+/* ---------- Avatar, etapa A3: pele, cabelo, farda, boina e moldura. A escolha fica em J.av, só neste aparelho.
+   O GA4 recebe só tropa_avatar com a parte mexida (uma vez por parte, por visita), nunca o @ nem o visual. ---------- */
+var AV=TROPA_AV,avArte=null,avUlt={k:'',f:null},avMediu={};
+function avFig(v){
+  if(!avArte)return null;var k=[v.p,v.c,v.f,v.b].join();
+  if(avUlt.k!==k)avUlt={k:k,f:AV.pinta(avArte.im,avArte.ma,AV.cores(v))||avArte.im};
+  return avUlt.f;
+}
+// desenha o soldado (só o recorte onde ele está) numa tela da página
+function avPoe(c,v){var f=avFig(v),k=AV.CORTE;if(!f)return false;c.width=k[2];c.height=k[3];c.getContext('2d').drawImage(f,k[0],k[1],k[2],k[3],0,0,k[2],k[3]);c.setAttribute('data-av',[v.p,v.c,v.f,v.b,v.m].join(' '));c.setAttribute('data-pintado',f===avArte.im?'0':'1');return true}
+function avCarrega(){
+  var im=new Image(),ma=new Image(),n=2,okM=true,fim=function(){if(--n||!im.naturalWidth)return;avArte={im:im,ma:okM?ma:null};avDesenha()};
+  im.onload=ma.onload=fim;im.onerror=fim;ma.onerror=function(){okM=false;fim()};im.src='dq-soldado-frente.webp';if(window.TROPA_MASC&&TROPA_MASC.frente)ma.src=TROPA_MASC.frente;else ma.onerror();
+}
+function avEditor(){
+  var ed=$('av-ed'),v=AV.visual(J),foco=document.activeElement&&document.activeElement.getAttribute('data-item');ed.textContent='';
+  AV.PARTES.forEach(function(pa){
+    var k=pa[0],u=el('ul','av-op');u.setAttribute('aria-label',pa[2]);ed.append(el('h4','',pa[2]),u);
+    AV.ITENS[k].forEach(function(it){
+      var ab=AV.livre(it,J),li=el('li'),b=el('button',ab?'':'trava'),i=el('i'),c1=it[2]||it[5],c2=k==='f'?(it[2]?it[3]:it[6]):null;
+      b.type='button';b.setAttribute('aria-pressed',v[k]===it[0]);b.setAttribute('data-item',it[0]);i.setAttribute('aria-hidden','true');
+      if(c1)i.style.background=c2?'linear-gradient(135deg,'+c1+' 50%,'+c2+' 50%)':c1;else{i.textContent='–';i.style.background='#fff'}
+      b.append(i,el('span','',ab?it[1]:'🔒 '+AV.falta(it)));b.setAttribute('aria-label',pa[2]+' '+it[1]+(ab?'':', abre com '+AV.falta(it).toLowerCase()));
+      b.onclick=function(){avEscolhe(pa,it)};li.append(b);u.append(li);
+    });
+  });
+  if(foco){var q=ed.querySelector('[data-item="'+foco+'"]');if(q)q.focus()}
+}
+function avEscolhe(pa,it){
+  var k=pa[0],r=it[4];
+  if(!AV.livre(it,J)){var ft=r.n?TROPA.limiar(r.n)-J.pts:0;$('av-msg').textContent=pa[2]+' '+it[1]+': abre '+(r.n?'no nível '+r.n+'. '+(ft===1?'Falta 1 ponto.':'Faltam '+pt(ft)+' pontos.'):'com '+AV.falta(it)+' de chamada.');return}
+  if(typeof J.av!=='object'||!J.av)J.av={};J.av[k]=it[0];grava();
+  $('av-msg').textContent=it[0]==='m0'?'Guardado: sem moldura.':'Guardado: '+AV.rotulo(pa,it)+'.';
+  if(!avMediu[k]){avMediu[k]=1;evento('tropa_avatar',{parte:pa[1]})}
+  desenha();
+}
+function avDesenha(){
+  if(!avArte)return;var v=AV.visual(J),mo=AV.moldura(v),px=AV.proximo(J);
+  [].forEach.call(document.querySelectorAll('canvas.av-c'),function(c){avPoe(c,v)});
+  [].forEach.call(document.querySelectorAll('.ficha,.av-fig'),function(e){e.classList.toggle(e.classList.contains('ficha')?'moldura':'mold',!!mo);if(mo)e.style.setProperty('--mold',mo);else e.style.removeProperty('--mold')});
+  $('av-info').textContent='Escolha pele, cabelo, farda, boina e moldura. '+(px?'Próximo item: '+px.nome+', no nível '+px.n+'.':'Você já abriu todos os itens de nível.');
+  $('av-bloco').hidden=false;if(!$('av-ed').hidden)avEditor();
+}
 function desenha(){
   if(J.dia.d!==hoje())J.dia={d:hoje(),f:[]};
   $('j-pts').textContent=pt(J.pts);
@@ -441,9 +509,11 @@ function desenha(){
   });
   var t=Object.keys(MED).filter(function(k){return J.med[k]}),w=$('j-med');$('minhas').hidden=!t.length;w.textContent='';
   t.forEach(function(k){var li=el('li');li.append(el('i','',MED[k][0]),document.createTextNode(MED[k][1]));w.append(li)});
+  avDesenha();
 }
 if(APP)$('jg-ir').href='defesa.html';
-le();desenha();$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});
+$('av-abre').onclick=function(){var ed=$('av-ed'),ab=ed.hidden;ed.hidden=!ab;this.setAttribute('aria-expanded',ab);this.textContent=ab?'Fechar':'Mudar visual';$('av-msg').textContent='';if(ab)avEditor()};
+le();desenha();avCarrega();$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});
 addEventListener('pageshow',function(){le();desenha()});document.addEventListener('visibilitychange',function(){if(!document.hidden){le();desenha()}});
 $('f').addEventListener('submit',procura);$('c-mais').onclick=function(){nomes(true)};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
 carrega();

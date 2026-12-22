@@ -80,6 +80,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-selec
 </div>
 </main>
 {{REGRAS}}
+{{AVATAR}}
 {{MOTOR}}
 <script>
 (function(){
@@ -99,7 +100,15 @@ var J=TROPA.le(),P=TROPA.perfil(0,J.pts),ordem=0,aguarda=false,s=null,rodando=fa
 /* ---------- arte (21/12/2026): arquivos dq-*.webp, na mesma pasta. Enquanto uma imagem não chega (ou se falhar),
    o desenho simples feito no código entra no lugar, e o jogo funciona do mesmo jeito. ---------- */
 var IMG={},NOMES='cenario muro-1 muro-2 muro-3 soldado-parado soldado-arremesso soldado-frente zumbi-lento-1 zumbi-lento-2 zumbi-rapido-1 zumbi-rapido-2 zumbi-grandao-1 zumbi-grandao-2 saco_areia coturno panela_rancho bexiga_tinta fumaca estrelinhas'.split(' ');
-function arte(feito){var falta=NOMES.length,um=function(){if(!--falta)feito()};NOMES.forEach(function(n){var i=new Image();i.onload=function(){IMG[n]=i;if(n==='cenario'){cenario();if(!s)desenha(0)}um()};i.onerror=um;i.src='dq-'+n+'.webp'})}
+// avatar (etapa A3): máscara de cada pose do soldado e as poses já pintadas com o visual da pessoa.
+// O soldado do meio é você (visual completo); os dois dos lados usam a sua farda e a sua boina.
+var POSES=['parado','arremesso','frente'],MASC={},PINT={};
+function veste(){
+  var v=TROPA_AV.visual(TROPA.le()),eu=TROPA_AV.cores(v),lado={3:eu[3],4:eu[4],5:eu[5]},n=0;
+  POSES.forEach(function(p){var im=IMG['soldado-'+p];if(!im)return;PINT[p+'1']=TROPA_AV.pinta(im,MASC[p],eu);PINT[p+'0']=TROPA_AV.pinta(im,MASC[p],lado);if(PINT[p+'1'])n++;if(PINT[p+'0'])n++});
+  tela.setAttribute('data-avatar',n);if(!rodando&&cx)desenha(performance.now()/1000);
+}
+function arte(feito){var falta=NOMES.length+POSES.length,um=function(){if(!--falta)feito()};POSES.forEach(function(p){var i=new Image();i.onload=function(){MASC[p]=i;um()};i.onerror=um;if(window.TROPA_MASC&&TROPA_MASC[p])i.src=TROPA_MASC[p];else um()});NOMES.forEach(function(n){var i=new Image();i.onload=function(){IMG[n]=i;if(n==='cenario'){cenario();if(!s)desenha(0)}um()};i.onerror=um;i.src='dq-'+n+'.webp'})}
 // personagem de 512x512 com os pés na linha 496: (x, y) é o ponto dos pés; L é o lado da caixa no campo
 function boneco(im,x,y,L){cx.drawImage(im,x-L/2,y-L*.969,L,L)}
 function sombra(x,y,w){cx.fillStyle='rgba(20,22,15,.22)';cx.beginPath();cx.ellipse(x,y,w,w*.27,0,0,6.2832);cx.fill()}
@@ -182,7 +191,7 @@ function muro(t){
 // o soldado aparece de costas, em cima do muro; arremessa com o braço levantado, comemora no fim e, se o muro cai, senta e vê estrelinhas
 function soldado(f,t){
   var x=FX[f],y=1700,lan=s?s.t-s.jogou[f]:9,fim=s?s.fim:'',caiu=fim==='caiu',festa=fim==='defendeu',sobe=festa&&!calmo?Math.abs(Math.sin(t*7+f))*26:0;
-  var im=IMG[festa?'soldado-frente':lan<.18?'soldado-arremesso':'soldado-parado'];
+  var pose=festa?'frente':lan<.18?'arremesso':'parado',im=PINT[pose+(f===1?1:0)]||IMG['soldado-'+pose];
   if(im){
     sombra(x,1896,92);boneco(im,x,1900-sobe,400);
     if(caiu&&IMG.estrelinhas){cx.save();cx.translate(x,1500);cx.rotate(calmo?0:t*2.2+f);cx.drawImage(IMG.estrelinhas,-95,-95,190,190);cx.restore()}
@@ -239,7 +248,7 @@ function textoPerfil(){
 var temArte=false,temPerfil=false;
 function pronto(){if(rodando)return;J=TROPA.le();P=TROPA.perfil(ordem,J.pts);textoPerfil();$('comecar').disabled=!(temArte&&temPerfil)}
 function perfilOk(){temPerfil=true;pronto()}
-function arteOk(){temArte=true;tela.setAttribute('data-arte',Object.keys(IMG).length);pronto()}
+function arteOk(){temArte=true;tela.setAttribute('data-arte',Object.keys(IMG).length);veste();pronto()}
 // a patente vem do @ que a pessoa procurou na Tropa (guardado só neste aparelho) e da lista pública do site
 function carrega(){
   if(!J.eu){perfilOk();return}
@@ -274,7 +283,7 @@ function termina(){
   if(r.valeu)linha(u,'+'+r.ganhou+' pontos na Tropa (partida '+J.def.n+' de '+TROPA.VALEM+' de hoje)',true);
   else linha(u,'Treino livre: as '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Amanhã tem mais.');
   if(r.medalha)linha(u,'Medalha nova: Defensor do quartel',true);
-  if(r.subiu)linha(u,'Você subiu para o nível '+r.subiu+'!',true);
+  if(r.subiu){linha(u,'Você subiu para o nível '+r.subiu+'!',true);var nv=TROPA_AV.abreNo(r.subiu);if(nv.length)linha(u,'Item novo para o seu soldado: '+nv.join(' e ')+'.',true)}
   setTimeout(function(){$('fim').hidden=false;$('de-novo').focus()},ok?1100:900);
 }
 function pausa(on){if(!rodando||s.fim||pausado===on)return;pausado=on;$('parado').hidden=!on;$('pausa').hidden=on;$('vago').hidden=!on;ult=performance.now();acc=0;if(on)$('continuar').focus()}
@@ -289,6 +298,7 @@ addEventListener('keydown',function(e){
 });
 $('comecar').onclick=comeca;$('de-novo').onclick=comeca;$('pausa').onclick=function(){pausa(true)};$('continuar').onclick=function(){pausa(false)};
 document.addEventListener('visibilitychange',function(){if(document.hidden)pausa(true)});
+addEventListener('pageshow',function(e){if(e.persisted){veste();pronto()}});
 addEventListener('resize',mede);addEventListener('orientationchange',function(){setTimeout(mede,200)});
 if(document.fonts&&document.fonts.load)document.fonts.load('400 40px "Archivo Black"').then(function(){desenha(performance.now()/1000)}).catch(function(){});
 mede();carrega();arte(arteOk);setTimeout(arteOk,4000);requestAnimationFrame(quadro);
