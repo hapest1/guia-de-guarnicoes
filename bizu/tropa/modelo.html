@@ -210,7 +210,7 @@ main.espera section.sempre{display:block}
 <header class="topo"><div class="dentro"><a class="volta" href="/">← Bizu da Tropa</a><h1>Avante, Tropa!<span class="beta">beta</span></h1></div></header>
 <main class="lendo">
 <div class="col">
- <div class="cena"><img id="cena" src="topo-aberto-m.webp" srcset="topo-aberto-m.webp 768w,topo-aberto.webp 1280w" sizes="(min-width:900px) 560px,100vw" width="1280" height="820" alt="Um soldado de capacete na frente da tropa em forma, com o portão aberto ao fundo" fetchpriority="high"></div>
+ <div class="cena"><img id="cena" src="topo-m.webp" srcset="topo-m.webp 768w,topo.webp 1280w" sizes="(min-width:900px) 560px,100vw" width="1280" height="820" alt="Um soldado de capacete na frente da tropa em forma, com o portão trancado ao fundo" fetchpriority="high"></div>
  <ul class="placar"><li><b id="n-total">–</b>militares</li><li><b id="n-cor">–</b>coronéis</li><li><b id="n-res">–</b>na reserva</li></ul>
  <div class="aviso"><p>A lista da tropa entra hoje à noite. Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir.</p><a class="bt" href="https://www.instagram.com/bizudatropa/reel/DhMS-t_JVNM/" target="_blank" rel="noopener">Ver o episódio 1</a></div>
  <p class="hora" id="hora" role="status"></p>
@@ -352,7 +352,7 @@ main.espera section.sempre{display:block}
   <div class="mapa" id="mapa-caixa"><button class="vb" id="volta" type="button" hidden>← Todos os estados</button><svg id="mapa" viewBox="-22 -8 826 802" role="group" aria-label="Mapa do Brasil com os estados">{{MAPA}}<g id="pts"></g></svg></div>
   <div id="v-br"><h3 class="tit">Placar dos exércitos</h3>
    <ul class="cid" id="est"></ul><button class="bt claro mais" id="est-mais" type="button">Ver todos os estados</button>
-   <div class="placa" id="sem" hidden><h3>Estado e cidade a escolher</h3><p>Já alistados. Escolhem ao criar a conta do jogo.</p><ul class="nomes" id="sem-lista"></ul><button class="bt claro mais" id="sem-mais" type="button" hidden>Ver mais</button></div></div>
+   <div class="placa" id="sem" hidden><h3>Na reserva</h3><p>Soldados que seguem a tropa e ainda não comentaram a cidade onde querem servir.</p><ul class="nomes" id="sem-lista"></ul><button class="bt claro mais" id="sem-mais" type="button" hidden>Ver mais</button></div></div>
   <div id="v-uf" hidden>
    <div class="placa" id="exe"><h3 id="e-nome"></h3><p id="e-n"></p>
     <div id="e-cid"><h4>Placar das cidades</h4><ul class="cid" id="cid"></ul><button class="bt claro mais" id="cid-mais" type="button" hidden>Ver todas as cidades</button></div></div>
@@ -380,7 +380,7 @@ var $=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/
 var pt=function(n){return Number(n).toLocaleString('pt-BR')};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 // patente, nível e pontos vêm de regras.js (colado acima pelo gerador), o mesmo arquivo que o minijogo usa
-var patente=TROPA.patente;
+var patente=function(n){return n>0?TROPA.patente(n):'Soldado'};
 function figura(p,a){var s=0;for(var i=0;i<a.length;i++)s=(s*31+a.charCodeAt(i))%9973;return (/sargento|Subtenente/.test(p)?'sargento':p==='Cabo'||p==='Soldado'?'soldado':'oficial')+'-'+(s%3+1)+'.webp'}
 // aceita com ou sem @, maiúsculas, espaços e até o endereço do perfil colado
 function limpa(s){s=String(s).replace(/[\s\u200b-\u200f\u2060\ufeff]+/g,'').toLowerCase();var m=s.match(/instagram\.com\/([a-z0-9._]+)/);return m?m[1]:s.replace(/^[@\uff20]+/,'').replace(/[\/,;:!]+$/,'')}
@@ -396,13 +396,13 @@ function exercito(u){return 'Exército '+(DE[u]||'do')+' '+UF[u]}
 function acha(a){var r={m:null,z:null,uf:''};if(!D||!a)return r;a=a.toLowerCase();
   for(var i=0;i<D.membros.length;i++)if(D.membros[i][1].toLowerCase()===a){r.m=D.membros[i];r.uf=D.cidades[r.m[2]].uf;return r}
   r.z=(D.aguardando||[]).filter(function(x){return x[0].toLowerCase()===a})[0]||null;if(r.z&&E[r.z[1]])r.uf=r.z[1];return r}
-// soma as cidades por estado. Alistado sem cidade (D.aguardando: [@, uf, número]) conta no exército do estado que disse (D.sc);
-// a cidade a pessoa escolhe ao criar a conta do jogo.
+// soma as cidades por estado. Quem está sem cidade (D.aguardando: [@, uf, 0]) conta no exército do estado que disse (D.sc);
+// a cidade a pessoa escolhe ao criar a conta do jogo. Número 0 = fora da fila das patentes: soldado, sem número.
 function prepara(){
   E={};var novo=function(u){if(!UF[u])UF[u]=u;return E[u]={uf:u,n:0,cid:[],esp:[],pri:1e9,pos:0}};
   Object.keys(UF).forEach(novo);
   D.cidades.forEach(function(c,i){var e=E[c.uf]||novo(c.uf);e.n+=c.n;e.cid.push(i)});
-  D.membros.forEach(function(m){var e=E[D.cidades[m[2]].uf];if(m[0]<e.pri)e.pri=m[0]});
+  D.membros.forEach(function(m){var e=E[D.cidades[m[2]].uf];if(m[0]&&m[0]<e.pri)e.pri=m[0]});
   Object.keys(D.sc||{}).forEach(function(u){if(E[u])E[u].n+=D.sc[u]});
   (D.aguardando||[]).forEach(function(x){var e=E[x[1]];if(!e)return;e.esp.push(x);if(x[2]&&x[2]<e.pri)e.pri=x[2]});
   // placar dos exércitos: mais militares primeiro; no empate, o estado que recebeu o alistamento mais antigo
@@ -420,27 +420,30 @@ function procura(ev){
   // sem conta, o @ procurado fica em destaque na lista do estado (só na tela); com conta, o destaque é o @ da conta
   if(m||z){feito('reconhecimento');if(!logado()){eu=m?m[1]:z[0];desenha()}}
   var num=m?m[0]:z?z[2]||0:0;
-  if(num){
+  if(m||z){
     var qm=m?m[1]:z[0],c=m?D.cidades[m[2]]:null,u=c?c.uf:r.uf,e=u?E[u]:null,p=patente(num),meu=souEu(qm),vz=AV.visual(J),mo=meu?AV.moldura(vz):'',f=el('div','ficha'+(meu?' minha-f':'')+(mo?' moldura':'')),g=el('div','fig'),im=el('img'),cv=el('canvas','av-c'),d=el('div','dados'),dl=el('dl');
     if(mo)f.style.setProperty('--mold',mo);
     // a ficha de quem está na própria conta mostra o soldado da pessoa (avatar); nas outras, ou se a arte não carregou, entra o boneco da série
     cv.setAttribute('role','img');cv.setAttribute('aria-label','Seu soldado na Tropa do Bizu: '+p.toLowerCase());
     if(meu&&avPoe(cv,vz))g.append(cv);else{im.src=figura(p,qm);im.alt='Boneco da Tropa do Bizu: '+p.toLowerCase();im.width=224;im.height=440;g.append(im)}
     var vt=TROPA.vantagem(num);d.append(el('p','quem','@'+qm),el('p','patente',p),el('p','poder','Força '+vt[0]+' · Comanda '+vt[1]+' tropas'));
-    [['Alistamento','Nº '+pt(num)],['Quer servir em',c?c.nome+', '+c.uf:'Cidade a escolher']].concat(e?[['Seu exército',UF[u]+', '+e.pos+'º entre os estados'],['Com você nesse exército',e.n>1?'Mais '+gente(e.n-1):'Por enquanto, só você']]:[]).forEach(function(x){var v=el('div');v.append(el('dt','',x[0]),el('dd','',x[1]));dl.append(v)});
+    [['Alistamento',num?'Nº '+pt(num):z&&!m&&z[1]?'Falta escolher a cidade':'Na reserva'],['Quer servir em',c?c.nome+', '+c.uf:'Cidade a escolher']].concat(e?[['Seu exército',UF[u]+', '+e.pos+'º entre os estados'],['Com você nesse exército',e.n>1?'Mais '+gente(e.n-1):'Por enquanto, só você']]:[]).forEach(function(x){var v=el('div');v.append(el('dt','',x[0]),el('dd','',x[1]));dl.append(v)});
     d.append(dl);
     // sem cidade: já é alistado; a cidade (com o estado) é escolhida na primeira tela da conta do jogo
-    if(!c){d.append(el('p','escolhe','A cidade você escolhe ao criar a conta do jogo.'));if(!C){var cc=el('button','bt','Criar conta e escolher a cidade');cc.type='button';cc.onclick=function(){abreCriar(qm)};d.append(cc)}}
+    // quem comentou só o estado entra na fila das patentes quando escolhe a cidade na conta (com o @ confirmado); seguidor continua soldado
+    var com=!m&&z&&z[1];
+    if(!c)d.append(el('p','escolhe','A cidade você escolhe ao criar a conta do jogo.'+(com?' Com o @ confirmado, você entra na fila das patentes.':'')));
+    if(!num&&!com)d.append(el('p','escolhe','Patente acima de soldado é para quem se alista comentando a cidade no episódio.'));
+    if(!c&&!C){var cc=el('button','bt','Criar conta e escolher a cidade');cc.type='button';cc.onclick=function(){abreCriar(qm)};d.append(cc)}
     if(u){var b=el('button','lig','Ver o meu exército');b.type='button';b.onclick=function(){abreUF(u,true)};d.append(b)}
     f.append(g,d);s.append(f);if(u)abreUF(u,false);else semUF(false);
   }else{
     var n=el('div','nao');
-    if(z)n.append(el('p','quem','@'+z[0]),el('span','tarja','Cidade a escolher'),el('p','est',r.uf?exercito(r.uf):''));
-    else n.append(el('b','','Ainda não achamos o seu @.'),el('p','','Se você comentou a sua cidade agora, ele entra na próxima atualização.'));
+    n.append(el('b','','Ainda não achamos o seu @.'),el('p','','Se você comentou a sua cidade agora, ele entra na próxima atualização.'));
     var cj=null;if(!C){cj=el('button','bt','Criar conta e jogar');cj.type='button';cj.onclick=function(){abreCriar(a)};n.append(cj)}
     var k=el('a','bt'+(cj?' claro':''),'Abrir o @bizudatropa');k.href='https://www.instagram.com/bizudatropa/';k.target='_blank';k.rel='noopener';n.append(k);s.append(n);
   }
-  BUSCA=num?'':a;
+  BUSCA=m||z?'':a;
   if(!ev.auto){$('q').blur();s.scrollIntoView({block:'nearest'})}
 }
 // aviso ao lado da busca: hora da lista e contagem regressiva até a próxima rodada marcada (D.proxima); sem rodada, só a hora
@@ -462,11 +465,13 @@ function atual(){
 function nomes(todos){
   var e=E[uf],c=sel>=0?D.cidades[sel]:null,u=$('c-lista');u.textContent='';
   var l=D.membros.filter(function(m){return c?m[2]===sel:D.cidades[m[2]].uf===uf});
-  if(!c)l=l.concat(e.esp.map(function(x){return [x[2]||1e9,x[0],-1]})).sort(function(a,b){return a[0]-b[0]});
+  l=l.map(function(m){return [m[0]||1e9,m[1],m[2]]});
+  if(!c)l=l.concat(e.esp.map(function(x){return [x[2]||1e9,x[0],-1]}));
+  l.sort(function(a,b){return a[0]-b[0]});
   if(eu)l.sort(function(a,b){return (b[1]===eu)-(a[1]===eu)||a[0]-b[0]});
   $('c-nome').textContent=c?c.nome+', '+c.uf:'Militares do exército';
   $('c-n').textContent=c?gente(c.n)+(c.n===1?' quer servir aqui':' querem servir aqui'):e.n||e.esp.length?'Por ordem de alistamento.':'Ninguém escolheu este estado ainda. Quer servir aqui? Comente a cidade no último episódio e seja o primeiro.';
-  (todos?l:l.slice(0,POR)).forEach(function(m){var li=el('li',(m[2]<0?'sc':'')+(m[1]===eu?' eu':''),'@'+m[1]);li.append(el('small','',(c?'':(m[2]<0?'Cidade a escolher':D.cidades[m[2]].nome)+' · ')+(m[0]<1e9?patente(m[0]):'')));u.append(li)});
+  (todos?l:l.slice(0,POR)).forEach(function(m){var li=el('li',(m[2]<0?'sc':'')+(m[1]===eu?' eu':''),'@'+m[1]);li.append(el('small','',(c?'':(m[2]<0?'Cidade a escolher':D.cidades[m[2]].nome)+' · ')+patente(m[0]<1e9?m[0]:0)));u.append(li)});
   var b=$('c-mais');b.hidden=todos||l.length<=POR;b.textContent='Ver mais '+pt(l.length-POR);$('c-todo').hidden=!c;
 }
 // dentro do estado: tocar numa cidade mostra só quem quer servir nela; tocar de novo volta ao exército todo
@@ -514,14 +519,13 @@ function abreUF(u,rola){
   if(rola){$('mapa-caixa').scrollIntoView({block:'start'});feito('reconhecimento')}
 }
 function brasil(){uf='';sel=-1;$('v-uf').hidden=true;$('v-br').hidden=false;$('volta').hidden=true;estados(false);foca();$('mapa-caixa').scrollIntoView({block:'nearest'})}
-// alistados que ainda não disseram nem o estado (seguidores do perfil, por exemplo): por ordem de alistamento, em blocos
-// quem ainda vai escolher estado e cidade (seguidores do perfil): a lista abre aos poucos, 120 nomes por toque
+// na reserva: quem segue o perfil e ainda não disse estado nem cidade (soldados). A lista abre aos poucos, 120 nomes por toque
 var SEMN=0;
 function semUF(mais){
   SEMN=mais?SEMN+2*POR:SEMN||POR;
   var w=(D.aguardando||[]).filter(function(x){return !E[x[1]]}),u=$('sem-lista');$('sem').hidden=!w.length;u.textContent='';
   if(eu)w.sort(function(a,b){return (b[0]===eu)-(a[0]===eu)||(a[2]||0)-(b[2]||0)});
-  w.slice(0,SEMN).forEach(function(x){var li=el('li','sc'+(x[0]===eu?' eu':''),'@'+x[0]);if(x[2])li.append(el('small','',patente(x[2])));u.append(li)});
+  w.slice(0,SEMN).forEach(function(x){u.append(el('li','sc'+(x[0]===eu?' eu':''),'@'+x[0]))});
   var b=$('sem-mais');b.hidden=w.length<=SEMN;b.textContent='Ver mais '+pt(Math.min(2*POR,w.length-SEMN));
 }
 function mostra(){
@@ -529,9 +533,9 @@ function mostra(){
   $('n-total').textContent=pt(D.total);$('n-cor').textContent=pt(Math.min(META,D.alistados));$('n-res').textContent=pt(Math.max(0,D.total-D.alistados));
   var h=D.atualizado.match(/^\d+-(\d+)-(\d+)T(\d+):(\d+)/);$('hora').textContent='Atualizado em '+h[2]+'/'+h[1]+', às '+h[3]+'h'+h[4];atual();
   var x=Math.min(META,D.alistados);$('conta').textContent=pt(x)+' / '+META;$('barra').style.width=Math.max(2,x/META*100)+'%';
-  if(x>=META){$('portao').src='portao-aberto.webp';$('portao').alt='Portão aberto, com o campo ao fundo';$('regra').textContent='O portão abriu. A cidade mais pedida ganha o primeiro quartel.'}
-  // a arte do topo já vem com o portão aberto (meta batida em 21/12/2026); se a lista cair abaixo da meta, volta a do portão trancado
-  else{var ce=$('cena');ce.srcset='topo-m.webp 768w,topo.webp 1280w';ce.src='topo-m.webp';ce.alt='Um soldado de capacete na frente da tropa em forma, com o portão trancado ao fundo'}
+  // a meta conta só quem se alistou comentando a cidade (D.alistados). Ao chegar a 300, o portão abre e a arte do topo troca pela do portão aberto
+  if(x>=META){$('portao').src='portao-aberto.webp';$('portao').alt='Portão aberto, com o campo ao fundo';$('regra').textContent='O portão abriu. A cidade mais pedida ganha o primeiro quartel.';
+    var ce=$('cena');if(ce.getAttribute('src')!=='topo-aberto-m.webp'){ce.srcset='topo-aberto-m.webp 768w,topo-aberto.webp 1280w';ce.src='topo-aberto-m.webp';ce.alt='Um soldado de capacete na frente da tropa em forma, com o portão aberto ao fundo'}}
   // estado com mais militares fica mais claro no mapa
   var mx=ORD.length?ORD[0].n:0;
   [].forEach.call(document.querySelectorAll('.uf'),function(p){var u=p.getAttribute('data-uf'),e=E[u],k=e&&e.n?Math.sqrt(e.n/mx):0;p.classList.toggle('tem',k>0);p.style.fill=k?'rgb('+Math.round(47+87*k)+','+Math.round(106+91*k)+','+Math.round(64+18*k)+')':'';p.onclick=function(){abreUF(u,true)}});
@@ -584,7 +588,7 @@ function entrou(){
   evento('tropa_conta',{etapa:logado()?'ativa':'dono'});VISTO=Date.now();porta();
   if(logado()&&!antes){carrega(true);$('dia').scrollIntoView({block:'start'})}
 }
-function boasVindas(){var b=$('bem');b.textContent='Conta criada. Você é o nº '+pt(C.ordem)+' da tropa, '+C.patente.toLowerCase()+', e ganhou '+pt(C.estrelas)+' estrelas de boas-vindas.';b.hidden=false}
+function boasVindas(){var b=$('bem');b.textContent='Conta criada. '+(C.ordem?'Você é o nº '+pt(C.ordem)+' da tropa, '+C.patente.toLowerCase()+',':'Você entra na tropa como soldado')+' e ganhou '+pt(C.estrelas)+' estrelas de boas-vindas.';b.hidden=false}
 function abreCriar(a){a=arrobaDe(a||'');if(a)$('c-arroba').value=a;tela('criar');$('dia').scrollIntoView({block:'start'});evento('tropa_conta',{etapa:'abrir'});try{$(a?'c-cidade':'c-arroba').focus({preventScroll:true})}catch(e){}}
 function sair(){CT.api('sair');CT.sai();TELA='entrada';$('bem').hidden=true;porta();$('saida').hidden=true}
 // cidade do cadastro: a pessoa digita e escolhe na lista dos municípios (cidades.json, baixado só quando abre o cadastro)
@@ -752,7 +756,7 @@ function desenha(){
   $('n-niv').textContent='Nível '+nv;$('n-falta').textContent=topo?'Nível máximo':(falta===1?'Falta 1 ponto':'Faltam '+pt(falta)+' pontos')+' para o nível '+(nv+1);$('n-barra').style.width=(topo?100:Math.max(3,(J.pts-a0)/(a1-a0)*100))+'%';
   // minijogo: a patente (ordem de alistamento) e o nível dão força, tropas, muro e bônus
   var mm=C&&C.ordem,pf=TROPA.perfil(mm||0,J.pts),df=J.def,bn='Força '+pf.poder+' · Comanda '+pf.tropas+' tropas. Muro de '+pf.muro+' golpes'+(pf.bonus?' e bônus de +'+pf.bonus+'% nos pontos':'')+'.';
-  $('jg-meu').textContent=mm?'Você joga como '+pf.patente.toLowerCase()+', nível '+pf.nivel+': '+bn:'Você joga como recruta, nível '+pf.nivel+': '+bn;
+  $('jg-meu').textContent='Você joga como '+pf.patente.toLowerCase()+', nível '+pf.nivel+': '+bn;
   $('jg-info').textContent=(df.n<TROPA.VALEM?'Hoje: '+df.n+' de '+TROPA.VALEM+' partidas valendo pontos.':'As '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Agora é treino livre.')+(df.rec?' Seu recorde: '+pt(df.rec)+'.':'');
   var b=$('presente'),ja=J.ult===hoje();b.disabled=ja;b.textContent=ja?'Presença confirmada ✓':'Presente! 🫡';
   $('j-seq').textContent=ja?(J.seq>1?J.seq+' dias seguidos. Volte amanhã.':'Volte amanhã para somar 2 dias seguidos.'):J.ult===ontem()?'Você está com '+J.seq+(J.seq>1?' dias seguidos':' dia')+'. Responda hoje para não perder.':J.seq?'Sua sequência recomeça hoje.':'Responda à chamada uma vez por dia.';

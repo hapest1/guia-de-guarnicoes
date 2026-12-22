@@ -4,9 +4,10 @@
    erro de uso vem como {ok:false, erro, msg}. A sessão é um código guardado no aparelho e mandado no corpo (tok), sem cookie.
    Dados: SQLite numa pasta FORA do site (../../tropa-privado), criada aqui. Não há chave nem senha neste arquivo: o segredo
    do servidor nasce de random_bytes e fica só no banco. Senha das contas: password_hash. Cobrança: não existe aqui.
-   Fila única: cada militar (do Instagram ou do jogo) tem um lugar de chegada (seq); o número de alistamento é a posição
-   nessa fila. Quem comentou sem dizer a cidade também é alistado, com número e patente: a cidade a pessoa escolhe ao criar
-   a conta do jogo. A cada mudança o servidor regrava /tropa/dados.json. */
+   Cada militar (do Instagram ou do jogo) tem um lugar de chegada (seq). O número de alistamento e a patente vêm da fila das
+   patentes (alist): só quem se alistou comentando a cidade. Quem só segue o perfil, quem comentou sem a cidade e quem criou
+   conta sem estar na lista é soldado, sem número; a cidade a pessoa escolhe ao criar a conta do jogo.
+   A cada mudança o servidor regrava /tropa/dados.json. */
 declare(strict_types=1);
 error_reporting(0);
 ini_set('display_errors', '0');
@@ -114,11 +115,20 @@ function db(): PDO
         $d->exec('COMMIT');
     }
     if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 2) {
-        // fonte: de onde veio o @ do Instagram ('comentario' ou 'seguidor'). Seguidor entra como alistado sem cidade.
+        // fonte: de onde veio o @ do Instagram ('comentario' ou 'seguidor'). Seguidor entra na lista sem cidade, como soldado.
         $d->exec('BEGIN IMMEDIATE');
         if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 2) {
             $d->exec("ALTER TABLE militares ADD COLUMN fonte TEXT NOT NULL DEFAULT ''");
             $d->exec('PRAGMA user_version=2');
+        }
+        $d->exec('COMMIT');
+    }
+    if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 3) {
+        // alist: lugar na fila das patentes (0 = fora dela). Só entra quem se alistou pelo comentário e tem cidade; ver fila().
+        $d->exec('BEGIN IMMEDIATE');
+        if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 3) {
+            $d->exec('ALTER TABLE militares ADD COLUMN alist INTEGER NOT NULL DEFAULT 0');
+            $d->exec('PRAGMA user_version=3');
         }
         $d->exec('COMMIT');
     }
@@ -310,31 +320,64 @@ function feito(array &$J, string $id): bool
     return true;
 }
 
-/* ---------- fila única e dados.json ---------- */
+/* ---------- fila das patentes e dados.json ----------
+   Regra do dono (22/12/2026): quem só segue o perfil é sempre soldado, e quem cria conta no jogo sem estar na lista do
+   alistamento começa como soldado. Patente acima de soldado é só pela ordem de quem se alistou comentando a cidade.
+   Por isso a fila das patentes (coluna alist) tem só quem veio do comentário e tem cidade. Quem comentou sem a cidade
+   entra nela no dia em que escolhe a cidade na conta do jogo, no fim da fila. O número da pessoa é o lugar nessa fila;
+   quem está fora dela não tem número (ordem 0) e é soldado. */
+const NA_FILA = "origem='ig' AND fonte<>'seguidor' AND cidade<>''";
 function ordemDe(?int $militar): int
 {
     if (!$militar) {
         return 0;
     }
-    $m = um('SELECT seq FROM militares WHERE id=?', [$militar]);
-    if (!$m) {
+    $m = um('SELECT alist FROM militares WHERE id=?', [$militar]);
+    if (!$m || (int)$m['alist'] < 1) {
         return 0;
     }
-    return (int)um('SELECT COUNT(*) n FROM militares WHERE seq<=?', [$m['seq']])['n'];
+    return (int)um('SELECT COUNT(*) n FROM militares WHERE alist>0 AND alist<=?', [$m['alist']])['n'];
+}
+// acerta a fila das patentes: tira quem deixou de ter direito e põe no fim quem passou a ter. $doComentario: @ (minúsculo)
+// cuja cidade veio do comentário; na importação esses entram antes de quem escolheu a cidade no jogo, na ordem da lista.
+function fila(array $doComentario = []): void
+{
+    faz('UPDATE militares SET alist=0 WHERE alist<>0 AND NOT (' . NA_FILA . ')');
+    $novos = todos('SELECT id, chave FROM militares WHERE alist=0 AND ' . NA_FILA . ' ORDER BY seq');
+    if (!$novos) {
+        return;
+    }
+    $jogo = [];
+    $n = (int)um('SELECT COALESCE(MAX(alist),0) n FROM militares')['n'];
+    foreach ($novos as $m) {
+        if ($doComentario && !isset($doComentario[$m['chave']])) {
+            $jogo[] = $m;
+            continue;
+        }
+        faz('UPDATE militares SET alist=? WHERE id=?', [++$n, $m['id']]);
+    }
+    foreach ($jogo as $m) {
+        faz('UPDATE militares SET alist=? WHERE id=?', [++$n, $m['id']]);
+    }
 }
 function gera(): array
 {
     global $TESTE;
-    $l = todos('SELECT arroba, cidade, uf, lat, lon, mostrar FROM militares ORDER BY seq');
+    fila();
+    // primeiro quem está na fila das patentes, na ordem dela (número 1, 2, 3...); depois os demais (número 0: soldado), na ordem de chegada
+    $l = todos('SELECT arroba, cidade, uf, lat, lon, mostrar, alist FROM militares ORDER BY alist=0, alist, seq');
     $cid = [];
     $gente = [];
     $espera = [];
     $sc = [];
     $n = 0;
+    $fila = 0;
+    $vez = 0;
     foreach ($l as $m) {
-        $n++;
-        // alistado sem cidade: tem número e patente como todos e conta para o exército do estado, se disse o estado.
-        // Fica fora das cidades e do mapa até escolher a cidade na conta do jogo. Vai em "aguardando": [@, uf, número].
+        $vez++;
+        $n = (int)$m['alist'] > 0 ? ++$fila : 0;
+        // sem cidade: é soldado, sem número, e conta para o exército do estado, se disse o estado.
+        // Fica fora das cidades e do mapa até escolher a cidade na conta do jogo. Vai em "aguardando": [@, uf, 0].
         if ($m['cidade'] === '') {
             if ($m['uf'] !== '') {
                 $sc[$m['uf']] = ($sc[$m['uf']] ?? 0) + 1;
@@ -346,7 +389,7 @@ function gera(): array
         }
         $k = $m['cidade'] . '|' . $m['uf'] . '|' . $m['lat'] . '|' . $m['lon'];
         if (!isset($cid[$k])) {
-            $cid[$k] = ['nome' => $m['cidade'], 'uf' => $m['uf'], 'lat' => (float)$m['lat'], 'lon' => (float)$m['lon'], 'n' => 0, 'pri' => $n];
+            $cid[$k] = ['nome' => $m['cidade'], 'uf' => $m['uf'], 'lat' => (float)$m['lat'], 'lon' => (float)$m['lon'], 'n' => 0, 'pri' => $vez];
         }
         $cid[$k]['n']++;
         $gente[] = [$n, $m['arroba'], $k, (int)$m['mostrar']];
@@ -367,7 +410,8 @@ function gera(): array
         $cidades[] = $c;
     }
     $jogo = (int)um("SELECT COUNT(*) n FROM militares WHERE origem='jogo'")['n'];
-    $d = ['atualizado' => date('Y-m-d\TH:i') . ':00-03:00', 'total' => max((int)meta('ig_total') + $jogo, $n), 'alistados' => $n, 'cidades' => $cidades, 'membros' => $membros, 'aguardando' => $espera, 'sc' => $sc ?: new stdClass()];
+    // total = todos os militares (seguidores do perfil e contas do jogo); alistados = quem está na fila das patentes (comentou a cidade)
+    $d = ['atualizado' => date('Y-m-d\TH:i') . ':00-03:00', 'total' => max((int)meta('ig_total') + $jogo, $vez), 'alistados' => $fila, 'cidades' => $cidades, 'membros' => $membros, 'aguardando' => $espera, 'sc' => $sc ?: new stdClass()];
     $prox = meta('proxima');
     if ($prox !== '') {
         $d['proxima'] = $prox;
@@ -484,7 +528,7 @@ function ve(array $c): array
         $J['av'] = new stdClass();
     }
     $v = ['estado' => $c['estado'], 'arroba' => (string)($c['arroba'] ?? ''), 'email' => $c['email'], 'cidade' => $m && $m['cidade'] !== '' ? $m['cidade'] : $c['cidade'], 'uf' => $m && $m['cidade'] !== '' ? $m['uf'] : $c['uf'],
-        'ordem' => $o, 'patente' => patente($o), 'estrelas' => (int)$c['estrelas'], 'prog' => $J, 'hoje' => hoje(), 'agora' => (int)round(microtime(true) * 1000)];
+        'ordem' => $o, 'patente' => $m ? ($o > 0 ? patente($o) : 'Soldado') : '', 'estrelas' => (int)$c['estrelas'], 'prog' => $J, 'hoje' => hoje(), 'agora' => (int)round(microtime(true) * 1000)];
     if ($c['estado'] === 'dono') {
         $ig = um('SELECT id FROM militares WHERE chave=?', [mb_strtolower((string)$c['dono_arroba'])]);
         $tomado = !$ig || um("SELECT id FROM contas WHERE militar_id=? AND estado='ativa'", [$ig['id']]);
@@ -573,7 +617,8 @@ function donoCodigo(): string
     }
     return 'BIZU-' . $c;
 }
-// conta confirmada vira militar: entra no fim da fila única, ganha as estrelas da patente e aparece na lista
+// conta confirmada vira militar e aparece na lista. Quem não está na lista do alistamento (ou só segue o perfil) entra como
+// soldado; quem comentou sem a cidade entra agora no fim da fila das patentes, com a cidade da conta. Ganha as estrelas da patente.
 function alista(array $c, string $arroba, ?array $ig = null): void
 {
     if ($ig) {
@@ -586,6 +631,7 @@ function alista(array $c, string $arroba, ?array $ig = null): void
         faz("INSERT INTO militares(arroba,chave,origem,cidade,uf,lat,lon,seq,mostrar,criado) VALUES(?,?,'jogo',?,?,?,?,?,1,?)", [$arroba, mb_strtolower($arroba), $c['cidade'], $c['uf'], $c['lat'], $c['lon'], $seq, time()]);
         $id = (int)db()->lastInsertId();
     }
+    fila();
     $o = ordemDe($id);
     faz("UPDATE contas SET estado='ativa', militar_id=?, arroba=?, chave=?, dono_arroba=NULL, dono_codigo=NULL, cod_hash=NULL, estrelas=estrelas+? WHERE id=?",
         [$id, $arroba, mb_strtolower($arroba), $o > 0 ? (BOAS[intdiv($o - 1, 300)] ?? 5) : 5, $c['id']]);
@@ -935,7 +981,8 @@ function importa(): void
     if ($txt === '') {
         erro('importar', 'Não há lista para importar.');
     }
-    $marca = hash('sha256', $txt . "\0" . $ltx);
+    // a marca leva a versão da regra da fila: trocou a regra, a mesma lista é importada de novo
+    $marca = hash('sha256', "fila3\0" . $txt . "\0" . $ltx);
     if (meta('importado') === $marca) {
         sai(['ok' => true, 'nada' => true]);
     }
@@ -1033,6 +1080,31 @@ function importa(): void
         faz('UPDATE militares SET seq=? WHERE id=?', [$s, $id]);
     }
     $r['reordenados'] = count($muda);
+    // fila das patentes: entra quem passou a ter direito (primeiro os da lista com cidade, na ordem dela). Com "reordenar",
+    // os que têm a cidade no comentário trocam de lugar entre si para ficar na ordem da lista; quem escolheu a cidade no jogo
+    // fica no lugar em que entrou (o fim da fila naquele dia).
+    $doCom = [];
+    foreach ($linhas as $l) {
+        if ($l[2] !== '') {
+            $doCom[mb_strtolower($l[1])] = true;
+        }
+    }
+    fila($doCom);
+    if (($in['reordenar'] ?? false) === true) {
+        $fl = array_values(array_filter(todos('SELECT id, chave, alist FROM militares WHERE alist>0 ORDER BY alist'), function ($m) use ($doCom) {
+            return isset($doCom[$m['chave']]);
+        }));
+        $vagas = array_column($fl, 'alist');
+        usort($fl, function ($a, $b) use ($pos) {
+            return $pos[$a['chave']] <=> $pos[$b['chave']];
+        });
+        foreach ($fl as $i => $m) {
+            if ((int)$m['alist'] !== (int)$vagas[$i]) {
+                faz('UPDATE militares SET alist=? WHERE id=?', [(int)$vagas[$i], $m['id']]);
+                $r['reordenados']++;
+            }
+        }
+    }
     // @ liberados pela equipe: "arroba;codigo" (o código que a pessoa mandou por direct)
     foreach (preg_split('/\R/', $ltx) as $l) {
         $p = array_map('trim', explode(';', str_replace(',', ';', $l)));

@@ -8,8 +8,9 @@ Confere o CSV com as mesmas regras de tropa_atualiza.py e grava instagram.json (
 depois é só abrir https://bizudatropa.com/tropa/api.php?a=importar. Quem monta o dados.json da página é o servidor, que
 junta os @ do Instagram com as contas criadas no jogo, na ordem de chegada. O arquivo tem @ com mostrar=nao: não é público
 e não entra no repositório.
-    --seguidores CSV dos seguidores do perfil (coluna arroba; ordem, uf e mostrar são opcionais): entram como alistados
-                 sem cidade, depois de todos os comentaristas, na ordem do arquivo. Quem já está no membros.csv não repete.
+    --seguidores CSV dos seguidores do perfil (coluna arroba; ordem, uf e mostrar são opcionais): entram na lista sem cidade,
+                 como soldados e sem número (regra de 22/12/2026: patente acima de soldado é só para quem se alistou
+                 comentando a cidade). Quem já está no membros.csv não repete.
     --reordenar  pede ao servidor para pôr os @ do Instagram na ordem da lista (sem isso, quem já tem número fica com ele)
     --conferir   baixa a lista do ar e confere se todo @ do CSV está lá, na cidade certa, e se quem é mostrar=nao não está"""
 import argparse
@@ -128,19 +129,27 @@ def conferir(lin):
             falhas.append("@%s (sem cidade) não está no ar" % a)
         elif k in espera and uf and espera[k] != uf:
             falhas.append("@%s (sem cidade): no ar %r, no CSV %s" % (a, espera[k], uf))
-    # todo mundo tem número, sem repetir, e os @ do Instagram estão na ordem do comentário
+    # fila das patentes (22/12/2026): número só para quem se alistou comentando a cidade, sem repetir e na ordem do comentário.
+    # Quem só segue é soldado, sem número (0); quem comentou sem a cidade só ganha número se escolheu a cidade na conta do jogo.
     num = {m[1].lower(): m[0] for m in ar["membros"]}
-    num.update({x[0].lower(): x[2] for x in ar["aguardando"] if len(x) > 2})
-    if len(num) != len(ar["membros"]) + len(ar["aguardando"]) or len(set(num.values())) != len(num) or (num and max(num.values()) > ar["alistados"]):
-        falhas.append("numeração repetida, faltando ou acima do total de alistados")
-    # quem já tem número fica com ele; dentro de cada grupo (comentaristas, seguidores) a ordem no ar é a da lista
-    for grupo, nome in (("comentario", "do comentário"), ("seguidor", "dos seguidores")):
-        fila = [num[x[1].lower()] for x in lin if x[6] and x[7] == grupo and x[1].lower() in num]
-        if fila != sorted(fila):
-            falhas.append("a ordem no ar não é a ordem %s" % nome)
+    num.update({x[0].lower(): x[2] if len(x) > 2 else 0 for x in ar["aguardando"]})
+    com = [n for n in num.values() if n]
+    if len(set(com)) != len(com) or (com and max(com) > ar["alistados"]):
+        falhas.append("numeração repetida ou acima do total de alistados")
+    for _, a, cidade, _, _, _, ver, fonte in lin:
+        n = num.get(a.lower())
+        if not ver or n is None:
+            continue
+        if fonte == "seguidor" and n:
+            falhas.append("@%s só segue o perfil e está com número (%d)" % (a, n))
+        if fonte == "comentario" and cidade and not n:
+            falhas.append("@%s comentou a cidade e está sem número" % a)
+    fila = [num[x[1].lower()] for x in lin if x[6] and x[7] == "comentario" and x[2] and num.get(x[1].lower())]
+    if fila != sorted(fila):
+        falhas.append("a ordem dos números no ar não é a ordem do comentário")
     if falhas:
         sys.exit("FALHA:\n" + "\n".join(falhas))
-    print("no ar: %d militares, %d alistados, %d @ na lista (%d com cidade a escolher), atualizado em %s%s" % (ar["total"], ar["alistados"], len(ar["membros"]) + len(ar["aguardando"]), len(ar["aguardando"]), ar["atualizado"], ", próxima " + ar["proxima"] if ar.get("proxima") else ""))
+    print("no ar: %d militares, %d alistados com cidade (fila das patentes), %d @ na lista (%d sem cidade), atualizado em %s%s" % (ar["total"], ar["alistados"], len(ar["membros"]) + len(ar["aguardando"]), len(ar["aguardando"]), ar["atualizado"], ", próxima " + ar["proxima"] if ar.get("proxima") else ""))
 
 
 def main():

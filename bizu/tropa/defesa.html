@@ -242,8 +242,7 @@ function mede(){
 function textoPerfil(){
   var p=$('i-perfil'),bonus=P.bonus?' Bônus de +'+P.bonus+'% nos pontos.':'',fim='Força '+P.poder+' · Comanda '+P.tropas+' tropas.'+bonus+' O muro aguenta '+P.muro+' golpes.';p.textContent='';
   if(!conta){p.textContent='Para jogar você precisa de uma conta. É rápido: um @ de jogador, e-mail e senha.';$('i-hoje').textContent='';return}
-  if(P.patente)p.append('Você joga como ',el('b','',P.patente),', nível '+P.nivel+': '+fim);
-  else p.append('Você joga como recruta, nível '+P.nivel+': '+fim);
+  p.append('Você joga como ',el('b','',P.patente),', nível '+P.nivel+': '+fim);
   var d=J.def,h=d.n<TROPA.VALEM?'Hoje '+(TROPA.VALEM-d.n===1?'falta 1 partida':'faltam '+(TROPA.VALEM-d.n)+' partidas')+' valendo pontos.':'As '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Agora é treino livre.';
   $('i-hoje').textContent=h+(d.rec?' Seu recorde: '+pt(d.rec)+'.':'');
 }
