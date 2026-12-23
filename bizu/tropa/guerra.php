@@ -18,11 +18,12 @@ if (!function_exists('sai')) { http_response_code(404); exit; }
      servidor mediu (api.php, pedido "partida"). Pontuação alta mandada cedo demais não soma na guerra.
    - Prêmios (só em temporada numerada, de GUERRA_T1 em diante; antes disso é treino): 10 estrelas e a insígnia para
      quem lutou 3 dias ou mais pelo campeão; 5 estrelas para o 2º e o 3º; medalha para o destaque de cada estado.
+     Quem se transferiu e lutou 3 dias por 2 estados do pódio leva um prêmio só: o maior.
      Tudo de aparência: nunca patente nem vantagem na partida.
    Os dias fechados ficam guardados em meta('guerra:D:<dia>'): conta apagada depois não muda o que já foi decidido. */
 
 const GUERRA_UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
-const GUERRA_T1 = '';          // segunda-feira (AAAA-MM-DD) em que começa a Temporada 1. Vazio: semanas de treino, sem prêmio
+const GUERRA_T1 = '2026-12-28';// segunda-feira (AAAA-MM-DD) em que começa a Temporada 1. Vazio: semanas de treino, sem prêmio
 const GUERRA_CHAVE = 6;        // máximo de estados por chave (27 estados: 5 chaves de 6, 6, 5, 5 e 5)
 const GUERRA_MELHORES = 10;    // partidas que somam na força do dia
 const GUERRA_ESCONDE = 15;     // domingo: hora em que o placar da final some
@@ -414,16 +415,37 @@ function guerra_fecha(string $seg): ?array
             }
         }
         $melhor = [];
+        $cand = [];
+        $pod = [];     // conta => [tipo, uf, estrelas]: um prêmio de pódio por conta na temporada
         foreach ($nd as $q => $n) {
             [$uf, $conta] = explode('|', $q);
             $conta = (int)$conta;
             // campeão, 2º e 3º: só para quem lutou 3 dias ou mais pelo estado
+            // (quem se transferiu no meio da semana e lutou 3 dias por 2 estados do pódio fica com o melhor lugar: $podio está nessa ordem)
             if ($n >= 3 && isset($podio[$uf])) {
-                $da($conta, $podio[$uf][0], $uf, $podio[$uf][1]);
+                $lugar = array_search($uf, array_keys($podio), true);
+                if (!isset($pod[$conta]) || $lugar < $pod[$conta][3]) {
+                    $pod[$conta] = [$podio[$uf][0], $uf, $podio[$uf][1], $lugar];
+                }
             }
-            if (in_array($uf, GUERRA_UFS, true) && (!isset($melhor[$uf]) || $soma[$q] > $melhor[$uf][1] || ($soma[$q] === $melhor[$uf][1] && $conta < $melhor[$uf][0]))) {
-                $melhor[$uf] = [$conta, $soma[$q]];
+            if (in_array($uf, GUERRA_UFS, true)) {
+                $cand[] = [$soma[$q], $conta, $uf];
             }
+        }
+        // destaque: a maior soma de cada estado (no empate, a conta mais antiga); uma conta só é destaque de um estado por temporada,
+        // e o outro estado em que ela lutou fica com o lutador seguinte
+        usort($cand, function ($a, $b) {
+            return ($b[0] <=> $a[0]) ?: (($a[1] <=> $b[1]) ?: strcmp($a[2], $b[2]));
+        });
+        $tem = [];
+        foreach ($cand as [$s, $conta, $uf]) {
+            if (!isset($melhor[$uf]) && !isset($tem[$conta])) {
+                $melhor[$uf] = [$conta, $s];
+                $tem[$conta] = true;
+            }
+        }
+        foreach ($pod as $conta => [$tipo, $uf, $estrelas]) {
+            $da($conta, $tipo, $uf, $estrelas);
         }
         foreach ($melhor as $uf => [$conta]) {
             $da($conta, 'destaque', $uf, 0);
@@ -490,7 +512,8 @@ function guerra_resposta(array $E, bool $tudo): array
     }
     $ant = guerra_fecha(guerra_mais($E['seg'], -7));
     return ['ok' => true, 'agora' => agora() * 1000,
-        'temporada' => ['id' => $E['seg'], 'n' => $E['n'], 'fase' => $E['fase'], 'dia' => $E['dia'], 'fim' => $E['fim'] * 1000, 'anuncio' => $E['anuncio'] * 1000, 'proxima' => $E['proxima'] * 1000],
+        'temporada' => ['id' => $E['seg'], 'n' => $E['n'], 'fase' => $E['fase'], 'dia' => $E['dia'], 'fim' => $E['fim'] * 1000, 'anuncio' => $E['anuncio'] * 1000, 'proxima' => $E['proxima'] * 1000,
+            't1' => $E['n'] === 0 ? guerra_t1() : ''],
         'hoje' => ['dia' => $E['hoje'], 'tipo' => $E['tipo'], 'vit' => $E['vit'], 'emp' => $E['emp'], 'fol' => $E['fol'], 'escondido' => $esc, 'duelos' => $duelos, 'folga' => $E['folga']],
         'placar' => $E['placar'], 'dias' => $E['dias'], 'campeao' => $E['campeao'],
         'anterior' => $ant && $ant['uf'] !== '' ? ['id' => $ant['id'], 'n' => $ant['n'], 'uf' => $ant['uf'], 'vice' => $ant['vice'], 'terceiro' => $ant['terceiro']] : null];

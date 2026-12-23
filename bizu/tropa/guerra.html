@@ -228,6 +228,8 @@ function data(s){
   var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s));if(!m)return String(s);
   return CURTO[new Date(Date.UTC(+m[1],m[2]-1,+m[3])).getUTCDay()]+', '+m[3]+'/'+m[2];
 }
+// treino com a Temporada 1 já marcada: o dia em que ela começa (DD/MM), tirado da data do servidor
+function t1(T){var m=/^\d{4}-(\d\d)-(\d\d)$/.exec(T&&T.t1||'');return m?m[2]+'/'+m[1]:''}
 function temporada(n){return num(n)>0?'Temporada '+pt(n):'Temporada de treino'}
 function desenho(id,classe){
   var s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');
@@ -257,6 +259,7 @@ function faixa(){
   $('temp-n').textContent=temporada(T.n);
   $('temp-f').textContent=f==='duelo'?dia+': dia de duelo entre os estados.':f==='dobro'?dia+': dia de desafio em dobro.':f==='final'?dia+': dia da final entre os 2 primeiros do placar.':
     f==='apuracao'?'A guerra acabou. O campeão sai no episódio de hoje, às 20h.':f==='encerrada'?'A temporada acabou.':'A guerra está em andamento.';
+  if(!(num(T.n)>0)&&t1(T))$('temp-f').textContent+=' A Temporada 1 começa em '+t1(T)+', valendo prêmio.';
   $('rel-t').textContent=f==='duelo'?'O duelo de hoje fecha em':f==='dobro'?'O desafio de hoje fecha em':f==='final'?'A final termina em':f==='apuracao'?'O episódio começa em':'A próxima temporada começa em';
   alvo=f==='final'?num(T.fim):f==='apuracao'?num(T.anuncio):f==='encerrada'?num(T.proxima):f==='duelo'||f==='dobro'?num(T.proxima)-(7-num(T.dia))*DIA:0;
   $('rel').hidden=!(alvo>0);
@@ -387,7 +390,8 @@ function dias(){
 // 6. a frase do prêmio e 7. as condecorações de quem joga
 function premios(){
   var eu=dados.eu,l=eu&&Array.isArray(eu.premios)?eu.premios:[],ul=$('cond-l');
-  $('como-p').textContent=num(dados.temporada.n)>0?'Prêmio para quem lutou em 3 dias ou mais pelo estado: no campeão, a insígnia da temporada e 10 estrelas; no 2º e no 3º lugares, 5 estrelas. O destaque de cada estado ganha uma medalha.':'Esta é uma temporada de treino: vale a taça da semana, sem prêmio.';
+  var PR='no campeão, a insígnia da temporada e 10 estrelas; no 2º e no 3º lugares, 5 estrelas. O destaque de cada estado ganha uma medalha. Quem lutou por mais de um estado leva um prêmio só, o maior.';
+  $('como-p').textContent=num(dados.temporada.n)>0?'Prêmio para quem lutou em 3 dias ou mais pelo estado: '+PR:'Esta é uma temporada de treino: vale a taça da semana, sem prêmio.'+(t1(dados.temporada)?' A Temporada 1 começa em '+t1(dados.temporada)+'. Nela, quem lutou em 3 dias ou mais pelo estado ganha: '+PR:'');
   ul.textContent='';$('cond').hidden=!l.length;
   l.forEach(function(p){
     var li=el('li'),q=el('div','quem'),t=p.tipo;
