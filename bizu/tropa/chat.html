@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#112519">
 <link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+{{VISUAL}}
 @font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
 :root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif;--l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right))}
 *{box-sizing:border-box;margin:0}
@@ -25,15 +26,15 @@ a{color:inherit}
 .topo :focus-visible,.faixa :focus-visible{outline-color:#6fb1ff}
 .topo .dentro{display:flex;align-items:center;gap:4px;min-height:46px}
 .volta{flex:none;display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf;white-space:nowrap}
-h1{flex:1;min-width:0;font:400 clamp(19px,6.2vw,27px)/1.1 var(--g);letter-spacing:-.01em;text-transform:uppercase;color:var(--ouro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1{flex:1;min-width:0;font:400 clamp(19px,6.2vw,27px)/1.1 var(--g);letter-spacing:-.01em;color:var(--ouro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* as 4 abas: a escolhida fica amarela e afundada */
 .faixa{flex:none;background:var(--mata);padding:4px var(--r) 11px var(--l)}
 .abas{display:grid;grid-template-columns:1fr 1fr 1fr 1.38fr;gap:6px}
-.abas button{position:relative;min-width:0;min-height:46px;padding:4px 1px;border:3px solid var(--tinta);border-radius:13px;background:var(--creme);font:400 clamp(12px,3.7vw,16px)/1.1 var(--g);cursor:pointer;box-shadow:0 4px 0 #000;transition:transform .1s,box-shadow .1s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.abas button[aria-selected=true]{background:var(--ouro);transform:translateY(3px);box-shadow:0 1px 0 #000}
-.bolha{display:inline-block;min-width:22px;height:22px;padding:0 5px;border:2px solid var(--tinta);border-radius:11px;background:#c9301f;color:#fff;font:800 12.5px/18px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.abas button{position:relative;min-width:0;min-height:46px;padding:4px 1px;border:1.5px solid var(--linha);border-radius:13px;background:var(--creme);font:400 clamp(12px,3.7vw,16px)/1.1 var(--g);cursor:pointer;box-shadow:0 4px 0 var(--labio);transition:transform .1s,box-shadow .1s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.abas button[aria-selected=true]{background:var(--ouro);transform:translateY(3px);box-shadow:0 4px 0 var(--labio)}
+.bolha{display:inline-block;min-width:22px;height:22px;padding:0 5px;border:1.5px solid var(--linha);border-radius:11px;background:#c9301f;color:#fff;font:800 12.5px/18px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
 .abas .bolha{position:absolute;top:-8px;right:-5px}
-.regras{flex:none;background:#fff7d6;border-bottom:3px solid var(--tinta);padding:6px var(--r) 6px var(--l);font-size:13px;font-weight:600;line-height:1.3;color:#2b2a1a}
+.regras{flex:none;background:#fff7d6;border-bottom:1.5px solid var(--linha);padding:6px var(--r) 6px var(--l);font-size:13px;font-weight:600;line-height:1.3;color:#2b2a1a}
 .regras b{font-weight:800}
 main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .sala{flex:none;padding:7px var(--r) 3px var(--l)}
@@ -42,21 +43,19 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 /* conversa individual: o nome fica inteiro ao lado de "‹ Conversas"; em tela estreita, Bloquear e Denunciar descem para a linha de baixo */
 .sala.priv h2{flex:1 1 9.5em;white-space:normal;overflow-wrap:anywhere}
 .acoes{display:flex;gap:6px;margin-left:auto}
-.mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 12px;border:3px solid var(--tinta);border-radius:12px;background:var(--creme);font-weight:800;font-size:14px;line-height:1.1;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 12px;border:1.5px solid var(--linha);border-radius:12px;background:var(--creme);font-weight:800;font-size:14px;line-height:1.1;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .mini[disabled],.bt[disabled]{opacity:.55;cursor:default}
 .rolo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:7px var(--r) 12px var(--l)}
-.caixa{margin-top:6px;padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.caixa{margin-top:6px;padding:18px 16px 20px;background:var(--creme);border:1.5px solid var(--linha);border-radius:18px;text-align:center}
 .caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere}
 .caixa p.sub{margin-top:6px;font-weight:600;font-size:15px;color:#4a4a38}
 .caixa .bt{width:100%;max-width:340px;margin-top:14px}
-.bt{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 18px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation}
-.bt:active:not([disabled]){transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
-.bt.claro{background:var(--creme)}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 18px;color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;touch-action:manipulation;transition:transform .1s,box-shadow .1s}
 /* mensagens: as dos outros à esquerda, as minhas à direita e amarelas */
 .msgs{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
 .m{display:flex;align-items:center;gap:1px}
 .m.eu{justify-content:flex-end}
-.balao{min-width:0;max-width:min(100% - 46px,560px);padding:6px 11px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px 14px 14px 4px}
+.balao{min-width:0;max-width:min(100% - 46px,560px);padding:6px 11px 8px;background:var(--creme);border:1.5px solid var(--linha);border-radius:14px 14px 14px 4px}
 .m.eu .balao{max-width:min(88%,560px);background:#ffe08a;border-radius:14px 14px 4px 14px}
 .quem{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:1.3}
 .quem b{min-width:0;font-weight:800;color:#1f4a2a;overflow-wrap:anywhere}
@@ -64,12 +63,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .quem time{flex:none;font-weight:600;color:#55543f;font-variant-numeric:tabular-nums}
 .txt{font-size:16px;line-height:1.36;overflow-wrap:anywhere}
 .pts{flex:none;width:44px;height:44px;padding:0 0 8px;border:0;border-radius:12px;background:none;font:800 24px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#3f3e2c;cursor:pointer;touch-action:manipulation}
-.pula{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;min-height:44px;padding:6px 16px;border:3px solid var(--tinta);border-radius:22px;background:var(--ouro);font-weight:800;font-size:14.5px;white-space:nowrap;cursor:pointer;box-shadow:0 4px 0 var(--tinta)}
+.pula{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;min-height:44px;padding:6px 16px;border:1.5px solid var(--linha);border-radius:22px;background:var(--ouro);font-weight:800;font-size:14.5px;white-space:nowrap;cursor:pointer;box-shadow:0 4px 0 var(--labio)}
 /* aba Individual: pedidos, conversas e bloqueados */
-.conv h3{margin:14px 2px 7px;font:400 15px/1.2 var(--g);text-transform:uppercase}
+.conv h3{margin:14px 2px 7px;font:400 15px/1.2 var(--g)}
 .conv h3:first-child{margin-top:4px}
 .conv ul{list-style:none;padding:0;display:grid;gap:7px}
-.conv li{background:var(--creme);border:3px solid var(--tinta);border-radius:14px;overflow:hidden}
+.conv li{background:var(--creme);border:1.5px solid var(--linha);border-radius:14px;overflow:hidden}
 .conv li.pedido{background:#fff7d6}
 .abre{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;min-height:58px;padding:8px 12px;border:0;background:none;text-align:left;cursor:pointer;touch-action:manipulation}
 .abre:focus-visible{outline-offset:-4px}
@@ -85,10 +84,10 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .solto b{min-width:0;font-weight:800;overflow-wrap:anywhere}
 /* avisos e o campo de escrever */
 .notas{flex:none;padding:0 var(--r) 0 var(--l)}
-.nota{margin:0 auto 7px;max-width:760px;padding:7px 11px;border:3px solid var(--tinta);border-radius:12px;background:#e3f1d3;font-weight:700;font-size:14.5px;line-height:1.3}
+.nota{margin:0 auto 7px;max-width:760px;padding:7px 11px;border:1.5px solid var(--linha);border-radius:12px;background:#e3f1d3;font-weight:700;font-size:14.5px;line-height:1.3}
 .nota.rede{background:#fff7d6}
 .nota.ruim{background:#ffd9cf}
-.pe{flex:none;background:var(--creme);border-top:4px solid var(--tinta);padding:8px var(--r) max(8px,env(safe-area-inset-bottom)) var(--l)}
+.pe{flex:none;background:var(--creme);border-top:1.5px solid var(--linha);padding:8px var(--r) max(8px,env(safe-area-inset-bottom)) var(--l)}
 .pe .nota{margin-bottom:8px}
 .trava{text-align:center;padding:4px 0 6px}
 .trava b{display:block;font-weight:800;font-size:16px;line-height:1.3;text-wrap:balance}
@@ -96,15 +95,15 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .trava .dois{max-width:420px;margin:8px auto 0;padding:0}
 .trava .mini.so{margin-top:8px;background:var(--ouro)}
 form{display:flex;align-items:flex-end;gap:8px}
-textarea{display:block;flex:1;min-width:0;height:50px;min-height:50px;max-height:116px;padding:10px 12px;border:3px solid var(--tinta);border-radius:14px;background:#fff;font-size:16px;line-height:1.4;resize:none;overflow-y:auto}
+textarea{display:block;flex:1;min-width:0;height:50px;min-height:50px;max-height:116px;padding:10px 12px;border:1.5px solid var(--linha);border-radius:14px;background:#fff;font-size:16px;line-height:1.4;resize:none;overflow-y:auto}
 textarea::placeholder{color:#6a6955;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lado{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px}
 .conta{font-size:12px;font-weight:700;line-height:1.2;color:#55543f;font-variant-numeric:tabular-nums}
 .conta.cheio{color:#a3200f}
-.envia{min-width:88px;min-height:50px;padding:6px 10px;font-size:16px;border-radius:14px;box-shadow:0 4px 0 var(--tinta)}
+.envia{min-width:88px;min-height:50px;padding:6px 10px;font-size:16px;border-radius:14px;box-shadow:0 4px 0 var(--labio)}
 /* folha de opções de uma mensagem: sobe de baixo no celular e fica no meio na tela grande */
 .folha{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,37,25,.62)}
-.folha .cx{width:100%;max-width:480px;max-height:94%;overflow-y:auto;background:var(--creme);border:4px solid var(--tinta);border-bottom:0;border-radius:20px 20px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+.folha .cx{width:100%;max-width:480px;max-height:94%;overflow-y:auto;background:var(--creme);border:1.5px solid var(--linha);border-bottom:0;border-radius:20px 20px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
 .folha h2{font:400 19px/1.2 var(--g);overflow-wrap:anywhere}
 .folha p{margin-top:7px;font-size:15.5px;font-weight:600;line-height:1.36;color:#2b2a1a;overflow-wrap:anywhere}
 .folha .bts{display:grid;gap:11px;margin-top:15px;padding-bottom:5px}
@@ -115,16 +114,43 @@ body.teclado .topo{display:none}
  .regras{font-size:14px;text-align:center}
  .rolo{padding-top:10px}
  .folha{align-items:center;padding:20px}
- .folha .cx{border-bottom:4px solid var(--tinta);border-radius:20px}
+ .folha .cx{border-bottom:1.5px solid var(--linha);border-radius:20px}
  .envia{min-width:110px}
 }
 @media (max-height:430px){.regras{font-size:12px;padding-top:3px;padding-bottom:3px}.faixa{padding-bottom:8px}.abas button{min-height:44px}}
+body{background:var(--papel)}
+.topo{background:#1b3a25}
+.bt[disabled]{opacity:1}
+.topo{padding-top:max(8px,env(safe-area-inset-top))}
+.topo .dentro{gap:11px}
+.volta{padding:0 15px 0 11px;border-radius:22px;background:rgba(255,253,244,.13);color:var(--creme);font-weight:700}
+.topo .ic{width:26px;height:26px;color:var(--ouro)}
+h1{font-size:clamp(19px,5.5vw,27px)}
+.faixa{background:linear-gradient(#1b3a25,#112519);padding-top:10px}
+.abas{gap:4px;padding:4px;border-radius:16px;background:rgba(255,253,244,.12)}
+.abas button{min-height:44px;border:0;border-radius:12px;background:none;box-shadow:none;color:#dcead4;font:700 clamp(13px,3.9vw,15.5px)/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.abas button[aria-selected=true]{background:var(--ouro);color:var(--mata);transform:none;box-shadow:none}
+.bolha{border:0;font-size:12px;line-height:22px;box-shadow:0 0 0 2px #16301f}
+.conv .bolha,.abre .bolha{box-shadow:none}
+.regras{background:none;border:0;padding-top:9px;padding-bottom:0;font-weight:500;color:var(--texto)}
+.caixa{border:0;border-radius:20px;box-shadow:var(--sombra)}
+.mini{border:0;background:#fff;box-shadow:0 0 0 1.5px var(--linha)}
+.balao{border:0;border-radius:18px 18px 18px 5px;padding:8px 13px 10px;box-shadow:var(--sombra)}
+.m.eu .balao{border-radius:18px 18px 5px 18px;background:#ffe8a3}
+.pula{border:0}
+.conv li{border:0;border-radius:18px;box-shadow:var(--sombra)}
+.nota{border:0}
+.pe{border-top:1px solid var(--linha);padding-top:10px}
+textarea{border-width:1.5px}
+.folha .cx{border:0;border-radius:24px 24px 0 0}
+@media (min-width:600px){.folha .cx{border:0;border-radius:24px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 {{GA}}
 </head>
 <body>
-<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Chat da tropa</h1></div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16a1.500 1.500 0 0 1 1.500 1.500v10A1.500 1.500 0 0 1 20 17h-8l-5 4v-4H4a1.500 1.500 0 0 1-1.500-1.500v-10A1.500 1.500 0 0 1 4 4zM7.500 9h9M7.500 12.500h5.500"/></symbol></defs></svg>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./#tropa">‹ Tropa</a><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><h1>Chat da tropa</h1></div></header>
 <div class="faixa"><div class="dentro abas" role="tablist" aria-label="Qual conversa mostrar">
  <button type="button" role="tab" id="aba-geral" aria-controls="painel" aria-selected="true" tabindex="0">Geral</button>
  <button type="button" role="tab" id="aba-estado" aria-controls="painel" aria-selected="false" tabindex="-1">Estado</button>
@@ -183,7 +209,7 @@ var aba='geral',com=null,salas={},vez=0,ocupado=false,relogio=null,ultNova=Date.
 var convs=null,bloq=[],pintConv=null,abrindo=false,erroAbrir='';
 var pint={sala:null,ids:[]},caixaK=null,ate=0,tic=null,mandando=false,silencio=0,recadoT=null,fVolta=null;
 var rolo=$('rolo'),lista=$('lista'),conversas=$('conversas'),novas=$('novas'),pe=$('pe'),form=$('form'),txt=$('txt'),enviar=$('enviar'),folha=$('folha'),titulo=$('titulo');
-$('volta').href=CASA;
+$('volta').href=CASA+'#tropa';
 
 /* ---------- servidor: um pedido de cada vez, na ordem ---------- */
 var fila=Promise.resolve();

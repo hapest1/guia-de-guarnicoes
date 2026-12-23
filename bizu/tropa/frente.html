@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+{{VISUAL}}
 @font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
 :root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -19,50 +20,73 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidd
 button{font:inherit;color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:4px solid #6fb1ff;outline-offset:2px}
-.topo{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 8px 0 14px;padding-top:env(safe-area-inset-top);color:var(--creme)}
-.volta{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:14px;text-decoration:none;color:#d8e6cf;white-space:nowrap}
-.nome{flex:1;min-width:0;text-align:center;font:400 clamp(11px,3.7vw,16px)/1 var(--g);text-transform:uppercase;color:var(--ouro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pausa{flex:none;width:64px;min-height:40px;border:3px solid var(--creme);border-radius:12px;background:none;color:var(--creme);font:400 13px/1 var(--g);cursor:pointer}
-.vago{flex:none;width:64px}
-main{flex:1;min-height:0;display:grid;place-items:center;padding-bottom:env(safe-area-inset-bottom)}
+main{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding-bottom:env(safe-area-inset-bottom)}
 .palco{position:relative;width:270px;height:480px;font-size:10px;background:var(--mata);overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 /* os 3 pelotões: ficam embaixo do campo; o escolhido fica amarelo e afundado */
 .mando{position:absolute;left:0;right:0;bottom:0;height:17.2%;display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;padding:.4em .6em .7em}
-.tp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12em;min-width:0;padding:.2em .1em .3em;border:.25em solid var(--tinta);border-radius:1em;background:var(--creme);color:var(--tinta);cursor:pointer;box-shadow:0 .3em 0 #000;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.tp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12em;min-width:0;padding:.2em .1em .3em;border:0;border-radius:1.1em;background:var(--papel);color:var(--tinta);cursor:pointer;box-shadow:0 .3em 0 #cfc49d;transition:transform .12s,background .12s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .tp svg{display:block;flex:none}
 .tp>svg{width:2.5em;height:2.5em}
 .tp b{font:400 .86em/1 var(--g)}
 .tp span{display:inline-flex;align-items:center;gap:.25em;font-size:.84em;font-weight:700;line-height:1;color:#4a4a38}
 .tp span svg{width:1.3em;height:1.3em}
-.tp[aria-pressed=true]{background:var(--ouro);transform:translateY(.18em);box-shadow:0 .12em 0 #000}
+.tp[aria-pressed=true]{background:linear-gradient(#ffdc78,#ffc52f);transform:translateY(.12em);box-shadow:0 .18em 0 var(--labio),0 0 0 .2em #fff}
 .tp[aria-pressed=true] span{color:var(--tinta)}
-.painel{position:absolute;inset:0;display:grid;place-items:center;padding:1.2em;background:rgba(17,37,25,.55);overflow:auto}
-.cartao{width:100%;max-width:23em;background:var(--creme);border:.28em solid var(--tinta);border-radius:1.4em;padding:1.3em 1.2em 1.4em;text-align:center;box-shadow:0 .4em 0 var(--tinta)}
-.cartao h1,.cartao h2{font:400 2em/1.05 var(--g);letter-spacing:-.01em;text-transform:uppercase}
-.cartao p{font-size:1.06em;font-weight:600;line-height:1.35}
-.como{list-style:none;padding:0;margin:.8em 0;display:grid;gap:.45em;text-align:left}
-.como li{display:flex;gap:.6em;align-items:flex-start;font-size:1.04em;font-weight:600;line-height:1.28}
-.como b{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--ouro);border:.16em solid var(--tinta);font:400 .95em/1 var(--g)}
 .roda{display:flex;flex-direction:column;align-items:flex-start;gap:.12em;margin:.2em 0 .1em;font-size:.94em;font-weight:800}
 .roda>span{display:flex;align-items:center;gap:.3em}
 .roda svg{width:1.5em;height:1.5em;flex:none}
-.roda i{font-style:normal;color:#5b5a45}
-.perfil{margin:.7em 0 .5em;padding:.7em .8em;border:.2em solid var(--tinta);border-radius:1em;background:#e3f1d3}
-.perfil a{font-weight:800;color:inherit}
-.hoje{font-size:.98em!important;color:#4a4a38}
-.teclas{font-size:.92em!important;color:#5b5a45;margin-top:.5em}
-.bt{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:3.2em;margin-top:.9em;padding:.5em 1em;border:.25em solid var(--tinta);border-radius:1em;background:var(--ouro);color:var(--tinta);font:400 1.25em/1.1 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 .3em 0 var(--tinta)}
-.bt:active{transform:translateY(.3em);box-shadow:none}
-.bt[disabled]{opacity:.6;cursor:default}
-.bt.claro{background:var(--creme);font-size:1.05em;min-height:2.9em}
-.placar{font:400 3.6em/1 var(--g);font-variant-numeric:tabular-nums;margin:.15em 0 .1em}
-.rot{font-size:.9em!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b5a45;margin-top:.6em}
-.linhas{list-style:none;padding:0;margin:.7em 0 0;display:grid;gap:.35em}
-.linhas li{font-size:1.02em;font-weight:600;line-height:1.3}
-.linhas li.bom{font-weight:800;background:var(--ouro);border:.16em solid var(--tinta);border-radius:.8em;padding:.3em .6em}
+.roda i{font-style:normal;font-weight:600}
+.topo{flex:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 6px 0 8px;padding-top:env(safe-area-inset-top);color:var(--creme)}
+.volta{display:inline-flex;align-items:center;gap:2px;min-width:70px;min-height:44px;font-weight:700;font-size:15px;text-decoration:none;color:#d8e6cf;white-space:nowrap}
+.nome{flex:1;min-width:0;text-align:center;font:400 clamp(12px,3.9vw,18px)/1 var(--g);color:var(--creme);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pausa{flex:none;display:grid;place-items:center;width:46px;height:44px;margin-left:24px;border:0;border-radius:14px;background:rgba(255,253,244,.14);color:var(--creme);cursor:pointer}
+.pausa:active{background:rgba(255,253,244,.28)}
+.vago{flex:none;width:70px}
+.so{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* painéis de início, pausa e fim: a mesma família da base */
+.painel{position:absolute;inset:0;z-index:5;display:grid;justify-items:center;align-items:safe center;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(13,28,18,.66);overflow:auto;font-size:clamp(14px,min(4.1vw,2.3vh),17px)}
+.cartao{position:relative;width:100%;max-width:25em;background:var(--papel);border-radius:22px;padding:1.4em 1.2em 1.3em;text-align:center;color:var(--texto);box-shadow:0 24px 50px -18px rgba(0,0,0,.7);animation:fx-salta .34s cubic-bezier(.2,1.4,.4,1) both}
+.cartao h1,.cartao h2{font:400 1.75em/1.1 var(--g);letter-spacing:-.01em;color:var(--tinta);text-wrap:balance}
+.cartao p{line-height:1.35}
+.como{list-style:none;padding:0;margin:1em 0;display:grid;gap:.6em;text-align:left}
+.como li{display:flex;gap:.7em;align-items:center;font-weight:600;line-height:1.3}
+.como li>b{flex:none;display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:#2c5a37;color:#fff;font:400 .9em/1 var(--g)}
+.perfil{font-weight:600}
+.ficha{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.4em}
+.ficha li{border-radius:2em;background:#fff;padding:.32em .75em;font-size:.94em;font-weight:700;color:var(--tinta);box-shadow:var(--sombra)}
+.ficha li:first-child{background:#2c5a37;color:#fff}
+.hoje{font-size:.94em;font-weight:600;margin-top:.7em}
+.teclas{font-size:.88em;margin-top:.9em}
+.bt{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:1em;padding:.4em 1em;color:var(--tinta);font:400 1.2em/1.1 var(--g);text-decoration:none;text-align:center;cursor:pointer}
+.bt.claro{font-size:1.02em;min-height:48px;margin-top:.8em}
+.bt[disabled]{cursor:default}
+.placar{font:400 4.1em/1 var(--g);font-variant-numeric:tabular-nums;color:var(--tinta);margin:.06em 0 0}
+.rot{font-size:.9em;font-weight:700;margin-top:.5em}
+.vence h2{color:#2c5a37}
+.nv{margin-top:.9em;padding:.8em .9em;border-radius:16px;background:#fff;box-shadow:var(--sombra);display:grid;grid-template-columns:auto 1fr;column-gap:.6em;align-items:center;text-align:left}
+.nv>span{grid-row:1/3;display:block;width:2.3em;height:2.3em}.nv>span svg{display:block;width:100%;height:100%}
+.nv p{display:flex;justify-content:space-between;align-items:baseline;gap:.5em;font-size:.88em;font-weight:600}
+.nv b{font:400 1.12em/1.2 var(--g);color:var(--tinta);white-space:nowrap}
+.trilho{display:block;height:.85em;margin-top:.35em;border-radius:1em;background:#dcd8c6;overflow:hidden}
+.trilho i{display:block;width:0;height:100%;border-radius:1em;background:linear-gradient(#9bd666,#6fb03f);transition:width .6s cubic-bezier(.3,.9,.3,1)}
+.linhas{list-style:none;padding:0;margin:.8em 0 0;display:grid;gap:.4em}
+.linhas li{font-size:.94em;font-weight:600;line-height:1.3;text-wrap:balance}
+.linhas li.bom{color:#2c5a37;font-weight:800}
+.linhas li.av{border-radius:14px;background:#f6dfa4;color:var(--tinta);padding:.6em .8em;font-weight:700}
+@media (max-height:700px){.cartao{padding:1.1em 1.1em 1em}.placar{font-size:3.6em}.nv,.linhas{margin-top:.6em}.linhas{gap:.22em}.bt{margin-top:.75em}.bt.claro{margin-top:.65em}}
+@media (max-width:350px),(max-height:620px){
+.painel{padding:8px 10px;font-size:13px}.cartao{padding:1em .95em .95em;border-radius:18px}
+.cartao h1,.cartao h2{font-size:1.5em}.como{margin:.7em 0;gap:.4em}.placar{font-size:3.3em}.rot{margin-top:.2em}
+.ficha li{font-size:.9em;padding:.25em .6em}.hoje,.linhas{margin-top:.5em}.linhas{gap:.25em}.nv{margin-top:.5em;padding:.6em .7em}.nv p{font-size:.84em}
+.bt{min-height:48px;margin-top:.6em}.bt.claro{min-height:44px;margin-top:.6em}
+}
+/* golpe levado: a borda do campo acende por um instante */
+.palco::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 3.5em 1em #e2472f}
+.palco.dano::after{animation:dano .34s ease-out}
+@keyframes dano{0%{opacity:.85}100%{opacity:0}}
 @media (hover:none){.teclas{display:none}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,.palco::after{transition:none!important;animation:none!important}}
 </style>
 {{GA}}
 </head>
@@ -72,7 +96,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-selec
  <symbol id="s-arremessador" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#ff8a3d" stroke="#14160f" stroke-width="2"/><circle cx="9" cy="9" r="2.2" fill="#fff" opacity=".8"/></symbol>
  <symbol id="s-corredor" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#ffcd46" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/></symbol>
 </defs></svg>
-<header class="topo"><a class="volta" id="volta" href="./">← Tropa</a><b class="nome">Linha de Frente</b><button class="pausa" id="pausa" type="button" hidden>Pausar</button><span class="vago" id="vago"></span></header>
+<header class="topo"><a class="volta" id="volta" href="./" aria-label="Voltar para a base"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Base</a><b class="nome">Linha de Frente</b><button class="pausa" id="pausa" type="button" aria-label="Pausar" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.4"/></svg></button><span class="vago" id="vago"></span></header>
 <main id="area">
 <div class="palco" id="palco">
  <canvas id="tela" width="540" height="960" role="img" aria-label="Campo do jogo: três caminhos de terra, a bandeira rival em cima e a sua bandeira embaixo">Seu navegador não mostra o jogo.</canvas>
@@ -81,14 +105,16 @@ canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-selec
   <button class="tp" type="button" data-k="arremessador" aria-pressed="false" aria-label="Arremessador: vence corredor"><svg aria-hidden="true"><use href="#s-arremessador"/></svg><b>Arremessador</b><span aria-hidden="true">vence <svg><use href="#s-corredor"/></svg></span></button>
   <button class="tp" type="button" data-k="corredor" aria-pressed="false" aria-label="Corredor: vence escudo"><svg aria-hidden="true"><use href="#s-corredor"/></svg><b>Corredor</b><span aria-hidden="true">vence <svg><use href="#s-escudo"/></svg></span></button>
  </div>
+</div>
  <div class="painel" id="inicio"><div class="cartao">
   <h1>Linha de Frente</h1>
   <ol class="como">
-   <li><b>1</b><span>Escolha o pelotão e toque num caminho para mandar.</span></li>
-   <li><b>2</b><span>Cada pelotão vence um e perde para outro:
+   <li><b>1</b><span>Escolha o pelotão e toque num caminho.</span></li>
+   <li><b>2</b><span>Cada um vence outro:
     <span class="roda"><span><svg aria-hidden="true"><use href="#s-escudo"/></svg>escudo <i>vence</i> <svg aria-hidden="true"><use href="#s-arremessador"/></svg>arremessador</span><span><svg aria-hidden="true"><use href="#s-arremessador"/></svg>arremessador <i>vence</i> <svg aria-hidden="true"><use href="#s-corredor"/></svg>corredor</span><span><svg aria-hidden="true"><use href="#s-corredor"/></svg>corredor <i>vence</i> <svg aria-hidden="true"><use href="#s-escudo"/></svg>escudo</span></span></span></li>
-   <li><b>3</b><span>Quem atravessa dá um golpe na bandeira. Derrube a bandeira rival ou dê mais golpes em 75 segundos.</span></li>
+   <li><b>3</b><span>Dê mais golpes na bandeira rival em 75 segundos.</span></li>
   </ol>
+  <ul class="ficha" id="i-ficha" aria-hidden="true" hidden></ul>
   <p class="perfil" id="i-perfil">Conferindo a sua patente…</p>
   <p class="hoje" id="i-rival"></p>
   <p class="hoje" id="i-hoje"></p>
@@ -96,19 +122,20 @@ canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-selec
   <a class="bt" id="i-conta" href="./" hidden>Criar conta ou entrar</a>
   <p class="teclas">No computador: Q, W e E escolhem o pelotão; 1, 2 e 3 mandam pelo caminho.</p>
  </div></div>
- <div class="painel" id="parado" hidden><div class="cartao"><h2>Jogo pausado</h2><button class="bt" id="continuar" type="button">Continuar</button><a class="bt claro" id="sair" href="./">Sair para a Tropa</a></div></div>
- <div class="painel" id="fim" hidden><div class="cartao" role="status">
+ <div class="painel" id="parado" hidden><div class="cartao"><h2>Jogo pausado</h2><button class="bt" id="continuar" type="button">Continuar</button><a class="bt claro" id="sair" href="./">Sair para a base</a></div></div>
+ <div class="painel" id="fim" hidden><div class="cartao" id="f-cartao" role="status">
   <h2 id="f-titulo"></h2>
-  <p class="rot">Pontuação</p><p class="placar" id="f-pts">0</p>
+  <p class="rot">Pontuação<span class="so" id="f-lido"></span></p><p class="placar" id="f-pts" aria-hidden="true">0</p>
+  <div class="nv"><span id="f-moeda" aria-hidden="true"></span><p><b id="f-nv"></b><span id="f-falta"></span></p><div class="trilho" id="f-trilho" aria-hidden="true"><i id="f-barra"></i></div></div>
   <ul class="linhas" id="f-linhas"></ul>
   <button class="bt" id="de-novo" type="button">Jogar de novo</button>
-  <a class="bt claro" id="f-volta" href="./">Voltar para a Tropa</a>
+  <a class="bt claro" id="f-volta" href="./">Voltar para a base</a>
  </div></div>
-</div>
 </main>
 {{REGRAS}}
 {{CONTA}}
 {{AVATAR}}
+{{EFEITOS}}
 {{MOTOR}}
 <script>
 (function(){
@@ -123,6 +150,7 @@ if(APP)volta('index.html');else try{var rf=new URL(document.referrer);if(rf.orig
 var M=FRENTE,FX=M.FAIXAS,TINTA='#14160f',OURO='#ffcd46',CREME='#fffdf4',VINHO='#4a1620';
 var COR={escudo:'#4da3e8',arremessador:'#ff8a3d',corredor:'#ffcd46'},FORMA={escudo:'M12 2 21 5v6c0 5.5-3.8 9.7-9 11-5.2-1.3-9-5.5-9-11V5z',corredor:'M13 2 4 14h6l-1 8 9-12h-6z'},CAM={};
 try{CAM.escudo=new Path2D(FORMA.escudo);CAM.corredor=new Path2D(FORMA.corredor)}catch(e){CAM={}}
+var EF=TROPA_FX,FIM=null,ultPonto=-9;
 var tela=$('tela'),cx=tela.getContext('2d'),palco=$('palco'),fundo=document.createElement('canvas'),K=.5;
 var CT=TROPA_CONTA,J=TROPA.le(),P=TROPA.perfil(0,J.pts),ordem=0,uf='',conta=false,bil=null,s=null,rodando=false,pausado=false,acabou=false,ult=0,acc=0,calmo=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 var tipo='escudo',toque=[-9,-9,-9],aviso=null,rival='';
@@ -171,11 +199,16 @@ function cenario(){
   FX.forEach(function(x){caixa(x-142,150,284,1400,60,'#b9975a',0);caixa(x-128,150,256,1400,54,'#dcc08a',0)});
   cx=c;
 }
+// encontro e golpe: vibração curta, um brilho rápido e, só com o som ligado, um som. Uma resposta por quadro, no máximo
+function sente(){
+  var a=0,d=false;s.fx.forEach(function(e){if(e.sentiu)return;e.sentiu=true;if(e.k==='golpe'){if(e.lado)a=2;else d=true}else if(e.k==='cai')a=Math.max(a,e.lado?1:0);else if(e.k==='pontos')ultPonto=s.t});
+  if(d){EF.vibra([45,30,45]);EF.som('nao');if(!calmo)EF.pulsa(palco,'dano')}else if(a){EF.vibra(a>1?28:12);EF.som(a>1?'estrela':'ponto')}
+}
 function hud(){
   cx.fillStyle='#112519';cx.fillRect(0,0,1080,200);cx.fillStyle=TINTA;cx.fillRect(0,196,1080,8);
   if(!s)return;
   var resta=Math.max(0,Math.ceil(M.DUR-s.t)),m=Math.floor(resta/60),g=resta%60;
-  texto('PONTOS',40,50,30,'#b9d6ac','left');texto(pt(s.pts),40,112,70,CREME,'left');
+  texto('PONTOS',40,50,30,'#b9d6ac','left');var up=calmo?0:Math.max(0,1-(s.t-ultPonto)/.16);texto(pt(s.pts),40,112,70+up*12,up>.3?OURO:CREME,'left');
   texto(m+':'+(g<10?'0':'')+g,540,72,84,resta<=10?OURO:CREME);
   caixa(390,128,300,30,15,'#2c5a37',6);var k=Math.min(1,s.t/M.DUR);if(k>.02)caixa(393,131,294*k,24,12,OURO,0);
   texto('VOCÊ × RIVAL',1040,50,30,'#b9d6ac','right');texto(s.golpes[0]+' × '+s.golpes[1],1040,112,70,CREME,'right');
@@ -272,12 +305,14 @@ function mede(){
 }
 
 /* ---------- partida ---------- */
+function ficha(l){var u=$('i-ficha');u.textContent='';u.hidden=!l;$('i-perfil').className=l?'perfil so':'perfil';if(l)l.forEach(function(t){if(t)u.append(el('li','',t))})}
 function textoPerfil(){
   var p=$('i-perfil'),bonus=P.bonus?' Bônus de +'+P.bonus+'% nos pontos.':'';p.textContent='';
-  if(!conta){p.textContent='Para jogar você precisa de uma conta. É rápido: um apelido, e-mail e senha.';$('i-hoje').textContent='';$('i-rival').textContent='';return}
+  if(!conta){p.textContent='Para jogar você precisa de uma conta. É rápido: um apelido, e-mail e senha.';$('i-hoje').textContent='';$('i-rival').textContent='';ficha(null);return}
+  ficha([P.patente+' · nível '+P.nivel,P.tropas+' tropas','Reserva '+M.reserva(P),'Bandeira '+P.muro,P.bonus?'+'+P.bonus+'% nos pontos':'']);
   p.append('Você joga como ',el('b','',P.patente),', nível '+P.nivel+': comanda '+P.tropas+' tropas, reserva de '+M.reserva(P)+' pelotões.'+bonus+' A sua bandeira aguenta '+P.muro+' golpes.');
   $('i-rival').textContent='Hoje o treino é contra o '+exercito(rival)+'.';
-  var d=J.fre,h=d.n<TROPA.VALEM?'Hoje '+(TROPA.VALEM-d.n===1?'falta 1 partida':'faltam '+(TROPA.VALEM-d.n)+' partidas')+' valendo pontos.':'As '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Agora é treino livre.';
+  var d=J.fre,h=d.n<TROPA.VALEM?'Hoje '+(TROPA.VALEM-d.n===1?'falta 1 partida':'faltam '+(TROPA.VALEM-d.n)+' partidas')+' valendo pontos.':'Treino livre: as '+TROPA.VALEM+' partidas que valem pontos hoje já foram.';
   $('i-hoje').textContent=h+(d.rec?' Seu recorde: '+pt(d.rec)+'.':'');
 }
 var temArte=false,temPerfil=false;
@@ -294,30 +329,53 @@ function escolhe(k){if(!M.TIPOS[k])return;tipo=k;[].forEach.call(document.queryS
 function comeca(){
   daConta();if(!conta){pronto();$('fim').hidden=true;$('inicio').hidden=false;return}
   J=TROPA.le();P=TROPA.perfil(ordem,J.pts);rival=rivalHoje();bil=CT.manda('partida_inicio',{jogo:'fre'});
-  s=M.cria(P,((Date.now()%2147483647)^Math.floor(Math.random()*1e9))||1,1);rodando=true;pausado=false;acabou=false;acc=0;ult=performance.now();toque=[-9,-9,-9];aviso=null;escolhe('escudo');
+  s=M.cria(P,((Date.now()%2147483647)^Math.floor(Math.random()*1e9))||1,1);rodando=true;pausado=false;acabou=false;acc=0;ult=performance.now();toque=[-9,-9,-9];aviso=null;ultPonto=-9;FIM=null;escolhe('escudo');
   $('inicio').hidden=true;$('fim').hidden=true;$('parado').hidden=true;$('pausa').hidden=false;$('vago').hidden=true;$('mando').hidden=false;tela.focus();
 }
 function quadro(agora){
   requestAnimationFrame(quadro);
   if(rodando&&!pausado&&!s.fim){var dt=Math.min(.1,Math.max(0,(agora-ult)/1000));acc+=dt;while(acc>=M.PASSO&&!s.fim){M.passo(s);acc-=M.PASSO}}
   ult=agora;
-  if(s)desenha(agora/1000);
+  if(s){if(rodando)sente();desenha(agora/1000)}
   if(s&&s.fim&&!acabou)termina();
 }
-function linha(u,t,bom){u.append(el('li',bom?'bom':'',t))}
+function linha(u,t,bom){u.append(el('li',bom===true?'bom':bom||'',t))}
+/* ---------- fim: pontos contando, moedas voando e barra de nível. A festa de subir de nível fica na base ---------- */
+function medida(n){return n>=TROPA.NIVEL_MAX?0:TROPA.limiar(n+1)-TROPA.limiar(n)}
+function barra(pts){
+  var n=TROPA.nivel(pts),t=medida(n),falta=t?TROPA.limiar(n+1)-pts:0;
+  $('f-nv').textContent='Nível '+n;$('f-barra').style.width=(t?Math.max(4,Math.round(100*(t-falta)/t)):100)+'%';
+  $('f-falta').textContent=t?(falta===1?'Falta 1':'Faltam '+pt(falta))+' para o nível '+(n+1):'Nível máximo';
+}
+function enche(f){
+  var de=f.visto,i=$('f-barra');f.visto=f.alvo;
+  if(calmo||TROPA.nivel(f.alvo)<=TROPA.nivel(de)){barra(f.alvo);return}
+  // passou de nível: enche até o fim, zera e segue no nível novo
+  i.style.width='100%';setTimeout(function(){if(f!==FIM)return;i.style.transition='none';i.style.width='0';void i.offsetWidth;i.style.transition='';barra(f.visto);EF.pulsa($('f-nv'))},620);
+}
+function moedas(f){
+  if(f!==FIM||!f.aberto)return;var g=f.alvo-f.visto;if(g<=0){if(g<0){f.visto=f.alvo;barra(f.alvo)}return}
+  EF.voa($('f-pts'),$('f-moeda'),g,'ponto',function(){if(f!==FIM||f.alvo<=f.visto)return;EF.sobe($('f-moeda'),'+'+(f.alvo-f.visto));enche(f)});
+}
+$('f-moeda').innerHTML=EF.ICO.ponto;
+function abreFim(f){
+  if(f!==FIM)return;$('fim').hidden=false;$('fim').scrollTop=0;$('de-novo').focus({preventScroll:true});
+  EF.conta($('f-pts'),0,f.placar,900);if(f.ok){EF.confete(90);EF.som('nivel')}else EF.som('nao');
+  setTimeout(function(){f.aberto=true;moedas(f)},calmo?0:700);
+}
 function termina(){
   acabou=true;rodando=false;$('pausa').hidden=true;$('vago').hidden=false;$('mando').hidden=true;
   // a tela mostra o resultado na hora; quem registra a partida (pontos, recorde, medalha) é o servidor
-  var ok=s.fim==='venceu',placar=Math.round(s.pts),meu=bil;J=TROPA.le();var r=TROPA.partida(J,placar,ok,'fre');TROPA.grava(J);
+  var ok=s.fim==='venceu',placar=Math.round(s.pts),meu=bil;J=TROPA.le();var antes=J.pts,f;var r=TROPA.partida(J,placar,ok,'fre');TROPA.grava(J);
+  FIM=f={ok:ok,placar:placar,visto:antes,alvo:J.pts,aberto:false};barra(antes);$('f-cartao').className='cartao'+(ok?' vence':'');$('f-pts').textContent='0';$('f-lido').textContent=': '+pt(placar);
   meu.then(function(b){return b.ok?CT.manda('partida',{bilhete:b.bilhete,pontos:placar,venceu:ok}):b}).then(function(x){
     if(meu!==bil)return;
-    if(x.ok){var tf=x.partida&&x.partida.tarefa&&x.conta&&x.conta.tarefa;if(tf){linha($('f-linhas'),'Tarefa do episódio '+tf.ep+' cumprida: +'+tf.pts+' pontos na Tropa',true);if(CT.cumpriu(x.conta))evento('tropa_tarefa',{episodio:tf.ep,tipo:tf.tipo})}return}
-    var u=$('f-linhas');u.textContent='';linha(u,x.erro==='rede'?'Sem conexão: esta partida não foi registrada.':x.msg||'Esta partida não foi registrada.');linha(u,'Seus pontos na Tropa não mudaram.');
+    if(x.ok){var tf=x.partida&&x.partida.tarefa&&x.conta&&x.conta.tarefa;if(tf){linha($('f-linhas'),'Tarefa do episódio '+tf.ep+' cumprida: +'+tf.pts+' pontos na Tropa',true);if(CT.cumpriu(x.conta))evento('tropa_tarefa',{episodio:tf.ep,tipo:tf.tipo})}f.alvo=TROPA.le().pts;moedas(f);return}
+    var u=$('f-linhas');u.textContent='';linha(u,x.erro==='rede'?'Sem conexão: esta partida não foi registrada.':x.msg||'Esta partida não foi registrada.','av');f.alvo=antes;moedas(f);linha(u,'Seus pontos na Tropa não mudaram.');
     if(x.erro!=='sessao')CT.manda('estado');
   });
   evento('tropa_frente',{resultado:s.fim,valeu:r.valeu?1:0});
   $('f-titulo').textContent=ok?(s.band[1]<=0?'A bandeira rival caiu!':'Vitória no tempo!'):s.fim==='empate'?'Empate!':s.band[0]<=0?'A sua bandeira caiu!':'Derrota no tempo';
-  $('f-pts').textContent=pt(placar);
   var u=$('f-linhas');u.textContent='';
   if(r.recorde)linha(u,'Novo recorde!',true);else linha(u,'Seu recorde: '+pt(J.fre.rec));
   linha(u,'Golpes na bandeira: você '+s.golpes[0]+' × '+s.golpes[1]+' rival');
@@ -325,15 +383,15 @@ function termina(){
   if(s.fim!=='empate'&&s.band[0]>0&&s.band[1]>0&&s.golpes[0]===s.golpes[1])linha(u,'Golpes iguais: o desempate é por encontros vencidos.');
   if(s.bonus)linha(u,(ok?'Vitória':'Empate')+': +'+pt(s.bonus)+' pontos no placar');
   if(r.valeu)linha(u,'+'+r.ganhou+' pontos na Tropa (partida '+J.fre.n+' de '+TROPA.VALEM+' de hoje)',true);
-  else linha(u,'Treino livre: as '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Amanhã tem mais.');
+  else linha(u,'Treino livre: as '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Amanhã tem mais.','av');
   if(r.medalha)linha(u,'Medalha nova: Vencedor da Linha de Frente',true);
   if(r.subiu){linha(u,'Você subiu para o nível '+r.subiu+'!',true);var nv=TROPA_AV.abreNo(r.subiu);if(nv.length)linha(u,'Item novo para o seu soldado: '+nv.join(' e ')+'.',true)}
-  setTimeout(function(){$('fim').hidden=false;$('de-novo').focus()},1000);
+  setTimeout(function(){abreFim(f)},1000);
 }
 function pausa(on){if(!rodando||s.fim||pausado===on)return;pausado=on;$('parado').hidden=!on;$('pausa').hidden=on;$('vago').hidden=!on;ult=performance.now();acc=0;if(on)$('continuar').focus()}
 function manda(f){
   if(!rodando||pausado||!s||s.fim)return;
-  if(M.manda(s,f,tipo))toque[f]=s.t;else aviso={t:s.t,f:f,x:s.en[0]<1?'Sem reserva':'Aguarde'};
+  if(M.manda(s,f,tipo)){toque[f]=s.t;EF.vibra(10)}else aviso={t:s.t,f:f,x:s.en[0]<1?'Sem reserva':'Aguarde'};
 }
 tela.tabIndex=-1;
 // para os testes verem a partida (o jogo roda no aparelho; quem registra o resultado é o servidor)

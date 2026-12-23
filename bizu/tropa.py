@@ -18,7 +18,7 @@ AQUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tropa")
 # regras.js, avatar.js, defesa-motor.js e frente-motor.js não vão soltos para o site: entram colados dentro das páginas (uma fonte só para a página e para o jogo)
 # av-<pose>.png (máscaras do avatar) também entram coladas: o servidor do site troca PNG por WebP com perda, e a máscara precisa chegar exata
 # conta.js (etapa B) entra colado também. cidades.json vai solto: a tela de cadastro baixa a lista de municípios e o api.php confere por ela
-FORA = ("modelo.html", "defesa.html", "frente.html", "ranking.html", "chat.html", "guerra.html", "pelotao.html", "cla.html", "parceria.html", "alianca.html", "quartel.html", "mural.html", "regras.js", "conta.js", "avatar.js", "defesa-motor.js", "frente-motor.js", "mapa.json",
+FORA = ("modelo.html", "defesa.html", "frente.html", "ranking.html", "chat.html", "guerra.html", "pelotao.html", "cla.html", "parceria.html", "alianca.html", "quartel.html", "mural.html", "regras.js", "conta.js", "avatar.js", "defesa-motor.js", "frente-motor.js", "mapa.json", "efeitos.js", "cena.js", "visual.css",
         "av-frente.png", "av-parado.png", "av-arremesso.png")
 # api.php é o servidor das contas (etapa B): só existe no site; o app fala com https://bizudatropa.com/tropa/api.php
 # admin.html e admin.php (painel de admin, só leitura, 22/12/2026): só no site, nunca dentro do app
@@ -61,15 +61,16 @@ def gerar(g, destino, modo="site"):
     with open(os.path.join(AQUI, "mapa.json"), encoding="utf-8") as f:
         mapa = "".join('<path class="uf" data-uf="%s" d="%s"/>' % x for x in json.load(f).items())
     ga = GA % (ga, ga) if ga else ""
+    visual = g.ler(os.path.join(AQUI, "visual.css")).strip()
     regras = _js(g, "regras.js")
     conta = _js(g, "conta.js")
     pasta = os.path.join(destino, "tropa")
     os.makedirs(pasta, exist_ok=True)
     # /tropa/ (a página) e /tropa/defesa (minijogo "Defesa do Quartel", etapa A2 de 22/12/2026); o avatar (etapa A3) entra nas duas
-    g.gravar(os.path.join(pasta, "index.html"), _monta(g, "modelo.html", (("{{GA}}", ga), ("{{MAPA}}", mapa), ("{{REGRAS}}", regras), ("{{CONTA}}", conta), ("{{AVATAR}}", _avatar(g, ("frente",))))))
-    g.gravar(os.path.join(pasta, "defesa.html"), _monta(g, "defesa.html", (("{{GA}}", ga), ("{{REGRAS}}", regras), ("{{CONTA}}", conta), ("{{AVATAR}}", _avatar(g, ("parado", "arremesso", "frente"))), ("{{MOTOR}}", _js(g, "defesa-motor.js")))))
+    g.gravar(os.path.join(pasta, "index.html"), _monta(g, "modelo.html", (("{{GA}}", ga), ("{{VISUAL}}", visual), ("{{EFEITOS}}", _js(g, "efeitos.js")), ("{{CENA}}", _js(g, "cena.js")), ("{{MAPA}}", mapa), ("{{REGRAS}}", regras), ("{{CONTA}}", conta), ("{{AVATAR}}", _avatar(g, ("frente",))))))
+    g.gravar(os.path.join(pasta, "defesa.html"), _monta(g, "defesa.html", (("{{GA}}", ga), ("{{VISUAL}}", visual), ("{{EFEITOS}}", _js(g, "efeitos.js")), ("{{REGRAS}}", regras), ("{{CONTA}}", conta), ("{{AVATAR}}", _avatar(g, ("parado", "arremesso", "frente"))), ("{{MOTOR}}", _js(g, "defesa-motor.js")))))
     # /tropa/frente (minijogo "Linha de Frente", de 22/12/2026): os seus pelotões de costas e os do rival de frente
-    g.gravar(os.path.join(pasta, "frente.html"), _monta(g, "frente.html", (("{{GA}}", ga), ("{{REGRAS}}", regras), ("{{CONTA}}", conta), ("{{AVATAR}}", _avatar(g, ("parado", "frente"))), ("{{MOTOR}}", _js(g, "frente-motor.js")))))
+    g.gravar(os.path.join(pasta, "frente.html"), _monta(g, "frente.html", (("{{GA}}", ga), ("{{VISUAL}}", visual), ("{{EFEITOS}}", _js(g, "efeitos.js")), ("{{REGRAS}}", regras), ("{{CONTA}}", conta), ("{{AVATAR}}", _avatar(g, ("parado", "frente"))), ("{{MOTOR}}", _js(g, "frente-motor.js")))))
     # /tropa/ranking, /tropa/chat, /tropa/guerra e /tropa/pelotao (22/12/2026): páginas próprias; a parte do servidor fica em ranking.php, chat.php, guerra.php e pelotao.php
     # /tropa/cla (clãs, 23/12/2026): a parte do servidor fica em cla.php
     # /tropa/parceria (parcerias entre pelotões, 23/12/2026): a parte do servidor fica em parceria.php
@@ -78,7 +79,7 @@ def gerar(g, destino, modo="site"):
     # /tropa/mural (frases prontas, reações e grito de guerra, 23/12/2026): a parte do servidor fica em mural.php
     for nome in ("ranking.html", "chat.html", "guerra.html", "pelotao.html", "cla.html", "parceria.html", "alianca.html", "quartel.html", "mural.html"):
         if os.path.exists(os.path.join(AQUI, nome)):
-            g.gravar(os.path.join(pasta, nome), _monta(g, nome, (("{{GA}}", ga), ("{{REGRAS}}", regras), ("{{CONTA}}", conta))))
+            g.gravar(os.path.join(pasta, nome), _monta(g, nome, (("{{GA}}", ga), ("{{VISUAL}}", visual), ("{{REGRAS}}", regras), ("{{CONTA}}", conta))))
     for nome in os.listdir(AQUI):
         if nome not in FORA and (modo == "site" or nome not in SO_SITE):
             shutil.copyfile(os.path.join(AQUI, nome), os.path.join(pasta, nome))

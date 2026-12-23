@@ -25,15 +25,14 @@ button,input{font:inherit;color:inherit}
 a{color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:4px solid #1667c9;outline-offset:3px}
-.topo{background:var(--mata);color:var(--creme);padding:4px 16px 12px;padding-top:max(4px,env(safe-area-inset-top))}
 .dentro{max-width:1080px;margin:0 auto}
 .volta{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:14px;text-decoration:none;color:#d8e6cf}
 h1{font:400 clamp(26px,8.6vw,60px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px;white-space:nowrap}
 .beta{display:inline-block;vertical-align:top;margin-left:8px;padding:4px 7px;border-radius:7px;background:var(--ouro);color:var(--mata);font:700 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:.04em}
-.cena{position:relative;background:#57b4e8;border-block:4px solid var(--tinta);overflow:hidden}
+.cena{position:relative;background:#57b4e8;border-block:1.5px solid var(--linha);overflow:hidden}
 .cena img{display:block;width:100%;height:auto;aspect-ratio:1280/820;object-fit:cover;object-position:50% 70%}
 .placar{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-34px 12px 0;position:relative}
-.placar li{background:var(--creme);border:4px solid var(--tinta);border-radius:16px;padding:8px 4px 9px;text-align:center;font-weight:600;font-size:13px;line-height:1.2}
+.placar li{background:var(--creme);border:1.5px solid var(--linha);border-radius:16px;padding:8px 4px 9px;text-align:center;font-weight:600;font-size:13px;line-height:1.2}
 .placar b{display:block;font:400 clamp(22px,6.6vw,34px)/1.1 var(--g);font-variant-numeric:tabular-nums}
 .placar li:first-child{background:var(--ouro)}
 .hora{text-align:center;font-size:13.5px;font-weight:600;color:#4a4a38;margin:10px 16px 0;min-height:20px}
@@ -41,41 +40,41 @@ main{padding-bottom:36px}
 section{padding:0 16px;margin-top:28px}
 .hora+section,#chamado+section{margin-top:14px}
 h2{font:400 clamp(23px,6.4vw,30px)/1.1 var(--g);letter-spacing:-.01em;margin-bottom:10px}
-.busca{background:var(--verde);border:4px solid var(--tinta);border-radius:22px;padding:16px;color:var(--creme)}
+.busca{background:var(--verde);border:1.5px solid var(--linha);border-radius:22px;padding:16px;color:var(--creme)}
 .atual{margin-top:10px;font-size:13.5px;font-weight:700;line-height:1.35;color:#e9f0d8;font-variant-numeric:tabular-nums}
 .busca label{display:block;font:400 clamp(25px,7.4vw,32px)/1.1 var(--g);margin-bottom:12px;color:#fff}
 .linha{display:flex;gap:8px}
-.linha input{flex:1;min-width:0;height:58px;border:4px solid var(--tinta);border-radius:16px;background:var(--creme);color:var(--tinta);padding:0 14px;font-size:20px;font-weight:700}
+.linha input{flex:1;min-width:0;height:58px;border:1.5px solid var(--linha);border-radius:16px;background:var(--creme);color:var(--tinta);padding:0 14px;font-size:20px;font-weight:700}
 .linha input::placeholder{color:#6d6a58;font-weight:500}
-.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:1.5px solid var(--linha);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 4px 0 var(--labio);transition:transform .1s,box-shadow .1s}
 .bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
 .linha .bt{min-height:58px;padding:0 16px}
 .bt.claro{background:var(--creme)}
 .saida{margin-top:18px;scroll-margin:12px}
-.ficha{display:grid;grid-template-columns:minmax(104px,36%) 1fr;background:var(--creme);color:var(--tinta);border:4px solid var(--tinta);border-radius:18px;overflow:hidden}
-.ficha .fig{background:linear-gradient(to top,var(--grama) 64px,#8fd3f2 64px);display:flex;align-items:flex-end;justify-content:center;border-right:4px solid var(--tinta);padding:12px 6px 14px}
+.ficha{display:grid;grid-template-columns:minmax(104px,36%) 1fr;background:var(--creme);color:var(--tinta);border:1.5px solid var(--linha);border-radius:18px;overflow:hidden}
+.ficha .fig{background:linear-gradient(to top,var(--grama) 64px,#8fd3f2 64px);display:flex;align-items:flex-end;justify-content:center;border-right:1.5px solid var(--linha);padding:12px 6px 14px}
 .ficha .fig img{width:100%;max-width:150px;height:auto;display:block}
 .dados{padding:14px 14px 10px;min-width:0}
 .quem{font:400 20px/1.15 var(--g);overflow-wrap:anywhere}
 .poder{margin:-4px 0 10px;font-weight:800;font-size:15px;line-height:1.25}
-.patente{display:inline-block;margin:8px 0 10px;background:var(--ouro);border:3px solid var(--tinta);border-radius:10px;padding:4px 12px 5px;font:400 19px/1.15 var(--g);text-transform:uppercase}
+.patente{display:inline-block;margin:8px 0 10px;background:var(--ouro);border:1.5px solid var(--linha);border-radius:10px;padding:4px 12px 5px;font:400 19px/1.15 var(--g);text-transform:uppercase}
 .dados dl{display:grid;gap:7px}
 .dados dt{font-size:13px;font-weight:600;color:#5b5a45;line-height:1.2}
 .dados dd{margin:0;font-weight:700;font-size:17px;line-height:1.25}
-.tarja{display:inline-block;margin:8px 0 10px;background:#fff;border:3px dashed var(--tinta);border-radius:10px;padding:4px 10px 5px;font-weight:700;font-size:16px;line-height:1.2}
+.tarja{display:inline-block;margin:8px 0 10px;background:#fff;border:2px dashed rgba(20,30,16,.35);border-radius:10px;padding:4px 10px 5px;font-weight:700;font-size:16px;line-height:1.2}
 .nao .est{font-weight:700;font-size:17px;margin-bottom:8px}
 .nomes .tarja{margin:0;border-width:2px;border-radius:7px;padding:1px 6px 2px;font-size:13px}
 .lig{background:none;border:0;padding:8px 0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
-.nao{background:var(--creme);color:var(--tinta);border:4px solid var(--tinta);border-radius:18px;padding:16px}
+.nao{background:var(--creme);color:var(--tinta);border:1.5px solid var(--linha);border-radius:18px;padding:16px}
 .nao b{display:block;font:400 20px/1.2 var(--g);margin-bottom:6px}
 .nao .bt{margin-top:14px;margin-bottom:4px;width:100%}
-.mapa{background:#18233a;border:4px solid var(--tinta);border-radius:22px;padding:8px;position:relative}
+.mapa{background:#18233a;border:1.5px solid var(--linha);border-radius:22px;padding:8px;position:relative}
 .mapa svg{display:block;width:100%;height:auto;max-height:560px}
 .uf{fill:#2c4a5c;stroke:#18233a;stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:opacity .25s}.uf.tem{fill:#3f7d4d}
 .uf.fora{opacity:.32}.uf.sel{stroke:var(--ouro);stroke-width:3px}
 .pt{cursor:pointer}.pt .luz{fill:var(--ouro);opacity:.26}.pt .nu{fill:var(--ouro);stroke:var(--tinta);stroke-width:2px;vector-effect:non-scaling-stroke}
 .sub{font-weight:600;color:#4a4a38;margin:-4px 0 10px}
-.vb{position:absolute;left:14px;top:14px;z-index:1;min-height:44px;padding:6px 12px;border:3px solid var(--tinta);border-radius:12px;background:var(--creme);font-weight:700;font-size:15px;cursor:pointer}
+.vb{position:absolute;left:14px;top:14px;z-index:1;min-height:44px;padding:6px 12px;border:1.5px solid var(--linha);border-radius:12px;background:var(--creme);font-weight:700;font-size:15px;cursor:pointer}
 .tit{font:400 19px/1.15 var(--g);margin-top:16px}
 .placa h4{font:400 17px/1.15 var(--g);margin-top:14px}
 .placa .cid{margin-top:8px}.placa .cid button{background:#fff}.placa .cid button[aria-pressed=true]{background:var(--ouro)}
@@ -84,67 +83,66 @@ h2{font:400 clamp(23px,6.4vw,30px)/1.1 var(--g);letter-spacing:-.01em;margin-bot
 .ficha .escolhe{font-size:14.5px;font-weight:600;line-height:1.3;margin-top:8px}.ficha .dados .bt{width:100%;margin:10px 0 2px;min-height:48px;font-size:16px;padding:8px 10px}
 #mapa-caixa{scroll-margin:12px}
 .pt.sel .nu{fill:#fff}.pt.sel .luz{opacity:.6}
-.placa{background:var(--creme);border:4px solid var(--tinta);border-radius:18px;padding:14px;margin-top:12px;scroll-margin:12px}
+.placa{background:var(--creme);border:1.5px solid var(--linha);border-radius:18px;padding:14px;margin-top:12px;scroll-margin:12px}
 .placa h3{font:400 21px/1.15 var(--g)}
 .placa p{font-weight:600;color:#4a4a38;margin:2px 0 10px}
 .nomes{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:7px}
-.nomes li{border:3px solid var(--tinta);border-radius:10px;padding:5px 9px;font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere;background:#fff}
+.nomes li{border:1.5px solid var(--linha);border-radius:10px;padding:5px 9px;font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere;background:#fff}
 .nomes li.eu{background:var(--ouro)}.nomes li.ach{background:#e3f1d3}
 .placa p.sem-n{margin:0 0 2px;color:var(--tinta);font-weight:700}.sem-n b{font:400 28px/1 var(--g);font-variant-numeric:tabular-nums}#sem-caixa{margin-top:10px}
 .cid{list-style:none;padding:0;display:grid;gap:7px;margin-top:12px}
-.cid button{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;text-align:left;background:var(--creme);border:3px solid var(--tinta);border-radius:13px;padding:6px 12px;font-weight:700;cursor:pointer}
+.cid button{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;text-align:left;background:var(--creme);border:1.5px solid var(--linha);border-radius:13px;padding:6px 12px;font-weight:700;cursor:pointer}
 .cid button[aria-pressed=true]{background:var(--ouro)}
 .cid span{flex:1;min-width:0}.cid small{font-size:13px;font-weight:600;color:#5b5a45;margin-left:6px}.cid button[aria-pressed=true] small{color:#3d3512}.cid b{font:400 20px/1 var(--g);font-variant-numeric:tabular-nums}
 .mais{margin-top:12px;margin-bottom:5px;width:100%}
 /* busca dentro de cada lista de nomes (22/12/2026): filtra na hora, 12 por vez */
-.filtro{margin:12px 0}.filtro input{display:block;width:100%;height:50px;border:3px solid var(--tinta);border-radius:14px;background:#fff;color:var(--tinta);padding:0 14px;font-size:17px;font-weight:700;-webkit-appearance:none;appearance:none}.filtro input::placeholder{color:#6d6a58;font-weight:500}.filtro input::-webkit-search-cancel-button{display:none}
+.filtro{margin:12px 0}.filtro input{display:block;width:100%;height:50px;border:1.5px solid var(--linha);border-radius:14px;background:#fff;color:var(--tinta);padding:0 14px;font-size:17px;font-weight:700;-webkit-appearance:none;appearance:none}.filtro input::placeholder{color:#6d6a58;font-weight:500}.filtro input::-webkit-search-cancel-button{display:none}
 .ninguem{margin-top:12px;font-weight:700}
-.portao{border:4px solid var(--tinta);border-radius:22px;overflow:hidden;background:var(--creme)}
-.portao img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;max-height:300px;border-bottom:4px solid var(--tinta)}
+.portao{border:1.5px solid var(--linha);border-radius:22px;overflow:hidden;background:var(--creme)}
+.portao img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;max-height:300px;border-bottom:1.5px solid var(--linha)}
 .portao div.t{padding:14px 16px 18px}
 .conta{font:400 clamp(38px,12vw,56px)/1 var(--g);font-variant-numeric:tabular-nums}
-.barra{height:26px;border:4px solid var(--tinta);border-radius:14px;background:#fff;overflow:hidden;margin:10px 0 12px}
-.barra i{display:block;height:100%;width:0;background:var(--ouro);border-right:4px solid var(--tinta);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.barra{height:26px;border:1.5px solid var(--linha);border-radius:14px;background:#fff;overflow:hidden;margin:10px 0 12px}
+.barra i{display:block;height:100%;width:0;background:var(--ouro);border-right:1.5px solid var(--linha);transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .fim{text-align:center}.fim .bt{width:100%;max-width:420px}
 .fim p{margin-top:20px;font-size:15px;color:#3d3c2c}
 /* sem lista no ar: só o aviso; some sozinho quando dados.json sobe */
-main.lendo .placar,main.lendo section{visibility:hidden}
-main.espera .placar,main.espera section,main.espera .hora{display:none}
-.aviso{display:none;margin:20px 16px 0;background:var(--creme);border:4px solid var(--tinta);border-radius:22px;padding:18px 18px 22px;text-align:center}
+main.lendo .placar,main.lendo #p-mapa section{visibility:hidden}
+main.espera .placar,main.espera #p-mapa section,main.espera .hora{display:none}
+.aviso{display:none;margin:20px 16px 0;background:var(--creme);border:1.5px solid var(--linha);border-radius:22px;padding:18px 18px 22px;text-align:center}
 main.espera .aviso{display:block}
 .aviso p{font:400 clamp(21px,5.9vw,27px)/1.22 var(--g);margin-bottom:18px;text-wrap:balance}.aviso .bt{width:100%;max-width:420px}
 /* etapa A do jogo (22/12/2026): Presente!, recompensas e missões do dia, tudo guardado no aparelho */
-main.espera section.sempre{display:block}
-.dia{background:var(--creme);border:4px solid var(--tinta);border-radius:22px;padding:16px}
+.dia{background:var(--creme);border:1.5px solid var(--linha);border-radius:22px;padding:16px}
 .dia-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .dia-topo h2{margin:0}
-.pts{background:var(--ouro);border:3px solid var(--tinta);border-radius:12px;padding:3px 10px 4px;font-weight:700;font-size:14px;white-space:nowrap}
+.pts{background:var(--ouro);border:1.5px solid var(--linha);border-radius:12px;padding:3px 10px 4px;font-weight:700;font-size:14px;white-space:nowrap}
 .pts b{font:400 19px/1.1 var(--g);font-variant-numeric:tabular-nums}
 .presente{width:100%;min-height:72px;font-size:clamp(24px,7vw,30px);background:var(--grama)}
 .presente[disabled]{background:#e4e0cf;cursor:default;box-shadow:0 0 0 var(--tinta);transform:translateY(5px);font-size:19px}
 .seq{text-align:center;font-weight:700;margin:12px 0 2px}
-.premio{margin-top:12px;background:#fff7d6;border:3px solid var(--tinta);border-radius:16px;padding:12px 14px;animation:pula .5s cubic-bezier(.2,1.6,.4,1)}
+.premio{margin-top:12px;background:#fff7d6;border:1.5px solid var(--linha);border-radius:16px;padding:12px 14px;animation:pula .5s cubic-bezier(.2,1.6,.4,1)}
 .premio b{display:block;font:400 21px/1.15 var(--g)}
 .premio .med{margin-top:8px}
 .convite{margin-top:10px;font-size:14.5px;color:#3d3c2c}
 @keyframes pula{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 .trilha{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
-.trilha li{border:3px solid var(--tinta);border-radius:12px;padding:6px 4px 7px;text-align:center;font-size:12px;font-weight:600;line-height:1.2;background:#fff;color:#4a4a38}
+.trilha li{border:1.5px solid var(--linha);border-radius:12px;padding:6px 4px 7px;text-align:center;font-size:12px;font-weight:600;line-height:1.2;background:#fff;color:#4a4a38}
 .trilha li b{display:block;font:400 15px/1.1 var(--g);color:var(--tinta)}
 .trilha li.ok{background:var(--ouro);color:var(--tinta)}
 .trilha li.trava{border-style:dashed}
 .dia h3{font:400 19px/1.15 var(--g);margin:18px 0 8px}
 .missoes{list-style:none;padding:0;display:grid;gap:7px}
-.missoes li{display:flex;align-items:center;gap:10px;border:3px solid var(--tinta);border-radius:13px;padding:8px 10px;background:#fff;min-height:56px}
+.missoes li{display:flex;align-items:center;gap:10px;border:1.5px solid var(--linha);border-radius:13px;padding:8px 10px;background:#fff;min-height:56px}
 .missoes li.feita{background:#e3f1d3}
-.missoes .ck{flex:none;width:28px;height:28px;border:3px solid var(--tinta);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#fff}
+.missoes .ck{flex:none;width:28px;height:28px;border:1.5px solid var(--linha);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#fff}
 .missoes li.feita .ck{background:var(--grama)}
 .missoes .tx{flex:1;min-width:0;line-height:1.25}.missoes .tx b{display:block}.missoes .tx small{font-size:13.5px;font-weight:600;color:#5b5a45}
 .missoes .vl{flex:none;font:400 15px/1 var(--g);white-space:nowrap}
 .missoes a,.missoes button.ir{font-weight:700;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer;color:var(--tinta);text-align:left}
 .med{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.med li{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--tinta);border-radius:20px;padding:3px 10px 3px 4px;font-weight:700;font-size:13.5px;background:#fff}
-.med li i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ouro);border:2px solid var(--tinta);font-size:13px}
+.med li{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--linha);border-radius:20px;padding:3px 10px 3px 4px;font-weight:700;font-size:13.5px;background:#fff}
+.med li i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ouro);border:1.5px solid var(--linha);font-size:13px}
 .minhas{margin-top:14px}.minhas p{font-size:13.5px;font-weight:600;color:#5b5a45;margin-bottom:6px}
 .ficha.moldura{border-color:var(--mold,var(--ouro));box-shadow:0 0 0 4px var(--tinta),0 0 0 9px var(--mold,var(--ouro))}
 .cid .pos{flex:none;min-width:30px;font:400 15px/1 var(--g)}
@@ -153,30 +151,30 @@ main.espera section.sempre{display:block}
 .nivel{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 10px;margin:-2px 0 12px}
 .nivel b{font:400 14px/1 var(--g);background:var(--tinta);color:var(--creme);border-radius:9px;padding:6px 9px;white-space:nowrap}
 .nivel span{font-size:13.5px;font-weight:600;color:#4a4a38;line-height:1.25}
-.nivel i{grid-column:1/-1;display:block;height:14px;border:3px solid var(--tinta);border-radius:8px;background:#fff;overflow:hidden}
+.nivel i{grid-column:1/-1;display:block;height:14px;border:1.5px solid var(--linha);border-radius:8px;background:#fff;overflow:hidden}
 .nivel u{display:block;height:100%;width:0;background:var(--grama);transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.tarefa{margin-top:16px;background:#fff7d6;border:3px solid var(--tinta);border-radius:16px;padding:12px 12px 14px}
+.tarefa{margin-top:16px;background:#fff7d6;border:1.5px solid var(--linha);border-radius:16px;padding:12px 12px 14px}
 .tarefa.feita{background:#e3f1d3}
 .tf-topo{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
 .dia .tf-topo h3{margin:0;font-size:19px}
 .tf-topo span{font-size:13px;font-weight:800;background:var(--tinta);color:var(--creme);border-radius:9px;padding:5px 9px;white-space:nowrap}
 .tf-tx{font-weight:700;font-size:16px;line-height:1.3;margin-top:8px}
-.tf-and{margin-top:10px}.tf-and i{display:block;height:14px;border:3px solid var(--tinta);border-radius:8px;background:#fff;overflow:hidden}
+.tf-and{margin-top:10px}.tf-and i{display:block;height:14px;border:1.5px solid var(--linha);border-radius:8px;background:#fff;overflow:hidden}
 .tf-and u{display:block;height:100%;width:0;background:var(--grama);transition:width .6s cubic-bezier(.2,.8,.2,1)}
 .tf-and span{display:block;font-size:13.5px;font-weight:700;margin-top:4px}
 .tarefa form{margin-top:10px}.tarefa label{display:block;font-weight:800;font-size:15px;margin-bottom:5px}
 .tf-l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.tarefa input{width:100%;height:54px;border:3px solid var(--tinta);border-radius:14px;background:#fff;color:var(--tinta);padding:0 12px;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-.tf-l .bt{min-height:54px;padding:8px 16px;box-shadow:0 4px 0 var(--tinta)}.tf-l .bt:active{transform:translateY(4px)}
+.tarefa input{width:100%;height:54px;border:1.5px solid var(--linha);border-radius:14px;background:#fff;color:var(--tinta);padding:0 12px;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tf-l .bt{min-height:54px;padding:8px 16px;box-shadow:0 4px 0 var(--labio)}.tf-l .bt:active{transform:translateY(4px)}
 .tf-l .bt[disabled]{background:#e4e0cf;color:#6b675a;cursor:default;box-shadow:0 0 0 var(--tinta);transform:translateY(4px)}
 #minijogos{scroll-margin-top:14px}
 @media(max-width:360px){.tf-l{grid-template-columns:minmax(0,1fr)}.tf-l .bt{width:100%}}
 .tarefa>.bt{width:100%;margin:12px 0 5px}
 .tf-rec,.tf-col{font-size:13.5px;font-weight:700;line-height:1.3;margin-top:8px;color:#4a4a38}
-.jogo{border:3px solid var(--tinta);border-radius:16px;background:#fff;padding:12px}
+.jogo{border:1.5px solid var(--linha);border-radius:16px;background:#fff;padding:12px}
 .jogo b{display:block;font:400 19px/1.15 var(--g)}
 .jogo p{font-size:14.5px;font-weight:600;color:#4a4a38;line-height:1.3;margin-top:4px}
-.jogo p.meu{color:var(--tinta);background:#e3f1d3;border:2px solid var(--tinta);border-radius:10px;padding:5px 9px;margin-top:8px}
+.jogo p.meu{color:var(--tinta);background:#e3f1d3;border:1.5px solid var(--linha);border-radius:10px;padding:5px 9px;margin-top:8px}
 .jogo .bt{width:100%;margin:12px 0 5px}
 .jogo+.jogo{margin-top:10px}
 /* etapa Clãs: no cartão, a insígnia e o nome do clã de quem joga; junto do soldado, um selo pequeno com a insígnia */
@@ -185,14 +183,14 @@ main.espera section.sempre{display:block}
 .cl-ins{display:block;flex:none;width:34px;height:39px}
 .ci0{color:#5f6f2e}.ci1{color:#ffcd46}.ci2{color:#b5482a}.ci3{color:#2f6fb0}.ci4{color:#ef8a1f}.ci5{color:#3b3d38}
 .av-fig{position:relative}.av-cl{position:absolute;right:-10px;bottom:-10px;display:block;line-height:0}.av-cl .cl-ins{width:30px;height:35px}
-.chamado{background:#fff7d6;border:4px solid var(--tinta);border-radius:22px;padding:16px}
+.chamado{background:#fff7d6;border:1.5px solid var(--linha);border-radius:22px;padding:16px}
 .chamado b{display:block;font:400 clamp(20px,5.6vw,24px)/1.15 var(--g);overflow-wrap:anywhere}
 .chamado p{font-weight:600;margin-top:6px}
 .chamado .bt{width:100%;margin:14px 0 5px}
 /* etapa A3: avatar. O soldado da pessoa, com as cores trocadas por código em cima da arte; fica só neste aparelho */
-.av{border:3px solid var(--tinta);border-radius:16px;background:#fff;padding:12px}
+.av{border:1.5px solid var(--linha);border-radius:16px;background:#fff;padding:12px}
 .av-topo{display:flex;gap:14px;align-items:center}
-.av-fig{flex:none;width:92px;border:3px solid var(--tinta);border-radius:14px;background:linear-gradient(to top,var(--grama) 34px,#8fd3f2 34px);padding:6px 10px 8px}
+.av-fig{flex:none;width:92px;border:1.5px solid var(--linha);border-radius:14px;background:linear-gradient(to top,var(--grama) 34px,#8fd3f2 34px);padding:6px 10px 8px}
 .av-fig.mold{border-color:var(--mold);box-shadow:0 0 0 3px var(--tinta),0 0 0 7px var(--mold);margin:7px}
 .av-fig canvas,.ficha .fig canvas{display:block;width:100%;height:auto}
 .ficha .fig canvas{max-width:150px}
@@ -202,21 +200,15 @@ main.espera section.sempre{display:block}
 .av-ed h4{font:400 16px/1.15 var(--g);margin:14px 0 6px}
 .av-op{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
 .av-op button{width:100%;min-height:76px;display:grid;justify-items:center;align-content:start;gap:4px;background:#fff;border:3px solid transparent;border-radius:12px;padding:5px 1px;cursor:pointer;font-size:12px;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere}
-.av-op button i{display:grid;place-items:center;width:44px;height:44px;border:3px solid var(--tinta);border-radius:50%;font-style:normal;font-weight:800;font-size:18px}
+.av-op button i{display:grid;place-items:center;width:44px;height:44px;border:1.5px solid var(--linha);border-radius:50%;font-style:normal;font-weight:800;font-size:18px}
 .av-op button[aria-pressed=true]{border-color:var(--tinta);background:var(--ouro)}
 .av-op button.trava{color:#5b5a45}.av-op button.trava i{opacity:.5}
 @media (max-width:359px){.dados{padding-inline:11px}.patente{font-size:16px;padding-inline:9px}.quem{font-size:18px}}
-@media (min-width:900px){
- .topo{padding-inline:24px}main{max-width:1128px;margin:0 auto;padding:22px 24px 48px;display:grid;grid-template-columns:1.08fr 1fr;gap:0 32px;grid-template-rows:auto 1fr;align-items:start}
- .col.b{grid-area:1/2/span 2/3}.col.c>section:first-child{margin-top:28px!important}
- .cena{border:4px solid var(--tinta);border-radius:22px}.placar{margin-inline:20px}.placar li{font-size:15px}
- section{padding:0}.col>section:first-child{margin-top:0}.busca label{font-size:32px}.ficha{grid-template-columns:200px 1fr}.quem{font-size:25px}.patente{font-size:22px}
- main.espera{display:block;max-width:720px}.aviso{margin-inline:0}
-}
+@media (min-width:900px){.busca label{font-size:32px}.ficha{grid-template-columns:200px 1fr}.quem{font-size:25px}.patente{font-size:22px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 /* etapa B: conta para jogar (criar, entrar, confirmar o e-mail, confirmar o @, minha conta) */
 .porta label,.minha label{display:block;font-weight:800;font-size:15px;margin:14px 0 5px}
-.porta input,.minha input{width:100%;height:54px;border:3px solid var(--tinta);border-radius:14px;background:#fff;color:var(--tinta);padding:0 12px;font-size:17px;font-weight:600}
+.porta input,.minha input{width:100%;height:54px;border:1.5px solid var(--linha);border-radius:14px;background:#fff;color:var(--tinta);padding:0 12px;font-size:17px;font-weight:600}
 .porta input::placeholder{color:#6d6a58;font-weight:500}
 .porta h3{margin-top:2px}.porta .bt,.minha .bt{width:100%;margin-top:14px}
 .porta .lig,.minha form .lig{display:block;width:100%;text-align:center;margin-top:6px}
@@ -224,42 +216,251 @@ main.espera section.sempre{display:block}
 .dica,.priv{font-size:13.5px;line-height:1.45;color:#3d3c2c;margin-top:6px}.priv{margin-top:14px}
 .erro{color:#8f1d12;font-weight:800;font-size:14.5px;margin-top:12px}.erro:empty,.nota:empty{display:none}
 .nota{font-weight:700;font-size:14.5px;margin-top:12px}
-.sug ul{list-style:none;margin:5px 0 0;padding:0;border:3px solid var(--tinta);border-radius:14px;background:#fff;overflow:hidden}
+.sug ul{list-style:none;margin:5px 0 0;padding:0;border:1.5px solid var(--linha);border-radius:14px;background:#fff;overflow:hidden}
 .sug li{display:flex;align-items:center;min-height:46px;padding:8px 12px;font-weight:700;font-size:16px;cursor:pointer}.sug li+li{border-top:1px solid #d9d2b8}.sug li[aria-selected=true],.sug li:hover{background:var(--ouro)}
-.codigo{font:400 clamp(24px,7.4vw,30px)/1.1 var(--g);letter-spacing:.04em;text-align:center;background:#fff7d6;border:3px dashed var(--tinta);border-radius:14px;padding:14px 8px;margin:12px 0 2px;-webkit-user-select:all;user-select:all}
-.bem{background:#fff7d6;border:3px solid var(--tinta);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-weight:700}
-.minha{margin-top:20px;border-top:3px solid var(--tinta)}.minha>p{font-weight:700;overflow-wrap:anywhere}
+.codigo{font:400 clamp(24px,7.4vw,30px)/1.1 var(--g);letter-spacing:.04em;text-align:center;background:#fff7d6;border:2px dashed rgba(20,30,16,.35);border-radius:14px;padding:14px 8px;margin:12px 0 2px;-webkit-user-select:all;user-select:all}
+.bem{background:#fff7d6;border:1.5px solid var(--linha);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-weight:700}
+.minha{margin-top:20px;border-top:1.5px solid var(--linha)}.minha>p{font-weight:700;overflow-wrap:anywhere}
 .minha-l{display:flex;flex-wrap:wrap;gap:0 20px}
-.tr-preco{margin-top:10px;padding:7px 10px;border:2px solid var(--tinta);border-radius:10px;background:#e3f1d3;font-size:14.5px;font-weight:700;line-height:1.35}.tr-preco.pago{background:#fff3c4}
+.tr-preco{margin-top:10px;padding:7px 10px;border:1.5px solid var(--linha);border-radius:10px;background:#e3f1d3;font-size:14.5px;font-weight:700;line-height:1.35}.tr-preco.pago{background:#fff3c4}
 #m-tr-vai[disabled]{background:#e4e0cf;color:#6b675a;cursor:default;box-shadow:0 0 0 var(--tinta);transform:translateY(5px)}
 /* quem pediu o @ do Instagram joga com o apelido: um aviso pequeno com o código fica no alto do jogo. */
-.esp{background:#fff;border:3px solid var(--tinta);border-radius:16px;padding:12px 14px;margin-bottom:14px}.esp p{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
-.esp .esp-t{background:#e3f1d3;border:2px solid var(--tinta);border-radius:10px;padding:7px 10px;font-size:14.5px;font-weight:600;line-height:1.35}.esp-t b{display:block}
+.esp{background:#fff;border:1.5px solid var(--linha);border-radius:16px;padding:12px 14px;margin-bottom:14px}.esp p{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.esp .esp-t{background:#e3f1d3;border:1.5px solid var(--linha);border-radius:10px;padding:7px 10px;font-size:14.5px;font-weight:600;line-height:1.35}.esp-t b{display:block}
 .esp .esp-p{margin-top:9px;font-size:14.5px;line-height:1.35}
 .esp-c{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.esp .codigo{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:6px;border-width:2px;border-radius:12px;font-size:clamp(16px,4.7vw,20px);letter-spacing:.02em;white-space:nowrap}
 .porta .esp-c .bt{width:auto;flex:1 0 auto;margin-top:0;min-height:48px;padding:6px 10px;font-size:15.5px;border-width:3px;border-radius:12px;box-shadow:none}.esp-c .bt:active{transform:none}
 .porta #d-direct{margin:10px 0 5px;min-height:48px;font-size:16px}
 .esp .minha-l{margin-top:4px;gap:0 18px}.esp .minha-l .lig{display:inline-block;width:auto;margin-top:0;text-align:left;font-size:14.5px}
 .linha-ap{display:flex;gap:8px}.linha-ap input{flex:1 1 auto;min-width:0}.porta .linha-ap .bt,.minha .linha-ap .bt{width:auto;flex:none;margin-top:0;min-height:54px;padding:8px 14px;font-size:16px;box-shadow:none}.linha-ap .bt:active{transform:none}
+{{VISUAL}}
+/* Tela principal (redesenho de 23/12/2026): a base do jogador no centro, recursos no alto, o próximo objetivo e o botão JOGAR embaixo,
+   e a barra com 5 lugares. O resto fica em painéis que abrem por cima da base (#jogar, #missoes, #soldado, #tropa, #mapa, #conta). */
+html,body{height:100%;overscroll-behavior:none}
+.ap{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;overflow:clip;background:#112519}
+main{position:relative;min-height:0;padding:0;overflow:hidden;overflow:clip}
+body[data-em=fora] [data-jogo],body[data-em=dentro] [data-fora]{display:none!important}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* alto: quem joga e o que tem */
+.hud{position:relative;z-index:12;display:flex;align-items:center;gap:8px;min-height:62px;padding:7px 12px;padding-top:max(7px,env(safe-area-inset-top));background:linear-gradient(#1b3a25,#142b1c);color:var(--creme);box-shadow:0 8px 20px -14px rgba(0,0,0,.6)}
+.hud .volta{color:#d8e6cf}
+.hd-eu{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:0 10px;background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer}
+.hd-f{position:relative;width:46px;height:46px}.hd-f i{display:block;width:46px;height:46px;border-radius:13px;overflow:hidden;background:linear-gradient(#8fd3f2,#86c552);box-shadow:inset 0 0 0 2px rgba(255,253,244,.8)}
+.hd-f canvas{display:block;width:74px;height:auto;margin:2px 0 0 -14px}
+.hd-f em{position:absolute;right:-7px;bottom:-5px;min-width:24px;height:22px;padding:0 5px;border-radius:9px;background:var(--ouro);color:var(--mata);font:400 13px/22px var(--g);text-align:center;box-shadow:0 0 0 2px #16301f}
+.hd-n{min-width:0;display:block}.hd-n b,.hd-n small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-n b{font:400 15px/1.2 var(--g)}.hd-n small{font-size:12.5px;font-weight:700;line-height:1.25;color:#cfe0c6}
+.hd-n i{display:block;height:7px;border-radius:5px;background:rgba(255,253,244,.2);overflow:hidden;margin-top:4px;max-width:190px}.hd-n u{display:block;height:100%;width:0;border-radius:5px;background:var(--grama);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.hd-r{flex:none;display:flex;gap:6px;margin-left:auto}
+.pill{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px 0 5px;border-radius:17px;background:rgba(0,0,0,.32);color:var(--creme);font:400 15px/1 var(--g);font-variant-numeric:tabular-nums;border:0}
+.pill svg{width:24px;height:24px;flex:none}.pill b{font:inherit}
+/* a base */
+.ceu{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#45aae6,#b5e4f7 calc(var(--hz,60%) - 20px))}
+.c-sol{position:absolute;right:9%;top:calc(var(--u)*22);width:calc(var(--u)*50);aspect-ratio:1;border-radius:50%;background:#ffe594;box-shadow:0 0 0 calc(var(--u)*12) rgba(255,229,148,.28),0 0 0 calc(var(--u)*28) rgba(255,229,148,.14)}
+.c-nuv i{position:absolute;left:0;top:calc(var(--u)*24);width:calc(var(--u)*92);height:calc(var(--u)*24);border-radius:99px;background:rgba(255,255,255,.88);animation:nuvem 90s linear infinite;animation-delay:-14s}
+.c-nuv i::before,.c-nuv i::after{content:"";position:absolute;border-radius:50%;background:inherit}
+.c-nuv i::before{width:42%;aspect-ratio:1;left:17%;bottom:28%}.c-nuv i::after{width:32%;aspect-ratio:1;left:48%;bottom:35%}
+.c-nuv i:nth-child(2){top:calc(var(--u)*74);scale:.7;animation-duration:120s;animation-delay:-70s}.c-nuv i:nth-child(3){top:calc(var(--u)*48);scale:.52;animation-duration:150s;animation-delay:-118s}
+@keyframes nuvem{from{transform:translateX(-160px)}to{transform:translateX(calc(100vw + 60px))}}
+.c-mont{position:absolute;left:0;width:100%;height:calc(var(--u)*110);top:calc(var(--hz) - var(--u)*140)}
+.c-arv{position:absolute;left:50%;width:calc(var(--u)*1200);height:calc(var(--u)*112);margin-left:calc(var(--u)*-600);top:calc(var(--hz) - var(--u)*148)}
+.c-base{position:absolute;left:50%;width:calc(var(--u)*340);margin-left:calc(var(--u)*-170);top:calc(var(--hz) - var(--u)*232);transform-origin:50% 100%}.c-base svg{display:block;width:100%;height:auto;overflow:visible}
+.c-base.novo{animation:ergue 1s cubic-bezier(.2,1.5,.4,1)}
+@keyframes ergue{0%{transform:scale(.8,.2)}55%{transform:scale(1.04,1.08)}100%{transform:none}}
+.c-chao{position:absolute;left:0;right:0;bottom:0;top:calc(var(--hz) - var(--u)*45);background:linear-gradient(#79bd54,#5fa53f calc(var(--u)*120),#4d8f36)}
+.c-pista{position:absolute;left:50%;top:calc(var(--hz) + var(--u)*24);width:calc(var(--u)*330);height:calc(var(--u)*330);margin-left:calc(var(--u)*-165);background:linear-gradient(#e2c78f,#d6b678);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%)}
+.c-muro b,.c-muro i{position:absolute;top:calc(var(--hz) - var(--u)*88);height:calc(var(--u)*120);background:url(dq-muro-1.webp) no-repeat 50% 0/calc(var(--u)*480) auto}
+.c-muro b{left:50%;width:calc(var(--u)*480);margin-left:calc(var(--u)*-240)}.c-muro i{left:calc(50% + var(--u)*var(--x) - var(--u)*73.2);width:calc(var(--u)*152);transform-origin:calc(var(--u)*73.2) 50%;background-position:calc(var(--u)*-1.3) 0}
+.c-tropa i{position:absolute;left:calc(50% + var(--u)*var(--x));top:calc(var(--hz) + var(--u)*(var(--y) - 146*var(--s)));width:calc(var(--u)*73*var(--s));height:calc(var(--u)*146*var(--s));margin-left:calc(var(--u)*-36.5*var(--s));background:url(dq-soldado-frente.webp) no-repeat 50% 91.7%/228.57% auto;animation:respira 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.c-tropa i.novo{animation:chega .7s cubic-bezier(.2,1.6,.4,1) both,respira 2.6s ease-in-out .7s infinite}
+@keyframes respira{50%{transform:scaleY(1.025)}}
+@keyframes chega{from{transform:translateY(-60px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.c-eu{position:absolute;left:50%;top:calc(var(--ch) - var(--u)*188);width:calc(var(--u)*88);height:calc(var(--u)*176);margin-left:calc(var(--u)*-44);padding:0;border:0;background:none;cursor:pointer}
+.c-eu::before{content:"";position:absolute;left:4%;right:4%;bottom:-3%;height:9%;border-radius:50%;background:rgba(28,44,24,.3)}
+.c-eu canvas{position:relative;display:block;width:100%;height:100%;animation:respira 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.c-eu.pula canvas{animation:salto .55s cubic-bezier(.3,.7,.4,1)}
+@keyframes salto{0%{transform:scale(1.08,.88)}40%{transform:translateY(-22%) scale(.96,1.05)}80%{transform:scale(1.06,.93)}100%{transform:none}}
+.c-toca{position:absolute;left:50%;top:calc(var(--hz) - var(--u)*205);width:calc(var(--u)*320);height:calc(var(--u)*150);margin-left:calc(var(--u)*-160);padding:0;border:0;background:none;cursor:pointer;border-radius:20px}
+.titulo{position:absolute;left:0;right:0;top:clamp(8px,2.2vh,26px);text-align:center;padding:0 12px;pointer-events:none}
+.titulo h1{font-size:clamp(28px,9.3vw,64px);color:var(--ouro);-webkit-text-stroke:7px var(--mata);paint-order:stroke fill;padding:0}
+.titulo .beta{-webkit-text-stroke:0;position:absolute;margin:0;right:max(12px,calc(50% - 250px));top:100%}
+#chamado{position:absolute;left:12px;right:12px;top:10px;z-index:3;margin:0 auto;padding:0;max-width:440px}.chamado{background:var(--creme);padding:12px 14px;box-shadow:var(--sombra)}.chamado b{font-size:18px}.chamado p{font-size:14.5px;margin-top:3px}.chamado .bt{margin:10px 0 4px;min-height:46px;font-size:16px}
+/* objetivo e botão principal */
+.doca{position:absolute;left:0;right:0;bottom:0;display:grid;gap:12px;justify-items:center;width:100%;max-width:472px;margin:0 auto;padding:0 14px 34px}
+.obj{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:64px;padding:8px 12px 8px 9px;border:0;border-radius:18px;background:var(--creme);box-shadow:0 4px 0 rgba(20,40,20,.35),0 14px 24px -14px rgba(0,0,0,.5);color:var(--tinta);text-align:left;cursor:pointer;transition:transform .1s}
+.obj:active{transform:translateY(3px)}
+.obj-i{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--verde);color:var(--ouro)}
+.obj small{display:block;font-size:12.5px;font-weight:700;line-height:1.2;color:var(--verde)}.obj b{display:block;font:400 16.5px/1.18 var(--g);text-wrap:balance}
+.obj i{display:block;height:7px;border-radius:5px;background:#e3dcc3;overflow:hidden;margin-top:6px}.obj u{display:block;height:100%;width:0;border-radius:5px;background:#5fa53f;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.obj-p{display:inline-flex;align-items:center;gap:3px;font:400 16px/1 var(--g);white-space:nowrap}.obj-p svg{width:22px;height:22px}
+.obj.troca>*{animation:troca .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes troca{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}
+.jogar{position:relative;overflow:hidden;width:100%;min-height:68px;border-radius:20px;font-size:30px;letter-spacing:.01em;gap:10px;box-shadow:0 6px 0 var(--labio),0 16px 26px -12px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.6)}
+.jogar:active{transform:translateY(6px);box-shadow:0 0 0 var(--labio)}
+.jogar .ic{width:28px;height:28px;fill:currentColor}
+.jogar::after{content:"";position:absolute;inset:0 auto 0 -40%;width:26%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-18deg);animation:brilho 4.5s ease-in-out infinite}
+@keyframes brilho{0%,62%{left:-40%}100%{left:130%}}
+.b-entra{min-height:48px;padding:6px 20px;border:0;border-radius:14px;background:rgba(17,37,25,.82);color:var(--creme);font-weight:700;font-size:16px;cursor:pointer;margin-bottom:-14px}
+/* painéis */
+.dia{background:none;border:0;border-radius:0;padding:0}
+section.sempre{padding:0;margin:0!important}
+.pn{position:absolute;inset:0;z-index:6;display:grid;align-items:end;justify-items:center;padding-top:12px;background:rgba(9,20,13,.55);animation:fx-abre .16s both}
+.pn-x{width:100%;height:100%;max-width:580px;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--papel);border-radius:22px 22px 0 0;overflow:hidden;animation:painel .26s cubic-bezier(.2,.9,.3,1) both}
+@keyframes painel{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
+.pn-t{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 8px 18px}
+.pn-t h2{margin:0;font-size:24px;outline:0;scroll-margin:0}
+.fecha{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#e9dfc3;color:var(--tinta);cursor:pointer}
+.pn-c{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 16px 58px}
+.pn-x{position:relative}.pn-x::after{content:"";position:absolute;inset:auto 0 0;height:46px;background:linear-gradient(rgba(247,240,220,0),var(--papel) 75%);pointer-events:none}
+.pn-c>*:first-child{margin-top:0}
+.dia h3{font-size:18px;margin:22px 0 9px}
+/* jogar: os dois minijogos */
+.jogo{border:0;border-radius:20px;padding:0;overflow:hidden;box-shadow:var(--sombra)}
+.jogo+.jogo{margin-top:16px}
+.jg-a{position:relative;height:clamp(104px,20vh,158px);overflow:hidden;background:linear-gradient(#8fd3f2 46%,#6fb84c 46%)}
+.jg-a img{position:absolute;bottom:6px;width:auto}
+.jg-a .muro{left:50%;bottom:0;height:46%;transform:translateX(-50%)}
+.jg-b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px 16px}
+.jogo b{font-size:20px}.jg-b p{grid-column:1/-1;margin:0}.jg-b .bt{grid-column:1/-1;width:100%;margin:8px 0 2px;min-height:54px;font-size:19px}
+.pips{display:flex;gap:4px}.pips svg{width:24px;height:24px;filter:grayscale(1);opacity:.3}.pips svg.ok{filter:none;opacity:1}
+/* missões */
+.cx{background:var(--creme);border-radius:20px;padding:14px;box-shadow:var(--sombra)}
+.presente{min-height:66px;border-radius:16px;font-size:clamp(23px,7vw,28px);background:linear-gradient(#a3dc70,#79bf45);box-shadow:0 5px 0 #4d8b2a,inset 0 2px 0 rgba(255,255,255,.45)}
+.presente:active{transform:translateY(5px);box-shadow:0 0 0 #4d8b2a}
+.presente[disabled]{min-height:48px;background:#e3f1d3;color:#2c5a37;font-size:17px;box-shadow:none;transform:none}
+.seq{margin:12px 0 0;font-size:15px}
+.trilha{gap:0;margin-top:16px;position:relative}
+.trilha::before{content:"";position:absolute;left:12.5%;right:12.5%;top:16px;height:4px;background:#e3dcc3}
+.trilha li{border:0;background:none;padding:0 3px;font-size:12px;position:relative}
+.trilha li::before{content:"";display:block;width:36px;height:36px;margin:0 auto 6px;border-radius:50%;background:#e3dcc3;box-shadow:0 0 0 4px var(--creme)}
+.trilha li.ok{background:none}.trilha li.ok::before{background:linear-gradient(#ffdc78,#ffc52f)}
+.trilha li::after{content:"";position:absolute;left:50%;top:9px;width:16px;height:9px;margin-left:-9px;border:solid #a79f82;border-width:0 0 3px 3px;transform:rotate(-45deg) scale(.8);opacity:0}.trilha li.ok::after{opacity:1;border-color:var(--mata)}
+.missoes{gap:9px}
+.missoes li{border:0;border-radius:16px;background:var(--creme);padding:10px 12px;min-height:62px;box-shadow:var(--sombra)}
+.missoes li.feita{background:#e8f3da;box-shadow:none}
+.missoes .ck{width:38px;height:38px;border:0;border-radius:12px;background:var(--verde);color:var(--ouro)}.missoes li.feita .ck{background:#79bf45;color:#fff;font-size:20px}
+.missoes .vl{display:inline-flex;align-items:center;gap:4px}.missoes .vl svg{width:22px;height:22px}
+.tarefa{margin-top:16px;border-radius:20px;border:0;background:#fff3c9;padding:14px;box-shadow:var(--sombra)}
+.tf-topo span{background:var(--verde)}.tf-and i,.nivel i{border:0;height:12px;background:rgba(28,44,24,.14)}
+.premio,.bem{border:0;background:#fff3c9;border-radius:16px}
+.esp{border:0;border-radius:20px;box-shadow:var(--sombra);background:var(--creme)}
+/* soldado */
+.sd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.av{border:0;background:none;padding:0}.av-topo{display:block}
+.av-fig{width:112px;border:0;border-radius:18px;padding:10px 14px 10px;background:linear-gradient(to top,#6fb84c 40px,#8fd3f2 40px)}
+.av-fig.mold{margin:4px;box-shadow:0 0 0 4px var(--mold)}
+.sd-n b{display:block;font:400 21px/1.15 var(--g);overflow-wrap:anywhere}.sd-n>span{display:inline-block;margin:6px 0 10px;border-radius:9px;background:var(--ouro);padding:4px 10px;font:400 14px/1.2 var(--g)}
+.nivel{margin:0}.nivel b{background:none;color:var(--tinta);padding:0;font-size:16px}.nivel i{border-radius:6px}.nivel u{border-radius:6px}
+.fichas{list-style:none;padding:0;margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fichas li{display:grid;justify-items:center;gap:3px;border-radius:16px;background:var(--creme);padding:10px 2px 9px;font-size:12.5px;font-weight:700;color:var(--texto);box-shadow:var(--sombra)}.fichas .ic{color:var(--verde)}.fichas b{font:400 19px/1.1 var(--g);color:var(--tinta)}
+.sd>.bt,.sd-bt{width:100%;margin-top:16px}.sd-bt+.av-ed{margin-top:2px}
+.av-op button i{border:0;box-shadow:inset 0 0 0 2px rgba(20,22,15,.25)}.av-op button[aria-pressed=true]{border-color:transparent;background:var(--ouro)}
+.evo{list-style:none;padding:2px 16px 8px;margin-inline:-16px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(98px,1fr);gap:8px;overflow-x:auto;scrollbar-width:none}.evo::-webkit-scrollbar{display:none}.evo li>span,.evo li>small{display:block}.evo li>small{font-weight:400;margin-top:2px}
+.evo li{border-radius:14px;background:#ece3ca;padding:6px 3px 8px;text-align:center;font-size:12px;font-weight:700;line-height:1.15;color:var(--texto)}.evo svg{display:block;width:100%;height:auto;margin-bottom:4px;filter:grayscale(1);opacity:.4}
+.evo li.ok svg{filter:none;opacity:1}.evo li.ok{background:#e3f1d3}.evo li[aria-current]{background:var(--ouro);color:var(--tinta)}
+.med li{border:0;background:var(--creme);box-shadow:var(--sombra)}.med li i{border:0}
+.minhas{margin-top:22px}.minhas p{font:400 18px/1.15 var(--g);color:var(--tinta);margin-bottom:9px}
+/* tropa */
+.grade{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.tl{height:100%;min-height:112px;display:grid;justify-items:center;align-content:center;gap:9px;padding:12px 4px;border-radius:20px;background:var(--creme);box-shadow:0 4px 0 #dccfa8,0 14px 22px -18px rgba(28,44,24,.6);text-decoration:none;text-align:center;font:400 14.5px/1.15 var(--g);transition:transform .1s,box-shadow .1s}
+.tl:active{transform:translateY(4px);box-shadow:0 0 0 #dccfa8}
+.tl>span{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--verde);color:var(--ouro)}.tl .ic{width:28px;height:28px}
+.tl>span.cl{background:none}.tl .cl-ins{width:46px;height:53px}
+/* mapa */
+.abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:15px;background:#e9dfc3;margin-bottom:16px}
+.abas button{min-height:44px;border:0;border-radius:12px;background:none;font-weight:700;font-size:clamp(13px,3.9vw,15px);padding:0 4px;white-space:nowrap;cursor:pointer}.abas button[aria-selected=true]{background:var(--verde);color:var(--creme)}
+#p-mapa .col{display:none}#p-mapa[data-aba=mapa] .col.b,#p-mapa[data-aba=busca] .col.a,#p-mapa[data-aba=portao] .col.c{display:block}
+#p-mapa section{padding:0;margin-top:0}#p-mapa .fim{margin-top:24px}#p-mapa .col.b h2,#p-mapa .col.c h2{font-size:21px}
+.cena{border:0;border-radius:18px}.cena img{aspect-ratio:1280/560}
+.placar{margin:-22px 10px 0;gap:7px}.placar li{border:0;border-radius:14px;box-shadow:var(--sombra)}.placar b{font-size:clamp(19px,5.6vw,26px)}
+.hora{margin:10px 0 14px}
+.busca{border:0;border-radius:20px}.busca label{font-size:23px}.busca .linha .bt{box-shadow:none}
+.placa,.cid button,.portao,.ficha,.nao{border:0;box-shadow:var(--sombra)}
+.portao img{border:0}.barra{border:0;height:16px;background:rgba(28,44,24,.14)}.barra i{border:0}
+.mapa{border:0;border-radius:20px}.vb{border:0}
+.aviso{border:0;margin:0 0 16px;box-shadow:var(--sombra)}
+/* conta */
+.porta h3{font-size:22px}
+.eu-q{font-weight:700;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.minha{border:0;margin:0}.minha h3{display:none}
+.minha-l{gap:0}
+#minha>.minha-l,.lista{display:grid;border-radius:18px;background:var(--creme);box-shadow:var(--sombra);overflow:hidden;margin-top:14px}
+#minha>.minha-l .lig,.lista .lig{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;padding:8px 16px;margin:0;text-align:left;text-decoration:none;font-size:16px;border-top:1px solid var(--linha)}
+#minha>.minha-l .lig::after,.lista a.lig::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);opacity:.45;flex:none}#minha>.minha-l .lig[aria-expanded=true]::after{transform:rotate(135deg)}
+#m-sair{order:9}#m-apaga-ab{order:8;color:#8f1d12}
+.lista .lig:first-child{border-top:0}
+.minha form{background:var(--creme);border-radius:18px;padding:4px 14px 16px;margin-top:10px;box-shadow:var(--sombra)}
+.liga{position:relative;width:50px;height:30px;border-radius:15px;background:#b9b298;transition:background .2s;flex:none}.liga::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+[aria-checked=true] .liga{background:#5fa53f}[aria-checked=true] .liga::after{transform:translateX(20px)}
+/* recado curto que aparece por cima */
+#j-msg{position:absolute;left:14px;right:14px;top:10px;z-index:20;margin:0 auto;width:fit-content;max-width:min(440px,calc(100% - 28px));min-height:0;padding:11px 18px;border-radius:16px;background:#112519;color:var(--creme);font-size:15px;line-height:1.3;box-shadow:0 12px 26px -10px rgba(0,0,0,.6);opacity:0;transform:translateY(-16px);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,1.4,.4,1)}
+#j-msg.on{opacity:1;transform:none}#j-msg:empty{display:none}
+@media (max-width:359px){.hud{gap:6px;padding-inline:9px}.hd-eu{gap:0 8px}.pill{padding-right:8px;font-size:13.5px;gap:3px}.pill svg{width:20px;height:20px}.hd-n b{font-size:14px}.fichas{gap:6px}.tl{min-height:98px;font-size:13px}.sd{gap:12px}.av-fig{width:98px}.trilha li{font-size:12px}}
+@media (max-height:600px){.doca{gap:9px;padding-bottom:28px}.jogar{min-height:58px;font-size:26px}.obj{min-height:56px}}
+@media (min-width:900px){.hud{padding-inline:22px}.hd-eu{flex:0 1 330px}.titulo .beta{right:auto;left:calc(50% + 190px)}.pn{padding-top:22px}.pn-x{max-width:640px}#p-mapa .pn-x{max-width:760px}.pn-c{padding-inline:22px}.pn-t{padding-left:24px;padding-right:16px}.doca{padding-bottom:40px}}
+@media (prefers-reduced-motion:reduce){.ceu *,.c-eu canvas,.pn,.pn-x,.jogar::after,.obj *{animation:none!important}}
+
+.tl i{font-style:normal}
+body[data-em=fora] .c-base{transform:scale(.84)}
+#p-soldado .dica{margin:10px 0 0;text-align:center}#p-soldado .aviso-ok:empty{display:none}
+.jg-a .rival{filter:sepia(.55) saturate(1.7) hue-rotate(-38deg)}
+@media (min-width:900px){body[data-em=fora] .c-base{transform:scale(.72)}.titulo h1{font-size:54px}}
 </style>
 <script>/* convite: guarda o ?de= (o @ de quem chamou) e tira do endereço antes de qualquer medição, para o @ nunca chegar ao GA4 */
 (function(){try{var m=location.search.match(/[?&]de=([^&]*)/);if(!m)return;window.TROPA_DE=decodeURIComponent(m[1]);var q=location.search.replace(/([?&])de=[^&]*&?/,'$1').replace(/[?&]$/,'');history.replaceState(null,'',location.pathname+q+location.hash)}catch(e){}})();</script>
 {{GA}}
 </head>
-<body>
-<header class="topo"><div class="dentro"><a class="volta" href="/">← Bizu da Tropa</a><h1>Avante, Tropa!<span class="beta">beta</span></h1></div></header>
+<body data-em="fora">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-base" viewBox="0 0 24 24"><path d="M4 21V10l8-6 8 6v11zM10 21v-6h4v6M12 4V1.500M12 1.500h4"/></symbol>
+ <symbol id="i-missoes" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 2.500h6v3H9zM8 13l2.500 2.500L16 10.500"/></symbol>
+ <symbol id="i-tropa" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.500"/><path d="M5.500 20.500c0-4 2.800-6 6.500-6s6.500 2 6.500 6M4.700 11.500a2.500 2.500 0 1 1 1.200-4.600M19.300 11.500a2.500 2.500 0 1 0-1.200-4.600M2 17.500c0-1.500.6-2.600 1.700-3.300M22 17.500c0-1.500-.6-2.600-1.700-3.300"/></symbol>
+ <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M3 6.500l6-2.500 6 2.500 6-2.500v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/></symbol>
+ <symbol id="i-conta" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></symbol>
+ <symbol id="i-fecha" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-jogar" viewBox="0 0 24 24"><path d="M7 4.500v15l12.500-7.500z"/></symbol>
+ <symbol id="i-chamada" viewBox="0 0 24 24"><path d="M4 10v4l3 .5V9.500zM7 9.500L18 5v14L7 14.500M9 15l1 5h3l-1.300-4M21 10v4"/></symbol>
+ <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></symbol>
+ <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6c-2-1.700-5-2.300-9-2v14.500c4-.3 7 .3 9 2 2-1.700 5-2.300 9-2V4c-4-.3-7 .3-9 2zM12 6v14.500"/></symbol>
+ <symbol id="i-amigo" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M2.500 21c0-4.500 3-7 7.500-7 1.600 0 3 .3 4.200 1M18.500 14v7M15 17.500h7"/></symbol>
+ <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l5-2.800z"/></symbol>
+ <symbol id="i-subir" viewBox="0 0 24 24"><path d="M5 12l7-7 7 7M5 19l7-7 7 7"/></symbol>
+ <symbol id="i-guerra" viewBox="0 0 24 24"><path d="M5 21V3.500M5 4c3-1.500 5 1.500 8 0v7c-3 1.500-5-1.500-8 0M19 21V9.500M19 10c-1.200-.7-2.200-.5-3.200-.1M15.800 16.500c1-.4 2-.6 3.200.1"/></symbol>
+ <symbol id="i-pelotao" viewBox="0 0 24 24"><path d="M3 13l9-5 9 5M3 19l9-5 9 5M12 2.200l1 2 2.100.3-1.500 1.500"/></symbol>
+ <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 2.500l8 3v6c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10v-6zM12 8v7M8.500 11.500h7"/></symbol>
+ <symbol id="i-parceria" viewBox="0 0 24 24"><path d="M2.500 7l4-2 5.500 2 5.500-2 4 2v8l-3 1.500M12 7l-3.500 4.500c1.500 1.500 3.300 1 4.500-.5l5 5c-1 1.500-2.300 1.500-3.300.8-.7 1.500-2.200 1.700-3.200.7-1.200 1-2.500.7-3.300-.3L2.500 15z"/></symbol>
+ <symbol id="i-alianca" viewBox="0 0 24 24"><circle cx="8.500" cy="13" r="6"/><circle cx="15.500" cy="13" r="6"/><path d="M12 2v3"/></symbol>
+ <symbol id="i-quartel" viewBox="0 0 24 24"><path d="M3 21V9h3V6h3v3h6V6h3v3h3v12zM10 21v-5a2 2 0 0 1 4 0v5M6.500 13h.01M17.500 13h.01"/></symbol>
+ <symbol id="i-ranking" viewBox="0 0 24 24"><path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H3.500c0 3.500 1.300 5.500 4 6M17 5h3.500c0 3.500-1.300 5.500-4 6M12 15v3.500M8 21h8l-1-2.500H9z"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16a1.500 1.500 0 0 1 1.500 1.500v10A1.500 1.500 0 0 1 20 17h-8l-5 4v-4H4a1.500 1.500 0 0 1-1.500-1.500v-10A1.500 1.500 0 0 1 4 4zM7.500 9h9M7.500 12.500h5.500"/></symbol>
+ <symbol id="i-mural" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.500"/><path d="M7 8.500h5v4H7zM15 8.500h2M15 12h2M7 16h10"/></symbol>
+ <symbol id="i-forca" viewBox="0 0 24 24"><path d="M13.500 2.500L5 13.500h6l-1 8 9-11.500h-6.500z"/></symbol>
+ <symbol id="i-muro" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9.700h18M3 14.300h18M9 5v4.700M15 9.700v4.600M9 14.300V19"/></symbol>
+</defs></svg>
+<div class="ap" id="ap">
+<header class="hud">
+ <a class="volta" href="/" data-fora>← Bizu da Tropa</a>
+ <button class="hd-eu" id="hd-eu" type="button" data-jogo data-abre="soldado"><span class="hd-f" aria-hidden="true"><i><canvas class="av-c" width="168" height="336"></canvas></i><em id="hd-niv">1</em></span><span class="hd-n"><b id="hd-nome"></b><small id="hd-pat"></small><i aria-hidden="true"><u id="hd-barra"></u></i></span></button>
+ <span class="hd-r" data-jogo><span class="pill" id="pts-topo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#86c552"/><path d="M7 14.500l5-5 5 5" fill="none" stroke="#14160f" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="j-pts">0</b><span class="vh"> pontos</span></span><span class="pill" id="hd-est"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.800l3 6.600 7.200.8-5.400 4.800 1.500 7.100L12 17.500l-6.300 3.600 1.500-7.100L1.800 9.200 9 8.400z" fill="#ffcd46"/></svg><b id="hd-estn">0</b><span class="vh"> estrelas</span></span></span>
+</header>
 <main class="lendo">
-<div class="col">
- <div class="cena"><img id="cena" src="topo-aberto-m.webp" srcset="topo-aberto-m.webp 768w,topo-aberto.webp 1280w" sizes="(min-width:900px) 560px,100vw" width="1280" height="820" alt="Um soldado de capacete na frente da tropa em forma, com o portão aberto ao fundo" fetchpriority="high"></div>
- <ul class="placar"><li><b id="n-total">–</b>militares</li><li><b id="n-cor">–</b>coronéis</li><li><b id="n-res">–</b>na reserva</li></ul>
- <div class="aviso"><p>A lista da tropa entra hoje à noite. Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir.</p><a class="bt" href="https://www.instagram.com/bizudatropa/reel/DhMS-t_JVNM/" target="_blank" rel="noopener">Ver o episódio 1</a></div>
- <p class="hora" id="hora" role="status"></p>
+<div class="ceu" id="ceu" aria-hidden="true"></div>
+<div id="frente">
+ <button class="c-toca" id="c-toca" type="button" aria-label="Sua base"></button>
+ <div class="titulo" data-fora><h1>Avante, Tropa!<span class="beta">beta</span></h1></div>
+ <button class="c-eu" id="c-eu" type="button" aria-label="Seu soldado"><canvas class="av-c" width="168" height="336"></canvas></button>
  <section id="chamado" hidden><div class="chamado" role="status"><b id="ch-t"></b><p>Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir.</p><button class="bt" id="ch-ir" type="button">Ver o exército</button></div></section>
- <section class="sempre" aria-labelledby="t-dia"><div class="dia" id="dia">
-  <div class="dia-topo"><h2 id="t-dia">Hoje na tropa</h2><span class="pts" id="pts-topo" hidden><b id="j-pts">0</b> pontos</span></div>
-  <div class="porta" id="portaria">
+ <div class="doca">
+  <button class="obj" id="obj" type="button" data-jogo><span class="obj-i" id="obj-i" aria-hidden="true"></span><span><small id="obj-k">Próximo objetivo</small><b id="obj-t"></b><i id="obj-and" aria-hidden="true" hidden><u id="obj-b"></u></i></span><span class="obj-p" id="obj-p"></span></button>
+  <button class="bt jogar" id="b-jogar" type="button"><svg class="ic" aria-hidden="true"><use href="#i-jogar"/></svg>JOGAR</button>
+  <button class="b-entra" id="b-entrar" type="button" data-fora>Já tenho conta</button>
+ </div>
+</div>
+<section class="sempre" aria-label="Jogo"><div class="dia" id="dia">
+<div class="pn" id="p-porta" role="dialog" aria-labelledby="t-dia" hidden><div class="pn-x"><div class="pn-t"><h2 id="t-dia" tabindex="-1">Entre na tropa</h2><button class="fecha" type="button" data-abre="base" aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-fecha"/></svg></button></div><div class="pn-c">
+<div class="porta" id="portaria">
    <div data-tela="entrada">
-    <p class="porta-t">Crie sua conta para jogar: chamada do dia, missões, seu soldado e o minijogo.</p>
+    <p class="porta-t">Crie sua conta e comece a sua base. É de graça.</p>
     <button class="bt" type="button" id="p-criar">Criar conta</button>
     <button class="bt claro" type="button" id="p-entrar">Já tenho conta</button>
     <p class="porta-ig">Siga o <a href="https://www.instagram.com/bizudatropa/" target="_blank" rel="noopener">@bizudatropa</a> e acompanhe a série.</p>
@@ -322,9 +523,69 @@ main.espera section.sempre{display:block}
     <button class="lig" type="button" data-vai="entrar">Voltar</button>
    </form>
   </div>
-  <div id="jogo" hidden>
-  <p class="bem" id="bem" role="status" hidden></p>
-  <div class="porta esp" id="espera" hidden>
+</div></div></div>
+<div id="jogo" hidden>
+<div class="pn" id="p-jogar" role="dialog" aria-labelledby="minijogos" hidden><div class="pn-x"><div class="pn-t"><h2 id="minijogos" tabindex="-1">Escolha a batalha</h2><button class="fecha" type="button" data-abre="base" aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-fecha"/></svg></button></div><div class="pn-c">
+<div class="jogo"><div class="jg-a" aria-hidden="true"><img class="muro" src="dq-muro-1.webp" alt="" loading="lazy"><img src="dq-soldado-arremesso.webp" alt="" loading="lazy" style="left:0;height:118%;bottom:-6px"><img src="dq-zumbi-grandao-1.webp" alt="" loading="lazy" style="right:2%;height:92%"></div>
+ <div class="jg-b"><b>Defesa do Quartel</b><span class="pips" id="jg-pips" aria-hidden="true"></span><p>Arremesse nos zumbis e segure o muro por 90 segundos.</p><p id="jg-info"></p><a class="bt" id="jg-ir" href="defesa">Jogar</a></div></div>
+<div class="jogo"><div class="jg-a" aria-hidden="true"><img src="dq-soldado-frente.webp" alt="" loading="lazy" style="left:1%;height:88%"><img src="dq-soldado-frente.webp" alt="" loading="lazy" style="left:18%;height:108%;bottom:-6px"><img class="rival" src="dq-soldado-frente.webp" alt="" loading="lazy" style="right:1%;height:88%"><img class="rival" src="dq-soldado-frente.webp" alt="" loading="lazy" style="right:18%;height:108%;bottom:-6px"></div>
+ <div class="jg-b"><b>Linha de Frente</b><span class="pips" id="jf-pips" aria-hidden="true"></span><p>Mande o pelotão certo e derrube a bandeira rival em 75 segundos.</p><p id="jf-info"></p><a class="bt" id="jf-ir" href="frente">Jogar</a></div></div>
+</div></div></div>
+<div class="pn" id="p-missoes" role="dialog" aria-labelledby="t-missoes" hidden><div class="pn-x"><div class="pn-t"><h2 id="t-missoes" tabindex="-1">Missões</h2><button class="fecha" type="button" data-abre="base" aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-fecha"/></svg></button></div><div class="pn-c">
+<div class="cx"><button class="bt presente" id="presente" type="button">Presente! 🫡</button>
+<p class="seq" id="j-seq">Responda à chamada uma vez por dia.</p>
+<div class="premio" id="premio" role="status" hidden></div>
+<ol class="trilha" id="trilha" aria-label="Recompensas por dias seguidos">
+   <li data-d="1"><b>1 dia</b>Medalha</li>
+   <li data-d="3"><b>3 dias</b>Boina preta</li>
+   <li data-d="7"><b>7 dias</b>Moldura</li>
+   <li data-d="30" class="trava"><b>30 dias</b>Farda especial</li>
+  </ol></div>
+<div class="tarefa" id="tarefa" hidden>
+   <div class="tf-topo"><h3 id="tf-tit">Tarefa do episódio</h3><span id="tf-rel"></span></div>
+   <p class="tf-tx" id="tf-tx"></p>
+   <div class="tf-and" id="tf-and" hidden><i aria-hidden="true"><u id="tf-barra"></u></i><span id="tf-v"></span></div>
+   <form id="tf-form" novalidate hidden><label for="tf-senha">Senha do episódio</label>
+    <div class="tf-l"><input id="tf-senha" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="bt" type="submit">Enviar</button></div>
+    <p class="erro" role="alert"></p></form>
+   <a class="bt" id="tf-ir" href="defesa" hidden>Jogar</a>
+   <p class="tf-rec" id="tf-rec"></p>
+   <p class="tf-col" id="tf-col" hidden></p>
+  </div>
+<h3>Missões de hoje</h3>
+<ul class="missoes" id="missoes"></ul>
+</div></div></div>
+<div class="pn" id="p-soldado" role="dialog" aria-labelledby="t-soldado" hidden><div class="pn-x"><div class="pn-t"><h2 id="t-soldado" tabindex="-1">Seu soldado</h2><button class="fecha" type="button" data-abre="base" aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-fecha"/></svg></button></div><div class="pn-c">
+<div id="av-bloco" hidden><div class="sd"><div class="av"><div class="av-topo"><div class="av-fig" id="av-fig"><canvas class="av-c" id="av-tela" width="168" height="336" role="img" aria-label="Seu soldado, com o visual que você escolheu"></canvas><span class="av-cl" id="av-cl" role="img" hidden></span></div></div></div>
+ <div class="sd-n"><b id="sd-nome"></b><span id="sd-pat"></span><div class="nivel"><b id="n-niv">Nível 1</b><span id="n-falta"></span><i aria-hidden="true"><u id="n-barra"></u></i></div></div></div></div>
+<div id="av-mexe" hidden><button class="bt sd-bt" id="av-abre" type="button" aria-expanded="false" aria-controls="av-ed">Mudar visual</button>
+ <p class="dica" id="av-info"></p><div class="av-ed" id="av-ed" hidden></div><p class="aviso-ok" id="av-msg" role="status"></p></div>
+<ul class="fichas" aria-hidden="true"><li><svg class="ic" aria-hidden="true"><use href="#i-forca"/></svg><b id="f-forca"></b>Força</li><li><svg class="ic" aria-hidden="true"><use href="#i-pelotao"/></svg><b id="f-tropas"></b>Tropas</li><li><svg class="ic" aria-hidden="true"><use href="#i-muro"/></svg><b id="f-muro"></b>Muro</li><li><svg class="ic" aria-hidden="true"><use href="#i-subir"/></svg><b id="f-bonus"></b>Bônus</li></ul>
+<p class="vh" id="jg-meu"></p>
+<h3>Sua base</h3>
+<ol class="evo" id="evo"></ol>
+<div class="minhas" id="minhas" hidden><p>Suas medalhas</p><ul class="med" id="j-med"></ul></div>
+<h3>Transferência</h3>
+<div class="cx tr-cx"><p class="meu" id="tr-onde"></p><button class="bt claro" type="button" id="tr-ir">Pedir transferência</button></div>
+</div></div></div>
+<div class="pn" id="p-tropa" role="dialog" aria-labelledby="t-tropa" hidden><div class="pn-x"><div class="pn-t"><h2 id="t-tropa" tabindex="-1">A tropa</h2><button class="fecha" type="button" data-abre="base" aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-fecha"/></svg></button></div><div class="pn-c">
+<ul class="grade" role="list"><li><a class="tl" id="gs-ir" href="guerra"><span><svg class="ic" aria-hidden="true"><use href="#i-guerra"/></svg></span>Guerra</a></li><li><a class="tl" id="pl-ir" href="pelotao"><span><svg class="ic" aria-hidden="true"><use href="#i-pelotao"/></svg></span>Pelotões</a></li><li><a class="tl" id="cl-ir" href="cla"><span id="cl-ico"><svg class="ic" aria-hidden="true"><use href="#i-escudo"/></svg></span><i id="cl-tl">Clãs</i></a></li><li><a class="tl" id="pa-ir" href="parceria"><span><svg class="ic" aria-hidden="true"><use href="#i-parceria"/></svg></span>Parcerias</a></li><li><a class="tl" id="al-ir" href="alianca"><span><svg class="ic" aria-hidden="true"><use href="#i-alianca"/></svg></span>Alianças</a></li><li><a class="tl" id="qt-ir" href="quartel"><span><svg class="ic" aria-hidden="true"><use href="#i-quartel"/></svg></span>Quartéis</a></li><li><a class="tl" id="bp-ir" href="chat"><span><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span>Chat</a></li><li><a class="tl" id="mu-ir" href="mural"><span><svg class="ic" aria-hidden="true"><use href="#i-mural"/></svg></span>Mural</a></li><li><a class="tl" id="rk-ir" href="ranking"><span><svg class="ic" aria-hidden="true"><use href="#i-ranking"/></svg></span>Ranking</a></li></ul>
+<p class="meu cl-meu" id="cl-meu" hidden></p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="escudo" viewBox="0 0 40 46"><path d="M4 3h32v21c0 10-7.5 16-16 19.5C11.5 40 4 34 4 24z" fill="currentColor" stroke="#14160f" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="ins0" viewBox="0 0 40 46"><use href="#escudo"/><path d="M20 9.5l2.35 6.26 6.68.3-5.23 4.18 1.78 6.45L20 23l-5.58 3.69 1.78-6.45-5.23-4.18 6.68-.3z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="ins1" viewBox="0 0 40 46"><use href="#escudo"/><path d="M22.5 8L12 21h6.5L16 31l12.5-14.5H22z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="ins2" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8.5 28l8-16 4.2 7.6 3-4.4L31.5 28z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="ins3" viewBox="0 0 40 46"><use href="#escudo"/><path d="M20 30.5C11 26 10.5 15.5 20 8c9.5 7.5 9 18 0 22.5z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 13.5v17" fill="none" stroke="#14160f" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="ins4" viewBox="0 0 40 46"><use href="#escudo"/><path d="M20.5 8c.8 5 6.5 7.5 6.5 14.5a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.4 0 2.2.9 3.4 2 3.6 1.2-3.6-.9-6.6 2.3-11.7z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="ins5" viewBox="0 0 40 46"><use href="#escudo"/><g fill="#fffdf4" stroke="#14160f" stroke-width="1.6"><path d="M20 18.5c3.8 0 6.8 3.4 6.8 6.6 0 2.6-2.6 3.6-6.8 3.6s-6.8-1-6.8-3.6c0-3.2 3-6.6 6.8-6.6z" stroke-linejoin="round"/><circle cx="12.4" cy="16.6" r="2.5"/><circle cx="17" cy="11.6" r="2.5"/><circle cx="23" cy="11.6" r="2.5"/><circle cx="27.6" cy="16.6" r="2.5"/></g></symbol>
+    <symbol id="ins6" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8 24.5l24-14v7l-24 14z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="ins7" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8.5 13c9-3.5 17.5-2 23 3-3-.3-5 .5-6.3 2 2.2 0 3.8.8 4.8 2.2-2.8-.2-4.8.6-6 2 1.4.2 2.6 1 3.2 2.2-8 2.4-15.2-1-18.7-11.4z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+   </defs></svg>
+</div></div></div>
+<div class="pn" id="p-conta" role="dialog" aria-labelledby="t-conta" hidden><div class="pn-x"><div class="pn-t"><h2 id="t-conta" tabindex="-1">Minha conta</h2><button class="fecha" type="button" data-abre="base" aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-fecha"/></svg></button></div><div class="pn-c">
+<p class="bem" id="bem" role="status" hidden></p>
+<div class="porta esp" id="espera" hidden>
    <p class="esp-t"><b id="d-tit"></b> <span id="d-joga"></span></p>
    <div id="d-como">
     <p class="esp-p"><span id="d-a"></span><b id="d-arroba"></b><span id="d-tx"></span></p>
@@ -341,84 +602,8 @@ main.espera section.sempre{display:block}
     <button class="lig" type="button" id="d-cancela">Cancelar o pedido</button>
    </form>
   </div>
-  <div class="nivel"><b id="n-niv">Nível 1</b><span id="n-falta"></span><i aria-hidden="true"><u id="n-barra"></u></i></div>
-  <button class="bt presente" id="presente" type="button">Presente! 🫡</button>
-  <p class="seq" id="j-seq">Responda à chamada uma vez por dia.</p>
-  <div class="premio" id="premio" role="status" hidden></div>
-  <ol class="trilha" id="trilha" aria-label="Recompensas por dias seguidos">
-   <li data-d="1"><b>1 dia</b>10 pontos e medalha</li>
-   <li data-d="3"><b>3 dias</b>Boina preta</li>
-   <li data-d="7"><b>7 dias</b>Semana completa e moldura</li>
-   <li data-d="30" class="trava"><b>30 dias</b>Farda especial e mural</li>
-  </ol>
-  <div class="tarefa" id="tarefa" hidden>
-   <div class="tf-topo"><h3 id="tf-tit">Tarefa do episódio</h3><span id="tf-rel"></span></div>
-   <p class="tf-tx" id="tf-tx"></p>
-   <div class="tf-and" id="tf-and" hidden><i aria-hidden="true"><u id="tf-barra"></u></i><span id="tf-v"></span></div>
-   <form id="tf-form" novalidate hidden><label for="tf-senha">Senha do episódio</label>
-    <div class="tf-l"><input id="tf-senha" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="bt" type="submit">Enviar</button></div>
-    <p class="erro" role="alert"></p></form>
-   <a class="bt" id="tf-ir" href="defesa" hidden>Jogar</a>
-   <p class="tf-rec" id="tf-rec"></p>
-   <p class="tf-col" id="tf-col" hidden></p>
-  </div>
-  <h3>Missões de hoje</h3>
-  <ul class="missoes" id="missoes"></ul>
-  <div id="av-bloco" hidden><h3>Seu soldado</h3>
-  <div class="av"><div class="av-topo"><div class="av-fig" id="av-fig"><canvas class="av-c" id="av-tela" width="168" height="336" role="img" aria-label="Seu soldado, com o visual que você escolheu"></canvas><span class="av-cl" id="av-cl" role="img" hidden></span></div>
-   <div class="av-tx"><p id="av-info"></p><button class="bt claro" id="av-abre" type="button" aria-expanded="false" aria-controls="av-ed">Mudar visual</button></div></div>
-   <div class="av-ed" id="av-ed" hidden></div>
-   <p class="aviso-ok" id="av-msg" role="status"></p></div></div>
-  <h3 id="minijogos">Minijogos</h3>
-  <div class="jogo"><b>Defesa do Quartel</b><p>Zumbis de desenho avançam por 3 caminhos. Arremesse neles e segure o muro por 90 segundos.</p>
-   <p class="meu" id="jg-meu"></p><p id="jg-info"></p><a class="bt" id="jg-ir" href="defesa">Jogar</a></div>
-  <div class="jogo"><b>Linha de Frente</b><p>Dois exércitos de desenho se empurram por 3 caminhos. Mande o pelotão certo e derrube a bandeira rival em 75 segundos.</p>
-   <p id="jf-info"></p><a class="bt" id="jf-ir" href="frente">Jogar</a></div>
-  <h3>Guerra semanal</h3>
-  <div class="jogo"><b>Guerra dos estados</b><p>Os exércitos dos 27 estados se enfrentam a semana inteira. Cada partida sua soma força para o seu estado.</p>
-   <a class="bt" id="gs-ir" href="guerra">Ver a guerra</a></div>
-  <h3>Pelotões</h3>
-  <div class="jogo"><b>Pelotão da sua cidade</b><p>Cada cidade é um pelotão do exército do estado. Veja o placar da semana e quem comanda o seu.</p>
-   <a class="bt" id="pl-ir" href="pelotao">Ver pelotões</a></div>
-  <h3>Clãs</h3>
-  <div class="jogo"><b>Clã do seu estado</b><p id="cl-tx">Grupos de até 20 militares do mesmo estado, com insígnia, placar e meta da semana. A entrada é por convite.</p>
-   <p class="meu cl-meu" id="cl-meu" hidden></p><a class="bt" id="cl-ir" href="cla">Ver clãs</a>
-   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-    <symbol id="escudo" viewBox="0 0 40 46"><path d="M4 3h32v21c0 10-7.5 16-16 19.5C11.5 40 4 34 4 24z" fill="currentColor" stroke="#14160f" stroke-width="3" stroke-linejoin="round"/></symbol>
-    <symbol id="ins0" viewBox="0 0 40 46"><use href="#escudo"/><path d="M20 9.5l2.35 6.26 6.68.3-5.23 4.18 1.78 6.45L20 23l-5.58 3.69 1.78-6.45-5.23-4.18 6.68-.3z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
-    <symbol id="ins1" viewBox="0 0 40 46"><use href="#escudo"/><path d="M22.5 8L12 21h6.5L16 31l12.5-14.5H22z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
-    <symbol id="ins2" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8.5 28l8-16 4.2 7.6 3-4.4L31.5 28z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
-    <symbol id="ins3" viewBox="0 0 40 46"><use href="#escudo"/><path d="M20 30.5C11 26 10.5 15.5 20 8c9.5 7.5 9 18 0 22.5z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 13.5v17" fill="none" stroke="#14160f" stroke-width="1.6" stroke-linecap="round"/></symbol>
-    <symbol id="ins4" viewBox="0 0 40 46"><use href="#escudo"/><path d="M20.5 8c.8 5 6.5 7.5 6.5 14.5a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.4 0 2.2.9 3.4 2 3.6 1.2-3.6-.9-6.6 2.3-11.7z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
-    <symbol id="ins5" viewBox="0 0 40 46"><use href="#escudo"/><g fill="#fffdf4" stroke="#14160f" stroke-width="1.6"><path d="M20 18.5c3.8 0 6.8 3.4 6.8 6.6 0 2.6-2.6 3.6-6.8 3.6s-6.8-1-6.8-3.6c0-3.2 3-6.6 6.8-6.6z" stroke-linejoin="round"/><circle cx="12.4" cy="16.6" r="2.5"/><circle cx="17" cy="11.6" r="2.5"/><circle cx="23" cy="11.6" r="2.5"/><circle cx="27.6" cy="16.6" r="2.5"/></g></symbol>
-    <symbol id="ins6" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8 24.5l24-14v7l-24 14z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
-    <symbol id="ins7" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8.5 13c9-3.5 17.5-2 23 3-3-.3-5 .5-6.3 2 2.2 0 3.8.8 4.8 2.2-2.8-.2-4.8.6-6 2 1.4.2 2.6 1 3.2 2.2-8 2.4-15.2-1-18.7-11.4z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
-   </defs></svg></div>
-  <h3>Parcerias</h3>
-  <div class="jogo"><b>Parceria entre pelotões</b><p>Dois pelotões combinam uma meta conjunta da semana. Um comandante propõe, o outro aceita.</p>
-   <a class="bt" id="pa-ir" href="parceria">Ver parcerias</a></div>
-  <h3>Alianças</h3>
-  <div class="jogo"><b>Aliança entre estados</b><p>Dois exércitos lutam juntos por uma meta da semana. Só o comandante do estado propõe e aceita.</p>
-   <a class="bt" id="al-ir" href="alianca">Ver alianças</a></div>
-  <h3>Quartéis</h3>
-  <div class="jogo"><b>Quartel da cidade</b><p>Cada partida vira tijolo. A tropa da cidade ergue o quartel junta, até o nível 3.</p>
-   <a class="bt" id="qt-ir" href="quartel">Ver quartéis</a></div>
-  <h3>Ranking</h3>
-  <div class="jogo"><b>Ranking da tropa</b><p>Estados, cidades e todos os jogadores, pelos pontos do jogo. Veja em que posição você está.</p>
-   <a class="bt" id="rk-ir" href="ranking">Ver ranking</a></div>
-  <h3>Chat</h3>
-  <div class="jogo"><b>Chat da tropa</b><p>Converse com a tropa: sala geral, do seu estado, da sua cidade e conversa individual.</p>
-   <a class="bt" id="bp-ir" href="chat">Abrir chat</a></div>
-  <h3>Mural</h3>
-  <div class="jogo"><b>Mural do estado</b><p>Mande uma frase pronta para a tropa do seu estado, reaja às dos outros e veja o grito de guerra dos pelotões.</p>
-   <a class="bt" id="mu-ir" href="mural">Ver mural</a></div>
-  <h3>Transferência</h3>
-  <div class="jogo"><b>Mudar de cidade</b><p>Vai servir em outra cidade ou em outro estado? Peça a transferência e leve patente, nível e estrelas.</p>
-   <p class="meu" id="tr-onde"></p><button class="bt" type="button" id="tr-ir">Pedir transferência</button></div>
-  <div class="minhas" id="minhas" hidden><p>Suas medalhas</p><ul class="med" id="j-med"></ul></div>
-  <p class="aviso-ok" id="j-msg" role="status"></p>
-  <div class="minha" id="minha"><h3>Minha conta</h3>
-   <p id="m-quem"></p>
+<div class="minha" id="minha">
+   <p class="eu-q" id="m-quem"></p>
    <div class="minha-l"><button class="lig" type="button" id="m-ap-ab" aria-expanded="false" aria-controls="m-ap" hidden>Trocar apelido</button><button class="lig" type="button" id="m-ig-ab" aria-expanded="false" aria-controls="m-ig" hidden>Usar meu @ do Instagram</button><button class="lig" type="button" id="m-tr-ab" aria-expanded="false" aria-controls="m-tr">Transferência</button><button class="lig" type="button" id="m-sair">Sair</button><button class="lig" type="button" id="m-senha-ab" aria-expanded="false" aria-controls="m-senha">Trocar senha</button><button class="lig" type="button" id="m-apaga-ab" aria-expanded="false" aria-controls="m-apaga">Apagar minha conta</button></div>
    <form id="m-ap" novalidate hidden>
     <label for="m-ap-n">Novo apelido</label>
@@ -448,9 +633,18 @@ main.espera section.sempre{display:block}
     <p class="erro" role="alert"></p><button class="bt claro" type="submit">Apagar minha conta</button>
    </form>
    <p class="aviso-ok" id="m-msg" role="status"></p></div>
-  </div>
- </div></section>
- <section><div class="busca">
+<div class="lista"><button class="lig" type="button" id="m-som" role="switch" aria-checked="false">Sons do jogo<span class="liga" aria-hidden="true"></span></button><a class="lig" href="/">Site do Bizu da Tropa</a><a class="lig" id="m-priv" href="/privacidade">Política de privacidade</a></div>
+</div></div></div>
+</div>
+</div></section>
+<div class="pn" id="p-mapa" role="dialog" aria-labelledby="t-exercitos" data-aba="mapa" hidden><div class="pn-x"><div class="pn-t"><h2 id="t-exercitos" tabindex="-1">Exércitos do Brasil</h2><button class="fecha" type="button" data-abre="base" aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-fecha"/></svg></button></div><div class="pn-c">
+<div class="abas" role="tablist" aria-label="Mapa"><button type="button" role="tab" id="ab-mapa" data-aba="mapa" aria-selected="true">Mapa</button><button type="button" role="tab" id="ab-busca" data-aba="busca" aria-selected="false">Procurar @</button><button type="button" role="tab" id="ab-portao" data-aba="portao" aria-selected="false">Portão</button></div>
+<div class="col a">
+ <div class="cena"><img id="cena" src="topo-aberto-m.webp" srcset="topo-aberto-m.webp 768w,topo-aberto.webp 1280w" sizes="(min-width:900px) 720px,100vw" width="1280" height="820" alt="Um soldado de capacete na frente da tropa em forma, com o portão aberto ao fundo" fetchpriority="high"></div>
+<ul class="placar"><li><b id="n-total">–</b>militares</li><li><b id="n-cor">–</b>coronéis</li><li><b id="n-res">–</b>na reserva</li></ul>
+<div class="aviso"><p>A lista da tropa entra hoje à noite. Quer se alistar? Siga o @bizudatropa e comente a cidade onde você quer servir.</p><a class="bt" href="https://www.instagram.com/bizudatropa/reel/DhMS-t_JVNM/" target="_blank" rel="noopener">Ver o episódio 1</a></div>
+<p class="hora" id="hora" role="status"></p>
+<section><div class="busca">
   <form id="f" autocomplete="off" novalidate><label for="q">Digite seu @</label>
    <div class="linha"><input id="q" type="text" placeholder="@seunome" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="search"><button class="bt" type="submit">Procurar</button></div>
    <p class="atual" id="atual" hidden><span id="at-h"></span><span id="at-p"></span></p></form>
@@ -480,10 +674,16 @@ main.espera section.sempre{display:block}
  <section class="fim"><a class="bt" id="ep" href="https://www.instagram.com/bizudatropa/reel/DhOTJlaJA93/" target="_blank" rel="noopener">Ver o último episódio</a>
   <p>Quer sair da lista? Mande SAIR no direct do <a href="https://www.instagram.com/bizudatropa/" target="_blank" rel="noopener">@bizudatropa</a>.</p></section>
 </div>
+</div></div></div>
+<p class="aviso-ok" id="j-msg" role="status"></p>
 </main>
+<nav class="nav" aria-label="Principal"><ul><li><button type="button" data-abre="missoes"><svg class="ic" aria-hidden="true"><use href="#i-missoes"/></svg>Missões<em id="n-mis" hidden></em></button></li><li><button type="button" data-abre="tropa"><svg class="ic" aria-hidden="true"><use href="#i-tropa"/></svg>Tropa</button></li><li class="meio"><button type="button" data-abre="base"><svg class="ic" aria-hidden="true"><use href="#i-base"/></svg>Base</button></li><li><button type="button" data-abre="mapa"><svg class="ic" aria-hidden="true"><use href="#i-mapa"/></svg>Mapa</button></li><li><button type="button" data-abre="conta"><svg class="ic" aria-hidden="true"><use href="#i-conta"/></svg>Conta<em id="n-conta" hidden>!</em></button></li></ul></nav>
+</div>
 {{REGRAS}}
 {{CONTA}}
 {{AVATAR}}
+{{EFEITOS}}
+{{CENA}}
 <script>
 (function(){
 'use strict';
@@ -549,7 +749,7 @@ function procura(ev){
     if(!num&&!com)d.append(el('p','escolhe','Patente acima de soldado é para quem se alista comentando a cidade no episódio.'));
     if(!c&&!C){var cc=el('button','bt','Criar conta e escolher a cidade');cc.type='button';cc.onclick=function(){abreCriar(qm)};d.append(cc)}
     if(u){var b=el('button','lig','Ver o meu exército');b.type='button';b.onclick=function(){abreUF(u,true)};d.append(b)}
-    else{var bv=el('button','lig','Ver na lista da reserva');bv.type='button';bv.onclick=function(){reserva();$('sem').scrollIntoView({block:'start'})};d.append(bv)}
+    else{var bv=el('button','lig','Ver na lista da reserva');bv.type='button';bv.onclick=function(){aba('mapa');reserva();$('sem').scrollIntoView({block:'start'})};d.append(bv)}
     f.append(g,d);s.append(f);if(u)abreUF(u,false);else reserva();
   }else{
     var n=el('div','nao');
@@ -620,6 +820,8 @@ function zoom(v){
 }
 // o mapa aproxima no estado escolhido e mostra as cidades dele
 function foca(){
+  // com o mapa fechado não há medida: a página refaz a conta quando ele abre
+  FOCA=!$('mapa').getClientRects().length;if(FOCA)return;
   var s=$('mapa'),g=$('pts'),v=VB0,alvo=null;g.textContent='';
   [].forEach.call(s.querySelectorAll('.uf'),function(p){var on=p.getAttribute('data-uf')===uf;p.classList.toggle('sel',on);p.classList.toggle('fora',!!uf&&!on);if(on)alvo=p});
   if(alvo){s.insertBefore(alvo,g);var b=alvo.getBBox(),w=Math.max(b.width*1.3,100),h=Math.max(b.height*1.3,100*VB0[3]/VB0[2]);if(w/h<VB0[2]/VB0[3])w=h*VB0[2]/VB0[3];else h=w*VB0[3]/VB0[2];v=[b.x+b.width/2-w/2,b.y+b.height/2-h/2,w,h]}
@@ -634,7 +836,7 @@ function foca(){
   });
 }
 function abreUF(u,rola){
-  if(!E[u])return;uf=u;sel=-1;var e=E[u];
+  if(!E[u])return;uf=u;sel=-1;var e=E[u];if(rola)aba('mapa');
   $('v-br').hidden=true;$('v-uf').hidden=false;$('volta').hidden=false;
   $('e-nome').textContent=exercito(u);$('e-n').textContent=e.n?gente(e.n)+' · '+e.pos+'º entre os estados':'Nenhum militar por enquanto';
   cidades(false);nomes(false);foca();
@@ -672,7 +874,7 @@ function mostra(){
   semUF(false);
   estados(false);
 }
-var indo=false,DTX='',M=document.querySelector('main');
+var VI=null,PN='',PARTIU=0,FESTAP=0,indo=false,FOCA=false,DTX='',M=document.querySelector('main');
 function carrega(ja){
   if(indo)return;indo=true;
   fetch(BASE+'dados.json?t='+Math.floor(Date.now()/(ja?1:12e4)),{cache:'no-store'}).then(function(r){if(r.status===404)throw 404;if(!r.ok)throw 0;return r.text()}).then(function(tx){var j=JSON.parse(tx);
@@ -713,7 +915,9 @@ function tela(n){
 }
 function porta(){
   leConta();var at=logado();$('jogo').hidden=!at;$('portaria').hidden=at;$('pts-topo').hidden=!at;
-  if(at){le();desenha();minha()}else{le();tela(TELA)}
+  document.body.setAttribute('data-em',at?'dentro':'fora');
+  if(at){le();desenha();minha()}else{le();VI=null;$('j-pts')._alvo=$('hd-estn')._alvo=null;CE.poeBase(2);CE.poeTropa(6);tela(TELA)}
+  pnVe();
   claCarrega(6e4);
 }
 // etapa Clãs: o cartão e o selo mostram o clã de quem joga (insígnia, nome, lugar e pontos). O nome entra como texto;
@@ -722,8 +926,7 @@ var CLA=null,CLT=0,CLN=0,CLQ='';
 function claIns(i,c){var s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');i=i>=0&&i<8?Math.floor(i):0;c=c>=0&&c<6?Math.floor(c):0;s.setAttribute('class','cl-ins ci'+c);s.setAttribute('viewBox','0 0 40 46');s.setAttribute('aria-hidden','true');u.setAttribute('href','#ins'+i);s.append(u);return s}
 function claDesenha(){
   var K=logado()?CLA:null,m=$('cl-meu'),s=$('av-cl'),d;
-  m.textContent='';s.textContent='';m.hidden=!K;s.hidden=!K;$('cl-ir').textContent=K?'Ver meu clã':'Ver clãs';
-  $('cl-tx').textContent=K?'O seu clã no placar da semana do estado.':'Grupos de até 20 militares do mesmo estado, com insígnia, placar e meta da semana. A entrada é por convite.';
+  m.textContent='';s.textContent='';m.hidden=!K;s.hidden=!K;$('cl-tl').textContent=K?'Meu clã':'Clãs';
   if(!K){s.removeAttribute('aria-label');return}
   d=el('span');d.append(el('b','',K.nome),el('small','',(K.pos>0?pt(K.pos)+'º do estado · ':'')+pt(K.pts)+(K.pts===1?' ponto':' pontos')+' na semana'));
   m.append(claIns(K.ins,K.cor),d);s.append(claIns(K.ins,K.cor));s.setAttribute('aria-label','Insígnia do seu clã: '+K.nome);
@@ -748,14 +951,16 @@ function arrobaDe(v){v=String(v).trim().replace(/^[@\uff20]+/,'');return /^[A-Za
 function entrou(){
   var antes=logado();leConta();if(!C){tela('entrar');return}
   evento('tropa_conta',{etapa:C.estado==='ativa'?'ativa':C.dono?'dono':'apelido'});VISTO=Date.now();porta();
-  if(logado()&&!antes){carrega(true);$('dia').scrollIntoView({block:'start'})}
+  if(logado()&&!antes){carrega(true);casa(true)}
 }
 function boasVindas(lib){
   var b=$('bem'),q=C.ordem?'Você é o nº '+pt(C.ordem)+' da tropa, '+C.patente.toLowerCase()+',':'Você entra na tropa como soldado';
   b.textContent=lib?'@'+C.arroba+' confirmado. '+q+' e tem '+pt(C.estrelas)+(C.estrelas===1?' estrela.':' estrelas.'):'Conta criada. Você já joga como '+nomeC()+' e ganhou '+pt(C.estrelas)+(C.estrelas===1?' estrela':' estrelas')+' de boas-vindas.'+(C.dono?'':QUER?' Quer jogar com o @'+QUER+'? Peça em "Minha conta".':' Quer usar o seu @ do Instagram? Peça em "Minha conta".');b.hidden=false;
+  if(!lib)FX.festa({faixa:'Conta criada',titulo:'Boas-vindas à tropa!',texto:'Você joga como '+nomeC()+'. Toque em JOGAR para subir de nível e aumentar a sua base.',figura:avCopia(),itens:C.estrelas?['+'+pt(C.estrelas)+(C.estrelas===1?' estrela':' estrelas')]:[],botao:'Começar',grande:true});
+  else setTimeout(function(){if(Date.now()-FESTAP>4e3&&C)FX.festa({faixa:'@ confirmado',titulo:'@'+C.arroba,texto:q+' e tem '+pt(C.estrelas)+(C.estrelas===1?' estrela.':' estrelas.'),figura:avCopia()})},1200);
 }
 // "a" é o @ que a pessoa procurou antes de criar a conta: fica guardado só para já vir escrito no pedido do @, depois
-function abreCriar(a){QUER=arrobaDe(a||'');tela('criar');sugere($('c-apelido'),false);$('dia').scrollIntoView({block:'start'});evento('tropa_conta',{etapa:'abrir'});try{$('c-apelido').focus({preventScroll:true});$('c-apelido').select()}catch(e){}}
+function abreCriar(a){QUER=arrobaDe(a||'');vai('conta');tela('criar');sugere($('c-apelido'),false);evento('tropa_conta',{etapa:'abrir'});try{$('c-apelido').focus({preventScroll:true});$('c-apelido').select()}catch(e){}}
 function sair(){CT.api('sair');CT.sai();TELA='entrada';$('bem').hidden=true;porta();$('saida').hidden=true}
 // campo de cidade (cadastro e transferência): a pessoa digita e escolhe na lista dos municípios (cidades.json, baixado só quando o campo aparece)
 var CID=null,cidIndo=false,CIDS=[];
@@ -785,7 +990,7 @@ function cidCampo(ii,uu,depois,mudou){
     var u=$(uu),n=u.children.length;if(!n||u.hidden)return;
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();no=(no+(e.key==='ArrowDown'?1:-1)+n)%n;[].forEach.call(u.children,function(li,k){li.setAttribute('aria-selected',k===no?'true':'false')});$(ii).setAttribute('aria-activedescendant',uu+'-'+no)}
     else if(e.key==='Enter'){e.preventDefault();pega(u.children[no<0?0:no].dado)}
-    else if(e.key==='Escape'){u.hidden=true}
+    else if(e.key==='Escape'){e.stopPropagation();u.hidden=true}
   }
   // vale a cidade tocada na lista ou, se a pessoa só digitou, o nome que bate com uma cidade só
   o.escolhida=function(){
@@ -868,11 +1073,11 @@ function contaLiga(){
   $('c-sugere').onclick=function(){sugere($('c-apelido'),true)};$('m-ap-sug').onclick=function(){sugere($('m-ap-n'),true)};
   $('m-ap-ab').onclick=function(){if($('m-ap').hidden)$('m-ap-n').value=C.apelido||'';abreForm(this,'m-ap')};$('m-ig-ab').onclick=function(){abreForm(this,'m-ig')};
   $('m-ap').addEventListener('submit',function(ev){ev.preventDefault();var f=this,a=apelidoDe($('m-ap-n').value);if(a.length<3||a.length>20)return erroEm(f,APRUIM);envia(f,'trocar_apelido',{apelido:a},function(){fecha('m-ap');porta();if(C)$('m-msg').textContent='Apelido trocado. Agora você joga como '+nomeC()+'.'})});
-  $('m-ig').addEventListener('submit',function(ev){ev.preventDefault();var f=this,a=arrobaDe($('m-ig-n').value);if(!a)return erroEm(f,IGRUIM);envia(f,'trocar_arroba',{arroba:a},function(){$('m-ig-n').value='';QUER='';$('bem').hidden=true;porta();evento('tropa_conta',{etapa:'pedir'});$('dia').scrollIntoView({block:'start'})})});
+  $('m-ig').addEventListener('submit',function(ev){ev.preventDefault();var f=this,a=arrobaDe($('m-ig-n').value);if(!a)return erroEm(f,IGRUIM);envia(f,'trocar_arroba',{arroba:a},function(){$('m-ig-n').value='';QUER='';$('bem').hidden=true;porta();evento('tropa_conta',{etapa:'pedir'});$('p-conta').querySelector('.pn-c').scrollTop=0})});
   // com um @ pedido, a página pergunta sozinha ao servidor (1 vez por minuto, só com a página à vista) se ele já foi confirmado
   setInterval(function(){if(C&&C.dono&&!document.hidden&&!CT.pend()){VISTO=Date.now();CT.api('estado').then(function(r){if(r.ok&&!CT.pend())sinc()})}},6e4);
-  $('m-sair').onclick=function(){evento('tropa_conta',{etapa:'sair'});sair();$('dia').scrollIntoView({block:'start'})};
-  $('m-tr-ab').onclick=trAbre;$('tr-ir').onclick=function(){if($('m-tr').hidden)trAbre(true);try{$('m-tr-c').focus({preventScroll:true})}catch(e){}setTimeout(function(){$('m-tr').scrollIntoView({block:'center',behavior:'instant'})},60)};
+  $('m-sair').onclick=function(){evento('tropa_conta',{etapa:'sair'});sair();casa(true)};
+  $('m-tr-ab').onclick=trAbre;$('tr-ir').onclick=function(){vai('conta');if($('m-tr').hidden)trAbre(true);try{$('m-tr-c').focus({preventScroll:true})}catch(e){}setTimeout(function(){$('m-tr').scrollIntoView({block:'center',behavior:'instant'})},60)};
   $('m-tr').addEventListener('submit',function(ev){
     ev.preventDefault();var f=this,c=CIDT.escolhida(),T=C.transf||{preco:0};
     if(!c)return erroEm(f,'Escolha a cidade na lista.');
@@ -889,11 +1094,11 @@ function contaLiga(){
   });
   $('m-senha-ab').onclick=function(){abreForm(this,'m-senha')};$('m-apaga-ab').onclick=function(){abreForm(this,'m-apaga')};
   $('m-senha').addEventListener('submit',function(ev){ev.preventDefault();var f=this,n=$('m-s2').value;if(n.length<8)return erroEm(f,'A senha precisa ter pelo menos 8 caracteres.');envia(f,'trocar_senha',{senha:$('m-s1').value,nova:n},function(){$('m-s1').value=$('m-s2').value='';fecha('m-senha');$('m-msg').textContent='Senha trocada.'})});
-  $('m-apaga').addEventListener('submit',function(ev){ev.preventDefault();var f=this;if(!$('m-s3').value)return erroEm(f,'Digite a sua senha.');envia(f,'apagar',{senha:$('m-s3').value},function(){$('m-s3').value='';f.hidden=true;evento('tropa_conta',{etapa:'apagar'});CT.sai();TELA='entrada';$('bem').hidden=true;porta();$('saida').hidden=true;$('portaria').querySelector('.porta-t').textContent='Conta apagada. Quando quiser voltar, é só criar outra.';carrega(true);$('dia').scrollIntoView({block:'start'})})});
+  $('m-apaga').addEventListener('submit',function(ev){ev.preventDefault();var f=this;if(!$('m-s3').value)return erroEm(f,'Digite a sua senha.');envia(f,'apagar',{senha:$('m-s3').value},function(){$('m-s3').value='';f.hidden=true;evento('tropa_conta',{etapa:'apagar'});CT.sai();TELA='entrada';$('bem').hidden=true;porta();$('saida').hidden=true;$('portaria').querySelector('.porta-t').textContent='Conta apagada. Quando quiser voltar, é só criar outra.';carrega(true)})});
 }
 // a página voltou a aparecer: relê a conta (o minijogo pode ter mudado os pontos) e confere com o servidor
 function acorda(){
-  var a=logado();leConta();if(a!==logado()){porta();return}
+  PARTIU=0;var a=logado();leConta();if(a!==logado()){porta();return}
   if(logado()){le();desenha();minha();claCarrega(15e3)}
   if(C&&Date.now()-VISTO>3e4){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}
 }
@@ -911,12 +1116,14 @@ function feito(id,novas){
   if(id!=='chamada'){aviso('+'+m[3]+' pontos: '+m[1]+(novas.length?'. Medalha nova: '+MED[novas[0]][1]:'')+'.')}
   desenha();return novas;
 }
-function aviso(t){$('j-msg').textContent=t}
+var AVT=0;
+function aviso(t){var e=$('j-msg');e.textContent=t;e.classList.add('on');clearTimeout(AVT);AVT=setTimeout(function(){e.classList.remove('on')},Math.max(3500,String(t).length*70))}
 function presente(){
   if(!logado()||J.ult===hoje())return;var novas=[];
   J.seq=J.ult===ontem()?J.seq+1:1;J.ult=hoje();J.melhor=Math.max(J.melhor||0,J.seq);
   if(J.seq>=3)ganha('boina',novas);if(J.seq>=7){ganha('semana',novas);ganha('moldura',novas)}
-  feito('chamada',novas);CT.manda('presente').then(volta);evento('tropa_presente',{sequencia:J.seq});$('bem').hidden=true;
+  feito('chamada',novas);CT.manda('presente').then(volta);evento('tropa_presente',{sequencia:J.seq});$('bem').hidden=true;FX.som('presente');FX.vibra([20,40,20]);
+  if(!PN)aviso('Presença confirmada'+(J.seq>1?': '+J.seq+' dias seguidos.':'. Volte amanhã para começar a sequência.'));
   var p=$('premio');p.textContent='';p.append(el('b','','+10 pontos'),el('p','',J.seq===1?'Presença confirmada. Volte amanhã para começar a sequência.':'Presença confirmada: '+J.seq+' dias seguidos.'));
   if(novas.length){var u=el('ul','med');novas.forEach(function(k){var li=el('li');li.append(el('i','',MED[k][0]),document.createTextNode(MED[k][1]));u.append(li)});p.append(u)}
   var c=suaCidade();if(c)p.append(el('p','',c));
@@ -938,12 +1145,12 @@ function chamado(){
   var de=limpa(window.TROPA_DE||''),m=de?acha(de).m:null;window.TROPA_DE='';
   if(!m||souEu(de))return;
   var u=D.cidades[m[2]].uf;$('ch-t').textContent='@'+m[1]+' chamou você para o '+exercito(u)+'.';
-  $('ch-ir').onclick=function(){abreUF(u,true)};$('chamado').hidden=false;evento('tropa_convite',{etapa:'chegou'});
+  $('ch-ir').onclick=function(){$('chamado').hidden=true;vai('mapa');abreUF(u,true)};$('chamado').hidden=false;evento('tropa_convite',{etapa:'chegou'});
   if(!C)try{localStorage.setItem('tropa_de',m[1])}catch(e){}
 }
 /* ---------- Avatar, etapa A3: pele, cabelo, farda, boina e moldura. A escolha fica em J.av, guardada na conta.
    O GA4 recebe só tropa_avatar com a parte mexida (uma vez por parte, por visita), nunca o @ nem o visual. ---------- */
-var AV=TROPA_AV,avArte=null,avUlt={k:'',f:null},avMediu={};
+var AV=TROPA_AV,FX=TROPA_FX,CE=TROPA_CENA,avArte=null,avUlt={k:'',f:null},avMediu={};
 function avFig(v){
   if(!avArte)return null;var k=[v.p,v.c,v.f,v.b].join();
   if(avUlt.k!==k)avUlt={k:k,f:AV.pinta(avArte.im,avArte.ma,AV.cores(v))||avArte.im};
@@ -981,12 +1188,12 @@ function avDesenha(){
   if(!avArte)return;var v=AV.visual(J),mo=AV.moldura(v),px=AV.proximo(J);
   [].forEach.call(document.querySelectorAll('canvas.av-c'),function(c){avPoe(c,v)});
   [].forEach.call(document.querySelectorAll('.ficha.minha-f,.av-fig'),function(e){e.classList.toggle(e.classList.contains('ficha')?'moldura':'mold',!!mo);if(mo)e.style.setProperty('--mold',mo);else e.style.removeProperty('--mold')});
-  $('av-info').textContent='Escolha pele, cabelo, farda, boina e moldura. '+(px?'Próximo item: '+px.nome+', no nível '+px.n+'.':'Você já abriu todos os itens de nível.');
-  $('av-bloco').hidden=false;if(!$('av-ed').hidden)avEditor();
+  $('av-info').textContent=(px?'Próximo item: '+px.nome+', no nível '+px.n+'.':'Você já abriu todos os itens de nível.');
+  $('av-bloco').hidden=$('av-mexe').hidden=false;if(!$('av-ed').hidden)avEditor();
 }
 function desenha(){
   if(J.dia.d!==hoje())J.dia={d:hoje(),f:[]};
-  $('j-pts').textContent=pt(J.pts);
+  if(logado()){vistoLe();poeN($('j-pts'),J.pts,'ponto');poeN($('hd-estn'),+C.estrelas||0,'estrela')}else $('j-pts').textContent=pt(J.pts);
   // nível (1 a 30), ganho com os pontos; vale para qualquer patente
   var nv=TROPA.nivel(J.pts),a0=TROPA.limiar(nv),a1=TROPA.limiar(nv+1),topo=nv>=TROPA.NIVEL_MAX,falta=a1-J.pts;
   $('n-niv').textContent='Nível '+nv;$('n-falta').textContent=topo?'Nível máximo':(falta===1?'Falta 1 ponto':'Faltam '+pt(falta)+' pontos')+' para o nível '+(nv+1);$('n-barra').style.width=(topo?100:Math.max(3,(J.pts-a0)/(a1-a0)*100))+'%';
@@ -1000,11 +1207,12 @@ function desenha(){
   [].forEach.call($('trilha').children,function(li){var d=+li.getAttribute('data-d');li.classList.toggle('ok',d===1?!!J.med.apresentou:d===3?!!J.med.boina:d===7?!!J.med.semana:false)});
   var u=$('missoes');u.textContent='';
   MIS.forEach(function(m){
-    var f=J.dia.f.indexOf(m[0])>=0,li=el('li',f?'feita':''),tx=el('span','tx');li.append(el('span','ck',f?'✓':''));tx.append(el('b','',m[1]));
-    if(m[0]==='bizu'){var z=bizu(),s=el('small'),a=el('a','',z.t);a.href=z.href;a.onclick=function(){feito('bizu')};s.append(a,document.createTextNode(': '+z.s));tx.append(s)}
+    var f=J.dia.f.indexOf(m[0])>=0,li=el('li',f?'feita':''),tx=el('span','tx');var ck=el('span','ck',f?'✓':'');if(!f)ck.append(ic(MISIC[m[0]]));li.append(ck);tx.append(el('b','',m[1]));
+    if(m[0]==='bizu'){var z=bizu(),s=el('small'),a=el('a','',z.t);a.href=z.href;a.onclick=function(){PARTIU=1;feito('bizu')};s.append(a,document.createTextNode(': '+z.s));tx.append(s)}
     else if(m[0]==='reforco'){var s2=el('small'),r=el('button','ir','Chame um amigo para a tropa');r.type='button';r.onclick=reforco;s2.append(r);tx.append(s2)}
+    else if(m[0]==='reconhecimento'&&!f){var s3=el('small'),r3=el('button','ir',m[2]);r3.type='button';r3.onclick=function(){vai('mapa')};s3.append(r3);tx.append(s3)}
     else tx.append(el('small','',m[2]));
-    li.append(tx,el('span','vl',f?'Feita':'+'+m[3]));u.append(li);
+    var vl=el('span','vl',f?'Feita':'+'+m[3]);if(!f)vl.append(moeda('ponto'));li.append(tx,vl);u.append(li);
   });
   var t=Object.keys(MED).filter(function(k){return J.med[k]}),w=$('j-med'),eps=(C&&C.eps)||[];$('minhas').hidden=!t.length&&!eps.length;w.textContent='';
   t.forEach(function(k){var li=el('li');li.append(el('i','',MED[k][0]),document.createTextNode(MED[k][1]));w.append(li)});
@@ -1012,6 +1220,7 @@ function desenha(){
   eps.forEach(function(n){var li=el('li','ep');li.append(el('i','','🎬'),document.createTextNode('Episódio '+n));w.append(li)});
   tarefa();
   avDesenha();
+  if(logado())base(nv,pf,topo,falta,a0,a1);
 }
 /* ---------- Tarefa do episódio: o vídeo das 20h anuncia a tarefa e o cartão aparece das 20h às 19h59 do dia seguinte.
    Quem confere e dá a recompensa é o servidor (a senha nunca vem para a página). O GA4 recebe só tropa_tarefa com o número do
@@ -1056,9 +1265,111 @@ setInterval(function(){
   if(!logado()||document.hidden)return;tarefa();var d=new Date(TROPA.agora()-108e5);
   if((!C.tarefa||C.tarefa.ate<=TROPA.agora())&&d.getUTCHours()===20&&d.getUTCMinutes()<10&&Date.now()-VISTO>12e4){VISTO=Date.now();CT.manda('estado').then(volta)}
 },2e4);
-if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html';$('rk-ir').href='ranking.html';$('bp-ir').href='chat.html';$('gs-ir').href='guerra.html';$('pl-ir').href='pelotao.html';$('cl-ir').href='cla.html';$('pa-ir').href='parceria.html';$('qt-ir').href='quartel.html';$('al-ir').href='alianca.html';$('mu-ir').href='mural.html'}
-$('av-abre').onclick=function(){var ed=$('av-ed'),ab=ed.hidden;ed.hidden=!ab;this.setAttribute('aria-expanded',ab);this.textContent=ab?'Fechar':'Mudar visual';$('av-msg').textContent='';if(ab)avEditor()};
-contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});$('rk-ir').addEventListener('click',function(){evento('tropa_ranking_abrir',{})});$('bp-ir').addEventListener('click',function(){evento('tropa_chat_abrir',{})});$('gs-ir').addEventListener('click',function(){evento('tropa_guerra_abrir',{})});$('pl-ir').addEventListener('click',function(){evento('tropa_pelotao_abrir',{})});$('cl-ir').addEventListener('click',function(){evento('tropa_cla',{acao:'abrir'})});$('pa-ir').addEventListener('click',function(){evento('tropa_parceria',{acao:'abrir'})});$('qt-ir').addEventListener('click',function(){evento('tropa_quartel',{acao:'abrir'})});$('al-ir').addEventListener('click',function(){evento('tropa_alianca',{acao:'abrir'})});$('mu-ir').addEventListener('click',function(){evento('tropa_mural',{acao:'abrir'})});
+if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html';$('rk-ir').href='ranking.html';$('bp-ir').href='chat.html';$('gs-ir').href='guerra.html';$('pl-ir').href='pelotao.html';$('cl-ir').href='cla.html';$('pa-ir').href='parceria.html';$('qt-ir').href='quartel.html';$('al-ir').href='alianca.html';$('mu-ir').href='mural.html';$('m-priv').href='/privacidade.html'}
+$('av-abre').onclick=function(){var ed=$('av-ed'),ab=ed.hidden;ed.hidden=!ab;this.setAttribute('aria-expanded',ab);this.textContent=ab?'Fechar o editor':'Mudar visual';$('av-msg').textContent='';if(ab)avEditor()};
+/* ---------- A base e os painéis (redesenho de 23/12/2026) ----------
+   A tela principal é a base; missões, tropa, mapa, conta, soldado e minijogos abrem por cima dela, com endereço próprio (#missoes…),
+   e o botão "voltar" do aparelho fecha o painel. */
+var PNS={missoes:1,jogar:1,soldado:1,tropa:1,conta:1,mapa:1},PNA={minijogos:'jogar'},MISIC={chamada:'chamada',reconhecimento:'lupa',bizu:'livro',reforco:'amigo'};
+function ic(n){var s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');s.setAttribute('class','ic');s.setAttribute('aria-hidden','true');u.setAttribute('href','#i-'+n);s.append(u);return s}
+function moeda(t){var s=el('span');s.innerHTML=FX.ICO[t];return s.firstChild}
+function pnVe(){
+  var n=location.hash.slice(1);n=PNA[n]||n;if(!PNS[n])n='';
+  var x=!n?'':n==='mapa'||logado()?n:'porta',mudou=x!==PN;PN=x;
+  ['porta','jogar','missoes','soldado','tropa','conta','mapa'].forEach(function(k){$('p-'+k).hidden=k!==x});$('frente').inert=!!x;
+  var on=x==='porta'?'conta':!x||x==='jogar'||x==='soldado'?'base':x;
+  [].forEach.call(document.querySelectorAll('.nav [data-abre]'),function(b){if(b.getAttribute('data-abre')===on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(!mudou)return;
+  if(x){var p=$('p-'+x);p.querySelector('.pn-c').scrollTop=0;try{p.querySelector('h2').focus({preventScroll:true})}catch(e){}FX.som('abre');if(x==='mapa'&&D&&FOCA)foca();if(x==='soldado'){var ev=$('evo'),li=ev.querySelector('[aria-current]');if(li)ev.scrollLeft=li.offsetLeft-ev.offsetLeft-ev.clientWidth/2+li.offsetWidth/2}}
+  else CE.mede();
+}
+// #missoes e #mapa também são nomes de peças da página: o navegador rola até elas; o painel volta ao topo
+function pnTopo(){if(PN)$('p-'+PN).querySelector('.pn-c').scrollTop=0}
+function vai(n){if(n==='base'){casa();return}if(PN)history.replaceState(history.state,'','#'+n);else history.pushState({p:1},'','#'+n);pnVe()}
+// fecha o painel. ja: sem passar pelo histórico (entrou, saiu da conta)
+function casa(ja){if(!PN)return;FX.som('fecha');if(!ja&&history.state&&history.state.p){history.back();return}history.replaceState(null,'',location.pathname+location.search);pnVe()}
+function aba(n){
+  $('p-mapa').setAttribute('data-aba',n);[].forEach.call(document.querySelectorAll('.abas [data-aba]'),function(b){b.setAttribute('aria-selected',b.getAttribute('data-aba')===n)});
+  if(n==='mapa'&&D&&FOCA)foca();
+}
+function pnLiga(){
+  [].forEach.call(document.querySelectorAll('[data-abre]'),function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-abre');if(n===PN||(n==='conta'&&PN==='porta'))casa();else vai(n)})});
+  [].forEach.call(document.querySelectorAll('.pn'),function(p){p.addEventListener('click',function(e){if(e.target===p)casa()})});
+  [].forEach.call(document.querySelectorAll('.abas [data-aba]'),function(b){b.onclick=function(){aba(b.getAttribute('data-aba'));$('p-mapa').querySelector('.pn-c').scrollTop=0}});
+  addEventListener('popstate',pnVe);addEventListener('hashchange',function(){pnVe();pnTopo()});addEventListener('load',pnTopo);addEventListener('keydown',function(e){if(e.key==='Escape'&&PN&&!FX.aberta())casa()});
+  $('b-jogar').onclick=function(){if(logado())vai('jogar');else abreCriar('')};
+  $('b-entrar').onclick=function(){vai('conta');tela('entrar');try{$('e-quem').focus({preventScroll:true})}catch(e){}};
+  $('c-eu').onclick=function(){FX.pulsa(this,'pula');FX.vibra(12);var t=logado();setTimeout(function(){if(t)vai('soldado');else abreCriar('')},FX.calmo?0:320)};
+  $('c-toca').onclick=function(){
+    FX.pulsa($('c-base'),'fx-pulsa');if(!logado()){aviso('Crie a sua conta para começar a sua base.');return}
+    var i=CE.etapa(TROPA.nivel(J.pts)),x=CE.ETAPAS[i+1];aviso('Sua base: '+CE.ETAPAS[i][1]+'.'+(x?' No nível '+x[0]+' ela vira '+x[1]+'.':' É a maior de todas.'));
+  };
+  var s=$('m-som');s.setAttribute('aria-checked',FX.ligado());s.onclick=function(){s.setAttribute('aria-checked',!!FX.liga(!FX.ligado()))};
+}
+// ---------- retorno na hora: número que sobe, pontos e estrelas voando, comemorações ----------
+var TOQ=null;document.addEventListener('pointerdown',function(e){TOQ={left:e.clientX,top:e.clientY,width:0,height:0,t:Date.now()}},{passive:true,capture:true});
+function poeN(e,v,tipo){
+  var de=e._alvo;if(de===v||(document.hidden&&de!=null))return;e._alvo=v;
+  if(de==null||v<de){e._fx=(e._fx||0)+1;e.textContent=pt(v);return}
+  var d=v-de,o=TOQ&&Date.now()-TOQ.t<4e3?TOQ:$('c-eu');if(o!==TOQ&&!o.getClientRects().length)o=$('b-jogar');
+  e.textContent=pt(de);FX.sobe(o,'+'+pt(d));FX.voa(o,e.parentNode,tipo==='estrela'?Math.min(9,d):Math.min(8,2+Math.ceil(d/5)),tipo,function(){FX.conta(e,de,e._alvo)});
+}
+// o que a pessoa já viu neste aparelho: na primeira vez, nada comemora; depois, o ganho do minijogo aparece quando ela volta à base
+function vistoK(){var s=String(C.email||C.apelido||''),h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+function vistoLe(){
+  var k=vistoK();if(VI&&VI.k===k)return;VI=null;
+  try{var o=JSON.parse(localStorage.getItem('tropa_visto_v1'));if(o&&o.k===k&&Array.isArray(o.m))VI=o}catch(e){}
+  $('j-pts')._alvo=VI?Math.min(+VI.pts||0,J.pts):null;$('hd-estn')._alvo=VI?+VI.est||0:null;
+  if(VI){$('j-pts').textContent=pt($('j-pts')._alvo);$('hd-estn').textContent=pt($('hd-estn')._alvo)}
+}
+function avCopia(){var c=el('canvas');return avPoe(c,AV.visual(J))?c:el('b','','🫡')}
+function comemora(nv){
+  if(document.hidden||PARTIU)return;
+  var f=TROPA.vantagem(C.ordem||0)[0],ms=Object.keys(MED).filter(function(k){return J.med[k]}),l=[],v=VI,no;
+  if(v){
+    if(f>v.f){FESTAP=Date.now();var vt=TROPA.vantagem(C.ordem||0);l.push(function(){return {faixa:'Patente nova',titulo:C.patente,texto:nomeC()+', você subiu de patente!',figura:avCopia(),itens:['Força '+vt[0],vt[1]+' tropas'],grande:true}})}
+    if(nv>v.nv)l.push(function(){
+      var a=TROPA.perfil(C.ordem||0,TROPA.limiar(v.nv)),b=TROPA.perfil(C.ordem||0,TROPA.limiar(nv)),i=CE.etapa(nv),g=i>CE.etapa(v.nv),it=[],fig;
+      [['poder','Força'],['tropas','Tropas'],['muro','Muro']].forEach(function(x){if(b[x[0]]>a[x[0]])it.push(x[1]+' +'+(b[x[0]]-a[x[0]]))});for(var n=v.nv+1;n<=nv;n++)AV.abreNo(n).forEach(function(r){it.push(r)});
+      if(g){fig=el('div');fig.innerHTML=CE.base(i);fig=fig.firstChild}
+      return {faixa:g?'Base nova: '+CE.ETAPAS[i][1]:'Você subiu de nível',titulo:'Nível '+nv,texto:g?'A sua base cresceu!':'',figura:fig||avCopia(),itens:it};
+    });
+    no=ms.filter(function(k){return v.m.indexOf(k)<0});
+    if(no.length)l.push(function(){return {faixa:no.length>1?'Medalhas novas':'Medalha nova',titulo:no.length>1?pt(no.length)+' medalhas':MED[no[0]][1],figura:el('b','',no.map(function(k){return MED[k][0]}).slice(0,3).join('')),itens:no.length>1?no.map(function(k){return MED[k][1]}):[]}});
+    if(l.length)setTimeout(function(){if(logado())l.forEach(function(x){FX.festa(x())})},FX.calmo?0:1100);
+    ms=ms.concat(v.m.filter(function(k){return ms.indexOf(k)<0}));
+  }
+  VI={k:vistoK(),pts:J.pts,est:+C.estrelas||0,nv:v?Math.max(nv,v.nv):nv,f:f,m:ms};try{localStorage.setItem('tropa_visto_v1',JSON.stringify(VI))}catch(e){}
+}
+// ---------- a base: quem joga, o tamanho da base, o próximo objetivo ----------
+function pips(e,n){if(!e.firstChild)for(var i=0;i<TROPA.VALEM;i++)e.append(moeda('ponto'));[].forEach.call(e.children,function(s,i){s.setAttribute('class',i<n?'ok':'')})}
+function base(nv,pf,topo,falta,a0,a1){
+  var i=CE.etapa(nv),ev=$('evo'),p=(topo?100:Math.max(4,(J.pts-a0)/(a1-a0)*100))+'%',pat=C.patente||'Soldado';
+  $('hd-nome').textContent=$('sd-nome').textContent=nomeC();$('hd-pat').textContent=$('sd-pat').textContent=pat;$('hd-niv').textContent=nv;$('hd-eu').setAttribute('aria-label','Seu soldado: '+nomeC()+', '+pat+', nível '+nv);$('hd-barra').style.width=p;
+  $('f-forca').textContent=pf.poder;$('f-tropas').textContent=pf.tropas;$('f-muro').textContent=pf.muro;$('f-bonus').textContent='+'+pf.bonus+'%';
+  pips($('jg-pips'),J.def.n);pips($('jf-pips'),J.fre.n);
+  if(CE.poeBase(i))FX.pulsa($('c-base'),'novo');CE.poeTropa(CE.quantos(nv,pf.tropas));
+  if(!ev.firstChild)CE.ETAPAS.forEach(function(x,k){var li=el('li');li.innerHTML=CE.base(k);li.append(el('span','',x[1]),el('small','','Nível '+x[0]));ev.append(li)});
+  [].forEach.call(ev.children,function(li,k){li.className=k<=i?'ok':'';if(k===i)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current')});
+  var t=C.tarefa&&!C.tarefa.feito&&C.tarefa.ate>TROPA.agora(),n=MIS.filter(function(m){return J.dia.f.indexOf(m[0])<0}).length+(t?1:0),e=$('n-mis');e.hidden=!n;e.textContent=n;$('n-conta').hidden=!C.dono;
+  objetivo(topo,falta,nv,p);comemora(nv);
+}
+var OBJ='';
+function objetivo(topo,falta,nv,barra){
+  var f=function(k){return J.dia.f.indexOf(k)>=0},t=C.tarefa,v=Math.max(0,TROPA.VALEM-J.def.n)+Math.max(0,TROPA.VALEM-J.fre.n),o,px=AV.proximo(J);
+  var ir=function(n){return function(){vai(n)}};
+  if(!f('chamada'))o=['chamada','chamada','Missão do dia','Responda à chamada',10,0,presente];
+  else if(t&&!t.feito&&t.ate>TROPA.agora())o=['tarefa','video','Tarefa do episódio '+t.ep,tfTexto(t),t.pts,0,ir('missoes')];
+  else if(v)o=['partida','jogar','Próximo objetivo',topo?'Jogue mais '+(v===1?'1 partida':v+' partidas')+' valendo pontos':(falta===1?'Falta 1 ponto':'Faltam '+pt(falta)+' pontos')+' para o nível '+(nv+1),0,topo?0:barra,ir('jogar')];
+  else if(!f('reconhecimento'))o=['rec','lupa','Missão do dia','Procure um @ ou abra um exército',5,0,ir('mapa')];
+  else if(!f('bizu'))o=['bizu','livro','Missão do dia','Leia o bizu de hoje',5,0,ir('missoes')];
+  else if(!f('reforco'))o=['ref','amigo','Missão do dia','Chame um amigo para a tropa',10,0,ir('missoes')];
+  else o=['nivel','subir','Próximo objetivo',topo?'Bata o seu recorde':(falta===1?'Falta 1 ponto':'Faltam '+pt(falta)+' pontos')+' para o nível '+(nv+1)+(px&&px.n===nv+1?': '+px.nome:''),0,topo?0:barra,ir('jogar')];
+  var i=$('obj-i'),p=$('obj-p');i.textContent='';i.append(ic(o[1]));$('obj-k').textContent=o[2];$('obj-t').textContent=o[3];p.textContent='';if(o[4]){p.append('+'+o[4],moeda('ponto'))}
+  $('obj-and').hidden=!o[5];if(o[5])$('obj-b').style.width=o[5];$('obj').onclick=o[6];
+  if(OBJ&&OBJ!==o[0])FX.pulsa($('obj'),'troca');OBJ=o[0];
+}
+CE.monta($('ceu'));contaLiga();pnLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});$('rk-ir').addEventListener('click',function(){evento('tropa_ranking_abrir',{})});$('bp-ir').addEventListener('click',function(){evento('tropa_chat_abrir',{})});$('gs-ir').addEventListener('click',function(){evento('tropa_guerra_abrir',{})});$('pl-ir').addEventListener('click',function(){evento('tropa_pelotao_abrir',{})});$('cl-ir').addEventListener('click',function(){evento('tropa_cla',{acao:'abrir'})});$('pa-ir').addEventListener('click',function(){evento('tropa_parceria',{acao:'abrir'})});$('qt-ir').addEventListener('click',function(){evento('tropa_quartel',{acao:'abrir'})});$('al-ir').addEventListener('click',function(){evento('tropa_alianca',{acao:'abrir'})});$('mu-ir').addEventListener('click',function(){evento('tropa_mural',{acao:'abrir'})});
 addEventListener('pageshow',function(e){if(e.persisted)acorda()});document.addEventListener('visibilitychange',function(){if(!document.hidden)acorda()});
 $('f').addEventListener('submit',procura);document.addEventListener('visibilitychange',function(){if(D&&!document.hidden)carrega(true)});$('c-mais').onclick=function(){nomes(true)};$('sem-mais').onclick=function(){semUF(true)};$('c-q').oninput=function(){if(D&&uf)nomes(false)};$('sem-q').oninput=function(){if(D)semUF(false)};$('sem-abre').onclick=function(){semAbre(!SEMA);semUF(false);if(SEMA)evento('tropa_reserva_abrir',{})};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
 carrega();

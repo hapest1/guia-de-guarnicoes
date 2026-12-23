@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#112519">
 <link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+{{VISUAL}}
 @font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
 :root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -23,18 +24,18 @@ a{color:inherit}
 .topo :focus-visible{outline-color:#6fb1ff}
 .dentro{max-width:720px;margin:0 auto}
 .volta{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf}
-h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px}
+h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;color:var(--ouro);padding-bottom:4px}
 main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 /* aviso de quem ainda não entrou na conta: o cartão inteiro é o link */
-.entre{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;margin-bottom:12px;padding:8px 14px;background:#fff7d6;border:3px solid var(--tinta);border-radius:14px;font-weight:700;font-size:15px;line-height:1.3;text-decoration:none}
+.entre{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;margin-bottom:12px;padding:8px 14px;background:#fff7d6;border:1.5px solid var(--linha);border-radius:14px;font-weight:700;font-size:15px;line-height:1.3;text-decoration:none}
 .entre i{flex:none;font:400 22px/1 var(--g);font-style:normal}
 /* as 3 abas: a escolhida fica amarela e afundada */
 .abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding-bottom:4px}
-.abas button{min-height:50px;padding:6px 2px;border:4px solid var(--tinta);border-radius:14px;background:var(--creme);font:400 clamp(13px,4.3vw,17px)/1.1 var(--g);cursor:pointer;box-shadow:0 4px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.abas button{min-height:50px;padding:6px 2px;border:1.5px solid var(--linha);border-radius:14px;background:var(--creme);font:400 clamp(13px,4.3vw,17px)/1.1 var(--g);cursor:pointer;box-shadow:0 4px 0 var(--labio);transition:transform .1s,box-shadow .1s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .abas button[aria-selected=true]{background:var(--ouro);transform:translateY(4px);box-shadow:0 0 0 var(--tinta)}
 .painel{margin-top:14px}
 .lista{list-style:none;padding:0;display:grid;gap:7px}
-.lista li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.lista li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:1.5px solid var(--linha);border-radius:14px}
 .lista li.eu{background:var(--ouro)}
 .pos{display:grid;place-items:center;font:400 16px/1 var(--g);font-variant-numeric:tabular-nums}
 .pos.longa{font-size:13px}
@@ -46,45 +47,94 @@ main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-in
 .quem b{display:block;font-weight:800;font-size:16.5px;line-height:1.22;overflow-wrap:anywhere}
 .quem small{display:block;font-size:13.5px;font-weight:600;line-height:1.32;color:#5b5a45;overflow-wrap:anywhere}
 .lista li.eu small,.voce small{color:#3d3512}
-.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
+.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;vertical-align:2px;white-space:nowrap}
 .val{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
 .val b{font:400 19px/1.05 var(--g);font-variant-numeric:tabular-nums}
 .val small{font-size:12.5px;font-weight:600;line-height:1.3;color:#5b5a45}
 /* "Conversar": o desenho tem 32 px e a área de toque tem 44 px */
-.fala{position:relative;display:inline-flex;align-items:center;min-height:32px;margin-top:5px;padding:0 10px;border:2px solid var(--tinta);border-radius:10px;background:#fff;font-weight:700;font-size:13.5px;text-decoration:none}
+.fala{position:relative;display:inline-flex;align-items:center;min-height:32px;margin-top:5px;padding:0 10px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;font-weight:700;font-size:13.5px;text-decoration:none}
 .fala::after{content:"";position:absolute;inset:-8px -4px}
 /* a posição de quem joga, quando a linha dela não está entre as que aparecem: fica presa embaixo da tela, com um fundo que cobre a lista que passa por trás */
 .voce{position:sticky;bottom:0;z-index:1;padding:12px 0 calc(15px + env(safe-area-inset-bottom));background:linear-gradient(rgba(239,227,196,0),var(--areia) 12px)}
-.faixa{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;background:var(--ouro);border:4px solid var(--tinta);border-radius:16px;box-shadow:0 5px 0 var(--tinta)}
+.faixa{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;background:var(--ouro);border:1.5px solid var(--linha);border-radius:16px;box-shadow:0 4px 0 var(--labio)}
 .voce+.mais{margin-top:4px}
 .voce .quem b{font:400 17px/1.15 var(--g)}
 .voce .quem{flex:1}
-.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation}
-.bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
-.bt[disabled]{opacity:.6;cursor:default}
-.bt.claro{background:var(--creme)}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;touch-action:manipulation;transition:transform .1s,box-shadow .1s}
 .mais{width:100%;margin-top:16px}
-.caixa{padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.caixa{padding:18px 16px 20px;background:var(--creme);border:1.5px solid var(--linha);border-radius:18px;text-align:center}
 .caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance}
 .caixa .bt{width:100%;max-width:360px;margin-top:14px}
 .pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
 .pe p{font-size:13.5px;font-weight:600;line-height:1.3;color:#4a4a38;font-variant-numeric:tabular-nums}
-.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px;border-width:3px;border-radius:13px;box-shadow:0 4px 0 var(--tinta)}
+.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px}
 @media (min-width:600px){
  main{padding-top:20px}
  .lista li{grid-template-columns:46px minmax(0,1fr) auto;gap:14px;padding:10px 16px 10px 10px}
  .quem b{font-size:17.5px}
  .val b{font-size:21px}
 }
+/* páginas de dentro (redesenho de 23/12/2026): bloco igual em guerra, pelotao, cla, parceria, alianca, quartel, mural e ranking */
+body{background:var(--papel)}
+.topo{background:linear-gradient(#1b3a25,#112519);padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.topo .dentro{display:flex;align-items:center;gap:12px}
+.volta{flex:none;padding:0 15px 0 11px;border-radius:22px;background:rgba(255,253,244,.13);color:var(--creme);font-weight:700}
+h1{flex:1;min-width:0;padding:0;font-size:clamp(19px,5.5vw,28px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+.topo .ic{width:28px;height:28px;color:var(--ouro)}
+main{padding:16px max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.nav{position:fixed;left:0;right:0;bottom:0}.nav::before{content:"";position:absolute;inset:auto 0 100%;height:40px;background:linear-gradient(rgba(247,240,220,0),#f7f0dc 80%);pointer-events:none;z-index:-1}
+h2{margin:26px 2px 11px;font-size:20px;line-height:1.2}
+h1+*,#tudo>section>h2:first-child{margin-top:0}
+#tudo>section{margin-top:26px}#tudo>section:first-child{margin-top:0}
+#tudo>.abas:first-child{margin-top:0}
+#tudo>.fora{display:none!important}
+.abas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:4px;margin:16px 0 0;padding:4px;border-radius:16px;background:#e9dfc3}
+.abas button{min-height:46px;padding:4px 6px;border:0;border-radius:12px;background:none;box-shadow:none;transform:none;color:#3d3e2e;font:700 15.5px/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;touch-action:manipulation;transition:background .15s,color .15s}
+.abas button[aria-selected=true]{background:var(--verde);color:var(--creme);transform:none;box-shadow:0 2px 6px -2px rgba(17,37,25,.6)}
+.caixa,.temp,.meu,.ant,.taca,.des,.lista li,.duelos li,.dia,.ped li,.cond li,.mural li,.entre,.faixa{border:0;border-radius:18px;box-shadow:var(--sombra)}
+.meu,.caixa{border-radius:20px}
+.temp{padding:13px 16px 14px;background:linear-gradient(#ffdc78,#ffcd46)}.temp-n{font-size:19px;line-height:1.15}.temp-f{margin-top:4px;font-size:14.5px;line-height:1.35}
+.temp .rel{margin-top:10px;padding:7px 12px;border-radius:11px;background:var(--mata);font-size:14px}.temp .rel b{font-size:17px}
+.lista,.duelos,.dias,.ped,.cond,.mural{gap:9px}
+.lista li.eu,.duelos li.eu,.mural li.eu{background:#ffe8a3}
+.lista li.fin{box-shadow:inset 6px 0 0 var(--grama),var(--sombra)}.lista li.eu.fin{box-shadow:inset 6px 0 0 var(--verde),var(--sombra)}
+.dia .duelos li,.clas li{border:0;border-radius:13px;background:var(--papel);box-shadow:none}
+.clas li.eu{background:#ffe8a3}.clas li.livre{border:1.5px dashed rgba(20,30,16,.3)}
+.meta,.previa,.link{border-radius:15px}.meta,.previa{border:0;background:#fff3c9}.meta.ok{background:#e3f1d3}
+.meta i,.barra,.temp .rel i{border:0;background:rgba(28,44,24,.14)}.meta u,.barra u{border:0;border-radius:inherit}
+.selo,.tag{border:0;border-radius:8px;letter-spacing:0}
+.op button{border-radius:14px}.op button[aria-pressed=true]{border-color:transparent;box-shadow:inset 0 0 0 2px var(--labio)}
+.regra{background:var(--creme);border-radius:18px;box-shadow:var(--sombra)}
+.regra summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 16px;list-style:none;cursor:pointer;border-radius:18px;-webkit-tap-highlight-color:transparent}
+.regra summary::-webkit-details-marker{display:none}
+.regra summary h2{flex:1;margin:0;font-size:17px}.regra .ic{color:var(--verde)}
+.regra summary i{flex:none;width:11px;height:11px;margin:-6px 4px 0 0;border:solid var(--texto);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .15s}
+.regra[open] summary i{margin-top:6px;transform:rotate(225deg)}
+#tudo>#ganha+#como{margin-top:10px}
+.como{border:0;border-radius:0;background:none;padding:0 16px 10px}.como li+li{border-top:1px solid var(--linha)}
+.vai{margin-top:26px}
+.quem b .um+span{display:block}.quem b .um~.tag{margin:3px 6px 0 0}
+@media (max-width:359px){.dois .bt{font-size:15px;padding-left:6px;padding-right:6px;overflow-wrap:normal}}
+@media (max-width:359px){.quem b:has(>.tag):not(:has(>.um)){display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.quem b>.tag{margin-left:0}.quem b{font-size:15px}.val b{font-size:15px}}
+.abas{margin:0;padding:4px}
+.voce{bottom:calc(62px + env(safe-area-inset-bottom));padding:12px 0 14px;background:linear-gradient(rgba(247,240,220,0),var(--papel) 12px)}
+.voce .faixa{background:#ffe08a}
+.fala{border:0;border-radius:10px;background:#e3f1d3;color:#1f4a2a}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 {{GA}}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-missoes" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 2.500h6v3H9zM8 13l2.500 2.500L16 10.500"/></symbol>
+ <symbol id="i-tropa" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.500"/><path d="M5.500 20.500c0-4 2.800-6 6.500-6s6.500 2 6.500 6M4.700 11.500a2.500 2.500 0 1 1 1.200-4.600M19.300 11.500a2.500 2.500 0 1 0-1.200-4.600M2 17.500c0-1.500.6-2.600 1.700-3.300M22 17.500c0-1.500-.6-2.600-1.700-3.300"/></symbol>
+ <symbol id="i-base" viewBox="0 0 24 24"><path d="M4 21V10l8-6 8 6v11zM10 21v-6h4v6M12 4V1.500M12 1.500h4"/></symbol>
+ <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M3 6.500l6-2.500 6 2.500 6-2.500v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/></symbol>
+ <symbol id="i-conta" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></symbol>
+ <symbol id="i-ranking" viewBox="0 0 24 24"><path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H3.500c0 3.500 1.300 5.500 4 6M17 5h3.500c0 3.500-1.300 5.500-4 6M12 15v3.500M8 21h8l-1-2.500H9z"/></symbol>
  <symbol id="medalha" viewBox="0 0 36 44"><path d="M7 1.5h8l4.5 12h-8z" fill="#2c5a37" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><path d="M29 1.5h-8l-4.5 12h8z" fill="#86c552" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="27.5" r="13.5" fill="currentColor" stroke="#14160f" stroke-width="3"/><circle cx="18" cy="27.5" r="9.6" fill="none" stroke="#14160f" stroke-opacity=".22" stroke-width="1.5"/></symbol>
 </defs></svg>
-<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Ranking</h1></div></header>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./#tropa">‹ Tropa</a><svg class="ic" aria-hidden="true"><use href="#i-ranking"/></svg><h1>Ranking</h1></div></header>
 <main><div class="dentro">
  <a class="entre" id="entre" href="./" hidden><span>Entre na sua conta para ver a sua posição</span><i aria-hidden="true">›</i></a>
  <div class="abas" role="tablist" aria-label="Qual ranking mostrar">
@@ -104,6 +154,13 @@ main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-in
  </section>
  <div class="pe" id="pe" hidden><p id="hora" role="status"></p><button class="bt claro" id="atualizar" type="button">Atualizar</button></div>
 </div></main>
+<nav class="nav" aria-label="Principal"><ul>
+ <li><a href="./#missoes"><svg class="ic" aria-hidden="true"><use href="#i-missoes"/></svg>Missões</a></li>
+ <li><a href="./#tropa" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-tropa"/></svg>Tropa</a></li>
+ <li class="meio"><a href="./"><svg class="ic" aria-hidden="true"><use href="#i-base"/></svg>Base</a></li>
+ <li><a href="./#mapa"><svg class="ic" aria-hidden="true"><use href="#i-mapa"/></svg>Mapa</a></li>
+ <li><a href="./#conta"><svg class="ic" aria-hidden="true"><use href="#i-conta"/></svg>Conta</a></li>
+</ul></nav>
 {{REGRAS}}
 {{CONTA}}
 <script>
@@ -118,7 +175,7 @@ var UF={};
 'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1]});
 var aba='estados',vis={estados:PASSO,cidades:PASSO,geral:PASSO},dados=null,lendo=false,falha='';
 var abas=ABAS.map(function(a){return $('aba-'+a)}),lista=$('lista');
-['volta','entre','jogar'].forEach(function(i){$(i).href=CASA});
+['entre','jogar'].forEach(function(i){$(i).href=CASA});$('volta').href=CASA+'#tropa';[].forEach.call(document.querySelectorAll('.nav a'),function(a){a.href=a.getAttribute('href').replace('./',CASA)});
 
 function gente(n){return n===1?'1 jogador':pt(n)+' jogadores'}
 function lugar(c,u){return c?c+(u?'-'+u:''):u||''}

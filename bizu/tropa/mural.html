@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#112519">
 <link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+{{VISUAL}}
 @font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
 :root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -24,21 +25,18 @@ ul,ol{list-style:none;padding:0}
 .topo :focus-visible{outline-color:#6fb1ff}
 .dentro{max-width:720px;margin:0 auto}
 .volta{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf}
-h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px}
+h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;color:var(--ouro);padding-bottom:4px}
 main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em;text-transform:uppercase;overflow-wrap:anywhere}
+h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em;overflow-wrap:anywhere}
 .nota{margin:-3px 2px 9px;font-size:14.5px;font-weight:600;line-height:1.35;color:#4a4a38;overflow-wrap:anywhere}
-.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
-.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation;overflow-wrap:anywhere}
-.bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
-.bt[disabled]{opacity:.6;cursor:default}
-.bt.claro{background:var(--creme)}
-.bt.quer{background:#ffb199}
-.caixa{padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;vertical-align:2px;white-space:nowrap}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere;transition:transform .1s,box-shadow .1s}
+.bt.quer{background:#ffc4b0;box-shadow:0 4px 0 #d98b70}
+.caixa{padding:18px 16px 20px;background:var(--creme);border:1.5px solid var(--linha);border-radius:18px;text-align:center}
 .caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance}
 .caixa .bt{width:100%;max-width:360px;margin-top:14px}
 /* cartões */
-.meu{padding:14px 14px 16px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.meu{padding:14px 14px 16px;background:var(--creme);border:1.5px solid var(--linha);border-radius:18px;box-shadow:0 4px 0 var(--labio)}
 .meu p{margin-top:11px;font-weight:700;font-size:16px;line-height:1.38;overflow-wrap:anywhere}
 .meu p:first-child{margin-top:0}
 .meu p.leve{font-weight:600;font-size:14.5px;color:#4a4a38}
@@ -50,17 +48,17 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
 .conta{margin-top:12px;font-weight:700;font-size:14.5px;line-height:1.35;color:#4a4a38}
 .rot{margin:15px 2px 6px!important;font-size:14px!important;font-weight:700;color:#4a4a38}
 .gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.gr button{min-height:46px;padding:6px 8px;background:#fff;border:3px solid var(--tinta);border-radius:12px;font-weight:800;font-size:15px;line-height:1.2;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+.gr button{min-height:46px;padding:6px 8px;background:#fff;border:1.5px solid var(--linha);border-radius:12px;font-weight:800;font-size:15px;line-height:1.2;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
 .gr button[aria-pressed=true]{background:var(--mata);color:var(--ouro)}
 .fr{display:grid;gap:7px}
-.fr button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;background:#fff;border:3px solid var(--tinta);border-radius:12px;font-weight:700;font-size:16px;line-height:1.28;text-align:left;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
-.fr button::before{content:"";flex:none;width:18px;height:18px;border:3px solid var(--tinta);border-radius:50%;background:#fff}
+.fr button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;background:#fff;border:1.5px solid var(--linha);border-radius:12px;font-weight:700;font-size:16px;line-height:1.28;text-align:left;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+.fr button::before{content:"";flex:none;width:18px;height:18px;border:1.5px solid var(--linha);border-radius:50%;background:#fff}
 .fr button[aria-pressed=true]{background:#fff0b8}
 .fr button[aria-pressed=true]::before{background:var(--verde);box-shadow:inset 0 0 0 3px #fff}
 .gr button[disabled],.fr button[disabled],.reac button[disabled]{cursor:default}
 /* 2. os recados: quem escreveu, a frase e as reações */
 .mural{display:grid;gap:9px}
-.mural li{padding:11px 12px 12px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.mural li{padding:11px 12px 12px;background:var(--creme);border:1.5px solid var(--linha);border-radius:14px}
 .mural li.eu{background:#fff0b8}
 .mural li.vazio{padding:14px;font-weight:700;font-size:16px;line-height:1.38;text-align:center}
 .cab{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -71,18 +69,18 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
 .mural li.eu small,.mural li.eu time{color:#4b4320}
 .dito{margin:9px 0 0;font:400 clamp(18px,5.4vw,21px)/1.18 var(--g);letter-spacing:-.01em;overflow-wrap:anywhere}
 .reac{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:360px;margin-top:11px}
-.reac button,.reac span.so{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px;background:#fff;border:2px solid var(--tinta);border-radius:12px;font-weight:800;font-size:15px;line-height:1;font-variant-numeric:tabular-nums}
+.reac button,.reac span.so{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px;background:#fff;border:1.5px solid var(--linha);border-radius:12px;font-weight:800;font-size:15px;line-height:1;font-variant-numeric:tabular-nums}
 .reac button{cursor:pointer;touch-action:manipulation}
 .reac button[aria-pressed=true]{background:var(--grama);border-width:3px}
 .reac i{font-style:normal;font-size:19px}
 .apaga{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:6px 4px;background:none;border:0;font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;touch-action:manipulation}
-.apaga.quer{margin-top:9px;padding:6px 14px;background:#ffb199;border:3px solid var(--tinta);border-radius:12px;text-decoration:none}
+.apaga.quer{margin-top:9px;padding:6px 14px;background:#ffb199;border:1.5px solid var(--linha);border-radius:12px;text-decoration:none}
 .mural .fala{margin:7px 0 0}
 .mural+.bt{width:100%;margin-top:12px}
 /* 3. gritos de guerra */
 .grito{margin-top:8px!important;padding:11px 13px;background:var(--mata);color:var(--ouro);border-radius:13px;font:400 clamp(19px,5.9vw,24px)/1.18 var(--g)!important;letter-spacing:-.01em;overflow-wrap:anywhere}
 .lista{display:grid;gap:7px;margin-top:12px}
-.lista li{padding:10px 12px 11px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.lista li{padding:10px 12px 11px;background:var(--creme);border:1.5px solid var(--linha);border-radius:14px}
 .lista li.eu{background:var(--ouro)}
 .lista li.eu small{color:#3d3512}
 .lista li p{font:400 18px/1.2 var(--g);overflow-wrap:anywhere}
@@ -91,10 +89,10 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
 .campo{display:block;margin:0 0 10px}
 .meu .campo{margin:11px 0 0}
 .campo span{display:block;margin:0 2px 4px;font-size:14px;font-weight:700;color:#4a4a38}
-.campo select{display:block;width:100%;min-height:52px;padding:8px 44px 8px 12px;-webkit-appearance:none;appearance:none;background:var(--creme) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%2314160f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/22px;border:3px solid var(--tinta);border-radius:14px;font-weight:700;font-size:17px;text-overflow:ellipsis}
+.campo select{display:block;width:100%;min-height:52px;padding:8px 44px 8px 12px;-webkit-appearance:none;appearance:none;background:var(--creme) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%2314160f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/22px;border:1.5px solid var(--linha);border-radius:14px;font-weight:700;font-size:17px;text-overflow:ellipsis}
 .campo select[disabled]{opacity:.6}
 /* 4. como funciona */
-.como{padding:6px 14px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.como{padding:6px 14px 8px;background:var(--creme);border:1.5px solid var(--linha);border-radius:14px}
 .como li{padding:9px 0;font-size:15.5px;font-weight:600;line-height:1.42}
 .como li+li{border-top:2px solid var(--areia)}
 .como li.premio{font-weight:800}
@@ -102,7 +100,7 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
 .vai .bt{padding-left:8px;padding-right:8px}
 .pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
 .pe p{font-size:13.5px;font-weight:600;line-height:1.3;color:#4a4a38;font-variant-numeric:tabular-nums}
-.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px;border-width:3px;border-radius:13px;box-shadow:0 4px 0 var(--tinta)}
+.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px}
 @media (min-width:600px){
  main{padding-top:20px}
  .meu{padding:18px 20px 20px}
@@ -110,23 +108,75 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
  .fr{grid-template-columns:repeat(2,minmax(0,1fr))}
  .gr{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+/* páginas de dentro (redesenho de 23/12/2026): bloco igual em guerra, pelotao, cla, parceria, alianca, quartel, mural e ranking */
+body{background:var(--papel)}
+.topo{background:linear-gradient(#1b3a25,#112519);padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.topo .dentro{display:flex;align-items:center;gap:12px}
+.volta{flex:none;padding:0 15px 0 11px;border-radius:22px;background:rgba(255,253,244,.13);color:var(--creme);font-weight:700}
+h1{flex:1;min-width:0;padding:0;font-size:clamp(19px,5.5vw,28px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+.topo .ic{width:28px;height:28px;color:var(--ouro)}
+main{padding:16px max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.nav{position:fixed;left:0;right:0;bottom:0}.nav::before{content:"";position:absolute;inset:auto 0 100%;height:40px;background:linear-gradient(rgba(247,240,220,0),#f7f0dc 80%);pointer-events:none;z-index:-1}
+h2{margin:26px 2px 11px;font-size:20px;line-height:1.2}
+h1+*,#tudo>section>h2:first-child{margin-top:0}
+#tudo>section{margin-top:26px}#tudo>section:first-child{margin-top:0}
+#tudo>.abas:first-child{margin-top:0}
+#tudo>.fora{display:none!important}
+.abas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:4px;margin:16px 0 0;padding:4px;border-radius:16px;background:#e9dfc3}
+.abas button{min-height:46px;padding:4px 6px;border:0;border-radius:12px;background:none;box-shadow:none;transform:none;color:#3d3e2e;font:700 15.5px/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;touch-action:manipulation;transition:background .15s,color .15s}
+.abas button[aria-selected=true]{background:var(--verde);color:var(--creme);transform:none;box-shadow:0 2px 6px -2px rgba(17,37,25,.6)}
+.caixa,.temp,.meu,.ant,.taca,.des,.lista li,.duelos li,.dia,.ped li,.cond li,.mural li,.entre,.faixa{border:0;border-radius:18px;box-shadow:var(--sombra)}
+.meu,.caixa{border-radius:20px}
+.temp{padding:13px 16px 14px;background:linear-gradient(#ffdc78,#ffcd46)}.temp-n{font-size:19px;line-height:1.15}.temp-f{margin-top:4px;font-size:14.5px;line-height:1.35}
+.temp .rel{margin-top:10px;padding:7px 12px;border-radius:11px;background:var(--mata);font-size:14px}.temp .rel b{font-size:17px}
+.lista,.duelos,.dias,.ped,.cond,.mural{gap:9px}
+.lista li.eu,.duelos li.eu,.mural li.eu{background:#ffe8a3}
+.lista li.fin{box-shadow:inset 6px 0 0 var(--grama),var(--sombra)}.lista li.eu.fin{box-shadow:inset 6px 0 0 var(--verde),var(--sombra)}
+.dia .duelos li,.clas li{border:0;border-radius:13px;background:var(--papel);box-shadow:none}
+.clas li.eu{background:#ffe8a3}.clas li.livre{border:1.5px dashed rgba(20,30,16,.3)}
+.meta,.previa,.link{border-radius:15px}.meta,.previa{border:0;background:#fff3c9}.meta.ok{background:#e3f1d3}
+.meta i,.barra,.temp .rel i{border:0;background:rgba(28,44,24,.14)}.meta u,.barra u{border:0;border-radius:inherit}
+.selo,.tag{border:0;border-radius:8px;letter-spacing:0}
+.op button{border-radius:14px}.op button[aria-pressed=true]{border-color:transparent;box-shadow:inset 0 0 0 2px var(--labio)}
+.regra{background:var(--creme);border-radius:18px;box-shadow:var(--sombra)}
+.regra summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 16px;list-style:none;cursor:pointer;border-radius:18px;-webkit-tap-highlight-color:transparent}
+.regra summary::-webkit-details-marker{display:none}
+.regra summary h2{flex:1;margin:0;font-size:17px}.regra .ic{color:var(--verde)}
+.regra summary i{flex:none;width:11px;height:11px;margin:-6px 4px 0 0;border:solid var(--texto);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .15s}
+.regra[open] summary i{margin-top:6px;transform:rotate(225deg)}
+#tudo>#ganha+#como{margin-top:10px}
+.como{border:0;border-radius:0;background:none;padding:0 16px 10px}.como li+li{border-top:1px solid var(--linha)}
+.vai{margin-top:26px}
+.quem b .um+span{display:block}.quem b .um~.tag{margin:3px 6px 0 0}
+@media (max-width:359px){.dois .bt{font-size:15px;padding-left:6px;padding-right:6px;overflow-wrap:normal}}
+@media (max-width:359px){.quem b:has(>.tag):not(:has(>.um)){display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.quem b>.tag{margin-left:0}.quem b{font-size:15px}.val b{font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 {{GA}}
 </head>
 <body>
-<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Mural</h1></div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-missoes" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 2.500h6v3H9zM8 13l2.500 2.500L16 10.500"/></symbol>
+ <symbol id="i-tropa" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.500"/><path d="M5.500 20.500c0-4 2.800-6 6.500-6s6.500 2 6.500 6M4.700 11.500a2.500 2.500 0 1 1 1.200-4.600M19.300 11.500a2.500 2.500 0 1 0-1.200-4.600M2 17.500c0-1.500.6-2.600 1.700-3.300M22 17.500c0-1.500-.6-2.600-1.700-3.300"/></symbol>
+ <symbol id="i-base" viewBox="0 0 24 24"><path d="M4 21V10l8-6 8 6v11zM10 21v-6h4v6M12 4V1.500M12 1.500h4"/></symbol>
+ <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M3 6.500l6-2.500 6 2.500 6-2.500v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/></symbol>
+ <symbol id="i-conta" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></symbol>
+ <symbol id="i-mural" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.500"/><path d="M7 8.500h5v4H7zM15 8.500h2M15 12h2M7 16h10"/></symbol>
+ <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6c-2-1.700-5-2.300-9-2v14.500c4-.3 7 .3 9 2 2-1.700 5-2.300 9-2V4c-4-.3-7 .3-9 2zM12 6v14.500"/></symbol>
+</defs></svg>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./#tropa">‹ Tropa</a><svg class="ic" aria-hidden="true"><use href="#i-mural"/></svg><h1>Mural</h1></div></header>
 <main><div class="dentro">
  <div class="caixa" id="estado" role="status">
   <p id="estado-t">Carregando o mural…</p>
   <button class="bt" id="de-novo" type="button" hidden>Tentar de novo</button>
  </div>
  <div id="tudo" hidden>
-  <section id="esc" aria-label="Escrever no mural">
+  <div class="abas" id="abas" role="tablist" aria-label="Partes da página"><button type="button" role="tab" aria-controls="esc mural" aria-selected="true">Mural</button><button type="button" role="tab" aria-controls="gritos" aria-selected="false">Gritos de guerra</button></div>
+  <section id="esc" data-aba="0" aria-label="Escrever no mural">
    <div class="meu" id="esc-c"></div>
    <p class="fala" id="esc-m" role="status"></p>
   </section>
-  <section id="mural" aria-labelledby="mural-h">
+  <section id="mural" data-aba="0" aria-labelledby="mural-h">
    <h2 id="mural-h">Mural do estado</h2>
    <label class="campo" for="uf"><span>Ver o mural de outro estado</span><select id="uf"></select></label>
    <p class="nota" id="uf-f" hidden></p>
@@ -134,14 +184,14 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
    <ol class="mural" id="mural-l" role="list"></ol>
    <button class="bt claro" id="mural-t" type="button" hidden></button>
   </section>
-  <section id="gritos" aria-labelledby="gritos-h">
+  <section id="gritos" data-aba="1" aria-labelledby="gritos-h">
    <h2 id="gritos-h">Gritos de guerra</h2>
    <div class="meu" id="meu-g" hidden></div>
    <p class="fala" id="gri-m" role="status"></p>
    <ol class="lista" id="gritos-l" role="list"></ol>
   </section>
   <section id="como" aria-labelledby="como-h">
-   <h2 id="como-h">Como funciona</h2>
+   <details class="regra"><summary><svg class="ic" aria-hidden="true"><use href="#i-livro"/></svg><h2 id="como-h">Como funciona</h2><i aria-hidden="true"></i></summary>
    <ul class="como" role="list">
     <li>Cada estado tem o seu mural. Você lê qualquer um e escreve no do estado onde quer servir.</li>
     <li>Os recados são frases prontas: escolha o assunto, depois a frase.</li>
@@ -150,12 +200,19 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
     <li>O grito de guerra é do pelotão (cidade). Quem fixa é 1º sargento ou mais, ou o comandante: o militar de maior patente da cidade que jogou nos últimos 7 dias. Quem chegou transferido há menos de 14 dias não comanda.</li>
     <li>Grito fixado por uma patente maior não é trocado por uma menor durante 7 dias. Cada militar troca o grito até 3 vezes por dia.</li>
     <li class="premio">Mural é só conversa: não dá ponto, estrela nem vantagem na partida.</li>
-   </ul>
+   </ul></details>
   </section>
   <nav class="vai" aria-label="Outras páginas do jogo"><a class="bt claro" id="ir-pelotao" href="pelotao">Pelotões</a><a class="bt claro" id="ir-cla" href="cla">Clãs</a></nav>
   <div class="pe"><p id="hora" role="status"></p><button class="bt claro" id="atualizar" type="button">Atualizar</button></div>
  </div>
 </div></main>
+<nav class="nav" aria-label="Principal"><ul>
+ <li><a href="./#missoes"><svg class="ic" aria-hidden="true"><use href="#i-missoes"/></svg>Missões</a></li>
+ <li><a href="./#tropa" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-tropa"/></svg>Tropa</a></li>
+ <li class="meio"><a href="./"><svg class="ic" aria-hidden="true"><use href="#i-base"/></svg>Base</a></li>
+ <li><a href="./#mapa"><svg class="ic" aria-hidden="true"><use href="#i-mapa"/></svg>Mapa</a></li>
+ <li><a href="./#conta"><svg class="ic" aria-hidden="true"><use href="#i-conta"/></svg>Conta</a></li>
+</ul></nav>
 {{REGRAS}}
 {{CONTA}}
 <script>
@@ -172,7 +229,7 @@ var dados=null,marca='',lendo=false,falha='',desvio=0,ultima=0,ver='',visto=fals
 // AG: uma ação a caminho. QUER: a ação que espera o 2º toque. ABERTO: a escolha de frase à vista. GR e FR: o assunto e a frase escolhidos.
 // GN: o grito escolhido na caixa
 var AG=false,QUER='',QT=0,QR=0,FALA={},ABERTO=false,GR='',FR=0,GN=0;
-$('volta').href=CASA;$('ir-pelotao').href=APP?'pelotao.html':'pelotao';$('ir-cla').href=APP?'cla.html':'cla';
+$('volta').href=CASA+'#tropa';[].forEach.call(document.querySelectorAll('.nav a'),function(a){a.href=a.getAttribute('href').replace('./',CASA)});$('ir-pelotao').href=APP?'pelotao.html':'pelotao';$('ir-cla').href=APP?'cla.html':'cla';
 SIGLAS.forEach(function(u){var o=el('option','',UF[u]);o.value=u;$('uf').append(o)});
 
 // tudo o que vem do servidor entra como texto (textContent); o nome do estado sai da sigla
@@ -391,6 +448,30 @@ setInterval(function(){if(document.visibilityState==='visible')carrega(true)},60
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-ultima>60000)carrega(true)});
 addEventListener('pageshow',function(e){if(e.persisted)carrega(true)});
 carrega(false);
+})();
+/* abas da página: cada seção de #tudo diz a sua em data-aba. Aba sem nada à mostra some; #id de uma seção no endereço abre a aba dela. */
+(function(){
+var D=document,T=D.getElementById('tudo'),N=D.getElementById('abas'),B=[].slice.call(N.children),S=[].slice.call(T.querySelectorAll('[data-aba]')),at=0,quer=-1;
+function tem(i){return S.some(function(s){return +s.getAttribute('data-aba')===i&&!s.hidden})}
+function mostra(){
+  var v=B.filter(function(b,i){var t=tem(i);if(b.hidden===t)b.hidden=!t;return t});
+  if(quer>=0&&tem(quer)){at=quer;quer=-1}
+  if(!tem(at)&&v.length)at=B.indexOf(v[0]);
+  if(N.hidden!==(v.length<2))N.hidden=v.length<2;
+  B.forEach(function(b,i){b.setAttribute('aria-selected',i===at?'true':'false');b.tabIndex=i===at?0:-1});
+  S.forEach(function(s){s.classList.toggle('fora',+s.getAttribute('data-aba')!==at)});
+}
+function vai(i,foca){at=i;quer=-1;mostra();if(foca)B[i].focus();if(N.getBoundingClientRect().top<0)window.scrollTo(0,Math.max(0,N.getBoundingClientRect().top+window.pageYOffset-12))}
+function doEndereco(){var h=location.hash.slice(1),s=h&&S.filter(function(x){return x.id===h})[0];if(s){quer=+s.getAttribute('data-aba');mostra()}}
+B.forEach(function(b,i){
+  b.addEventListener('click',function(){vai(i)});
+  b.addEventListener('keydown',function(e){
+    var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,j=i;if(!d)return;e.preventDefault();
+    do{j=(j+d+B.length)%B.length}while(B[j].hidden);vai(j,true);
+  });
+});
+if(window.MutationObserver)new MutationObserver(mostra).observe(T,{attributes:true,attributeFilter:['hidden'],subtree:true});
+window.addEventListener('hashchange',doEndereco);mostra();doEndereco();
 })();
 </script>
 </body>

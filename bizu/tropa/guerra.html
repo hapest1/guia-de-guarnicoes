@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#112519">
 <link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+{{VISUAL}}
 @font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
 :root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -24,32 +25,29 @@ ul,ol{list-style:none;padding:0}
 .topo :focus-visible{outline-color:#6fb1ff}
 .dentro{max-width:720px;margin:0 auto}
 .volta{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf}
-h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px}
+h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;color:var(--ouro);padding-bottom:4px}
 main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em;text-transform:uppercase}
+h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em}
 .nota{margin:-3px 2px 9px;font-size:14.5px;font-weight:600;line-height:1.35;color:#4a4a38}
-.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
-.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation}
-.bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
-.bt[disabled]{opacity:.6;cursor:default}
-.bt.claro{background:var(--creme)}
-.caixa{padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;vertical-align:2px;white-space:nowrap}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;touch-action:manipulation;transition:transform .1s,box-shadow .1s}
+.caixa{padding:18px 16px 20px;background:var(--creme);border:1.5px solid var(--linha);border-radius:18px;text-align:center}
 .caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance}
 .caixa .bt{width:100%;max-width:360px;margin-top:14px}
 /* 1. faixa da temporada */
-.temp{padding:13px 15px 14px;background:var(--ouro);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
-.temp-n{font:400 clamp(21px,6.6vw,28px)/1.05 var(--g);letter-spacing:-.01em;text-transform:uppercase}
+.temp{padding:13px 15px 14px;background:var(--ouro);border:1.5px solid var(--linha);border-radius:18px;box-shadow:0 4px 0 var(--labio)}
+.temp-n{font:400 clamp(21px,6.6vw,28px)/1.05 var(--g);letter-spacing:-.01em}
 .temp-f{margin-top:6px;font-weight:700;font-size:15.5px;line-height:1.32}
 .rel{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:11px;padding:8px 12px;background:var(--tinta);color:var(--creme);border-radius:12px;font-weight:600;font-size:14.5px;line-height:1.3}
 .rel b{font:400 19px/1.15 var(--g);color:var(--ouro);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* a taça da semana e o campeão da semana passada */
-.taca{margin-top:14px;padding:16px 14px 17px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.taca{margin-top:14px;padding:16px 14px 17px;background:var(--creme);border:1.5px solid var(--linha);border-radius:18px;text-align:center}
 .taca svg{display:block;width:72px;height:72px;margin:0 auto 6px}
-.taca small{display:block;font-size:13.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5b5a45}
+.taca small{display:block;font-size:13.5px;font-weight:700;letter-spacing:.05em;color:#5b5a45}
 .taca h3{font:400 clamp(24px,7.6vw,34px)/1.08 var(--g);letter-spacing:-.01em;overflow-wrap:anywhere}
 .taca p{margin-top:6px;font-weight:700;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}
 .taca .vazio{margin:0;font-size:17px;text-wrap:balance}
-.ant{margin-top:14px;padding:9px 13px 10px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.ant{margin-top:14px;padding:9px 13px 10px;background:var(--creme);border:1.5px solid var(--linha);border-radius:14px}
 .ant small{display:block;font-size:13.5px;font-weight:600;line-height:1.35;color:#5b5a45;overflow-wrap:anywhere}
 .ant b{display:block;font-weight:800;font-size:16.5px;line-height:1.25;overflow-wrap:anywhere}
 /* um duelo: os 2 estados frente a frente */
@@ -62,23 +60,23 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
 .lado small{display:block;font-size:13px;font-weight:600;line-height:1.3;color:#5b5a45}
 .x{align-self:center;padding:0 2px;font:400 17px/1 var(--g);color:#5b5a45}
 /* 2. o duelo de quem joga */
-.meu{padding:14px 14px 16px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.meu{padding:14px 14px 16px;background:var(--creme);border:1.5px solid var(--linha);border-radius:18px;box-shadow:0 4px 0 var(--labio)}
 .meu .lado b{font-size:17px}
 .meu .lado strong{font-size:clamp(18px,6vw,26px)}
 .meu p{font-weight:700;font-size:16px;line-height:1.38}
 .meu .duelo+p,.meu p+p{margin-top:11px}
 .meu p.leve{font-weight:600;font-size:14.5px;color:#4a4a38}
 .meu .bt{width:100%;margin-top:14px}
-.esc{padding:7px 11px;background:#fff7d6;border:2px solid var(--tinta);border-radius:10px;font-weight:700;font-size:14.5px;line-height:1.3}
+.esc{padding:7px 11px;background:#fff7d6;border:1.5px solid var(--linha);border-radius:10px;font-weight:700;font-size:14.5px;line-height:1.3}
 p.esc{margin-bottom:9px}
 .meu p.esc{margin-bottom:0}
 /* o desafio de sábado: quem comanda escolhe o rival */
-.des{padding:13px 14px 15px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px}
+.des{padding:13px 14px 15px;background:var(--creme);border:1.5px solid var(--linha);border-radius:18px}
 .des p{font-weight:700;font-size:16px;line-height:1.38;overflow-wrap:anywhere}
 .des *+p,.des *+label,.des *+ul{margin-top:10px}
 .des p.leve,.des li{font-weight:600;font-size:14.5px;line-height:1.35;color:#4a4a38}
 .des label{display:block;font-weight:700;font-size:15px}
-.des select{display:block;width:100%;min-height:52px;margin-top:6px;padding:8px 12px;border:3px solid var(--tinta);border-radius:13px;background:#fff;color:var(--tinta);font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.des select{display:block;width:100%;min-height:52px;margin-top:6px;padding:8px 12px;border:1.5px solid var(--linha);border-radius:13px;background:#fff;color:var(--tinta);font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .des .bt{width:100%;margin-top:14px}
 .des .lig{display:block;min-height:44px;margin:14px auto 0;padding:6px 14px;border:0;background:none;font-weight:700;font-size:15px;text-decoration:underline;cursor:pointer}
 .des .ruim{color:#a3260f}
@@ -88,14 +86,14 @@ p.esc{margin-bottom:9px}
 .duelos li.eu .quem-d{color:#3d3512}
 /* 3. os duelos de hoje e 5. os dias anteriores */
 .duelos{display:grid;gap:7px}
-.duelos li{padding:10px 12px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.duelos li{padding:10px 12px;background:var(--creme);border:1.5px solid var(--linha);border-radius:14px}
 .duelos li.eu{background:var(--ouro)}
 .duelos li.eu small{color:#3d3512}
 .res{margin-top:5px;font-size:13.5px;font-weight:700;line-height:1.3;text-align:center;overflow-wrap:anywhere}
 .folga{margin:9px 2px 0;font-size:14.5px;font-weight:600;line-height:1.38;overflow-wrap:anywhere}
 .mais{width:100%;margin-top:12px}
 .dias{display:grid;gap:7px}
-.dia{background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.dia{background:var(--creme);border:1.5px solid var(--linha);border-radius:14px}
 .dia summary{list-style:none;cursor:pointer;border-radius:11px;-webkit-tap-highlight-color:transparent}
 .dia summary::-webkit-details-marker{display:none}
 .sum{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 12px 6px 14px}
@@ -107,7 +105,7 @@ p.esc{margin-bottom:9px}
 .dia .duelos li{border-width:2px;border-radius:11px;background:#fff}
 /* 4. o placar da temporada */
 .lista{display:grid;gap:7px}
-.lista li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.lista li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:1.5px solid var(--linha);border-radius:14px}
 .lista li.fin{padding-left:14px;box-shadow:inset 7px 0 0 var(--grama)}
 .lista li.eu{background:var(--ouro)}
 .lista li.eu.fin{box-shadow:inset 7px 0 0 var(--verde)}
@@ -124,18 +122,18 @@ p.esc{margin-bottom:9px}
 .val b{font:400 19px/1.05 var(--g);font-variant-numeric:tabular-nums}
 .val small{font-size:12.5px;font-weight:600;line-height:1.3;color:#5b5a45}
 /* 6. como funciona e 7. as condecorações */
-.como{padding:6px 14px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.como{padding:6px 14px 8px;background:var(--creme);border:1.5px solid var(--linha);border-radius:14px}
 .como li{padding:9px 0;font-size:15.5px;font-weight:600;line-height:1.42}
 .como li+li{border-top:2px solid var(--areia)}
 .como li.premio{font-weight:800}
 .cond{display:grid;gap:7px}
-.cond li{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.cond li{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:1.5px solid var(--linha);border-radius:14px}
 .cond svg{display:block;width:36px;height:44px}
 .vai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
 .vai .bt{padding-left:8px;padding-right:8px}
 .pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
 .pe p{font-size:13.5px;font-weight:600;line-height:1.3;color:#4a4a38;font-variant-numeric:tabular-nums}
-.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px;border-width:3px;border-radius:13px;box-shadow:0 4px 0 var(--tinta)}
+.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px}
 @media (min-width:600px){
  main{padding-top:20px}
  .lista li{grid-template-columns:46px minmax(0,1fr) auto;gap:14px;padding:10px 16px 10px 10px}
@@ -146,17 +144,66 @@ p.esc{margin-bottom:9px}
  .duelos li{padding:11px 16px}
  .lado b{font-size:16.5px}
 }
+/* páginas de dentro (redesenho de 23/12/2026): bloco igual em guerra, pelotao, cla, parceria, alianca, quartel, mural e ranking */
+body{background:var(--papel)}
+.topo{background:linear-gradient(#1b3a25,#112519);padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.topo .dentro{display:flex;align-items:center;gap:12px}
+.volta{flex:none;padding:0 15px 0 11px;border-radius:22px;background:rgba(255,253,244,.13);color:var(--creme);font-weight:700}
+h1{flex:1;min-width:0;padding:0;font-size:clamp(19px,5.5vw,28px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+.topo .ic{width:28px;height:28px;color:var(--ouro)}
+main{padding:16px max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.nav{position:fixed;left:0;right:0;bottom:0}.nav::before{content:"";position:absolute;inset:auto 0 100%;height:40px;background:linear-gradient(rgba(247,240,220,0),#f7f0dc 80%);pointer-events:none;z-index:-1}
+h2{margin:26px 2px 11px;font-size:20px;line-height:1.2}
+h1+*,#tudo>section>h2:first-child{margin-top:0}
+#tudo>section{margin-top:26px}#tudo>section:first-child{margin-top:0}
+#tudo>.abas:first-child{margin-top:0}
+#tudo>.fora{display:none!important}
+.abas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:4px;margin:16px 0 0;padding:4px;border-radius:16px;background:#e9dfc3}
+.abas button{min-height:46px;padding:4px 6px;border:0;border-radius:12px;background:none;box-shadow:none;transform:none;color:#3d3e2e;font:700 15.5px/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;touch-action:manipulation;transition:background .15s,color .15s}
+.abas button[aria-selected=true]{background:var(--verde);color:var(--creme);transform:none;box-shadow:0 2px 6px -2px rgba(17,37,25,.6)}
+.caixa,.temp,.meu,.ant,.taca,.des,.lista li,.duelos li,.dia,.ped li,.cond li,.mural li,.entre,.faixa{border:0;border-radius:18px;box-shadow:var(--sombra)}
+.meu,.caixa{border-radius:20px}
+.temp{padding:13px 16px 14px;background:linear-gradient(#ffdc78,#ffcd46)}.temp-n{font-size:19px;line-height:1.15}.temp-f{margin-top:4px;font-size:14.5px;line-height:1.35}
+.temp .rel{margin-top:10px;padding:7px 12px;border-radius:11px;background:var(--mata);font-size:14px}.temp .rel b{font-size:17px}
+.lista,.duelos,.dias,.ped,.cond,.mural{gap:9px}
+.lista li.eu,.duelos li.eu,.mural li.eu{background:#ffe8a3}
+.lista li.fin{box-shadow:inset 6px 0 0 var(--grama),var(--sombra)}.lista li.eu.fin{box-shadow:inset 6px 0 0 var(--verde),var(--sombra)}
+.dia .duelos li,.clas li{border:0;border-radius:13px;background:var(--papel);box-shadow:none}
+.clas li.eu{background:#ffe8a3}.clas li.livre{border:1.5px dashed rgba(20,30,16,.3)}
+.meta,.previa,.link{border-radius:15px}.meta,.previa{border:0;background:#fff3c9}.meta.ok{background:#e3f1d3}
+.meta i,.barra,.temp .rel i{border:0;background:rgba(28,44,24,.14)}.meta u,.barra u{border:0;border-radius:inherit}
+.selo,.tag{border:0;border-radius:8px;letter-spacing:0}
+.op button{border-radius:14px}.op button[aria-pressed=true]{border-color:transparent;box-shadow:inset 0 0 0 2px var(--labio)}
+.regra{background:var(--creme);border-radius:18px;box-shadow:var(--sombra)}
+.regra summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 16px;list-style:none;cursor:pointer;border-radius:18px;-webkit-tap-highlight-color:transparent}
+.regra summary::-webkit-details-marker{display:none}
+.regra summary h2{flex:1;margin:0;font-size:17px}.regra .ic{color:var(--verde)}
+.regra summary i{flex:none;width:11px;height:11px;margin:-6px 4px 0 0;border:solid var(--texto);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .15s}
+.regra[open] summary i{margin-top:6px;transform:rotate(225deg)}
+#tudo>#ganha+#como{margin-top:10px}
+.como{border:0;border-radius:0;background:none;padding:0 16px 10px}.como li+li{border-top:1px solid var(--linha)}
+.vai{margin-top:26px}
+.quem b .um+span{display:block}.quem b .um~.tag{margin:3px 6px 0 0}
+@media (max-width:359px){.dois .bt{font-size:15px;padding-left:6px;padding-right:6px;overflow-wrap:normal}}
+@media (max-width:359px){.quem b:has(>.tag):not(:has(>.um)){display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.quem b>.tag{margin-left:0}.quem b{font-size:15px}.val b{font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 {{GA}}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-missoes" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 2.500h6v3H9zM8 13l2.500 2.500L16 10.500"/></symbol>
+ <symbol id="i-tropa" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.500"/><path d="M5.500 20.500c0-4 2.800-6 6.500-6s6.500 2 6.500 6M4.700 11.500a2.500 2.500 0 1 1 1.200-4.600M19.300 11.500a2.500 2.500 0 1 0-1.200-4.600M2 17.500c0-1.500.6-2.600 1.700-3.300M22 17.500c0-1.500-.6-2.600-1.700-3.300"/></symbol>
+ <symbol id="i-base" viewBox="0 0 24 24"><path d="M4 21V10l8-6 8 6v11zM10 21v-6h4v6M12 4V1.500M12 1.500h4"/></symbol>
+ <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M3 6.500l6-2.500 6 2.500 6-2.500v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/></symbol>
+ <symbol id="i-conta" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></symbol>
+ <symbol id="i-guerra" viewBox="0 0 24 24"><path d="M5 21V3.500M5 4c3-1.500 5 1.500 8 0v7c-3 1.500-5-1.500-8 0M19 21V9.500M19 10c-1.200-.7-2.200-.5-3.200-.1M15.800 16.500c1-.4 2-.6 3.200.1"/></symbol>
+ <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6c-2-1.700-5-2.300-9-2v14.500c4-.3 7 .3 9 2 2-1.700 5-2.300 9-2V4c-4-.3-7 .3-9 2zM12 6v14.500"/></symbol>
  <symbol id="medalha" viewBox="0 0 36 44"><path d="M7 1.5h8l4.5 12h-8z" fill="#2c5a37" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><path d="M29 1.5h-8l-4.5 12h8z" fill="#86c552" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="27.5" r="13.5" fill="currentColor" stroke="#14160f" stroke-width="3"/><circle cx="18" cy="27.5" r="9.6" fill="none" stroke="#14160f" stroke-opacity=".22" stroke-width="1.5"/></symbol>
  <symbol id="insignia" viewBox="0 0 36 44"><circle cx="18" cy="22" r="16" fill="#ffcd46" stroke="#14160f" stroke-width="3"/><path d="M18 9.5l3.5 7.6 8.3.9-6.2 5.6 1.8 8.2-7.4-4.3-7.4 4.3 1.8-8.2-6.2-5.6 8.3-.9z" fill="#fffdf4" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/></symbol>
  <symbol id="s-taca" viewBox="0 0 72 72"><path d="M20 16H8v6a12 12 0 0 0 12 12h3M52 16h12v6a12 12 0 0 1-12 12h-3" fill="none" stroke="#14160f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 8h34v20a17 17 0 0 1-34 0z" fill="#ffcd46" stroke="#14160f" stroke-width="4" stroke-linejoin="round"/><path d="M31 44h10v9H31z" fill="#dd9257" stroke="#14160f" stroke-width="4" stroke-linejoin="round"/><path d="M21 53h30v11H21z" fill="#2c5a37" stroke="#14160f" stroke-width="4" stroke-linejoin="round"/><path d="M27 15v12a9 9 0 0 0 4 7" fill="none" stroke="#fffdf4" stroke-width="3" stroke-linecap="round"/></symbol>
 </defs></svg>
-<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Guerra</h1></div></header>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./#tropa">‹ Tropa</a><svg class="ic" aria-hidden="true"><use href="#i-guerra"/></svg><h1>Guerra</h1></div></header>
 <main><div class="dentro">
  <div class="caixa" id="estado" role="status">
   <p id="estado-t">Carregando a guerra…</p>
@@ -168,17 +215,18 @@ p.esc{margin-bottom:9px}
    <p class="temp-f" id="temp-f"></p>
    <p class="rel" id="rel"><span id="rel-t"></span> <b id="rel-v"></b></p>
   </section>
-  <section class="taca" id="taca" aria-label="Resultado da temporada" hidden></section>
-  <section class="ant" id="ant" hidden><small>Campeão da semana passada</small><b id="ant-c"></b><small id="ant-p"></small></section>
-  <section id="meu" aria-labelledby="meu-h">
+  <div class="abas" id="abas" role="tablist" aria-label="Partes da guerra"><button type="button" role="tab" aria-controls="taca meu desafio hoje" aria-selected="true">Hoje</button><button type="button" role="tab" aria-controls="placar" aria-selected="false">Placar</button><button type="button" role="tab" aria-controls="ant dias cond" aria-selected="false">Histórico</button></div>
+  <section class="taca" id="taca" data-aba="0" aria-label="Resultado da temporada" hidden></section>
+  <section class="ant" id="ant" data-aba="2" hidden><small>Campeão da semana passada</small><b id="ant-c"></b><small id="ant-p"></small></section>
+  <section id="meu" data-aba="0" aria-labelledby="meu-h">
    <h2 id="meu-h">Seu duelo de hoje</h2>
    <div class="meu" id="meu-c"></div>
   </section>
-  <section id="desafio" aria-labelledby="desafio-h" hidden>
+  <section id="desafio" data-aba="0" aria-labelledby="desafio-h" hidden>
    <h2 id="desafio-h">Desafio de sábado</h2>
    <div class="des"><div id="des-c"></div><p class="leve" id="des-m" role="status" hidden></p></div>
   </section>
-  <section id="hoje" aria-labelledby="hoje-h">
+  <section id="hoje" data-aba="0" aria-labelledby="hoje-h">
    <h2 id="hoje-h">Duelos de hoje</h2>
    <p class="nota" id="hoje-v" hidden></p>
    <p class="esc" id="hoje-e" hidden>Placar escondido até o episódio das 20h</p>
@@ -186,16 +234,20 @@ p.esc{margin-bottom:9px}
    <p class="folga" id="hoje-f" hidden></p>
    <button class="bt claro mais" id="todos" type="button" hidden></button>
   </section>
-  <section id="placar" aria-labelledby="placar-h">
+  <section id="placar" data-aba="1" aria-labelledby="placar-h">
    <h2 id="placar-h">Placar da temporada</h2>
    <ol class="lista" id="placar-l" role="list"></ol>
   </section>
-  <section id="dias" aria-labelledby="dias-h" hidden>
+  <section id="dias" data-aba="2" aria-labelledby="dias-h" hidden>
    <h2 id="dias-h">Dias anteriores</h2>
    <div class="dias" id="dias-l"></div>
   </section>
+  <section id="cond" data-aba="2" aria-labelledby="cond-h" hidden>
+   <h2 id="cond-h">Suas condecorações</h2>
+   <ul class="cond" id="cond-l" role="list"></ul>
+  </section>
   <section id="como" aria-labelledby="como-h">
-   <h2 id="como-h">Como funciona</h2>
+   <details class="regra"><summary><svg class="ic" aria-hidden="true"><use href="#i-livro"/></svg><h2 id="como-h">Como funciona</h2><i aria-hidden="true"></i></summary>
    <ul class="como" role="list">
     <li>A guerra é entre os exércitos dos estados. Cada temporada vai de segunda, 0h, a domingo, 18h.</li>
     <li>De segunda a sexta, o seu estado enfrenta um rival de tamanho parecido, um diferente por dia. Vitória vale 3 pontos; empate, 1.</li>
@@ -206,16 +258,19 @@ p.esc{margin-bottom:9px}
     <li>Só vale partida jogada com a conta, em qualquer minijogo.</li>
     <li>De segunda a sexta, o estado de folga no dia ganha os 3 pontos de uma vitória se alguém lutar. No sábado, quem sobra no fim do placar folga e ganha 2 pontos se alguém lutar.</li>
     <li class="premio" id="como-p"></li>
-   </ul>
-  </section>
-  <section id="cond" aria-labelledby="cond-h" hidden>
-   <h2 id="cond-h">Suas condecorações</h2>
-   <ul class="cond" id="cond-l" role="list"></ul>
+   </ul></details>
   </section>
   <nav class="vai" aria-label="Outras páginas do jogo"><a class="bt claro" id="ir-ranking" href="ranking">Ranking</a><a class="bt claro" id="ir-chat" href="chat">Chat</a></nav>
   <div class="pe"><p id="hora"></p><button class="bt claro" id="atualizar" type="button">Atualizar</button></div>
  </div>
 </div></main>
+<nav class="nav" aria-label="Principal"><ul>
+ <li><a href="./#missoes"><svg class="ic" aria-hidden="true"><use href="#i-missoes"/></svg>Missões</a></li>
+ <li><a href="./#tropa" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-tropa"/></svg>Tropa</a></li>
+ <li class="meio"><a href="./"><svg class="ic" aria-hidden="true"><use href="#i-base"/></svg>Base</a></li>
+ <li><a href="./#mapa"><svg class="ic" aria-hidden="true"><use href="#i-mapa"/></svg>Mapa</a></li>
+ <li><a href="./#conta"><svg class="ic" aria-hidden="true"><use href="#i-conta"/></svg>Conta</a></li>
+</ul></nav>
 {{REGRAS}}
 {{CONTA}}
 <script>
@@ -230,7 +285,7 @@ var UF={};
 'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1]});
 var FASES=['duelo','dobro','final','apuracao','encerrada'],SEMANA=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'],CURTO=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 var dados=null,marca='',lendo=false,falha='',desvio=0,ultima=0,alvo=0,zerou=0,todos=false,abertos={},visto=false,escolha='',mandando=false;
-$('volta').href=CASA;$('ir-ranking').href=APP?'ranking.html':'ranking';$('ir-chat').href=APP?'chat.html':'chat';
+$('volta').href=CASA+'#tropa';[].forEach.call(document.querySelectorAll('.nav a'),function(a){a.href=a.getAttribute('href').replace('./',CASA)});$('ir-ranking').href=APP?'ranking.html':'ranking';$('ir-chat').href=APP?'chat.html':'chat';
 
 // tudo o que vem do servidor entra como texto (textContent); o nome do estado sai da sigla
 function nome(u){u=u==null?'':String(u);return Object.prototype.hasOwnProperty.call(UF,u)?UF[u]:u}
@@ -507,6 +562,30 @@ setInterval(function(){if(document.visibilityState==='visible')carrega(true)},60
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-ultima>60000)carrega(true)});
 addEventListener('pageshow',function(e){if(e.persisted)carrega(true)});
 carrega(false);
+})();
+/* abas da página: cada seção de #tudo diz a sua em data-aba. Aba sem nada à mostra some; #id de uma seção no endereço abre a aba dela. */
+(function(){
+var D=document,T=D.getElementById('tudo'),N=D.getElementById('abas'),B=[].slice.call(N.children),S=[].slice.call(T.querySelectorAll('[data-aba]')),at=0,quer=-1;
+function tem(i){return S.some(function(s){return +s.getAttribute('data-aba')===i&&!s.hidden})}
+function mostra(){
+  var v=B.filter(function(b,i){var t=tem(i);if(b.hidden===t)b.hidden=!t;return t});
+  if(quer>=0&&tem(quer)){at=quer;quer=-1}
+  if(!tem(at)&&v.length)at=B.indexOf(v[0]);
+  if(N.hidden!==(v.length<2))N.hidden=v.length<2;
+  B.forEach(function(b,i){b.setAttribute('aria-selected',i===at?'true':'false');b.tabIndex=i===at?0:-1});
+  S.forEach(function(s){s.classList.toggle('fora',+s.getAttribute('data-aba')!==at)});
+}
+function vai(i,foca){at=i;quer=-1;mostra();if(foca)B[i].focus();if(N.getBoundingClientRect().top<0)window.scrollTo(0,Math.max(0,N.getBoundingClientRect().top+window.pageYOffset-12))}
+function doEndereco(){var h=location.hash.slice(1),s=h&&S.filter(function(x){return x.id===h})[0];if(s){quer=+s.getAttribute('data-aba');mostra()}}
+B.forEach(function(b,i){
+  b.addEventListener('click',function(){vai(i)});
+  b.addEventListener('keydown',function(e){
+    var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,j=i;if(!d)return;e.preventDefault();
+    do{j=(j+d+B.length)%B.length}while(B[j].hidden);vai(j,true);
+  });
+});
+if(window.MutationObserver)new MutationObserver(mostra).observe(T,{attributes:true,attributeFilter:['hidden'],subtree:true});
+window.addEventListener('hashchange',doEndereco);mostra();doEndereco();
 })();
 </script>
 </body>

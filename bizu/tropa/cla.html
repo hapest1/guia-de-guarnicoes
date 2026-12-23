@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#112519">
 <link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+{{VISUAL}}
 @font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
 :root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -24,29 +25,26 @@ ul,ol{list-style:none;padding:0}
 .topo :focus-visible{outline-color:#6fb1ff}
 .dentro{max-width:720px;margin:0 auto}
 .volta{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf}
-h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px}
+h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;color:var(--ouro);padding-bottom:4px}
 main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em;text-transform:uppercase;overflow-wrap:anywhere}
+h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em;overflow-wrap:anywhere}
 .nota{margin:-3px 2px 9px;font-size:14.5px;font-weight:600;line-height:1.35;color:#4a4a38;overflow-wrap:anywhere}
 .lista+.nota,#lista-n{margin-top:9px}
-.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
+.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;vertical-align:2px;white-space:nowrap}
 .tag.ok{background:var(--verde)}
-.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation;overflow-wrap:anywhere}
-.bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
-.bt[disabled]{opacity:.6;cursor:default}
-.bt.claro{background:var(--creme)}
-.bt.quer{background:#ffb199}
-.caixa{padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere;transition:transform .1s,box-shadow .1s}
+.bt.quer{background:#ffc4b0;box-shadow:0 4px 0 #d98b70}
+.caixa{padding:18px 16px 20px;background:var(--creme);border:1.5px solid var(--linha);border-radius:18px;text-align:center}
 .caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance}
 .caixa .bt{width:100%;max-width:360px;margin-top:14px}
 /* 1. faixa da semana */
-.temp{padding:13px 15px 14px;background:var(--ouro);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
-.temp-n{font:400 clamp(21px,6.6vw,28px)/1.05 var(--g);letter-spacing:-.01em;text-transform:uppercase}
+.temp{padding:13px 15px 14px;background:var(--ouro);border:1.5px solid var(--linha);border-radius:18px;box-shadow:0 4px 0 var(--labio)}
+.temp-n{font:400 clamp(21px,6.6vw,28px)/1.05 var(--g);letter-spacing:-.01em}
 .temp-f{margin-top:6px;font-weight:700;font-size:15.5px;line-height:1.32}
 .rel{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:11px;padding:8px 12px;background:var(--tinta);color:var(--creme);border-radius:12px;font-weight:600;font-size:14.5px;line-height:1.3}
 .rel b{font:400 19px/1.15 var(--g);color:var(--ouro);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* 2. cartões: o convite, o clã de quem joga, fundar e o comando */
-.meu{padding:14px 14px 16px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.meu{padding:14px 14px 16px;background:var(--creme);border:1.5px solid var(--linha);border-radius:18px;box-shadow:0 4px 0 var(--labio)}
 .meu h3{font:400 clamp(22px,7vw,30px)/1.08 var(--g);letter-spacing:-.01em;overflow-wrap:anywhere}
 .meu h3+small{display:block;margin-top:2px;font-size:14px;font-weight:700;color:#5b5a45}
 .meu h4{margin:16px 0 6px;font:400 17px/1.15 var(--g)}
@@ -56,41 +54,41 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
 .ins.g{width:64px;height:74px}
 .c0{color:#5f6f2e}.c1{color:#ffcd46}.c2{color:#b5482a}.c3{color:#2f6fb0}.c4{color:#ef8a1f}.c5{color:#3b3d38}
 .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.nums div{padding:9px 10px 10px;background:#fff7d6;border:3px solid var(--tinta);border-radius:13px;text-align:center}
+.nums div{padding:9px 10px 10px;background:#fff7d6;border:1.5px solid var(--linha);border-radius:13px;text-align:center}
 .nums b{display:block;font:400 clamp(21px,6.8vw,28px)/1.1 var(--g);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .nums small{display:block;margin-top:2px;font-size:13px;font-weight:700;line-height:1.25;color:#4a4a38}
 .meu p{margin-top:11px;font-weight:700;font-size:16px;line-height:1.38;overflow-wrap:anywhere}
 .meu p:first-child{margin-top:0}
 .meu p.leve{font-weight:600;font-size:14.5px;color:#4a4a38}
 .meu .bt{width:100%;margin-top:14px}
-.meta{margin-top:12px;padding:10px 12px 12px;background:#fff7d6;border:3px solid var(--tinta);border-radius:13px}
+.meta{margin-top:12px;padding:10px 12px 12px;background:#fff7d6;border:1.5px solid var(--linha);border-radius:13px}
 .meta.ok{background:#e3f1d3}
 .meta p{margin:0;font-size:15.5px}
-.meta i{display:block;height:16px;margin-top:8px;background:#fff;border:3px solid var(--tinta);border-radius:9px;overflow:hidden}
-.meta u{display:block;height:100%;background:var(--grama);border-right:3px solid var(--tinta)}
+.meta i{display:block;height:16px;margin-top:8px;background:#fff;border:1.5px solid var(--linha);border-radius:9px;overflow:hidden}
+.meta u{display:block;height:100%;background:var(--grama);border-right:1.5px solid var(--linha)}
 .meta u.zero{border-right:0}
-.selo{display:inline-block;margin-top:9px;padding:3px 10px;border:2px solid var(--tinta);border-radius:9px;background:var(--verde);color:var(--creme);font:700 12.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase}
-.esc{padding:7px 11px;background:#fff7d6;border:2px solid var(--tinta);border-radius:10px;font-weight:700;font-size:14.5px;line-height:1.3}
+.selo{display:inline-block;margin-top:9px;padding:3px 10px;border:1.5px solid var(--linha);border-radius:9px;background:var(--verde);color:var(--creme);font:700 12.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em}
+.esc{padding:7px 11px;background:#fff7d6;border:1.5px solid var(--linha);border-radius:10px;font-weight:700;font-size:14.5px;line-height:1.3}
 p.esc{margin:0 0 9px}
 .fala{margin:10px 2px 0;font-weight:800;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 .fala:empty{display:none}
 .fala.ruim{color:#8f1d12}
-.link{margin-top:11px;padding:10px 12px;background:#fff7d6;border:3px dashed var(--tinta);border-radius:13px;font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere;word-break:break-all;-webkit-user-select:all;user-select:all}
+.link{margin-top:11px;padding:10px 12px;background:#fff7d6;border:2px dashed rgba(20,30,16,.35);border-radius:13px;font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere;word-break:break-all;-webkit-user-select:all;user-select:all}
 .dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dois .bt{padding-left:8px;padding-right:8px}
 /* escolha de insígnia e de cor */
 .op{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .op.cor{grid-template-columns:repeat(3,minmax(0,1fr))}
-.op button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:64px;padding:6px 2px;background:#fff;border:3px solid #cfc7aa;border-radius:12px;cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere;touch-action:manipulation}
+.op button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:64px;padding:6px 2px;background:#fff;border:1.5px solid var(--linha);border-radius:12px;cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere;touch-action:manipulation}
 .op button[aria-pressed=true]{border-color:var(--tinta);background:var(--ouro)}
 .op button[disabled]{opacity:.6;cursor:default}
 .op.cor button{min-height:52px;grid-template-columns:auto minmax(0,auto);justify-content:center;align-items:center;gap:7px;padding:6px 6px}
-.amostra{display:block;width:22px;height:22px;border:3px solid var(--tinta);border-radius:50%;background:currentColor}
-.previa{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin-top:4px;padding:9px 12px;background:#fff7d6;border:3px solid var(--tinta);border-radius:13px;font-size:15.5px}
+.amostra{display:block;width:22px;height:22px;border:1.5px solid var(--linha);border-radius:50%;background:currentColor}
+.previa{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin-top:4px;padding:9px 12px;background:#fff7d6;border:1.5px solid var(--linha);border-radius:13px;font-size:15.5px}
 .previa b{font:400 19px/1.15 var(--g);overflow-wrap:anywhere}
 /* 3. listas: militares do clã e clãs do estado */
 .lista{display:grid;gap:7px}
-.lista li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.lista li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:1.5px solid var(--linha);border-radius:14px}
 .lista.cl li{grid-template-columns:38px 34px minmax(0,1fr) auto}
 .lista li.eu{background:var(--ouro)}
 .lista li.vazio{display:block;padding:14px;font-weight:700;font-size:16px;line-height:1.38;text-align:center}
@@ -109,14 +107,14 @@ p.esc{margin:0 0 9px}
 .campo{display:block;margin:0 0 10px}
 .meu .campo{margin:11px 0 0}
 .campo span{display:block;margin:0 2px 4px;font-size:14px;font-weight:700;color:#4a4a38}
-.campo select{display:block;width:100%;min-height:52px;padding:8px 44px 8px 12px;-webkit-appearance:none;appearance:none;background:var(--creme) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%2314160f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/22px;border:3px solid var(--tinta);border-radius:14px;font-weight:700;font-size:17px;text-overflow:ellipsis}
+.campo select{display:block;width:100%;min-height:52px;padding:8px 44px 8px 12px;-webkit-appearance:none;appearance:none;background:var(--creme) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%2314160f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/22px;border:1.5px solid var(--linha);border-radius:14px;font-weight:700;font-size:17px;text-overflow:ellipsis}
 .lista+.bt{margin-top:10px}
 .saida{margin-top:16px}
 .saida .bt{width:100%}
 .saida .nota{margin:10px 2px 0}
 @media (max-width:359px){.lista li{grid-template-columns:32px minmax(0,1fr) auto;gap:8px}.lista.cl li{grid-template-columns:30px 30px minmax(0,1fr) auto;gap:7px}.lista.cl .ins{width:30px;height:35px}.val b{font-size:17px}.ins.g{width:54px;height:62px}.op.cor{grid-template-columns:repeat(2,minmax(0,1fr))}.op:not(.cor) button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}.op:not(.cor) button{position:relative}.op:not(.cor) .ins{width:38px;height:44px}}
 /* 4. como funciona */
-.como{padding:6px 14px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.como{padding:6px 14px 8px;background:var(--creme);border:1.5px solid var(--linha);border-radius:14px}
 .como li{padding:9px 0;font-size:15.5px;font-weight:600;line-height:1.42}
 .como li+li{border-top:2px solid var(--areia)}
 .como li.premio{font-weight:800}
@@ -124,7 +122,7 @@ p.esc{margin:0 0 9px}
 .vai .bt{padding-left:8px;padding-right:8px}
 .pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
 .pe p{font-size:13.5px;font-weight:600;line-height:1.3;color:#4a4a38;font-variant-numeric:tabular-nums}
-.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px;border-width:3px;border-radius:13px;box-shadow:0 4px 0 var(--tinta)}
+.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px}
 @media (min-width:600px){
  main{padding-top:20px}
  .lista li{grid-template-columns:46px minmax(0,1fr) auto;gap:14px;padding:10px 16px 10px 10px}
@@ -137,12 +135,61 @@ p.esc{margin:0 0 9px}
  .op.cor{grid-template-columns:repeat(6,minmax(0,1fr))}
  .op.cor button{grid-template-columns:auto;gap:3px}
 }
+/* páginas de dentro (redesenho de 23/12/2026): bloco igual em guerra, pelotao, cla, parceria, alianca, quartel, mural e ranking */
+body{background:var(--papel)}
+.topo{background:linear-gradient(#1b3a25,#112519);padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.topo .dentro{display:flex;align-items:center;gap:12px}
+.volta{flex:none;padding:0 15px 0 11px;border-radius:22px;background:rgba(255,253,244,.13);color:var(--creme);font-weight:700}
+h1{flex:1;min-width:0;padding:0;font-size:clamp(19px,5.5vw,28px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+.topo .ic{width:28px;height:28px;color:var(--ouro)}
+main{padding:16px max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.nav{position:fixed;left:0;right:0;bottom:0}.nav::before{content:"";position:absolute;inset:auto 0 100%;height:40px;background:linear-gradient(rgba(247,240,220,0),#f7f0dc 80%);pointer-events:none;z-index:-1}
+h2{margin:26px 2px 11px;font-size:20px;line-height:1.2}
+h1+*,#tudo>section>h2:first-child{margin-top:0}
+#tudo>section{margin-top:26px}#tudo>section:first-child{margin-top:0}
+#tudo>.abas:first-child{margin-top:0}
+#tudo>.fora{display:none!important}
+.abas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:4px;margin:16px 0 0;padding:4px;border-radius:16px;background:#e9dfc3}
+.abas button{min-height:46px;padding:4px 6px;border:0;border-radius:12px;background:none;box-shadow:none;transform:none;color:#3d3e2e;font:700 15.5px/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;touch-action:manipulation;transition:background .15s,color .15s}
+.abas button[aria-selected=true]{background:var(--verde);color:var(--creme);transform:none;box-shadow:0 2px 6px -2px rgba(17,37,25,.6)}
+.caixa,.temp,.meu,.ant,.taca,.des,.lista li,.duelos li,.dia,.ped li,.cond li,.mural li,.entre,.faixa{border:0;border-radius:18px;box-shadow:var(--sombra)}
+.meu,.caixa{border-radius:20px}
+.temp{padding:13px 16px 14px;background:linear-gradient(#ffdc78,#ffcd46)}.temp-n{font-size:19px;line-height:1.15}.temp-f{margin-top:4px;font-size:14.5px;line-height:1.35}
+.temp .rel{margin-top:10px;padding:7px 12px;border-radius:11px;background:var(--mata);font-size:14px}.temp .rel b{font-size:17px}
+.lista,.duelos,.dias,.ped,.cond,.mural{gap:9px}
+.lista li.eu,.duelos li.eu,.mural li.eu{background:#ffe8a3}
+.lista li.fin{box-shadow:inset 6px 0 0 var(--grama),var(--sombra)}.lista li.eu.fin{box-shadow:inset 6px 0 0 var(--verde),var(--sombra)}
+.dia .duelos li,.clas li{border:0;border-radius:13px;background:var(--papel);box-shadow:none}
+.clas li.eu{background:#ffe8a3}.clas li.livre{border:1.5px dashed rgba(20,30,16,.3)}
+.meta,.previa,.link{border-radius:15px}.meta,.previa{border:0;background:#fff3c9}.meta.ok{background:#e3f1d3}
+.meta i,.barra,.temp .rel i{border:0;background:rgba(28,44,24,.14)}.meta u,.barra u{border:0;border-radius:inherit}
+.selo,.tag{border:0;border-radius:8px;letter-spacing:0}
+.op button{border-radius:14px}.op button[aria-pressed=true]{border-color:transparent;box-shadow:inset 0 0 0 2px var(--labio)}
+.regra{background:var(--creme);border-radius:18px;box-shadow:var(--sombra)}
+.regra summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 16px;list-style:none;cursor:pointer;border-radius:18px;-webkit-tap-highlight-color:transparent}
+.regra summary::-webkit-details-marker{display:none}
+.regra summary h2{flex:1;margin:0;font-size:17px}.regra .ic{color:var(--verde)}
+.regra summary i{flex:none;width:11px;height:11px;margin:-6px 4px 0 0;border:solid var(--texto);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .15s}
+.regra[open] summary i{margin-top:6px;transform:rotate(225deg)}
+#tudo>#ganha+#como{margin-top:10px}
+.como{border:0;border-radius:0;background:none;padding:0 16px 10px}.como li+li{border-top:1px solid var(--linha)}
+.vai{margin-top:26px}
+.quem b .um+span{display:block}.quem b .um~.tag{margin:3px 6px 0 0}
+@media (max-width:359px){.dois .bt{font-size:15px;padding-left:6px;padding-right:6px;overflow-wrap:normal}}
+@media (max-width:359px){.quem b:has(>.tag):not(:has(>.um)){display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.quem b>.tag{margin-left:0}.quem b{font-size:15px}.val b{font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 {{GA}}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-missoes" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 2.500h6v3H9zM8 13l2.500 2.500L16 10.500"/></symbol>
+ <symbol id="i-tropa" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.500"/><path d="M5.500 20.500c0-4 2.800-6 6.500-6s6.500 2 6.500 6M4.700 11.500a2.500 2.500 0 1 1 1.200-4.600M19.300 11.500a2.500 2.500 0 1 0-1.200-4.600M2 17.500c0-1.500.6-2.600 1.700-3.300M22 17.500c0-1.500-.6-2.600-1.700-3.300"/></symbol>
+ <symbol id="i-base" viewBox="0 0 24 24"><path d="M4 21V10l8-6 8 6v11zM10 21v-6h4v6M12 4V1.500M12 1.500h4"/></symbol>
+ <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M3 6.500l6-2.500 6 2.500 6-2.500v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/></symbol>
+ <symbol id="i-conta" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></symbol>
+ <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 2.500l8 3v6c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10v-6zM12 8v7M8.500 11.500h7"/></symbol>
+ <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6c-2-1.700-5-2.300-9-2v14.500c4-.3 7 .3 9 2 2-1.700 5-2.300 9-2V4c-4-.3-7 .3-9 2zM12 6v14.500"/></symbol>
  <symbol id="medalha" viewBox="0 0 36 44"><path d="M7 1.5h8l4.5 12h-8z" fill="#2c5a37" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><path d="M29 1.5h-8l-4.5 12h8z" fill="#86c552" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="27.5" r="13.5" fill="currentColor" stroke="#14160f" stroke-width="3"/><circle cx="18" cy="27.5" r="9.6" fill="none" stroke="#14160f" stroke-opacity=".22" stroke-width="1.5"/></symbol>
  <!-- insígnias dos clãs: escudo liso na cor do clã (currentColor) e um desenho simples por cima. Nada de símbolo oficial nem de arma -->
  <symbol id="escudo" viewBox="0 0 40 46"><path d="M4 3h32v21c0 10-7.5 16-16 19.5C11.5 40 4 34 4 24z" fill="currentColor" stroke="#14160f" stroke-width="3" stroke-linejoin="round"/></symbol>
@@ -155,7 +202,7 @@ p.esc{margin:0 0 9px}
  <symbol id="ins6" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8 24.5l24-14v7l-24 14z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
  <symbol id="ins7" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8.5 13c9-3.5 17.5-2 23 3-3-.3-5 .5-6.3 2 2.2 0 3.8.8 4.8 2.2-2.8-.2-4.8.6-6 2 1.4.2 2.6 1 3.2 2.2-8 2.4-15.2-1-18.7-11.4z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
 </defs></svg>
-<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Clãs</h1></div></header>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./#tropa">‹ Tropa</a><svg class="ic" aria-hidden="true"><use href="#i-escudo"/></svg><h1>Clãs</h1></div></header>
 <main><div class="dentro">
  <div class="caixa" id="estado" role="status">
   <p id="estado-t">Carregando os clãs…</p>
@@ -167,17 +214,18 @@ p.esc{margin:0 0 9px}
    <p class="temp-f" id="temp-f"></p>
    <p class="rel" id="rel"><span id="rel-t"></span> <b id="rel-v"></b></p>
   </section>
-  <section id="conv" aria-labelledby="conv-h" hidden>
+  <div class="abas" id="abas" role="tablist" aria-label="Partes da página"><button type="button" role="tab" aria-controls="conv meu fundar gente sai" aria-selected="true">Seu clã</button><button type="button" role="tab" aria-controls="cham cmd" aria-selected="false">Comando</button><button type="button" role="tab" aria-controls="lista" aria-selected="false">Placar</button></div>
+  <section id="conv" data-aba="0" aria-labelledby="conv-h" hidden>
    <h2 id="conv-h">Convite</h2>
    <div class="meu" id="conv-c"></div>
    <p class="fala" id="conv-m" role="status"></p>
   </section>
-  <section id="meu" aria-labelledby="meu-h">
+  <section id="meu" data-aba="0" aria-labelledby="meu-h">
    <h2 id="meu-h">Seu clã</h2>
    <div class="meu" id="meu-c"></div>
    <p class="fala" id="meu-m" role="status"></p>
   </section>
-  <section id="fundar" aria-labelledby="fundar-h" hidden>
+  <section id="fundar" data-aba="0" aria-labelledby="fundar-h" hidden>
    <h2 id="fundar-h">Fundar um clã</h2>
    <div class="meu">
     <p>Monte o nome com as duas partes e escolha a insígnia. Você vira o líder do clã.</p>
@@ -193,11 +241,11 @@ p.esc{margin:0 0 9px}
     <p class="fala" id="fund-m" role="status"></p>
    </div>
   </section>
-  <section id="gente" aria-labelledby="gente-h" hidden>
+  <section id="gente" data-aba="0" aria-labelledby="gente-h" hidden>
    <h2 id="gente-h">Militares do clã</h2>
    <ol class="lista" id="gente-l" role="list"></ol>
   </section>
-  <section id="cham" aria-labelledby="cham-h" hidden>
+  <section id="cham" data-aba="1" aria-labelledby="cham-h" hidden>
    <h2 id="cham-h">Convidar</h2>
    <div class="meu">
     <p>Mande este link a quem você quer no clã. Quem abrir o link com a conta do jogo entra na hora.</p>
@@ -207,7 +255,7 @@ p.esc{margin:0 0 9px}
     <p class="fala" id="cham-m" role="status"></p>
    </div>
   </section>
-  <section id="cmd" aria-labelledby="cmd-h" hidden>
+  <section id="cmd" data-aba="1" aria-labelledby="cmd-h" hidden>
    <h2 id="cmd-h">Comando do clã</h2>
    <div class="meu">
     <h4>Meta da semana</h4>
@@ -234,10 +282,10 @@ p.esc{margin:0 0 9px}
     <p class="fala" id="cmd-m" role="status"></p>
    </div>
   </section>
-  <section id="sai" hidden aria-label="Sair do clã">
+  <section id="sai" data-aba="0" hidden aria-label="Sair do clã">
    <div class="saida"><button class="bt claro" id="sair" type="button">Sair do clã</button><p class="nota" id="sair-n" hidden></p><p class="fala" id="sai-m" role="status"></p></div>
   </section>
-  <section id="lista" aria-labelledby="lista-h">
+  <section id="lista" data-aba="2" aria-labelledby="lista-h">
    <h2 id="lista-h">Clãs do estado</h2>
    <label class="campo" for="uf"><span>Ver os clãs de outro estado</span><select id="uf"></select></label>
    <p class="nota" id="uf-f" hidden></p>
@@ -248,7 +296,7 @@ p.esc{margin:0 0 9px}
    <p class="nota" id="lista-n" hidden></p>
   </section>
   <section id="como" aria-labelledby="como-h">
-   <h2 id="como-h">Como funciona</h2>
+   <details class="regra"><summary><svg class="ic" aria-hidden="true"><use href="#i-livro"/></svg><h2 id="como-h">Como funciona</h2><i aria-hidden="true"></i></summary>
    <ul class="como" role="list">
     <li>Um clã tem até 20 militares do mesmo estado. Com sede em um quartel, tem até 30: o líder pede a sede na página dos quartéis. Só entra quem tem conta, e cada militar fica em um clã só.</li>
     <li>O nome é montado com palavras prontas, e cada nome existe uma vez só por estado.</li>
@@ -261,12 +309,19 @@ p.esc{margin:0 0 9px}
     <li>Líder que fica 14 dias sem jogar passa a liderança, na virada da semana, ao militar de maior patente que jogou nos últimos 7 dias.</li>
     <li>Clã com sede leva a bandeira para o portão do quartel, a partir do nível 2 do quartel.</li>
     <li class="premio">Placar, meta e insígnia são só aparência: o clã não dá estrela nem vantagem na partida.</li>
-   </ul>
+   </ul></details>
   </section>
   <nav class="vai" aria-label="Outras páginas do jogo"><a class="bt claro" id="ir-guerra" href="guerra">Guerra</a><a class="bt claro" id="ir-pelotao" href="pelotao">Pelotões</a></nav>
   <div class="pe"><p id="hora" role="status"></p><button class="bt claro" id="atualizar" type="button">Atualizar</button></div>
  </div>
 </div></main>
+<nav class="nav" aria-label="Principal"><ul>
+ <li><a href="./#missoes"><svg class="ic" aria-hidden="true"><use href="#i-missoes"/></svg>Missões</a></li>
+ <li><a href="./#tropa" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-tropa"/></svg>Tropa</a></li>
+ <li class="meio"><a href="./"><svg class="ic" aria-hidden="true"><use href="#i-base"/></svg>Base</a></li>
+ <li><a href="./#mapa"><svg class="ic" aria-hidden="true"><use href="#i-mapa"/></svg>Mapa</a></li>
+ <li><a href="./#conta"><svg class="ic" aria-hidden="true"><use href="#i-conta"/></svg>Conta</a></li>
+</ul></nav>
 {{REGRAS}}
 {{CONTA}}
 <script>
@@ -290,7 +345,7 @@ var COD='',CODURL=false,AG=false,QUER='',QT=0,QR=0,F={ins:0,cor:0},MQ=null,IE=nu
   try{g=localStorage.getItem(CHC)||''}catch(e){}
   if(/^[a-f0-9]{12}$/.test(g))COD=g;
 })();
-$('volta').href=CASA;$('ir-guerra').href=APP?'guerra.html':'guerra';$('ir-pelotao').href=APP?'pelotao.html':'pelotao';
+$('volta').href=CASA+'#tropa';[].forEach.call(document.querySelectorAll('.nav a'),function(a){a.href=a.getAttribute('href').replace('./',CASA)});$('ir-guerra').href=APP?'guerra.html':'guerra';$('ir-pelotao').href=APP?'pelotao.html':'pelotao';
 SIGLAS.forEach(function(u){var o=el('option','',UF[u]);o.value=u;$('uf').append(o)});
 
 // tudo o que vem do servidor entra como texto (textContent); o nome do estado sai da sigla
@@ -670,6 +725,30 @@ setInterval(function(){if(document.visibilityState==='visible')carrega(true)},60
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-ultima>60000)carrega(true)});
 addEventListener('pageshow',function(e){if(e.persisted)carrega(true)});
 carrega(false);
+})();
+/* abas da página: cada seção de #tudo diz a sua em data-aba. Aba sem nada à mostra some; #id de uma seção no endereço abre a aba dela. */
+(function(){
+var D=document,T=D.getElementById('tudo'),N=D.getElementById('abas'),B=[].slice.call(N.children),S=[].slice.call(T.querySelectorAll('[data-aba]')),at=0,quer=-1;
+function tem(i){return S.some(function(s){return +s.getAttribute('data-aba')===i&&!s.hidden})}
+function mostra(){
+  var v=B.filter(function(b,i){var t=tem(i);if(b.hidden===t)b.hidden=!t;return t});
+  if(quer>=0&&tem(quer)){at=quer;quer=-1}
+  if(!tem(at)&&v.length)at=B.indexOf(v[0]);
+  if(N.hidden!==(v.length<2))N.hidden=v.length<2;
+  B.forEach(function(b,i){b.setAttribute('aria-selected',i===at?'true':'false');b.tabIndex=i===at?0:-1});
+  S.forEach(function(s){s.classList.toggle('fora',+s.getAttribute('data-aba')!==at)});
+}
+function vai(i,foca){at=i;quer=-1;mostra();if(foca)B[i].focus();if(N.getBoundingClientRect().top<0)window.scrollTo(0,Math.max(0,N.getBoundingClientRect().top+window.pageYOffset-12))}
+function doEndereco(){var h=location.hash.slice(1),s=h&&S.filter(function(x){return x.id===h})[0];if(s){quer=+s.getAttribute('data-aba');mostra()}}
+B.forEach(function(b,i){
+  b.addEventListener('click',function(){vai(i)});
+  b.addEventListener('keydown',function(e){
+    var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,j=i;if(!d)return;e.preventDefault();
+    do{j=(j+d+B.length)%B.length}while(B[j].hidden);vai(j,true);
+  });
+});
+if(window.MutationObserver)new MutationObserver(mostra).observe(T,{attributes:true,attributeFilter:['hidden'],subtree:true});
+window.addEventListener('hashchange',doEndereco);mostra();doEndereco();
 })();
 </script>
 </body>
