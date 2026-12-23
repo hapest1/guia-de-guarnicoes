@@ -1101,6 +1101,11 @@ if (($a === 'cla' || strncmp($a, 'cla_', 4) === 0) && is_file(__DIR__ . '/cla.ph
     require_once __DIR__ . '/cla.php';
     cla_pedido($a, $B);
 }
+// e as parcerias entre pelotões (parceria.php)
+if (($a === 'parceria' || strncmp($a, 'parceria_', 9) === 0) && is_file(__DIR__ . '/parceria.php')) {
+    require_once __DIR__ . '/parceria.php';
+    parc_pedido($a, $B);
+}
 
 // o painel de admin, só leitura (admin.php): só para a conta marcada como admin
 if (($a === 'admin' || $a === 'admin_marca') && is_file(__DIR__ . '/admin.php')) {
