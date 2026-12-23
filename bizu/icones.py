@@ -22,6 +22,7 @@ def svg(d, tam=28):
 
 
 IC = {
+    "viagens": '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M9 8v12M15 8v12"/>',
     "tropa": '<path d="M4.5 10.5a7.5 6.5 0 0 1 15 0zM3 10.5h18M7 10.5v2.7a5 5 0 0 0 10 0v-2.7M4 21.5c1-2.4 4-3.4 8-3.4s7 1 8 3.4"/>',
     "guarnicoes": '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
     "hoteis": '<path d="M2 20V8M2 16h20v4M22 16v-4a3 3 0 0 0-3-3h-8v7"/><circle cx="7" cy="12" r="2"/>',
@@ -326,10 +327,14 @@ def com_grupo(g, modo):
     return modo == "site" or g.COM_GRUPO_OFERTAS
 
 
-def menu(rel, grupo=True):
+VIAGENS = ("/viagens/", "Bizu de Viagens", "viagens", ("viagens/",))  # 23/12/2026: logo depois de Início, só no site
+
+
+def menu(rel, grupo=True, viagens=False):
     linhas = []
-    for href, titulo, ic, paginas in MENU:
-        atual = ' aria-current="page"' if rel.replace("\\", "/") in paginas else ""
+    for href, titulo, ic, paginas in MENU[:1] + ([VIAGENS] if viagens else []) + MENU[1:]:
+        aqui = rel.replace("\\", "/")
+        atual = ' aria-current="page"' if aqui in paginas or (ic == "viagens" and aqui.startswith(paginas)) else ""
         linhas.append('    <a class="bz-row" href="%s"%s>%s%s</a>' % (href, atual, svg(IC[ic], 22), titulo))
     if grupo:
         linhas.append(GRUPO_MENU % (GRUPO_LINK, svg(IC["descontos"], 22)))
@@ -347,7 +352,7 @@ def pagina(g, s, rel, modo="site"):
     s, n = re.subn(r'\r?\n  <span class="eyebrow">%s</span>' % re.escape(g.T["selo_topo"]), "", s, count=1)
     if n != 1:
         raise SystemExit("icones: não achei o selo do topo em %s" % rel)
-    s, n = NAV.subn(lambda m: m.group(1) + "\n" + menu(rel, com_grupo(g, modo)) + "\n" + m.group(2), s, count=1)
+    s, n = NAV.subn(lambda m: m.group(1) + "\n" + menu(rel, com_grupo(g, modo), modo == "site" and g.COM_VIAGENS) + "\n" + m.group(2), s, count=1)
     if n != 1:
         raise SystemExit("icones: não achei o Menu em %s" % rel)
     # pedido de 15/12/2026: no site, a linha sai do rodapé, menos em Avisos e na Política de privacidade

@@ -20,7 +20,7 @@ NOINDEX_FIXO = {"contribuir.html", "anuncie.html", "avisos/index.html"}  # aviso
 SEM_ANUNCIO = {
     "privacidade.html", "sobre.html", "metodologia.html", "atualizacoes.html", "guias/index.html",
     "calculadora-de-ajuda-de-custo.html", "compensacao-do-temporario.html", "diarias.html",
-    "gratificacao-de-representacao.html",
+    "gratificacao-de-representacao.html", "viagens/index.html",
 }
 TEXTO_INICIO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "inicio-texto.html")
 

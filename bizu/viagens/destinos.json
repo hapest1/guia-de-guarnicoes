@@ -1,0 +1,8 @@
+[
+  {"slug": "gramado-e-canela", "nome": "Gramado e Canela", "uf": "Rio Grande do Sul", "arte": "serra", "guarnicoes": []},
+  {"slug": "brasilia-e-cristalina", "nome": "Brasília e Cristalina", "uf": "Distrito Federal e Goiás", "arte": "planalto",
+   "fotos_fora": ["cristalina-vista-arley.jpg", "cristalpark-cristalina.jpg", "rua-da-saudade-cristalina.jpg", "cristalina-antiga.jpg", "panoramica-cristalina.jpg", "centro-cristalina.jpg",
+    "prefeitura-cristalina.jpg", "praca-prefeitura-cristalina.jpg", "pedra-chapeu-do-sol-2-cristalina.jpg"],
+   "fotos_marca": {"cristais-de-cristalina.jpg": "Mercado do Cristal", "portal-cristalina.jpg": "Mercado do Cristal", "igreja-sao-sebastiao-cristalina.jpg": "Mercado do Cristal", "ipe-prefeitura-cristalina.jpg": "Mercado do Cristal", "lago-praca-otto-cristalina.jpg": "Mercado do Cristal", "vista-aerea-cristalina.jpg": "Mercado do Cristal"},
+   "guarnicoes": [["Brasília", "/brasilia-df"], ["Cristalina", "/cristalina-go"]]}
+]

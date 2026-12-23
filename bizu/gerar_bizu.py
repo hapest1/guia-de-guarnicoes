@@ -57,6 +57,7 @@ COM_CALCULADORAS = "--calculadoras" in sys.argv
 COM_CONVITE = "--convite-app" in sys.argv
 COM_GRUPO_OFERTAS = "--grupo-ofertas" in sys.argv
 COM_TROPA = "--tropa" in sys.argv
+COM_VIAGENS = "--viagens" in sys.argv  # Bizu de Viagens, só no site (ver bizu/viagens.py)
 FORA_ARQ = re.compile(r"\.(py|md|tsv|yaml|yml)$|^(CNAME|\.gitignore)$|^dados/")
 TEXTO = re.compile(r"\.(html|js|css|xml|txt|webmanifest|svg|json)$|^\.htaccess$")
 
@@ -616,6 +617,9 @@ def gerar(modo):
     if COM_CALCULADORAS:
         import calculadoras
         calculadoras.gerar(sys.modules[__name__], destino)
+    if COM_VIAGENS and modo == "site":
+        import viagens
+        viagens.gerar(sys.modules[__name__], destino, modo)
     # a página do grupo é destino de anúncio, só no site; no app entram o item do Menu e o cartão da tela inicial (icones.py)
     if COM_GRUPO_OFERTAS and modo == "site":
         import grupo_ofertas
