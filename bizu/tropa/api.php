@@ -23,7 +23,7 @@ const PAT = ['Coronel', 'Tenente-coronel', 'Major', 'Capitão', '1º tenente', '
 const VANT = [[20, 60, 12, 40], [18, 50, 11, 35], [16, 42, 10, 30], [14, 35, 10, 25], [12, 28, 9, 20], [11, 22, 9, 17], [9, 16, 8, 14], [8, 12, 8, 11], [7, 9, 7, 8], [6, 7, 7, 6], [5, 5, 7, 3]];
 const BOAS = [100, 80, 60, 50, 40, 35, 30, 25, 20, 15, 10];   // estrelas de boas-vindas, pela patente; soldado: 5
 const MIS = ['chamada' => [10, 'apresentou'], 'reconhecimento' => [5, 'batedor'], 'bizu' => [5, 'leitor'], 'reforco' => [10, 'recrutador']];
-const MEDALHAS = ['apresentou', 'boina', 'semana', 'moldura', 'batedor', 'leitor', 'recrutador', 'defensor', 'frente'];
+const MEDALHAS = ['apresentou', 'boina', 'semana', 'moldura', 'batedor', 'leitor', 'recrutador', 'defensor', 'frente', 'cerco'];
 const VALEM = 3;
 const NIVEL_MAX = 30;
 // tarefa do episódio: tipos aceitos e a meta de cada um [mínimo, máximo]; pontos de quem cumpre (uma missão do dia em dobro)
@@ -313,12 +313,13 @@ function nivel(int $pts): int
     return $n;
 }
 // maior pontuação possível numa partida, para o perfil da pessoa (bônus em % e golpes do muro), com folga para arredondamento
-function teto(int $ordem, int $pts): int
+// $q: o que o quartel da cidade dá, [golpes no muro, %] (quartel.php)
+function teto(int $ordem, int $pts, array $q = [0, 0]): int
 {
     $v = vantagem($ordem);
     $n = nivel($pts);
-    $bonus = $v[3] + (int)round(($n - 1) * 20 / (NIVEL_MAX - 1));
-    $muro = $v[2] + intdiv(($n - 1) * 4, NIVEL_MAX - 1);
+    $bonus = $v[3] + (int)round(($n - 1) * 20 / (NIVEL_MAX - 1)) + $q[1];
+    $muro = $v[2] + intdiv(($n - 1) * 4, NIVEL_MAX - 1) + $q[0];
     return (int)ceil(10950 * (1 + $bonus / 100)) + $muro * 20 + 500;
 }
 // o mesmo para a Linha de Frente (frente-motor.js): até 110 pelotões rivais vencidos (30 cada), 6 golpes na bandeira rival (150 cada),
@@ -387,7 +388,7 @@ function progTrazido($x): array
         $J['ult'] = '';
         $J['seq'] = 0;
     }
-    unset($J['med']['semana'], $J['med']['moldura']);
+    unset($J['med']['semana'], $J['med']['moldura'], $J['med']['cerco']);
     $J['def']['rec'] = min($J['def']['rec'], teto(0, $J['pts']));
     $J['def']['tot'] = min($J['def']['tot'], 50);
     // a Linha de Frente só existe com conta: nada dela vem do aparelho
@@ -818,6 +819,14 @@ function ve(array $c): array
         if ($T) {
             $v['tarefa'] = tarefaVe($T, $c, $J);
         }
+        // o quartel de pé da cidade: o bônus na Defesa, o nome do portão e a bandeira do clã da casa
+        if (is_file(__DIR__ . '/quartel.php')) {
+            require_once __DIR__ . '/quartel.php';
+            $q = quartel_ve($c);
+            if ($q) {
+                $v['quartel'] = $q;
+            }
+        }
     }
     return $v;
 }
@@ -1097,6 +1106,14 @@ if ($a !== 'importar' && $a !== 'tarefa' && ($_SERVER['REQUEST_METHOD'] ?? '') !
     erro('pedido', 'Pedido inválido.');
 }
 db();
+// o ataque de quarta-feira aos quartéis: a primeira visita a partir da 0h da quinta fecha a conta (quartel.php). Nos outros dias, só esta leitura
+if (is_file(__DIR__ . '/quartel.php')) {
+    $q = meta('quartel_ataque');
+    if ($q === '' || agora() >= strtotime($q . ' +8 days')) {
+        require_once __DIR__ . '/quartel.php';
+        quartel_apura(agora());
+    }
+}
 
 // o ranking e o chat moram em arquivos próprios (ranking.php e chat.php), que só funcionam chamados daqui
 if ($a === 'ranking' && is_file(__DIR__ . '/ranking.php')) {
@@ -1480,7 +1497,13 @@ switch ($a) {
         $jogo = ($B['jogo'] ?? '') === 'fre' ? 'fre' : 'def';
         $ordem = ordemDe($c['militar_id'] ? (int)$c['militar_id'] : null);
         $pts = progDe($c)['pts'];
-        faz('INSERT INTO partidas(conta_id,bilhete,inicio,teto,uf,jogo,cidade) VALUES(?,?,?,?,?,?,?)', [$c['id'], $b, time(), $jogo === 'fre' ? tetoFrente($ordem, $pts) : teto($ordem, $pts), $uf, $jogo, $cidade]);
+        // o quartel da cidade sobe o teto da Defesa; vale o nível de agora, o do começo da partida
+        $q = [0, 0];
+        if ($jogo === 'def' && is_file(__DIR__ . '/quartel.php')) {
+            require_once __DIR__ . '/quartel.php';
+            $q = quartel_teto($uf, $cidade);
+        }
+        faz('INSERT INTO partidas(conta_id,bilhete,inicio,teto,uf,jogo,cidade) VALUES(?,?,?,?,?,?,?)', [$c['id'], $b, time(), $jogo === 'fre' ? tetoFrente($ordem, $pts) : teto($ordem, $pts, $q), $uf, $jogo, $cidade]);
         solta();
         sai(['ok' => true, 'bilhete' => $b]);
 

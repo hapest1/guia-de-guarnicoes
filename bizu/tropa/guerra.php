@@ -14,7 +14,7 @@ if (!function_exists('sai')) { http_response_code(404); exit; }
      vizinho de placar (1º x 2º, 3º x 4º...), e o último folga.
    - Domingo, até 18h: final entre os 2 primeiros do placar. Empate na final: fica com quem estava na frente.
    - Força do estado no dia: soma das 10 melhores partidas do dia (de cada conta vale só a melhor) + 1% por conta
-     que lutou, até +20%. Sem ninguém lutando, a força é 0 e não há ponto: quem não luta não ganha nada.
+     que lutou, até +20%, + 2% por quartel de pé no estado, até +10% (quartel.php). Sem ninguém lutando, a força é 0 e não há ponto: quem não luta não ganha nada.
    - Folga de segunda a sexta: vale os pontos de uma vitória (3) se alguém do estado lutou no dia. Assim todo estado
      pode chegar aos mesmos 15 pontos, na chave de 6 ou na de 5. Folga de sábado (o último do placar): 2 pontos se
      alguém lutou; ali a folga não é da tabela, e uma vitória de graça em dobro pesaria demais no placar.
@@ -251,12 +251,18 @@ function guerra_forcas(string $dia, int $ate = 0): array
         }
     }
     $f = [];
+    // +2% por quartel de pé no estado, até +10%: vale o que estava de pé quando o dia acabou
+    $q = [];
+    if ($por && is_file(__DIR__ . '/quartel.php')) {
+        require_once __DIR__ . '/quartel.php';
+        $q = quartel_guerra($ate ?: guerra_hora(guerra_mais($dia, 1), 0), agora());
+    }
     foreach ($por as $uf => $l) {
         rsort($l);
         $j = count($l);
         $s = array_sum(array_slice($l, 0, GUERRA_MELHORES));
         // conta com inteiros (meio ponto sobe): 50 pontos com 13 contas = 57, nunca 56 por erro de vírgula
-        $f[$uf] = [intdiv($s * (100 + min(20, $j)) + 50, 100), $j, $s, $j >= GUERRA_MELHORES ? $l[GUERRA_MELHORES - 1] : 0];
+        $f[$uf] = [intdiv($s * (100 + min(20, $j) + ($q[$uf] ?? 0)) + 50, 100), $j, $s, $j >= GUERRA_MELHORES ? $l[GUERRA_MELHORES - 1] : 0];
     }
     return $f;
 }

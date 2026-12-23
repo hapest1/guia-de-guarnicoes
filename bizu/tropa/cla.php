@@ -1,6 +1,6 @@
 <?php
 if (!function_exists('sai')) { http_response_code(404); exit; }
-/* Clãs do jogo "Avante, Tropa!" (23/12/2026): grupos de até 20 militares do mesmo estado, criados pelos jogadores.
+/* Clãs do jogo "Avante, Tropa!" (23/12/2026): grupos de até 20 militares do mesmo estado (30 com sede em um quartel), criados pelos jogadores.
    Este arquivo só funciona chamado pelo api.php (api.php?a=cla e a=cla_...); aberto direto, responde 404 e não faz nada.
 
    Regras (as do plano: "só com conta, até 20 militares; funda quem tem patente; nome montado com palavras nossas"):
@@ -19,11 +19,13 @@ if (!function_exists('sai')) { http_response_code(404); exit; }
      partidas terminadas depois de ele entrar no clã. Domingo, das 15h às 20h, o placar fica parado, como nos pelotões.
    - Meta da semana em "dias de luta" (cada militar que lutou num dia conta 1). A meta escolhida vale a partir da
      segunda seguinte. Meta batida é só aparência: nunca patente, estrela nem vantagem na partida.
+   - Sede: o clã com sede no quartel de uma cidade tem até 30 militares. A sede é pedida na página dos quartéis (quartel.php).
    A resposta leva só o que aparece na tela: o nome que os outros já veem no ranking, a patente e os pontos.
    A lista de militares e o link de convite só saem para quem é do clã. */
 require_once __DIR__ . '/pelotao.php';
 
 const CLA_MAX = 20;          // militares por clã
+const CLA_SEDE = 30;         // militares do clã com sede em um quartel
 const CLA_LISTA = 100;       // clãs na lista do estado
 const CLA_METAS = [10, 25, 50, 100];   // metas da semana, em dias de luta
 const CLA_INSIGNIAS = 8;
@@ -43,28 +45,39 @@ const CLA_B = ['do Cerrado', 'da Serra', 'do Pantanal', 'da Caatinga', 'do Sert�
 function cla_tabelas(): void
 {
     static $ok = false;
-    if ($ok || ($ok = meta('cla_tabelas') === '1')) {
+    if ($ok || ($ok = meta('cla_tabelas') === '2')) {
         return;
     }
-    // meta: a que vale na semana meta_seg; meta_prox: a escolhida para as semanas seguintes
+    $minha = empty($GLOBALS['TRANCADO']);
+    if ($minha) {
+        tranca();   // a coluna nova entra uma vez só, mesmo com dois pedidos ao mesmo tempo
+    }
+    // meta: a que vale na semana meta_seg; meta_prox: a escolhida para as semanas seguintes; sede: o quartel onde o clã tem sede (0: nenhum)
     db()->exec("CREATE TABLE IF NOT EXISTS clas(id INTEGER PRIMARY KEY AUTOINCREMENT, uf TEXT NOT NULL, a INTEGER NOT NULL, b INTEGER NOT NULL,
         ins INTEGER NOT NULL DEFAULT 0, cor INTEGER NOT NULL DEFAULT 0, lider INTEGER NOT NULL, convite TEXT NOT NULL UNIQUE,
-        meta INTEGER NOT NULL DEFAULT 10, meta_prox INTEGER NOT NULL DEFAULT 10, meta_seg TEXT NOT NULL DEFAULT '', criado INTEGER NOT NULL, UNIQUE(uf, a, b))");
+        meta INTEGER NOT NULL DEFAULT 10, meta_prox INTEGER NOT NULL DEFAULT 10, meta_seg TEXT NOT NULL DEFAULT '', criado INTEGER NOT NULL, sede INTEGER NOT NULL DEFAULT 0, sede_em INTEGER NOT NULL DEFAULT 0, UNIQUE(uf, a, b))");
+    if (!in_array('sede', array_column(todos('PRAGMA table_info(clas)'), 'name'), true)) {
+        db()->exec('ALTER TABLE clas ADD COLUMN sede INTEGER NOT NULL DEFAULT 0');
+        db()->exec('ALTER TABLE clas ADD COLUMN sede_em INTEGER NOT NULL DEFAULT 0');
+    }
     db()->exec('CREATE TABLE IF NOT EXISTS cla_membros(conta_id INTEGER PRIMARY KEY, cla_id INTEGER NOT NULL, entrou INTEGER NOT NULL)');
     db()->exec('CREATE INDEX IF NOT EXISTS cla_membros_cla ON cla_membros(cla_id)');
     // as metas batidas: uma linha por clã e semana
     db()->exec('CREATE TABLE IF NOT EXISTS cla_metas(cla_id INTEGER NOT NULL, seg TEXT NOT NULL, meta INTEGER NOT NULL, dias INTEGER NOT NULL, quando INTEGER NOT NULL, PRIMARY KEY(cla_id, seg))');
-    meta('cla_tabelas', '1');
+    meta('cla_tabelas', '2');
+    if ($minha) {
+        solta();
+    }
     $ok = true;
 }
 function cla_nome(array $K): string
 {
     return (CLA_A[(int)$K['a']] ?? 'Clã') . ' ' . (CLA_B[(int)$K['b']] ?? '');
 }
-// vagas de um clã. Hoje, sempre CLA_MAX (na etapa dos quartéis, o clã com sede passa a ter mais)
+// quantos militares cabem no clã: 20, ou 30 com sede em um quartel
 function cla_cabe(array $K): int
 {
-    return CLA_MAX;
+    return (int)($K['sede'] ?? 0) > 0 ? CLA_SEDE : CLA_MAX;
 }
 function cla_ordem(array $m): int
 {
@@ -510,7 +523,9 @@ function cla_eu(array $c, array $K, array $L, array $S, int $t): array
         'meta_prox' => (int)$K['meta_prox'], 'batida' => $bateu, 'metas' => $quantas, 'criado' => (int)$K['criado'] * 1000, 'lider' => $nomeLider,
         'papel' => cla_papel($eu, $lider), 'convida' => $convida, 'convite' => $convida ? (string)$K['convite'] : '', 'meus' => $meus, 'membros' => $membros,
         'velha' => !$P || (int)$P['pts'] !== (int)$soma['pts'] || (int)$P['dias'] !== (int)$soma['dias'] || (int)$P['n'] !== $n || (bool)$P['batida'] !== $bateu
-            || (int)$P['lid'] !== $lider];
+            || (int)$P['lid'] !== $lider]
+        // a cidade do quartel onde o clã tem sede; sem sede, o campo não vem
+        + ((int)($K['sede'] ?? 0) > 0 ? ['sede' => (string)(um('SELECT cidade FROM quarteis WHERE id=?', [$K['sede']])['cidade'] ?? '')] : []);
 }
 // a resposta de toda leitura e de toda ação que deu certo. $c: a conta de quem pede (null: visitante)
 function cla_resposta(array $B, ?array $c): void

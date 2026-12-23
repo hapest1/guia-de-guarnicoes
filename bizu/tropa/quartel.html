@@ -61,6 +61,14 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
 .selos{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .selo{display:inline-block;padding:3px 10px;border:2px solid var(--tinta);border-radius:9px;background:var(--verde);color:var(--creme);font:700 12.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere}
 .selo.res{background:#6b6a58}
+.selo.dan,.tag.dan{background:#a33a1c;color:#fff}
+.casa p:first-child{margin-top:11px}
+.meu h4{margin-top:18px;font:400 17px/1.15 var(--g);text-transform:uppercase}
+.clas{display:grid;gap:7px;margin-top:9px}
+.clas li{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px;background:#fff;border:3px solid var(--tinta);border-radius:13px;font-weight:800;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}
+.clas li.eu{background:var(--ouro)}
+.clas li.livre{border-style:dashed;background:none;color:#5b5a45;font-weight:700}
+.clas svg{flex:none;width:30px;height:35px}
 .quem .selo{margin:4px 0 3px;font-size:11.5px;padding:2px 8px}
 .fala{margin:10px 2px 0;font-weight:800;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 .fala:empty{display:none}
@@ -105,6 +113,18 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
 {{GA}}
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <!-- insígnias dos clãs: escudo liso na cor do clã (currentColor) e um desenho simples por cima. Nada de símbolo oficial nem de arma -->
+ <symbol id="escudo" viewBox="0 0 40 46"><path d="M4 3h32v21c0 10-7.5 16-16 19.5C11.5 40 4 34 4 24z" fill="currentColor" stroke="#14160f" stroke-width="3" stroke-linejoin="round"/></symbol>
+ <symbol id="ins0" viewBox="0 0 40 46"><use href="#escudo"/><path d="M20 9.5l2.35 6.26 6.68.3-5.23 4.18 1.78 6.45L20 23l-5.58 3.69 1.78-6.45-5.23-4.18 6.68-.3z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="ins1" viewBox="0 0 40 46"><use href="#escudo"/><path d="M22.5 8L12 21h6.5L16 31l12.5-14.5H22z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="ins2" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8.5 28l8-16 4.2 7.6 3-4.4L31.5 28z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="ins3" viewBox="0 0 40 46"><use href="#escudo"/><path d="M20 30.5C11 26 10.5 15.5 20 8c9.5 7.5 9 18 0 22.5z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 13.5v17" fill="none" stroke="#14160f" stroke-width="1.6" stroke-linecap="round"/></symbol>
+ <symbol id="ins4" viewBox="0 0 40 46"><use href="#escudo"/><path d="M20.5 8c.8 5 6.5 7.5 6.5 14.5a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.4 0 2.2.9 3.4 2 3.6 1.2-3.6-.9-6.6 2.3-11.7z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="ins5" viewBox="0 0 40 46"><use href="#escudo"/><g fill="#fffdf4" stroke="#14160f" stroke-width="1.6"><path d="M20 18.5c3.8 0 6.8 3.4 6.8 6.6 0 2.6-2.6 3.6-6.8 3.6s-6.8-1-6.8-3.6c0-3.2 3-6.6 6.8-6.6z" stroke-linejoin="round"/><circle cx="12.4" cy="16.6" r="2.5"/><circle cx="17" cy="11.6" r="2.5"/><circle cx="23" cy="11.6" r="2.5"/><circle cx="27.6" cy="16.6" r="2.5"/></g></symbol>
+ <symbol id="ins6" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8 24.5l24-14v7l-24 14z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="ins7" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8.5 13c9-3.5 17.5-2 23 3-3-.3-5 .5-6.3 2 2.2 0 3.8.8 4.8 2.2-2.8-.2-4.8.6-6 2 1.4.2 2.6 1 3.2 2.2-8 2.4-15.2-1-18.7-11.4z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+</defs></svg>
 <header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Quartéis</h1></div></header>
 <main><div class="dentro">
  <div class="caixa" id="estado" role="status">
@@ -146,7 +166,17 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
     <li>Nível 2: mais 900 tijolos. Nível 3: mais 1.800 tijolos.</li>
     <li>A obra não tem prazo e nenhum tijolo se perde.</li>
     <li>Cada estado tem até 2 obras ao mesmo tempo e 5 quartéis. Cada 100 militares com conta no estado abrem mais 1 vaga, até 10.</li>
-    <li>Quartel na reserva é o que ficou com menos de 3 militares jogando em 14 dias. Ele continua de pé e sai da reserva quando a cidade volta a jogar.</li>
+    <li>Quartel na reserva é o que ficou com menos de 3 militares jogando em 14 dias. Ele continua de pé, os bônus param e ele sai da reserva quando a cidade volta a jogar.</li>
+    <li>Quartel de pé ajuda todos os militares da cidade na Defesa do Quartel. Nível 1: +1 golpe no muro e +5% nos pontos. Nível 2: +2 golpes e +10%. Nível 3: +3 golpes e +15%.</li>
+    <li>O portão do jogo leva o nome do quartel. No nível 2 entra a bandeira do clã da casa e, no nível 3, as torres.</li>
+    <li>O quartel é sede de clã: cabe 1 clã por nível. O clã com sede tem até 30 militares. Quem pede é o líder, na cidade em que ele serve.</li>
+    <li>Clã sem ninguém jogando há 14 dias perde a sede se outro clã pedir o lugar.</li>
+    <li>Na guerra, cada quartel de pé dá +2% na força do dia do estado, até +10%. Quartel na reserva não conta.</li>
+    <li>Toda quarta-feira, da 0h à meia-noite, os zumbis atacam os quartéis de pé. As partidas que valem, de todos os militares da cidade, somam na defesa.</li>
+    <li>A meta do ataque é de 2 partidas para cada militar que jogou na cidade nos 7 dias antes, com o mínimo de 6.</li>
+    <li>Bateu a meta: quem jogou na quarta ganha a medalha Noite do ataque, e o quartel conta mais 1 ataque vencido.</li>
+    <li>Não bateu: o quartel fica danificado e o bônus cai pela metade até a cidade pôr 50 tijolos. Eles também contam na obra, e nenhum tijolo se perde.</li>
+    <li>Quartel na reserva e quartel que ficou pronto na própria quarta não são atacados.</li>
     <li>Um quartel nunca é destruído nem tomado.</li>
     <li>Quem muda de cidade deixa os tijolos onde colocou. Quem chega transferido espera 14 dias para abrir obra.</li>
     <li class="premio">O Quartel nº 1 é o primeiro da Tropa: foi fundado pelos 300 coronéis e já nasceu no nível 1.</li>
@@ -170,7 +200,7 @@ var UF={},SIGLAS=[];
 'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1];SIGLAS.push(x[0])});
 var UM='Quartel nº 1 · fundado pelos 300 coronéis';
 // AG: o pedido de abrir a obra a caminho. FALA: a frase debaixo do cartão. ver: o estado que a pessoa escolheu ver
-var dados=null,marca='',lendo=false,falha='',ultima=0,ver='',visto=false,pedido=0,falhaUf='',AG=false,FALA={t:'',r:false};
+var dados=null,marca='',lendo=false,falha='',ultima=0,ver='',visto=false,pedido=0,falhaUf='',AG=false,SAI=false,COR=['#5f6f2e','#ffcd46','#b5482a','#2f6fb0','#ef8a1f','#3b3d38'],FALA={t:'',r:false};
 $('volta').href=CASA;$('ir-guerra').href=APP?'guerra.html':'guerra';$('ir-pelotao').href=APP?'pelotao.html':'pelotao';
 SIGLAS.forEach(function(u){var o=el('option','',UF[u]);o.value=u;$('uf').append(o)});
 
@@ -195,10 +225,13 @@ function barra(texto,tem,precisa,classe){
 function obraNome(o){return num(o.nivel)>1?'Obra do nível '+num(o.nivel):'Obra do quartel'}
 function obraTem(o){return obraNome(o)+': tem '+pt(num(o.tem))+' de '+pt(num(o.precisa))+' tijolos'}
 function numeros(l){var d=el('div','nums');l.forEach(function(x){var c=el('div');c.append(el('b','',x[0]),el('small','',x[1]));d.append(c)});return d}
+function venceu(n){return vezes(n,'ataque vencido','ataques vencidos')}
 function selos(q){
   var d=null;
   if(q.um){d=el('div','selos');d.append(el('span','selo',UM))}
   if(q.reserva){d=d||el('div','selos');d.append(el('span','selo res','na reserva'))}
+  if(num(q.dano)>0){d=d||el('div','selos');d.append(el('span','selo dan','danificado'))}
+  if(num(q.vitorias)>0){d=d||el('div','selos');d.append(el('span','selo',venceu(q.vitorias)))}
   return d;
 }
 
@@ -239,7 +272,57 @@ function meu(){
     if(f.length)c.append(el('p','leve','Hoje ainda dá tijolo: '+(f.length>1?f.slice(0,-1).join(', ')+' e '+f[f.length-1]:f[0])+'.'));
   }
   if(q.reserva)c.append(el('p','leve','O quartel está na reserva: pouca gente da cidade jogou nos últimos 14 dias. Ele sai da reserva quando a cidade volta a jogar.'));
+  a=el('div','casa');ataque(a,q,eu.ataque);bonus(a,q);sede(a,q.sede);c.append(a);
   c.append(botao('Lutar agora',CASA+'#minijogos','lutar'));
+}
+// "23/12" de "2026-12-23"
+function dia(d){d=tx(d).split('-');return d.length===3?d[2]+'/'+d[1]:''}
+// o ataque de quarta-feira: a barra da defesa no dia, o conserto do muro e como foi o último
+function ataque(c,q,k){
+  var A=dados.ataque||{},u,D=num(A.dano)||50,d=num(q.dano);
+  if(!k||num(q.nivel)<1)return;
+  u=k.ultimo;c.append(el('h4','','Ataque de quarta-feira'));
+  if(d>0){
+    c.append(barra('Conserto do quartel: '+pt(D-d)+' de '+pt(D)+' tijolos',D-d,D));
+    c.append(el('p','leve','O último ataque danificou o quartel. Até o conserto acabar, o bônus vale pela metade. Todo tijolo da cidade conta.'));
+  }
+  if(k.vai!==true)c.append(el('p','leve',q.reserva?'Na reserva, o quartel não é atacado.':'O quartel ficou pronto agora: ele entra no ataque da quarta-feira que vem.'));
+  else if(A.hoje===true){
+    c.append(barra('Defesa de hoje: '+pt(num(k.fez))+' de '+vezes(k.meta,'partida','partidas'),k.fez,k.meta,'gente'));
+    c.append(el('p','leve',num(k.fez)>=num(k.meta)?'Meta batida! Quem jogou hoje ganha a medalha Noite do ataque.':'Os zumbis atacam até a meia-noite. Cada partida que vale, em qualquer jogo, ajuda na defesa.'));
+    c.append(el('p','leve',num(k.meus)>0?'Você já ajudou com '+vezes(k.meus,'partida','partidas')+'.':'Você ainda não jogou hoje pela defesa.'));
+  }else c.append(el('p','','Próximo ataque: '+dia(A.dia)+'. Hoje a meta seria de '+vezes(k.meta,'partida','partidas')+' da cidade no dia.'));
+  if(u)c.append(el('p','leve','Último ataque, em '+dia(u.dia)+': '+(u.bateu?'a cidade defendeu o quartel':'faltou gente na defesa')+', com '+pt(num(u.fez))+' de '+vezes(u.meta,'partida','partidas')+'.'));
+}
+// o que o quartel de pé dá na Defesa do Quartel
+function bonus(c,q){
+  var b=q.bonus||{},n=num(q.nivel);
+  if(n<1){c.append(el('p','leve','No nível 1, o quartel dá +1 golpe no muro e +5% nos pontos da Defesa do Quartel para todos os militares da cidade.'));return}
+  if(q.reserva){c.append(el('p','leve','Na reserva, o bônus da Defesa do Quartel fica pausado e volta sozinho.'));return}
+  c.append(el('h4','','Bônus na Defesa do Quartel'),numeros((num(b.muro)>0?[['+'+num(b.muro),num(b.muro)===1?'golpe no muro':'golpes no muro']]:[]).concat([['+'+num(b.pontos)+'%','nos pontos']])));
+}
+// a sede de clã: quem está na casa, os lugares livres e o pedido do líder
+function sede(c,s){
+  if(!s||num(s.lugares)<1)return;
+  var ul=el('ul','clas'),l=Array.isArray(s.clas)?s.clas:[],i,b;
+  c.append(el('h4','','Sede de clã'));ul.setAttribute('role','list');
+  l.forEach(function(k){
+    var li=el('li',k.meu?'eu':''),N='http://www.w3.org/2000/svg',v=document.createElementNS(N,'svg'),u=document.createElementNS(N,'use');
+    v.setAttribute('aria-hidden','true');v.setAttribute('viewBox','0 0 40 46');v.style.color=COR[num(k.cor)]||COR[0];u.setAttribute('href','#ins'+(num(k.ins)%8));v.append(u);
+    li.append(v,el('span','',tx(k.cla)+(k.meu?' (seu clã)':'')));ul.append(li);
+  });
+  for(i=l.length;i<num(s.lugares);i++)ul.append(el('li','livre','Lugar livre'));
+  c.append(ul);
+  if(s.pode===true){
+    c.append(el('p','leve',s.outra?'Seu clã tem sede no Quartel de '+tx(s.outra)+'. Ele pode mudar para este.':'Com sede aqui, seu clã passa de 20 para 30 militares.'));
+    b=el('button','bt claro',AG?'Enviando…':s.outra?'Mudar a sede para cá':'Pedir a sede para o meu clã');b.type='button';b.id='sede';b.disabled=AG;b.onclick=function(){pede('quartel_sede','sede','Pronto: seu clã tem sede neste quartel e cabem 30 militares.')};c.append(b);
+  }else if(s.msg)c.append(el('p','leve',tx(s.msg)));
+  if(s.sai===true){
+    b=el('button','bt claro',SAI?'Toque de novo para deixar a sede':'Deixar a sede');b.type='button';b.id='sede-sai';b.disabled=AG;
+    b.onclick=function(){if(!SAI){SAI=true;desenha();var x=$('sede-sai');if(x)x.focus();return}pede('quartel_sede_sai','sede_sai','Seu clã deixou a sede. Quem está nele continua.')};
+    c.append(b);
+    if(SAI)c.append(el('p','leve','Sem sede, cabem 20 militares no clã. Se ele tiver mais, ninguém sai, mas não entra gente nova até caber.'));
+  }
 }
 // 2. os quartéis e as obras do estado, na ordem do servidor: maior nível, mais tijolos, mais antigo
 function lista(){
@@ -248,15 +331,17 @@ function lista(){
   if($('uf').value!==dados.uf)$('uf').value=dados.uf;
   if(prontos||obras)t.push(vezes(prontos,'quartel','quartéis')+' e '+vezes(obras,'obra','obras')+'.');
   if(num(v.max)>0)t.push('Cabem '+vezes(v.max,'quartel','quartéis')+' no estado, com até '+vezes(num(v.obrasMax)||2,'obra','obras')+' ao mesmo tempo.');
+  if(num(dados.guerra)>0)t.push('Os quartéis de pé dão +'+num(dados.guerra)+'% na força do estado na guerra.');
   $('lista-r').textContent=t.join(' ');$('lista-r').hidden=!t.length;
   ol.textContent='';
   l.forEach(function(x,i){
     var li=el('li',x.meu?'eu':''),q=el('div','quem'),b=el('b','',tx(x.cidade)),vl=el('div','val'),o=x.obra,n=num(x.nivel),d=data(x.desde),bar;
     if(!n)b.append(el('span','tag','em obra'));
     if(x.reserva)b.append(el('span','tag res','na reserva'));
+    if(num(x.dano)>0)b.append(el('span','tag dan','danificado'));
     q.append(b);
     if(x.um)q.append(el('span','selo',UM));
-    q.append(el('small','',n>0?'Nível '+n+(d?' · de pé desde '+d:''):'Obra aberta'+(d?' em '+d:'')));
+    q.append(el('small','',n>0?'Nível '+n+(d?' · de pé desde '+d:'')+(num(x.vitorias)>0?' · '+venceu(x.vitorias):''):'Obra aberta'+(d?' em '+d:'')));
     if(o){
       q.append(el('small','',(n>0?obraTem(o):'Tem '+pt(num(o.tem))+' de '+pt(num(o.precisa))+' tijolos')+(num(o.maosPrecisa)>0?' · '+pt(num(o.maos))+' de '+pt(num(o.maosPrecisa))+' mãos':'')));
       bar=el('i','barra');bar.setAttribute('aria-hidden','true');bar.append(risco(parte(o.tem,o.precisa)));q.append(bar);
@@ -271,13 +356,14 @@ function falar(){var p=$('meu-m'),a=dados&&dados.eu&&dados.eu.abrir,t=FALA.r&&a&
 function desenha(){meu();lista();falar()}
 function serve(r){return !!(r&&r.ok===true&&Array.isArray(r.quarteis)&&typeof r.uf==='string')}
 // abrir a obra: a resposta certa é o mesmo corpo da leitura, já com a obra
-function abre(){
+function abre(){pede('quartel_abrir','abrir','Obra aberta. Agora os tijolos da cidade caem nela.')}
+function pede(acao,ev,frase){
   if(AG)return;
-  AG=true;FALA={t:'',r:false};pedido++;lendo=false;desenha();aviso();
-  CT.api('quartel_abrir',{}).then(function(r){
+  AG=true;SAI=false;FALA={t:'',r:false};pedido++;lendo=false;desenha();aviso();
+  CT.api(acao,{}).then(function(r){
     AG=false;
     if(serve(r)){
-      ver='';evento('abrir');marca='';FALA={t:'Obra aberta. Agora os tijolos da cidade caem nela.',r:false};recebe(r);aviso();
+      ver='';evento(ev);marca='';FALA={t:frase,r:false};recebe(r);aviso();
     }else{
       FALA={t:r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='sessao'?'Entre de novo na sua conta.':tx(r&&r.msg)||'Não deu certo. Tente de novo.',r:true};
       desenha();aviso();

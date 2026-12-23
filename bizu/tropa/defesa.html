@@ -65,6 +65,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-selec
    <li><b>3</b><span>Segure o muro por 90 segundos.</span></li>
   </ol>
   <p class="perfil" id="i-perfil">Conferindo a sua patente…</p>
+  <p class="hoje" id="i-quartel" hidden></p>
   <p class="hoje" id="i-hoje"></p>
   <button class="bt" id="comecar" type="button" disabled>Começar</button>
   <a class="bt" id="i-conta" href="./" hidden>Criar conta ou entrar</a>
@@ -97,7 +98,7 @@ function volta(h){['volta','sair','f-volta'].forEach(function(i){$(i).href=h})}
 if(APP)volta('index.html');else try{var rf=new URL(document.referrer);if(rf.origin===location.origin&&/\/tropa\/[\w-]*$/.test(rf.pathname)&&rf.pathname!==location.pathname)volta(rf.pathname)}catch(e){}
 var M=DEFESA,FX=M.FAIXAS,TINTA='#14160f',OURO='#ffcd46',CREME='#fffdf4';
 var tela=$('tela'),cx=tela.getContext('2d'),palco=$('palco'),fundo=document.createElement('canvas'),K=.5;
-var CT=TROPA_CONTA,J=TROPA.le(),P=TROPA.perfil(0,J.pts),ordem=0,conta=false,bil=null,s=null,rodando=false,pausado=false,acabou=false,ult=0,acc=0,calmo=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+var CT=TROPA_CONTA,J=TROPA.le(),P=TROPA.perfil(0,J.pts),ordem=0,Q=null,conta=false,bil=null,s=null,rodando=false,pausado=false,acabou=false,ult=0,acc=0,calmo=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- arte (21/12/2026): arquivos dq-*.webp, na mesma pasta. Enquanto uma imagem não chega (ou se falhar),
    o desenho simples feito no código entra no lugar, e o jogo funciona do mesmo jeito. ---------- */
@@ -179,15 +180,37 @@ function objeto(o,t){
   else{oval(0,0,32,36,'#3fa9f5',7);cx.beginPath();cx.moveTo(-8,34);cx.lineTo(0,46);cx.lineTo(8,34);forma('#3fa9f5',6);oval(-10,-12,8,11,'rgba(255,255,255,.75)',0)}
   cx.restore();
 }
+// o portão leva o nome do quartel da cidade; no nível 2, a bandeira do clã da casa; no nível 3, as torres.
+// insígnias dos clãs: os mesmos desenhos de cla.html, num escudo de 40 x 46
+var CLA_COR=['#5f6f2e','#ffcd46','#b5482a','#2f6fb0','#ef8a1f','#3b3d38'],CLA_INS=['M20 9.5l2.35 6.26 6.68.3-5.23 4.18 1.78 6.45L20 23l-5.58 3.69 1.78-6.45-5.23-4.18 6.68-.3z','M22.5 8L12 21h6.5L16 31l12.5-14.5H22z','M8.5 28l8-16 4.2 7.6 3-4.4L31.5 28z','M20 30.5C11 26 10.5 15.5 20 8c9.5 7.5 9 18 0 22.5z','M20.5 8c.8 5 6.5 7.5 6.5 14.5a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.4 0 2.2.9 3.4 2 3.6 1.2-3.6-.9-6.6 2.3-11.7z','M20 18.5c3.8 0 6.8 3.4 6.8 6.6 0 2.6-2.6 3.6-6.8 3.6s-6.8-1-6.8-3.6c0-3.2 3-6.6 6.8-6.6zM9.9 16.6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM14.5 11.6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM20.5 11.6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0zM25.1 16.6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0z','M8 24.5l24-14v7l-24 14z','M8.5 13c9-3.5 17.5-2 23 3-3-.3-5 .5-6.3 2 2.2 0 3.8.8 4.8 2.2-2.8-.2-4.8.6-6 2 1.4.2 2.6 1 3.2 2.2-8 2.4-15.2-1-18.7-11.4z'];
+function torre(x){
+  caixa(x,1366,132,290,8,'#b7ab8c',8);for(var i=0;i<3;i++)caixa(x-6+i*50,1322,44,56,6,'#cdbf9c',7);caixa(x-10,1366,152,26,6,'#cdbf9c',7);
+  caixa(x+46,1430,40,74,20,'#3b3d38',7);
+}
+function bandeira(x,t,cla){
+  var o=calmo?0:Math.sin(t*3+x)*7,cor=cla?CLA_COR[cla.cor]||CLA_COR[0]:'#2c5a37';
+  caixa(x-6,1268,12,216,5,'#8a6a3c',5);oval(x,1264,11,11,OURO,5);
+  cx.beginPath();cx.moveTo(x+6,1282);cx.quadraticCurveTo(x+52,1270+o,x+104,1284+o);cx.lineTo(x+104,1376+o);cx.quadraticCurveTo(x+52,1364+o,x+6,1376);cx.closePath();forma(cor,6);
+  if(cla&&window.Path2D){cx.save();cx.translate(x+14,1284+o*.6);cx.scale(2,1.95);var p=new Path2D(CLA_INS[cla.ins]||CLA_INS[0]);cx.fillStyle='#fffdf4';cx.strokeStyle=TINTA;cx.lineWidth=1.6;cx.lineJoin='round';cx.fill(p);cx.stroke(p);cx.restore()}
+}
+function portao(t){
+  if(!Q)return;
+  if(Q.nivel>2){torre(-8);torre(956)}
+  if(Q.nivel>1){bandeira(330,t,Q.cla);bandeira(646,t,Q.cla)}
+  var n=String(Q.nome),tam=40,w;do{cx.font='400 '+tam+'px "Archivo Black","Arial Black",system-ui,sans-serif';w=cx.measureText(n).width;tam-=2}while(w>560&&tam>16);
+  cx.save();if(Q.dano>0){cx.translate(540,1482);cx.rotate(.045);cx.translate(-540,-1482)}  // danificado: a placa fica torta até o conserto
+  caixa(540-w/2-26,1450,w+52,64,14,'#2c5a37',7);texto(n,540,1484,tam+2,CREME);cx.restore();
+}
 function muro(t){
   var q=s?s.muro/s.muroMax:1,im=IMG['muro-'+(q>.67?1:q>.34?2:3)];
-  if(im){cx.drawImage(im,0,1440,1080,270);for(var g=0;g<3;g++)soldado(g,t);return}
+  if(im){cx.drawImage(im,0,1440,1080,270);portao(t);for(var g=0;g<3;g++)soldado(g,t);return}
   cx.fillStyle='#9a8c6d';cx.fillRect(0,1540,1080,380);
   for(var i=0;i<9;i++)caixa(i*120+4,1440,112,96,10,'#d9cfb4',8);
   cx.fillStyle='#d9cfb4';cx.fillRect(0,1500,1080,60);cx.fillStyle=TINTA;cx.fillRect(0,1556,1080,8);cx.fillRect(0,1496,1080,6);
   cx.strokeStyle='rgba(20,22,15,.35)';cx.lineWidth=4;cx.beginPath();for(i=0;i<9;i++){cx.moveTo(i*120+60,1502);cx.lineTo(i*120+60,1556)}cx.stroke();
   cx.strokeStyle='rgba(20,22,15,.14)';cx.beginPath();for(i=0;i<6;i++){cx.moveTo(0,1620+i*60);cx.lineTo(1080,1620+i*60)}cx.stroke();
   if(q<.67){cx.strokeStyle=TINTA;cx.lineWidth=6;cx.lineJoin='round';cx.beginPath();[[250,1446,230,1480,262,1510,244,1552],[820,1446,846,1486,814,1520,836,1552]].concat(q<.34?[[540,1446,520,1476,556,1500,530,1552],[80,1470,110,1500,90,1552],[990,1456,960,1500,984,1552]]:[]).forEach(function(l){cx.moveTo(l[0],l[1]);for(var j=2;j<l.length;j+=2)cx.lineTo(l[j],l[j+1])});cx.stroke()}
+  portao(t);
   for(var f=0;f<3;f++)soldado(f,t);
 }
 // o soldado aparece de costas, em cima do muro; arremessa com o braço levantado, comemora no fim e, se o muro cai, senta e vê estrelinhas
@@ -239,26 +262,32 @@ function mede(){
 }
 
 /* ---------- partida ---------- */
+// o quartel de pé da cidade (vem da conta) soma no muro e no bônus de pontos. O servidor confere com o mesmo número
+function meuPerfil(){var p=TROPA.perfil(ordem,J.pts);if(Q){p.muro+=Q.muro;p.bonus+=Q.bonus;p.forca+=Q.bonus;p.defesa+=Q.bonus}return p}
+function textoQuartel(){
+  var q=$('i-quartel');q.hidden=!(conta&&Q);if(q.hidden)return;
+  q.textContent=Q.nome+', nível '+Q.nivel+': '+(Q.reserva?'está na reserva, e o bônus fica pausado até a cidade voltar a jogar.':(Q.dano>0?'danificado no último ataque. Até o conserto, o bônus é a metade: ':'')+(Q.muro>0?'+'+(Q.muro===1?'1 golpe':Q.muro+' golpes')+' no muro e ':'')+'+'+Q.bonus+'% nos pontos, já somados aqui.');
+}
 function textoPerfil(){
-  var p=$('i-perfil'),bonus=P.bonus?' Bônus de +'+P.bonus+'% nos pontos.':'',fim='Força '+P.poder+' · Comanda '+P.tropas+' tropas.'+bonus+' O muro aguenta '+P.muro+' golpes.';p.textContent='';
+  textoQuartel();var p=$('i-perfil'),bonus=P.bonus?' Bônus de +'+P.bonus+'% nos pontos.':'',fim='Força '+P.poder+' · Comanda '+P.tropas+' tropas.'+bonus+' O muro aguenta '+P.muro+' golpes.';p.textContent='';
   if(!conta){p.textContent='Para jogar você precisa de uma conta. É rápido: um apelido, e-mail e senha.';$('i-hoje').textContent='';return}
   p.append('Você joga como ',el('b','',P.patente),', nível '+P.nivel+': '+fim);
   var d=J.def,h=d.n<TROPA.VALEM?'Hoje '+(TROPA.VALEM-d.n===1?'falta 1 partida':'faltam '+(TROPA.VALEM-d.n)+' partidas')+' valendo pontos.':'As '+TROPA.VALEM+' partidas que valem pontos hoje já foram. Agora é treino livre.';
   $('i-hoje').textContent=h+(d.rec?' Seu recorde: '+pt(d.rec)+'.':'');
 }
 var temArte=false,temPerfil=false;
-function pronto(){if(rodando)return;J=TROPA.le();P=TROPA.perfil(ordem,J.pts);textoPerfil();$('comecar').disabled=!(temArte&&temPerfil&&conta);$('comecar').hidden=!conta;$('i-conta').hidden=conta;if(!conta)$('i-conta').href=$('volta').getAttribute('href')+'#dia'}
+function pronto(){if(rodando)return;J=TROPA.le();P=meuPerfil();textoPerfil();if(!s&&cx)desenha(performance.now()/1000);$('comecar').disabled=!(temArte&&temPerfil&&conta);$('comecar').hidden=!conta;$('i-conta').hidden=conta;if(!conta)$('i-conta').href=$('volta').getAttribute('href')+'#dia'}
 function perfilOk(){temPerfil=true;pronto()}
 function arteOk(){temArte=true;tela.setAttribute('data-arte',Object.keys(IMG).length);veste();pronto()}
 // a patente vem da conta: a cópia guardada no aparelho mostra na hora e o servidor confirma (etapa B: só joga quem tem conta)
-function daConta(){var x=CT.le(),c=x&&x.c;conta=!!(c&&(c.estado==='ativa'||c.estado==='dono'));ordem=conta?c.ordem:0}
+function daConta(){var x=CT.le(),c=x&&x.c;conta=!!(c&&(c.estado==='ativa'||c.estado==='dono'));ordem=conta?c.ordem:0;Q=conta&&c.quartel&&c.quartel.nivel>0?c.quartel:null}
 function carrega(){
   daConta();perfilOk();
   if(conta)CT.manda('estado').then(function(){if(!rodando){daConta();if(temArte)veste();pronto()}});
 }
 function comeca(){
   daConta();if(!conta){pronto();$('fim').hidden=true;$('inicio').hidden=false;return}
-  J=TROPA.le();P=TROPA.perfil(ordem,J.pts);bil=CT.manda('partida_inicio');
+  J=TROPA.le();P=meuPerfil();bil=CT.manda('partida_inicio');
   s=M.cria(P,((Date.now()%2147483647)^Math.floor(Math.random()*1e9))||1);rodando=true;pausado=false;acabou=false;acc=0;ult=performance.now();vistoCombo=1;
   $('inicio').hidden=true;$('fim').hidden=true;$('parado').hidden=true;$('pausa').hidden=false;$('vago').hidden=true;tela.focus();
 }

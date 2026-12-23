@@ -897,7 +897,7 @@ function acorda(){
   if(logado()){le();desenha();minha();claCarrega(15e3)}
   if(C&&Date.now()-VISTO>3e4){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}
 }
-var MED={apresentou:['🫡','Apresentou-se'],boina:['⭐','Boina'],semana:['🏅','Semana completa'],moldura:['🖼️','Moldura'],batedor:['🧭','Batedor'],leitor:['📘','Leitor de bizu'],recrutador:['📣','Recrutador'],defensor:['🛡️','Defensor do quartel'],frente:['🚩','Vencedor da Linha de Frente']};
+var MED={apresentou:['🫡','Apresentou-se'],boina:['⭐','Boina'],semana:['🏅','Semana completa'],moldura:['🖼️','Moldura'],batedor:['🧭','Batedor'],leitor:['📘','Leitor de bizu'],recrutador:['📣','Recrutador'],defensor:['🛡️','Defensor do quartel'],frente:['🚩','Vencedor da Linha de Frente'],cerco:['🏰','Noite do ataque']};
 var BIZUS=[['/checklist-da-chegada','Checklist da chegada','o que fazer quando sai a movimentação'],['/calculadora-de-transferencia','Calculadora de Transferência','ajuda de custo, bagagem e passagens'],
  ['/hoteis-de-transito','Hotéis de Trânsito','onde ficar na cidade nova'],['/teste-fisico','Teste Físico','veja o seu conceito em cada prova'],['/soldo-liquido','Soldo Líquido','quanto cai na conta'],
  ['/diarias','Diárias','calcule as da sua viagem'],['/previsao-de-reserva','Previsão de Reserva','quando você pode ir para a reserva'],['/bizu-do-futuro-soldado','Bizu do futuro Soldado','para quem vai entrar como soldado'],

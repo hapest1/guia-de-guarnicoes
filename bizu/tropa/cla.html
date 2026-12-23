@@ -250,7 +250,7 @@ p.esc{margin:0 0 9px}
   <section id="como" aria-labelledby="como-h">
    <h2 id="como-h">Como funciona</h2>
    <ul class="como" role="list">
-    <li>Um clã tem até 20 militares do mesmo estado. Só entra quem tem conta, e cada militar fica em um clã só.</li>
+    <li>Um clã tem até 20 militares do mesmo estado. Com sede em um quartel, tem até 30: o líder pede a sede na página dos quartéis. Só entra quem tem conta, e cada militar fica em um clã só.</li>
     <li>O nome é montado com palavras prontas, e cada nome existe uma vez só por estado.</li>
     <li>Quem funda: coronel e tenente-coronel. No estado em que nenhum dos dois está jogando, fundam os 3 militares de maior patente que estão jogando (e quem tem a mesma patente do 3º).</li>
     <li>A entrada é só por convite, pelo link do clã, e só para quem serve no mesmo estado. Convida quem é cabo ou mais.</li>
@@ -259,6 +259,7 @@ p.esc{margin:0 0 9px}
     <li>A meta da semana é em dias de luta: cada militar que luta num dia conta 1. O líder e os vice-líderes (de capitão para cima) escolhem a meta.</li>
     <li>A semana é a mesma da guerra: de segunda, 0h, a domingo, 18h. Quem se transfere para outro estado sai do clã.</li>
     <li>Líder que fica 14 dias sem jogar passa a liderança, na virada da semana, ao militar de maior patente que jogou nos últimos 7 dias.</li>
+    <li>Clã com sede leva a bandeira para o portão do quartel, a partir do nível 2 do quartel.</li>
     <li class="premio">Placar, meta e insígnia são só aparência: o clã não dá estrela nem vantagem na partida.</li>
    </ul>
   </section>
@@ -421,6 +422,8 @@ function meu(){
   t=num(m.pts)>0?'Você somou '+vezes(m.pts,'ponto','pontos')+' em '+vezes(m.dias,'dia','dias')+(num(m.pos)>0?' e é o '+pt(num(m.pos))+'º do clã.':'.'):S.aberta?'Você ainda não lutou pelo clã nesta semana.':'Você não lutou pelo clã nesta semana.';
   c.append(el('p','',t));
   c.append(el('p','leve',pt(num(K.n))+' de '+vezes(cabe(K),'militar','militares')));
+  if(K.sede)c.append(el('p','leve','Sede: Quartel de '+tx(K.sede)+'. Com sede, o clã tem até 30 militares.'));
+  else if(K.papel==='lider')c.append(el('p','leve','Com sede em um quartel, o clã passa de 20 para 30 militares. Peça a sede na página dos quartéis.'));
   if(S.aberta)c.append(botao('Lutar agora',CASA+'#minijogos','lutar'));
 }
 // os militares do clã: só quem é do clã recebe esta lista
