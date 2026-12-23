@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clãs · Avante, Tropa! (beta)</title>
+<meta name="description" content="Clãs do jogo Avante, Tropa!: grupos de até 20 militares do mesmo estado, com placar, meta da semana e insígnia.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#112519">
+<link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
+:root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:var(--areia);color:var(--tinta);font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select{font:inherit;color:inherit}
+a{color:inherit}
+ul,ol{list-style:none;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #1667c9;outline-offset:3px}
+.so-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.topo{background:var(--mata);color:var(--creme);padding:4px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));padding-top:max(4px,env(safe-area-inset-top))}
+.topo :focus-visible{outline-color:#6fb1ff}
+.dentro{max-width:720px;margin:0 auto}
+.volta{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf}
+h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px}
+main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em;text-transform:uppercase;overflow-wrap:anywhere}
+.nota{margin:-3px 2px 9px;font-size:14.5px;font-weight:600;line-height:1.35;color:#4a4a38;overflow-wrap:anywhere}
+.lista+.nota,#lista-n{margin-top:9px}
+.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
+.tag.ok{background:var(--verde)}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation;overflow-wrap:anywhere}
+.bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
+.bt[disabled]{opacity:.6;cursor:default}
+.bt.claro{background:var(--creme)}
+.bt.quer{background:#ffb199}
+.caixa{padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance}
+.caixa .bt{width:100%;max-width:360px;margin-top:14px}
+/* 1. faixa da semana */
+.temp{padding:13px 15px 14px;background:var(--ouro);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.temp-n{font:400 clamp(21px,6.6vw,28px)/1.05 var(--g);letter-spacing:-.01em;text-transform:uppercase}
+.temp-f{margin-top:6px;font-weight:700;font-size:15.5px;line-height:1.32}
+.rel{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:11px;padding:8px 12px;background:var(--tinta);color:var(--creme);border-radius:12px;font-weight:600;font-size:14.5px;line-height:1.3}
+.rel b{font:400 19px/1.15 var(--g);color:var(--ouro);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 2. cartões: o convite, o clã de quem joga, fundar e o comando */
+.meu{padding:14px 14px 16px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.meu h3{font:400 clamp(22px,7vw,30px)/1.08 var(--g);letter-spacing:-.01em;overflow-wrap:anywhere}
+.meu h3+small{display:block;margin-top:2px;font-size:14px;font-weight:700;color:#5b5a45}
+.meu h4{margin:16px 0 6px;font:400 17px/1.15 var(--g)}
+.meu>h4:first-child{margin-top:0}
+.cl-topo{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+.ins{display:block;flex:none;width:34px;height:39px}
+.ins.g{width:64px;height:74px}
+.c0{color:#5f6f2e}.c1{color:#ffcd46}.c2{color:#b5482a}.c3{color:#2f6fb0}.c4{color:#ef8a1f}.c5{color:#3b3d38}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.nums div{padding:9px 10px 10px;background:#fff7d6;border:3px solid var(--tinta);border-radius:13px;text-align:center}
+.nums b{display:block;font:400 clamp(21px,6.8vw,28px)/1.1 var(--g);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.nums small{display:block;margin-top:2px;font-size:13px;font-weight:700;line-height:1.25;color:#4a4a38}
+.meu p{margin-top:11px;font-weight:700;font-size:16px;line-height:1.38;overflow-wrap:anywhere}
+.meu p:first-child{margin-top:0}
+.meu p.leve{font-weight:600;font-size:14.5px;color:#4a4a38}
+.meu .bt{width:100%;margin-top:14px}
+.meta{margin-top:12px;padding:10px 12px 12px;background:#fff7d6;border:3px solid var(--tinta);border-radius:13px}
+.meta.ok{background:#e3f1d3}
+.meta p{margin:0;font-size:15.5px}
+.meta i{display:block;height:16px;margin-top:8px;background:#fff;border:3px solid var(--tinta);border-radius:9px;overflow:hidden}
+.meta u{display:block;height:100%;background:var(--grama);border-right:3px solid var(--tinta)}
+.meta u.zero{border-right:0}
+.selo{display:inline-block;margin-top:9px;padding:3px 10px;border:2px solid var(--tinta);border-radius:9px;background:var(--verde);color:var(--creme);font:700 12.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.esc{padding:7px 11px;background:#fff7d6;border:2px solid var(--tinta);border-radius:10px;font-weight:700;font-size:14.5px;line-height:1.3}
+p.esc{margin:0 0 9px}
+.fala{margin:10px 2px 0;font-weight:800;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.fala:empty{display:none}
+.fala.ruim{color:#8f1d12}
+.link{margin-top:11px;padding:10px 12px;background:#fff7d6;border:3px dashed var(--tinta);border-radius:13px;font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere;word-break:break-all;-webkit-user-select:all;user-select:all}
+.dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dois .bt{padding-left:8px;padding-right:8px}
+/* escolha de insígnia e de cor */
+.op{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.op.cor{grid-template-columns:repeat(3,minmax(0,1fr))}
+.op button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:64px;padding:6px 2px;background:#fff;border:3px solid #cfc7aa;border-radius:12px;cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere;touch-action:manipulation}
+.op button[aria-pressed=true]{border-color:var(--tinta);background:var(--ouro)}
+.op button[disabled]{opacity:.6;cursor:default}
+.op.cor button{min-height:52px;grid-template-columns:auto minmax(0,auto);justify-content:center;align-items:center;gap:7px;padding:6px 6px}
+.amostra{display:block;width:22px;height:22px;border:3px solid var(--tinta);border-radius:50%;background:currentColor}
+.previa{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin-top:4px;padding:9px 12px;background:#fff7d6;border:3px solid var(--tinta);border-radius:13px;font-size:15.5px}
+.previa b{font:400 19px/1.15 var(--g);overflow-wrap:anywhere}
+/* 3. listas: militares do clã e clãs do estado */
+.lista{display:grid;gap:7px}
+.lista li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.lista.cl li{grid-template-columns:38px 34px minmax(0,1fr) auto}
+.lista li.eu{background:var(--ouro)}
+.lista li.vazio{display:block;padding:14px;font-weight:700;font-size:16px;line-height:1.38;text-align:center}
+.pos{display:grid;place-items:center;font:400 16px/1 var(--g);font-variant-numeric:tabular-nums}
+.med{display:block;width:36px;height:44px}
+.med text{font:400 14px/1 var(--g);fill:var(--tinta)}
+.m1{color:#ffcd46}
+.lista li.eu .m1{color:#fff3c4}
+.quem{min-width:0}
+.quem b{display:block;font-weight:800;font-size:16.5px;line-height:1.3;overflow-wrap:anywhere}
+.quem small{display:block;font-size:13.5px;font-weight:600;line-height:1.32;color:#5b5a45;overflow-wrap:anywhere}
+.lista li.eu small{color:#3d3512}
+.val{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.val b{font:400 19px/1.05 var(--g);font-variant-numeric:tabular-nums}
+.val small{font-size:12.5px;font-weight:600;line-height:1.3;color:#5b5a45}
+.campo{display:block;margin:0 0 10px}
+.meu .campo{margin:11px 0 0}
+.campo span{display:block;margin:0 2px 4px;font-size:14px;font-weight:700;color:#4a4a38}
+.campo select{display:block;width:100%;min-height:52px;padding:8px 44px 8px 12px;-webkit-appearance:none;appearance:none;background:var(--creme) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%2314160f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/22px;border:3px solid var(--tinta);border-radius:14px;font-weight:700;font-size:17px;text-overflow:ellipsis}
+.lista+.bt{margin-top:10px}
+.saida{margin-top:16px}
+.saida .bt{width:100%}
+.saida .nota{margin:10px 2px 0}
+@media (max-width:359px){.lista li{grid-template-columns:32px minmax(0,1fr) auto;gap:8px}.lista.cl li{grid-template-columns:30px 30px minmax(0,1fr) auto;gap:7px}.lista.cl .ins{width:30px;height:35px}.val b{font-size:17px}.ins.g{width:54px;height:62px}.op.cor{grid-template-columns:repeat(2,minmax(0,1fr))}.op:not(.cor) button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}.op:not(.cor) button{position:relative}.op:not(.cor) .ins{width:38px;height:44px}}
+/* 4. como funciona */
+.como{padding:6px 14px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.como li{padding:9px 0;font-size:15.5px;font-weight:600;line-height:1.42}
+.como li+li{border-top:2px solid var(--areia)}
+.como li.premio{font-weight:800}
+.vai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
+.vai .bt{padding-left:8px;padding-right:8px}
+.pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.pe p{font-size:13.5px;font-weight:600;line-height:1.3;color:#4a4a38;font-variant-numeric:tabular-nums}
+.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px;border-width:3px;border-radius:13px;box-shadow:0 4px 0 var(--tinta)}
+@media (min-width:600px){
+ main{padding-top:20px}
+ .lista li{grid-template-columns:46px minmax(0,1fr) auto;gap:14px;padding:10px 16px 10px 10px}
+ .lista.cl li{grid-template-columns:46px 38px minmax(0,1fr) auto}
+ .lista.cl .ins{width:38px;height:44px}
+ .quem b{font-size:17.5px}
+ .val b{font-size:21px}
+ .meu{padding:18px 20px 20px}
+ .op{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .op.cor{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .op.cor button{grid-template-columns:auto;gap:3px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+{{GA}}
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="medalha" viewBox="0 0 36 44"><path d="M7 1.5h8l4.5 12h-8z" fill="#2c5a37" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><path d="M29 1.5h-8l-4.5 12h8z" fill="#86c552" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="27.5" r="13.5" fill="currentColor" stroke="#14160f" stroke-width="3"/><circle cx="18" cy="27.5" r="9.6" fill="none" stroke="#14160f" stroke-opacity=".22" stroke-width="1.5"/></symbol>
+ <!-- insígnias dos clãs: escudo liso na cor do clã (currentColor) e um desenho simples por cima. Nada de símbolo oficial nem de arma -->
+ <symbol id="escudo" viewBox="0 0 40 46"><path d="M4 3h32v21c0 10-7.5 16-16 19.5C11.5 40 4 34 4 24z" fill="currentColor" stroke="#14160f" stroke-width="3" stroke-linejoin="round"/></symbol>
+ <symbol id="ins0" viewBox="0 0 40 46"><use href="#escudo"/><path d="M20 9.5l2.35 6.26 6.68.3-5.23 4.18 1.78 6.45L20 23l-5.58 3.69 1.78-6.45-5.23-4.18 6.68-.3z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="ins1" viewBox="0 0 40 46"><use href="#escudo"/><path d="M22.5 8L12 21h6.5L16 31l12.5-14.5H22z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="ins2" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8.5 28l8-16 4.2 7.6 3-4.4L31.5 28z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="ins3" viewBox="0 0 40 46"><use href="#escudo"/><path d="M20 30.5C11 26 10.5 15.5 20 8c9.5 7.5 9 18 0 22.5z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 13.5v17" fill="none" stroke="#14160f" stroke-width="1.6" stroke-linecap="round"/></symbol>
+ <symbol id="ins4" viewBox="0 0 40 46"><use href="#escudo"/><path d="M20.5 8c.8 5 6.5 7.5 6.5 14.5a7 7 0 0 1-14 0c0-3 1.4-5.2 3.2-6.4 0 2.2.9 3.4 2 3.6 1.2-3.6-.9-6.6 2.3-11.7z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="ins5" viewBox="0 0 40 46"><use href="#escudo"/><g fill="#fffdf4" stroke="#14160f" stroke-width="1.6"><path d="M20 18.5c3.8 0 6.8 3.4 6.8 6.6 0 2.6-2.6 3.6-6.8 3.6s-6.8-1-6.8-3.6c0-3.2 3-6.6 6.8-6.6z" stroke-linejoin="round"/><circle cx="12.4" cy="16.6" r="2.5"/><circle cx="17" cy="11.6" r="2.5"/><circle cx="23" cy="11.6" r="2.5"/><circle cx="27.6" cy="16.6" r="2.5"/></g></symbol>
+ <symbol id="ins6" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8 24.5l24-14v7l-24 14z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="ins7" viewBox="0 0 40 46"><use href="#escudo"/><path d="M8.5 13c9-3.5 17.5-2 23 3-3-.3-5 .5-6.3 2 2.2 0 3.8.8 4.8 2.2-2.8-.2-4.8.6-6 2 1.4.2 2.6 1 3.2 2.2-8 2.4-15.2-1-18.7-11.4z" fill="#fffdf4" stroke="#14160f" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Clãs</h1></div></header>
+<main><div class="dentro">
+ <div class="caixa" id="estado" role="status">
+  <p id="estado-t">Carregando os clãs…</p>
+  <button class="bt" id="de-novo" type="button" hidden>Tentar de novo</button>
+ </div>
+ <div id="tudo" hidden>
+  <section class="temp" id="temp" aria-label="Semana">
+   <p class="temp-n" id="temp-n"></p>
+   <p class="temp-f" id="temp-f"></p>
+   <p class="rel" id="rel"><span id="rel-t"></span> <b id="rel-v"></b></p>
+  </section>
+  <section id="conv" aria-labelledby="conv-h" hidden>
+   <h2 id="conv-h">Convite</h2>
+   <div class="meu" id="conv-c"></div>
+   <p class="fala" id="conv-m" role="status"></p>
+  </section>
+  <section id="meu" aria-labelledby="meu-h">
+   <h2 id="meu-h">Seu clã</h2>
+   <div class="meu" id="meu-c"></div>
+   <p class="fala" id="meu-m" role="status"></p>
+  </section>
+  <section id="fundar" aria-labelledby="fundar-h" hidden>
+   <h2 id="fundar-h">Fundar um clã</h2>
+   <div class="meu">
+    <p>Monte o nome com as duas partes e escolha a insígnia. Você vira o líder do clã.</p>
+    <label class="campo" for="f-a"><span>Primeira parte do nome</span><select id="f-a"></select></label>
+    <label class="campo" for="f-b"><span>Segunda parte do nome</span><select id="f-b"></select></label>
+    <h4 id="f-ins-h">Insígnia</h4>
+    <div class="op" id="f-ins" role="group" aria-labelledby="f-ins-h"></div>
+    <h4 id="f-cor-h">Cor</h4>
+    <div class="op cor" id="f-cor" role="group" aria-labelledby="f-cor-h"></div>
+    <h4>Como vai ficar</h4>
+    <div class="previa" id="f-previa" role="status"></div>
+    <button class="bt" id="f-vai" type="button">Fundar clã</button>
+    <p class="fala" id="fund-m" role="status"></p>
+   </div>
+  </section>
+  <section id="gente" aria-labelledby="gente-h" hidden>
+   <h2 id="gente-h">Militares do clã</h2>
+   <ol class="lista" id="gente-l" role="list"></ol>
+  </section>
+  <section id="cham" aria-labelledby="cham-h" hidden>
+   <h2 id="cham-h">Convidar</h2>
+   <div class="meu">
+    <p>Mande este link a quem você quer no clã. Quem abrir o link com a conta do jogo entra na hora.</p>
+    <p class="link" id="cham-l"></p>
+    <div class="dois"><button class="bt" id="cham-c" type="button">Copiar link</button><button class="bt claro" id="cham-s" type="button" hidden>Compartilhar</button></div>
+    <p class="leve" id="cham-n"></p>
+    <p class="fala" id="cham-m" role="status"></p>
+   </div>
+  </section>
+  <section id="cmd" aria-labelledby="cmd-h" hidden>
+   <h2 id="cmd-h">Comando do clã</h2>
+   <div class="meu">
+    <h4>Meta da semana</h4>
+    <label class="campo" for="cmd-meta"><span>Dias de luta que o clã quer somar</span><select id="cmd-meta"></select></label>
+    <p class="leve" id="cmd-meta-n"></p>
+    <button class="bt" id="cmd-meta-vai" type="button">Guardar meta</button>
+    <div id="cmd-lider" hidden>
+     <h4 id="cmd-ins-h">Insígnia</h4>
+     <div class="op" id="cmd-ins" role="group" aria-labelledby="cmd-ins-h"></div>
+     <h4 id="cmd-cor-h">Cor</h4>
+     <div class="op cor" id="cmd-cor" role="group" aria-labelledby="cmd-cor-h"></div>
+     <button class="bt" id="cmd-ins-vai" type="button">Guardar insígnia</button>
+     <h4>Militares</h4>
+     <p class="leve" id="cmd-so" hidden>Ainda não há outro militar no clã. Mande o link de convite.</p>
+     <div id="cmd-outros">
+      <label class="campo" for="cmd-quem"><span>Escolha o militar</span><select id="cmd-quem"></select></label>
+      <button class="bt claro" id="cmd-tira" type="button">Tirar do clã</button>
+      <button class="bt claro" id="cmd-passa" type="button">Passar a liderança</button>
+     </div>
+     <h4>Link de convite</h4>
+     <p class="leve">Trocar o link faz o link antigo parar de valer. Quem já entrou continua no clã.</p>
+     <button class="bt claro" id="cmd-link" type="button">Trocar o link de convite</button>
+    </div>
+    <p class="fala" id="cmd-m" role="status"></p>
+   </div>
+  </section>
+  <section id="sai" hidden aria-label="Sair do clã">
+   <div class="saida"><button class="bt claro" id="sair" type="button">Sair do clã</button><p class="nota" id="sair-n" hidden></p><p class="fala" id="sai-m" role="status"></p></div>
+  </section>
+  <section id="lista" aria-labelledby="lista-h">
+   <h2 id="lista-h">Clãs do estado</h2>
+   <label class="campo" for="uf"><span>Ver os clãs de outro estado</span><select id="uf"></select></label>
+   <p class="nota" id="uf-f" hidden></p>
+   <p class="esc" id="lista-e" hidden>Placar parado até o episódio das 20h</p>
+   <p class="nota" id="lista-r"></p>
+   <ol class="lista cl" id="lista-l" role="list"></ol>
+   <button class="bt claro" id="lista-m" type="button" hidden></button>
+   <p class="nota" id="lista-n" hidden></p>
+  </section>
+  <section id="como" aria-labelledby="como-h">
+   <h2 id="como-h">Como funciona</h2>
+   <ul class="como" role="list">
+    <li>Um clã tem até 20 militares do mesmo estado. Só entra quem tem conta, e cada militar fica em um clã só.</li>
+    <li>O nome é montado com palavras prontas, e cada nome existe uma vez só por estado.</li>
+    <li>Quem funda: coronel e tenente-coronel. No estado em que nenhum dos dois está jogando, fundam os 3 militares de maior patente que estão jogando (e quem tem a mesma patente do 3º).</li>
+    <li>A entrada é só por convite, pelo link do clã, e só para quem serve no mesmo estado. Convida quem é cabo ou mais.</li>
+    <li>Quando o líder tira alguém, o link de convite troca.</li>
+    <li>Os pontos do clã são a soma, dia a dia, da melhor partida de cada militar. Valem as partidas jogadas depois de entrar no clã.</li>
+    <li>A meta da semana é em dias de luta: cada militar que luta num dia conta 1. O líder e os vice-líderes (de capitão para cima) escolhem a meta.</li>
+    <li>A semana é a mesma da guerra: de segunda, 0h, a domingo, 18h. Quem se transfere para outro estado sai do clã.</li>
+    <li>Líder que fica 14 dias sem jogar passa a liderança, na virada da semana, ao militar de maior patente que jogou nos últimos 7 dias.</li>
+    <li class="premio">Placar, meta e insígnia são só aparência: o clã não dá estrela nem vantagem na partida.</li>
+   </ul>
+  </section>
+  <nav class="vai" aria-label="Outras páginas do jogo"><a class="bt claro" id="ir-guerra" href="guerra">Guerra</a><a class="bt claro" id="ir-pelotao" href="pelotao">Pelotões</a></nav>
+  <div class="pe"><p id="hora" role="status"></p><button class="bt claro" id="atualizar" type="button">Atualizar</button></div>
+ </div>
+</div></main>
+{{REGRAS}}
+{{CONTA}}
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},pt=function(n){return Number(n).toLocaleString('pt-BR')};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+// GA4: só a ação (ver, fundar, entrar...). Nunca @, nome de militar, nome de clã, cidade, estado, código de convite ou número de conta
+function evento(a){try{var G=window.gtag;if(G)G('event','tropa_cla',{acao:a,transport_type:'beacon'})}catch(e){}}
+var CT=TROPA_CONTA,APP=CT.APP,CASA=APP?'index.html':'./',NS='http://www.w3.org/2000/svg',LINK='https://bizudatropa.com/tropa/cla?c=',CHC='tropa_cla_convite';
+var UF={},SIGLAS=[];
+'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1];SIGLAS.push(x[0])});
+var INS=['Estrela','Raio','Montanha','Folha','Chama','Pata','Faixa','Asa'],CORES=['Verde-oliva','Amarelo','Tijolo','Azul','Laranja','Grafite'];
+var dados=null,marca='',lendo=false,falha='',desvio=0,ultima=0,alvo=0,zerou=0,ver='',visto=false,pedido=0,todos=false,falhaUf='',CORTE=20;
+// COD: o convite que veio no endereço (?c=) ou que ficou guardado de uma visita sem conta. AG: uma ação a caminho.
+// QUER: a ação que espera o 2º toque. F: o que a pessoa escolheu ao fundar. MQ e IE: meta e insígnia mexidas e ainda não guardadas
+var COD='',CODURL=false,AG=false,QUER='',QT=0,QR=0,F={ins:0,cor:0},MQ=null,IE=null,FALA={};
+(function(){
+  var m=/[?&]c=([^&#]*)/.exec(location.search),g='';
+  if(m){try{COD=decodeURIComponent(m[1]).slice(0,40)}catch(e){COD=m[1].slice(0,40)}COD=COD||'-';CODURL=true;return}
+  try{g=localStorage.getItem(CHC)||''}catch(e){}
+  if(/^[a-f0-9]{12}$/.test(g))COD=g;
+})();
+$('volta').href=CASA;$('ir-guerra').href=APP?'guerra.html':'guerra';$('ir-pelotao').href=APP?'pelotao.html':'pelotao';
+SIGLAS.forEach(function(u){var o=el('option','',UF[u]);o.value=u;$('uf').append(o)});
+
+// tudo o que vem do servidor entra como texto (textContent); o nome do estado sai da sigla
+function nome(u){u=u==null?'':String(u);return Object.prototype.hasOwnProperty.call(UF,u)?UF[u]:u}
+// "do Rio de Janeiro", "da Bahia", "de São Paulo"
+function doUF(u){return(/^(AC|AP|AM|CE|DF|ES|MA|PA|PR|PI|RJ|RN|RS|TO)$/.test(u)?'do ':/^(BA|PB)$/.test(u)?'da ':'de ')+nome(u)}
+function num(n){n=Number(n);return isFinite(n)?n:0}
+function tx(v){return v==null?'':String(v)}
+function vezes(n,um,muitos){n=num(n);return n===1?'1 '+um:pt(n)+' '+muitos}
+function falta(ms){
+  var s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+  if(d)return d+'d '+h+'h';
+  if(h)return h+'h '+('0'+m).slice(-2)+'min';
+  if(m)return m+'min '+('0'+s%60).slice(-2)+'s';
+  return s+'s';
+}
+// "21/12" de uma data AAAA-MM-DD, mais q dias
+function dia(s,q){
+  var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s));if(!m)return '';
+  var d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]+(q||0)));
+  return ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2);
+}
+// "21/12/2026" de uma hora em milissegundos, no horário de Brasília
+function data(ms){ms=num(ms);if(!(ms>0))return '';var d=new Date(ms-108e5);return ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2)+'/'+d.getUTCFullYear()}
+function desenho(id,classe){
+  var s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');
+  if(classe)s.setAttribute('class',classe);s.setAttribute('aria-hidden','true');u.setAttribute('href','#'+id);s.append(u);return s;
+}
+function faixaDe(v,max){v=Math.floor(num(v));return v>=0&&v<max?v:0}
+// a insígnia de um clã: desenho i (0 a 7) no escudo da cor c (0 a 5)
+function ins(i,c,classe){var s=desenho('ins'+faixaDe(i,8),'ins c'+faixaDe(c,6)+(classe?' '+classe:''));s.setAttribute('viewBox','0 0 40 46');return s}
+// a posição na lista: o 1º com ponto ganha a medalha
+function lugar(n,lider){
+  var p=el('span','pos'),s,t;
+  if(lider){
+    s=desenho('medalha','med m1');s.setAttribute('viewBox','0 0 36 44');t=document.createElementNS(NS,'text');
+    t.setAttribute('x','18');t.setAttribute('y','32.5');t.setAttribute('text-anchor','middle');t.textContent='1';s.append(t);p.append(s,el('span','so-voz','1º, líder'));
+  }else p.textContent=pt(num(n))+'º';
+  return p;
+}
+function pontos(n,rot){var v=el('div','val');v.append(el('b','',pt(num(n))),el('small','',rot||(num(n)===1?'ponto':'pontos')));return v}
+// quantos cabem no clã: os que estão mais as vagas (o servidor é quem sabe o tamanho)
+function cabe(x){var n=num(x.n),v=num(x.vagas),m=num(dados&&dados.opcoes&&dados.opcoes.max)||20;return v>0?n+v:Math.max(n,m)}
+function fala(k,t,ruim){FALA[k]={t:t||'',r:!!ruim}}
+function calaTudo(){FALA={}}
+
+// 1. faixa da semana: datas, fase em palavras e contagem regressiva pelo relógio do servidor
+function fase(){var S=dados.semana;return S.aberta?(S.parado?'parado':'aberta'):(S.parado?'apuracao':'fechada')}
+function faixa(){
+  var S=dados.semana,f=fase();
+  $('temp-n').textContent='Semana de '+dia(S.id,0)+' a '+dia(S.id,6);
+  $('temp-f').textContent=f==='aberta'?'Cada partida sua soma pontos para o seu clã.':f==='parado'?'Placar parado desde as 15h. As partidas até as 18h entram no placar final, que sai às 20h.':
+    f==='apuracao'?'A semana fechou às 18h. O placar final sai no episódio das 20h.':'A semana acabou. Este é o placar final.';
+  $('rel-t').textContent=f==='aberta'||f==='parado'?'A semana fecha em':f==='apuracao'?'O episódio começa em':'A próxima semana começa em';
+  alvo=f==='aberta'||f==='parado'?num(S.fim):f==='apuracao'?num(S.anuncio):num(S.proxima);
+  $('rel').hidden=!(alvo>0);
+  relogio();
+}
+function relogio(){
+  if(!dados||!(alvo>0))return;
+  var r=alvo-(Date.now()+desvio);
+  $('rel-v').textContent=falta(r);
+  // virou a fase: busca de novo, uma vez só por virada
+  if(r<=0&&zerou!==alvo){zerou=alvo;setTimeout(function(){carrega(true,true)},1500)}
+}
+function botao(t,h,ev){var a=el('a','bt',t);a.href=h;if(ev)a.addEventListener('click',function(){evento(ev)});return a}
+// o alto de um cartão de clã: insígnia grande, nome e uma linha pequena
+function topo(c,x,sub){
+  var t=el('div','cl-topo'),d=el('div'),s=ins(x.ins,x.cor,'g');
+  s.removeAttribute('aria-hidden');s.setAttribute('role','img');s.setAttribute('aria-label','Insígnia: '+INS[faixaDe(x.ins,8)].toLowerCase()+', '+CORES[faixaDe(x.cor,6)].toLowerCase());
+  d.append(el('h3','',tx(x.nome)),el('small','',sub));t.append(s,d);c.append(t);
+}
+
+// 2. o convite que veio no link
+function convite(){
+  var c=dados.convite,s=$('conv'),b=$('conv-c'),eu=dados.eu,bt,t;
+  b.textContent='';
+  if(!c||c.motivo==='meu'||(c.erro&&!CODURL)){s.hidden=true;return}
+  s.hidden=false;
+  if(c.erro){b.append(el('p','','Convite inválido ou trocado. Peça um novo a quem convidou.'));return}
+  topo(b,c,'Clã do exército '+doUF(c.uf));
+  b.append(el('p','',(c.lider?'Líder: '+tx(c.lider)+' · ':'')+pt(num(c.n))+' de '+vezes(cabe(c),'militar','militares')));
+  if(c.pode){
+    bt=el('button','bt','Entrar no clã');bt.type='button';bt.id='conv-vai';bt.disabled=AG;bt.onclick=function(){
+      age('cla_entrar',{convite:COD},'conv','entrar',function(){COD='';try{localStorage.removeItem(CHC)}catch(e){}fala('meu','Você entrou no clã.')});
+    };
+    b.append(bt);return;
+  }
+  t=c.motivo==='sessao'?'Crie sua conta ou entre para aceitar o convite.':
+    c.motivo==='estado'?'Este clã é '+doUF(c.uf)+'. Só entra quem serve no mesmo estado.'+(eu&&eu.uf?' Você serve em '+nome(eu.uf)+'.':''):
+    c.motivo==='cheio'?'Este clã está cheio: todos os lugares estão ocupados.':
+    c.motivo==='ja'?'Você já está em um clã. Para aceitar este convite, saia do seu clã primeiro.':'Este convite não pode ser aceito agora.';
+  b.append(el('p','',t));
+  if(c.motivo==='sessao')b.append(botao('Criar conta ou entrar',CASA,'conta'));
+}
+// 3. o clã de quem joga
+function porque(f){
+  // as mesmas frases do servidor (cla_porque); a patente vem dele e só entra na tela como texto
+  var q=tx(f.patente),em=data(f.em);
+  return f.motivo==='estado'?'Escolha na conta a cidade onde você quer servir para poder fundar um clã.':
+    f.motivo==='transf'?'Quem chegou transferido espera 14 dias para fundar um clã.'+(em?' Você pode fundar a partir de '+em+'.':''):
+    f.motivo==='jogar'?'Jogue uma partida: sem coronel nem tenente-coronel em atividade no estado, fundam os militares de maior patente que estão jogando.':
+    f.motivo==='patente'?(q?'Hoje, no seu estado, funda clã quem está jogando e tem patente de '+q+' para cima.':'No seu estado, quem funda clã é coronel ou tenente-coronel.'):'';
+}
+function meu(){
+  var eu=dados.eu,S=dados.semana,c=$('meu-c'),K=eu&&eu.cla,f=eu&&eu.funda,n,d,m,t,u,dias,meta;
+  c.textContent='';
+  if(!eu){c.append(el('p','','Clã é só com conta. Crie a sua ou entre para fundar um clã ou aceitar um convite.'),botao('Criar conta ou entrar',CASA,'conta'));return}
+  if(!K){
+    c.append(el('p','','Você ainda não tem clã. A entrada é por convite: peça o link a um militar de um clã do seu estado.'));
+    if(f&&f.pode)c.append(el('p','leve','Você pode fundar um clã '+(eu.uf?doUF(eu.uf):'no seu estado')+'. O formulário está logo abaixo.'));
+    else if(f){t=porque(f);if(t)c.append(el('p','leve',t));if(f.motivo==='estado')c.append(botao('Ir para a página principal',CASA,''));else if(f.motivo==='jogar'&&S.aberta)c.append(botao('Lutar agora',CASA+'#minijogos','lutar'))}
+    return;
+  }
+  topo(c,K,'Clã do exército '+doUF(eu.uf)+(data(K.criado)?' · fundado em '+data(K.criado):''));
+  n=el('div','nums');
+  d=el('div');d.append(el('b','',num(K.pos)>0?pt(num(K.pos))+'º':'–'),el('small','','de '+vezes(K.total,'clã','clãs')+' do estado'));n.append(d);
+  d=el('div');d.append(el('b','',pt(num(K.pts))),el('small','',(num(K.pts)===1?'ponto':'pontos')+' na semana'));n.append(d);
+  c.append(n);
+  dias=num(K.dias);meta=num(K.meta);
+  m=el('div','meta'+(K.batida?' ok':''));
+  m.append(el('p','','Meta da semana: '+pt(dias)+' de '+vezes(meta,'dia de luta','dias de luta')));
+  d=el('i');d.setAttribute('aria-hidden','true');u=el('u',dias>0?'':'zero');u.style.width=(meta>0?Math.min(100,Math.round(dias/meta*100)):0)+'%';d.append(u);m.append(d);
+  if(K.batida)m.append(el('span','selo','Meta batida'));
+  c.append(m);
+  if(num(K.metas)>0)c.append(el('p','leve','O clã já bateu a meta em '+vezes(K.metas,'semana','semanas')+'.'));
+  c.append(el('p','',K.papel==='lider'?'Você lidera este clã.':'Líder: '+tx(K.lider)+'.'+(K.papel==='vice'?' Você é vice-líder.':'')));
+  m=K.meus||{};
+  t=num(m.pts)>0?'Você somou '+vezes(m.pts,'ponto','pontos')+' em '+vezes(m.dias,'dia','dias')+(num(m.pos)>0?' e é o '+pt(num(m.pos))+'º do clã.':'.'):S.aberta?'Você ainda não lutou pelo clã nesta semana.':'Você não lutou pelo clã nesta semana.';
+  c.append(el('p','',t));
+  c.append(el('p','leve',pt(num(K.n))+' de '+vezes(cabe(K),'militar','militares')));
+  if(S.aberta)c.append(botao('Lutar agora',CASA+'#minijogos','lutar'));
+}
+// os militares do clã: só quem é do clã recebe esta lista
+function gente(){
+  var eu=dados.eu,K=eu&&eu.cla,l=K&&Array.isArray(K.membros)?K.membros:[],ol=$('gente-l');
+  ol.textContent='';$('gente').hidden=!l.length;
+  l.forEach(function(x,i){
+    var li=el('li',x.eu?'eu':''),q=el('div','quem'),b=el('b','',tx(x.nome));
+    if(x.eu)b.append(el('span','tag','Você'));
+    if(x.papel==='lider')b.append(el('span','tag','Líder'));else if(x.papel==='vice')b.append(el('span','tag','Vice'));
+    q.append(b,el('small','',tx(x.patente)+(num(x.dias)>0?' · lutou em '+vezes(x.dias,'dia','dias'):' · ainda não lutou')));
+    li.append(lugar(i+1,false),q,pontos(x.pts));ol.append(li);
+  });
+}
+// escolha de insígnia e de cor: 8 desenhos e 6 cores para tocar. le() devolve o que está escolhido; poe(k,v) guarda
+function seletor(caixaI,caixaC,le,poe){
+  var i,b;
+  for(i=0;i<8;i++){b=el('button');b.type='button';b.setAttribute('data-v',i);b.append(ins(i,0),el('span','',INS[i]));caixaI.append(b)}
+  for(i=0;i<6;i++){b=el('button','c'+i);b.type='button';b.setAttribute('data-v',i);b.append(el('i','amostra'),el('span','',CORES[i]));b.querySelector('span').style.color='#14160f';caixaC.append(b)}
+  caixaI.onclick=function(e){var t=e.target.closest('button');if(t&&!t.disabled){poe('ins',+t.getAttribute('data-v'));pinta()}};
+  caixaC.onclick=function(e){var t=e.target.closest('button');if(t&&!t.disabled){poe('cor',+t.getAttribute('data-v'));pinta()}};
+  return function(){
+    var v=le();
+    [].forEach.call(caixaI.children,function(x,k){x.setAttribute('aria-pressed',k===v.ins?'true':'false');x.disabled=AG;x.querySelector('svg').setAttribute('class','ins c'+v.cor)});
+    [].forEach.call(caixaC.children,function(x,k){x.setAttribute('aria-pressed',k===v.cor?'true':'false');x.disabled=AG});
+  };
+}
+var selF=seletor($('f-ins'),$('f-cor'),function(){return F},function(k,v){F[k]=v});
+var selC=seletor($('cmd-ins'),$('cmd-cor'),function(){var K=dados&&dados.eu&&dados.eu.cla;return IE||{ins:faixaDe(K&&K.ins,8),cor:faixaDe(K&&K.cor,6)}},
+  function(k,v){var K=dados&&dados.eu&&dados.eu.cla;if(!IE)IE={ins:faixaDe(K&&K.ins,8),cor:faixaDe(K&&K.cor,6)};IE[k]=v});
+// 4. fundar: as duas partes do nome saem das listas do servidor; nome já usado no estado aparece como tomado
+function enche(s,l,rot){
+  var o=el('option','',rot);o.value='';s.append(o);
+  (Array.isArray(l)?l:[]).forEach(function(t,i){o=el('option','',tx(t));o.value=i;o.setAttribute('data-t',tx(t));s.append(o)});
+}
+function usados(){var U={},f=dados&&dados.eu&&dados.eu.funda;(f&&Array.isArray(f.usados)?f.usados:[]).forEach(function(x){if(Array.isArray(x))U[x[0]+'|'+x[1]]=1});return U}
+function fundar(){
+  var eu=dados.eu,f=eu&&!eu.cla&&eu.funda,O=dados.opcoes||{},a=$('f-a'),b=$('f-b');
+  $('fundar').hidden=!(f&&f.pode);
+  if($('fundar').hidden)return;
+  if(!a.options.length){enche(a,O.a,'Escolha…');enche(b,O.b,'Escolha…')}
+}
+function fundarPinta(){
+  if($('fundar').hidden)return;
+  var a=$('f-a'),b=$('f-b'),U=usados(),va=a.value,vb=b.value,p=$('f-previa'),tom=va!==''&&vb!==''&&!!U[va+'|'+vb],t;
+  [].forEach.call(b.options,function(o){if(o.value==='')return;var u=va!==''&&!!U[va+'|'+o.value];o.disabled=u;o.textContent=o.getAttribute('data-t')+(u?' (já existe)':'')});
+  [].forEach.call(a.options,function(o){if(o.value==='')return;var u=vb!==''&&!!U[o.value+'|'+vb];o.disabled=u;o.textContent=o.getAttribute('data-t')+(u?' (já existe)':'')});
+  selF();
+  t=tom?'Já existe um clã com esse nome no seu estado. Escolha outra combinação.':va===''||vb===''?'Escolha as duas partes do nome.':'';
+  // a prévia só é refeita quando muda: quem usa leitor de tela não ouve a mesma frase a cada minuto
+  var chave=[va,vb,F.ins,F.cor,t].join('|');
+  if(p.getAttribute('data-k')!==chave){
+    p.setAttribute('data-k',chave);p.textContent='';
+    p.append(ins(F.ins,F.cor),t?el('span','',t):el('b','',a.options[a.selectedIndex].getAttribute('data-t')+' '+b.options[b.selectedIndex].getAttribute('data-t')));
+  }
+  a.disabled=b.disabled=AG;
+  $('f-vai').disabled=AG||va===''||vb===''||tom;
+}
+// 5. convidar: o link do clã, para quem pode convidar
+function chamar(){
+  var eu=dados.eu,K=eu&&eu.cla,tem=!!(K&&K.convida&&K.convite);
+  $('cham').hidden=!tem;if(!tem)return;
+  $('cham-l').textContent=LINK+tx(K.convite);
+  $('cham-s').hidden=!navigator.share;
+  $('cham-n').textContent='Só entra quem serve em '+nome(eu.uf)+'. '+(num(K.vagas)>0?'O clã tem '+vezes(K.vagas,'vaga','vagas')+'.':'O clã está cheio: ninguém entra até abrir vaga.');
+}
+// 6. comando: a meta (líder e vice) e, só para o líder, insígnia, militares e link
+function comando(){
+  var eu=dados.eu,K=eu&&eu.cla,O=dados.opcoes||{},pode=!!(K&&(K.papel==='lider'||K.papel==='vice')),s=$('cmd-meta'),q=$('cmd-quem'),era=q.value,outros;
+  $('cmd').hidden=!pode;$('sai').hidden=!K;
+  if(!K){MQ=null;IE=null}
+  if(!pode)return;
+  if(!s.options.length)(Array.isArray(O.metas)?O.metas:[10,25,50,100]).forEach(function(m){var o=el('option','',vezes(m,'dia de luta','dias de luta'));o.value=num(m);s.append(o)});
+  $('cmd-lider').hidden=K.papel!=='lider';
+  outros=(Array.isArray(K.membros)?K.membros:[]).filter(function(x){return !x.eu});
+  q.textContent='';
+  outros.forEach(function(x){var o=el('option','',tx(x.nome)+' ('+tx(x.patente)+')');o.value=num(x.id);q.append(o)});
+  if(era&&[].some.call(q.options,function(o){return o.value===era}))q.value=era;
+  $('cmd-so').hidden=!!outros.length;$('cmd-outros').hidden=!outros.length;
+}
+function quemEscolhido(){var q=$('cmd-quem'),o=q.options[q.selectedIndex];return o?{id:+o.value,nome:o.textContent.replace(/ \([^()]*\)$/,'')}:null}
+// 7. os clãs do estado escolhido: o 1º com ponto leva a medalha e o clã de quem joga fica em amarelo
+function lista(){
+  var l=dados.clas,ol=$('lista-l'),S=dados.semana,li;
+  $('lista-h').textContent='Clãs '+doUF(dados.uf);
+  if($('uf').value!==dados.uf)$('uf').value=dados.uf;
+  $('lista-e').hidden=!S.parado;
+  $('lista-r').textContent=l.length?vezes(dados.total,'clã','clãs')+' no estado':'';
+  $('lista-r').hidden=!l.length;
+  ol.textContent='';
+  l.forEach(function(x,i){
+    var li=el('li',x.meu?'eu':''),q=el('div','quem'),b=el('b','',tx(x.nome));
+    if(!todos&&i>=CORTE&&!x.meu)return;
+    if(x.meu)b.append(el('span','tag','Seu clã'));
+    if(x.batida)b.append(el('span','tag ok','Meta batida'));
+    q.append(b,el('small','',x.lider?'Líder: '+tx(x.lider):'Sem líder'),el('small','',pt(num(x.n))+' de '+vezes(cabe(x),'militar','militares')+' · meta: '+pt(num(x.dias))+' de '+vezes(x.meta,'dia','dias')));
+    li.append(lugar(num(x.pos)||i+1,i===0&&num(x.pts)>0),ins(x.ins,x.cor),q,pontos(x.pts));ol.append(li);
+  });
+  if(!l.length){li=el('li','vazio','Nenhum clã neste estado ainda.');ol.append(li)}
+  $('lista-m').hidden=todos||l.length<=CORTE;$('lista-m').textContent='Ver todos os '+pt(l.length)+' clãs';
+  $('lista-n').hidden=!(num(dados.total)>l.length)||(!todos&&l.length>CORTE);
+  $('lista-n').textContent='Aparecem os '+pt(l.length)+' primeiros de '+pt(num(dados.total))+' clãs.';
+}
+// o que muda sem resposta nova do servidor: botões travados, o 2º toque, escolhas ainda não guardadas e os avisos
+function rotulo(id,k,normal,quer){var b=$(id),q=QUER===k;b.textContent=q?quer:normal;b.className='bt claro'+(q?' quer':'');b.disabled=AG}
+function pinta(){
+  if(!dados)return;
+  var eu=dados.eu,K=eu&&eu.cla,q,m,v,bt;
+  fundarPinta();
+  if(K){
+    rotulo('sair','sair','Sair do clã','Confirmar: sair do clã');
+    $('sair-n').hidden=QUER!=='sair';
+    $('sair-n').textContent=num(K.n)<=1?'Você é o único militar: se sair, o clã acaba e o nome fica livre.':K.papel==='lider'?'Ao sair, a liderança passa ao militar de maior patente do clã.':'Para voltar, você vai precisar de um convite.';
+    $('cham-c').disabled=false;
+  }
+  if(K&&!$('cmd').hidden){
+    m=$('cmd-meta');v=MQ!=null?MQ:num(K.meta_prox)||num(K.meta);if(+m.value!==v)m.value=v;m.disabled=AG;
+    $('cmd-meta-vai').disabled=AG||v===num(K.meta_prox);
+    $('cmd-meta-n').textContent=(num(K.meta_prox)!==num(K.meta)?'Na próxima semana a meta passa a '+vezes(K.meta_prox,'dia de luta','dias de luta')+'. ':'')+'A meta escolhida vale a partir de segunda.';
+    if(K.papel==='lider'){
+      selC();v=IE||{ins:faixaDe(K.ins,8),cor:faixaDe(K.cor,6)};
+      $('cmd-ins-vai').disabled=AG||(v.ins===faixaDe(K.ins,8)&&v.cor===faixaDe(K.cor,6));
+      q=quemEscolhido();$('cmd-quem').disabled=AG;
+      rotulo('cmd-tira','tira','Tirar do clã',q?'Confirmar: tirar '+q.nome+' do clã':'Tirar do clã');
+      rotulo('cmd-passa','passa','Passar a liderança',q?'Confirmar: '+q.nome+' vira líder':'Passar a liderança');
+      rotulo('cmd-link','link','Trocar o link de convite','Confirmar: trocar o link');
+    }
+  }
+  bt=$('conv-vai');if(bt)bt.disabled=AG;
+  ['conv','meu','fund','cham','cmd','sai'].forEach(function(k){var p=$(k+'-m'),f=FALA[k]||{t:'',r:false};if(p.textContent!==f.t)p.textContent=f.t;p.className='fala'+(f.r?' ruim':'')});
+}
+function desenha(){faixa();convite();meu();fundar();gente();chamar();comando();lista();pinta()}
+// ação que desfaz algo: o 1º toque pergunta, o 2º (depois de 0,7 s, para o toque duplo sem querer não passar) confirma
+function duplo(k,fn){
+  if(AG)return;
+  if(QUER!==k){QUER=k;QT=Date.now();clearTimeout(QR);QR=setTimeout(function(){if(QUER===k){QUER='';pinta()}},8000);pinta();return}
+  if(Date.now()-QT<700)return;
+  clearTimeout(QR);QUER='';fn();
+}
+// manda uma ação ao servidor. A resposta certa é o mesmo corpo da leitura: a página só redesenha
+function age(a,d,onde,ev,certo){
+  if(AG)return;
+  AG=true;QUER='';clearTimeout(QR);calaTudo();pedido++;lendo=false;pinta();aviso();
+  CT.api(a,d||{}).then(function(r){
+    AG=false;
+    if(r&&r.ok===true&&r.semana&&Array.isArray(r.clas)&&typeof r.uf==='string'){
+      ver='';todos=false;evento(ev);if(certo)certo(r);
+      marca='';recebe(r);aviso();
+      // o convite que está na tela (de outro clã) volta na leitura seguinte
+      if(COD)carrega(true,true);
+    }else{
+      fala(r&&r.erro==='sessao'?'meu':onde,r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='sessao'?'Entre de novo na sua conta.':tx(r&&r.msg)||'Não deu certo. Tente de novo.',true);
+      pinta();aviso();
+      // o que mudou no servidor (clã cheio, outro líder, sessão vencida) aparece na leitura seguinte
+      if(!r||(r.erro!=='rede'&&r.erro!=='calma'))carrega(true,true);
+    }
+  });
+}
+$('f-a').onchange=$('f-b').onchange=function(){fala('fund','');pinta()};
+$('f-vai').onclick=function(){
+  var a=$('f-a').value,b=$('f-b').value;if(a===''||b==='')return;
+  age('cla_fundar',{a:+a,b:+b,ins:F.ins,cor:F.cor},'fund','fundar',function(){fala('meu','Clã fundado. Você é o líder. Mande o link de convite a quem você quer no clã.')});
+};
+$('cmd-meta').onchange=function(){MQ=+this.value;fala('cmd','');pinta()};
+$('cmd-meta-vai').onclick=function(){
+  var v=+$('cmd-meta').value;
+  age('cla_meta',{meta:v},'cmd','meta',function(){MQ=null;fala('cmd','Meta guardada: '+vezes(v,'dia de luta','dias de luta')+', a partir de segunda.')});
+};
+$('cmd-ins-vai').onclick=function(){
+  if(!IE)return;var v=IE;
+  age('cla_insignia',{ins:v.ins,cor:v.cor},'cmd','insignia',function(){IE=null;fala('cmd','Insígnia guardada.')});
+};
+$('cmd-quem').onchange=function(){if(QUER==='tira'||QUER==='passa'){QUER='';clearTimeout(QR)}pinta()};
+$('cmd-tira').onclick=function(){var q=quemEscolhido();if(q)duplo('tira',function(){age('cla_tirar',{quem:q.id},'cmd','tirar',function(){fala('cmd',q.nome+' saiu do clã. O link de convite trocou.')})})};
+$('cmd-passa').onclick=function(){var q=quemEscolhido();if(q)duplo('passa',function(){age('cla_passar',{quem:q.id},'cmd','passar',function(){fala('meu','A liderança agora é de '+q.nome+'.')})})};
+$('cmd-link').onclick=function(){duplo('link',function(){age('cla_convite_novo',{},'cmd','link_novo',function(){fala('cmd','Link trocado. O antigo não vale mais: mande o novo.')})})};
+$('sair').onclick=function(){duplo('sair',function(){age('cla_sair',{},'sai','sair',function(){MQ=null;IE=null;fala('meu','Você saiu do clã.')})})};
+function copia(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(function(){return true},function(){return velho(t)});
+  return Promise.resolve(velho(t));
+}
+function velho(t){
+  var a=el('textarea'),ok=false;a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(a);a.select();
+  try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;
+}
+$('cham-c').onclick=function(){
+  var t=$('cham-l').textContent;
+  copia(t).then(function(ok){fala('cham',ok?'Link copiado.':'Não deu para copiar sozinho. Toque no link, segure e copie.',!ok);if(ok)evento('copiar');pinta()});
+};
+$('cham-s').onclick=function(){
+  var K=dados&&dados.eu&&dados.eu.cla;if(!K||!navigator.share)return;
+  try{navigator.share({title:'Clã '+tx(K.nome),text:'Entre no clã '+tx(K.nome)+' no Avante, Tropa!',url:LINK+tx(K.convite)}).then(function(){evento('compartilhar')},function(){})}catch(e){}
+};
+// o convite sem conta fica guardado neste aparelho, para ser oferecido de novo quando a pessoa voltar com a conta aberta;
+// continua guardado enquanto ela puder aceitar e sai quando ela entra no clã ou quando o convite deixa de servir
+function convGuarda(r){
+  var c=r.convite;if(!COD||!c)return;
+  try{if((c.motivo==='sessao'||c.pode===true)&&/^[a-f0-9]{12}$/.test(COD))localStorage.setItem(CHC,COD);else localStorage.removeItem(CHC)}catch(e){}
+  if(c.motivo==='meu'||(c.erro&&!CODURL))COD='';
+}
+function recebe(r){
+  var a=num(r.agora),m;r.agora=0;m=JSON.stringify(r);r.agora=a;
+  falha='';falhaUf='';ultima=Date.now();if(a>0)desvio=a-ultima;
+  // visitante: o estado que o servidor escolheu fica na tela até a pessoa trocar (não muda sozinho a cada minuto)
+  if(!ver&&!(r.eu&&r.eu.uf))ver=r.uf;
+  convGuarda(r);
+  // só redesenha quando algo mudou: quem está lendo não perde o lugar
+  if(m!==marca||!dados){marca=m;dados=r;desenha()}else relogio();
+}
+// a caixa de espera ou de erro (antes da primeira resposta) e o rodapé (depois)
+function aviso(){
+  var tem=!!dados,h=new Date(ultima);
+  $('tudo').hidden=!tem;$('estado').hidden=tem;$('atualizar').disabled=lendo||AG;
+  if(!tem){$('estado-t').textContent=falha||'Carregando os clãs…';$('de-novo').hidden=!falha||lendo;return}
+  $('uf-f').textContent=falhaUf;$('uf-f').hidden=!falhaUf;
+  $('hora').textContent=falha||'Atualizado às '+('0'+h.getHours()).slice(-2)+':'+('0'+h.getMinutes()).slice(-2);
+}
+// forca: pedido novo mesmo com outro a caminho (a pessoa trocou de estado); a resposta antiga é descartada
+function carrega(quieto,forca){
+  if(AG||(lendo&&!forca))return;
+  var eu=++pedido,d={};
+  if(ver)d.uf=ver;if(COD)d.convite=COD;
+  lendo=true;if(!quieto||!dados){falha='';aviso()}
+  CT.api('cla',d).then(function(r){
+    if(eu!==pedido)return;
+    lendo=false;
+    if(r&&r.ok===true&&r.semana&&Array.isArray(r.clas)&&typeof r.uf==='string'){
+      recebe(r);
+      if(!visto){visto=true;evento('ver')}
+    }else{
+      falha=r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='calma'?'Muitos pedidos seguidos. Espere um pouco e tente de novo.':'Os clãs não abriram agora. Tente de novo em instantes.';
+      // o estado pedido não veio: a caixa volta a mostrar o estado que está na tela
+      if(dados){var pedida=$('uf').value;if(pedida!==dados.uf){falhaUf=r&&(r.erro==='rede'||r.erro==='calma')||!UF[pedida]?falha:'Os clãs '+doUF(pedida)+' não abriram agora. Tente de novo em instantes.';ver=dados.eu&&dados.eu.uf===dados.uf?'':dados.uf}$('uf').value=dados.uf}
+    }
+    aviso();
+  });
+}
+$('uf').onchange=function(){ver=this.value;todos=false;evento('estado');carrega(false,true)};
+$('lista-m').onclick=function(){todos=true;lista();evento('todos')};
+$('atualizar').onclick=function(){carrega(false,true)};$('de-novo').onclick=function(){carrega(false)};
+setInterval(relogio,1000);
+// busca de novo a cada 60 s, só com a página à vista
+setInterval(function(){if(document.visibilityState==='visible')carrega(true)},60000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-ultima>60000)carrega(true)});
+addEventListener('pageshow',function(e){if(e.persisted)carrega(true)});
+carrega(false);
+})();
+</script>
+</body>
+</html>

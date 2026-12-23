@@ -998,6 +998,11 @@ function apagaConta(array $c): void
         require_once __DIR__ . '/pelotao.php';
         pelotao_guarda();
     }
+    // quem está em clã sai dele (o líder passa a liderança; o último a sair acaba com o clã)
+    if (is_file(__DIR__ . '/cla.php')) {
+        require_once __DIR__ . '/cla.php';
+        cla_apaga((int)$c['id']);
+    }
     // a marca de admin (se a conta tinha) vai embora junto
     if (is_file(__DIR__ . '/admin.php')) {
         require_once __DIR__ . '/admin.php';
@@ -1090,6 +1095,11 @@ if (($a === 'guerra' || $a === 'guerra_apura') && is_file(__DIR__ . '/guerra.php
 if ($a === 'pelotao' && is_file(__DIR__ . '/pelotao.php')) {
     require_once __DIR__ . '/pelotao.php';
     pelotao_pedido($B);
+}
+// e os clãs, criados pelos jogadores (cla.php)
+if (($a === 'cla' || strncmp($a, 'cla_', 4) === 0) && is_file(__DIR__ . '/cla.php')) {
+    require_once __DIR__ . '/cla.php';
+    cla_pedido($a, $B);
 }
 
 // o painel de admin, só leitura (admin.php): só para a conta marcada como admin
@@ -1319,6 +1329,11 @@ switch ($a) {
         // as listas de pelotões guardadas dos 2 estados são refeitas no próximo pedido
         faz('DELETE FROM meta WHERE k IN (?,?)', ['pelotao:C:' . $uv, 'pelotao:C:' . $nova[1]]);
         meta('ranking_cache', '');
+        // o clã é do estado: quem vai para outro estado sai dele (cla.php)
+        if ($uv !== $nova[1] && is_file(__DIR__ . '/cla.php')) {
+            require_once __DIR__ . '/cla.php';
+            cla_apaga((int)$c['id']);
+        }
         $v = ve($c);
         solta();
         sai(['ok' => true, 'conta' => $v, 'de' => ['cidade' => $cv, 'uf' => $uv], 'pagou' => $T['preco']]);
