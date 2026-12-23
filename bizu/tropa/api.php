@@ -955,6 +955,12 @@ function apagaConta(array $c): void
         require_once __DIR__ . '/chat.php';
         chat_apaga((int)$c['id']);
     }
+    // guerra semanal: os dias que já acabaram ficam guardados antes de as partidas da conta sumirem
+    if (is_file(__DIR__ . '/guerra.php')) {
+        require_once __DIR__ . '/guerra.php';
+        guerra_guarda();
+        guerra_apaga((int)$c['id']);
+    }
     faz('DELETE FROM sessoes WHERE conta_id=?', [$c['id']]);
     faz('DELETE FROM partidas WHERE conta_id=?', [$c['id']]);
     faz('DELETE FROM tarefas WHERE conta_id=?', [$c['id']]);
@@ -1020,6 +1026,11 @@ if ($a === 'ranking' && is_file(__DIR__ . '/ranking.php')) {
 if (strncmp($a, 'chat_', 5) === 0 && is_file(__DIR__ . '/chat.php')) {
     require_once __DIR__ . '/chat.php';
     chat_pedido($a, $B);
+}
+// a guerra semanal entre os estados também (guerra.php)
+if (($a === 'guerra' || $a === 'guerra_apura') && is_file(__DIR__ . '/guerra.php')) {
+    require_once __DIR__ . '/guerra.php';
+    guerra_pedido($a, $B);
 }
 
 switch ($a) {
@@ -1334,8 +1345,14 @@ switch ($a) {
         // e os que nasceram no tempo que o servidor mediu (o aparelho não manda mais zumbis do que a partida teve)
         $cabem = $relogio ? zumbisAte($durou) : 130;
         $abates = $k === 'def' && is_int($B['abates'] ?? null) ? max(0, min(130, $cabem, intdiv($pontos, 10), $B['abates'])) : 0;
-        // pontos que valem para a tarefa "pontos": numa Defesa perdida cedo, só a parte do teto que cabe naquele tempo
-        $prova = $k === 'def' && !$venceu ? min($pontos, intdiv((int)$p['teto'] * min(121, $cabem), 121)) : $pontos;
+        // pontos que valem para a tarefa "pontos" e para a guerra semanal: só o que cabe no tempo que o servidor mediu.
+        // Defesa perdida cedo: a parte do teto dos zumbis que já tinham nascido. Linha de Frente (75 s): os pontos de bandeira e
+        // de vitória (até 45% do teto) podem vir cedo; os dos encontros (55% ou mais) crescem com o tempo da partida
+        if ($k === 'fre') {
+            $prova = min($pontos, intdiv((int)$p['teto'] * (45 * 75 + 55 * ($relogio ? min(75, $durou + 2) : 75)), 7500));
+        } else {
+            $prova = !$venceu ? min($pontos, intdiv((int)$p['teto'] * min(121, $cabem), 121)) : $pontos;
+        }
         $J[$k]['tot']++;
         if ($k === 'fre' && $venceu) {
             $J['fre']['vit']++;

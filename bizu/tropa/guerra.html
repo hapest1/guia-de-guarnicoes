@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guerra · Avante, Tropa! (beta)</title>
+<meta name="description" content="Guerra semanal do jogo Avante, Tropa!: os duelos entre os exércitos dos estados, o placar da temporada e o campeão da semana.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#112519">
+<link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
+:root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:var(--areia);color:var(--tinta);font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit}
+a{color:inherit}
+ul,ol{list-style:none;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #1667c9;outline-offset:3px}
+.so-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.topo{background:var(--mata);color:var(--creme);padding:4px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));padding-top:max(4px,env(safe-area-inset-top))}
+.topo :focus-visible{outline-color:#6fb1ff}
+.dentro{max-width:720px;margin:0 auto}
+.volta{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf}
+h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px}
+main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em;text-transform:uppercase}
+.nota{margin:-3px 2px 9px;font-size:14.5px;font-weight:600;line-height:1.35;color:#4a4a38}
+.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation}
+.bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
+.bt[disabled]{opacity:.6;cursor:default}
+.bt.claro{background:var(--creme)}
+.caixa{padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance}
+.caixa .bt{width:100%;max-width:360px;margin-top:14px}
+/* 1. faixa da temporada */
+.temp{padding:13px 15px 14px;background:var(--ouro);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.temp-n{font:400 clamp(21px,6.6vw,28px)/1.05 var(--g);letter-spacing:-.01em;text-transform:uppercase}
+.temp-f{margin-top:6px;font-weight:700;font-size:15.5px;line-height:1.32}
+.rel{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:11px;padding:8px 12px;background:var(--tinta);color:var(--creme);border-radius:12px;font-weight:600;font-size:14.5px;line-height:1.3}
+.rel b{font:400 19px/1.15 var(--g);color:var(--ouro);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* a taça da semana e o campeão da semana passada */
+.taca{margin-top:14px;padding:16px 14px 17px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.taca svg{display:block;width:72px;height:72px;margin:0 auto 6px}
+.taca small{display:block;font-size:13.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5b5a45}
+.taca h3{font:400 clamp(24px,7.6vw,34px)/1.08 var(--g);letter-spacing:-.01em;overflow-wrap:anywhere}
+.taca p{margin-top:6px;font-weight:700;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}
+.taca .vazio{margin:0;font-size:17px;text-wrap:balance}
+.ant{margin-top:14px;padding:9px 13px 10px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.ant small{display:block;font-size:13.5px;font-weight:600;line-height:1.35;color:#5b5a45;overflow-wrap:anywhere}
+.ant b{display:block;font-weight:800;font-size:16.5px;line-height:1.25;overflow-wrap:anywhere}
+/* um duelo: os 2 estados frente a frente */
+.duelo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px}
+.lado{min-width:0}
+.lado.d{text-align:right}
+.lado b{display:block;font-weight:800;font-size:15.5px;line-height:1.22;overflow-wrap:anywhere}
+.lado strong{display:inline-block;margin-top:3px;font:400 clamp(16px,5.2vw,21px)/1.15 var(--g);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lado.fr strong{padding:1px 7px;background:var(--ouro);border-radius:8px;box-shadow:inset 0 0 0 2px var(--tinta)}
+.lado small{display:block;font-size:13px;font-weight:600;line-height:1.3;color:#5b5a45}
+.x{align-self:center;padding:0 2px;font:400 17px/1 var(--g);color:#5b5a45}
+/* 2. o duelo de quem joga */
+.meu{padding:14px 14px 16px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.meu .lado b{font-size:17px}
+.meu .lado strong{font-size:clamp(18px,6vw,26px)}
+.meu p{font-weight:700;font-size:16px;line-height:1.38}
+.meu .duelo+p,.meu p+p{margin-top:11px}
+.meu p.leve{font-weight:600;font-size:14.5px;color:#4a4a38}
+.meu .bt{width:100%;margin-top:14px}
+.esc{padding:7px 11px;background:#fff7d6;border:2px solid var(--tinta);border-radius:10px;font-weight:700;font-size:14.5px;line-height:1.3}
+p.esc{margin-bottom:9px}
+.meu p.esc{margin-bottom:0}
+/* 3. os duelos de hoje e 5. os dias anteriores */
+.duelos{display:grid;gap:7px}
+.duelos li{padding:10px 12px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.duelos li.eu{background:var(--ouro)}
+.duelos li.eu small{color:#3d3512}
+.res{margin-top:5px;font-size:13.5px;font-weight:700;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.folga{margin:9px 2px 0;font-size:14.5px;font-weight:600;line-height:1.38;overflow-wrap:anywhere}
+.mais{width:100%;margin-top:12px}
+.dias{display:grid;gap:7px}
+.dia{background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.dia summary{list-style:none;cursor:pointer;border-radius:11px;-webkit-tap-highlight-color:transparent}
+.dia summary::-webkit-details-marker{display:none}
+.sum{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 12px 6px 14px}
+.sum b{flex:1;min-width:0;font-weight:800;font-size:16px;line-height:1.25}
+.sum small{font-size:13px;font-weight:600;color:#5b5a45;text-align:right}
+.sum i{flex:none;font:400 22px/1 var(--g);font-style:normal;transform:rotate(90deg);transition:transform .12s}
+.dia[open] .sum i{transform:rotate(-90deg)}
+.dia .corpo{padding:2px 10px 12px}
+.dia .duelos li{border-width:2px;border-radius:11px;background:#fff}
+/* 4. o placar da temporada */
+.lista{display:grid;gap:7px}
+.lista li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.lista li.fin{padding-left:14px;box-shadow:inset 7px 0 0 var(--grama)}
+.lista li.eu{background:var(--ouro)}
+.lista li.eu.fin{box-shadow:inset 7px 0 0 var(--verde)}
+.pos{display:grid;place-items:center;font:400 16px/1 var(--g);font-variant-numeric:tabular-nums}
+.med{display:block;width:36px;height:44px}
+.med text{font:400 14px/1 var(--g);fill:var(--tinta)}
+.m1{color:#ffcd46}.m2{color:#cfd5d9}.m3{color:#dd9257}.m4{color:#86c552}
+.lista li.eu .m1{color:#fff3c4}
+.quem{min-width:0}
+.quem b{display:block;font-weight:800;font-size:16.5px;line-height:1.3;overflow-wrap:anywhere}
+.quem small{display:block;font-size:13.5px;font-weight:600;line-height:1.32;color:#5b5a45;overflow-wrap:anywhere}
+.lista li.eu small{color:#3d3512}
+.val{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.val b{font:400 19px/1.05 var(--g);font-variant-numeric:tabular-nums}
+.val small{font-size:12.5px;font-weight:600;line-height:1.3;color:#5b5a45}
+/* 6. como funciona e 7. as condecorações */
+.como{padding:6px 14px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.como li{padding:9px 0;font-size:15.5px;font-weight:600;line-height:1.42}
+.como li+li{border-top:2px solid var(--areia)}
+.como li.premio{font-weight:800}
+.cond{display:grid;gap:7px}
+.cond li{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.cond svg{display:block;width:36px;height:44px}
+.vai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
+.vai .bt{padding-left:8px;padding-right:8px}
+.pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.pe p{font-size:13.5px;font-weight:600;line-height:1.3;color:#4a4a38;font-variant-numeric:tabular-nums}
+.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px;border-width:3px;border-radius:13px;box-shadow:0 4px 0 var(--tinta)}
+@media (min-width:600px){
+ main{padding-top:20px}
+ .lista li{grid-template-columns:46px minmax(0,1fr) auto;gap:14px;padding:10px 16px 10px 10px}
+ .lista li.fin{padding-left:16px}
+ .quem b{font-size:17.5px}
+ .val b{font-size:21px}
+ .meu{padding:18px 20px 20px}
+ .duelos li{padding:11px 16px}
+ .lado b{font-size:16.5px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+{{GA}}
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="medalha" viewBox="0 0 36 44"><path d="M7 1.5h8l4.5 12h-8z" fill="#2c5a37" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><path d="M29 1.5h-8l-4.5 12h8z" fill="#86c552" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="27.5" r="13.5" fill="currentColor" stroke="#14160f" stroke-width="3"/><circle cx="18" cy="27.5" r="9.6" fill="none" stroke="#14160f" stroke-opacity=".22" stroke-width="1.5"/></symbol>
+ <symbol id="insignia" viewBox="0 0 36 44"><circle cx="18" cy="22" r="16" fill="#ffcd46" stroke="#14160f" stroke-width="3"/><path d="M18 9.5l3.5 7.6 8.3.9-6.2 5.6 1.8 8.2-7.4-4.3-7.4 4.3 1.8-8.2-6.2-5.6 8.3-.9z" fill="#fffdf4" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="s-taca" viewBox="0 0 72 72"><path d="M20 16H8v6a12 12 0 0 0 12 12h3M52 16h12v6a12 12 0 0 1-12 12h-3" fill="none" stroke="#14160f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 8h34v20a17 17 0 0 1-34 0z" fill="#ffcd46" stroke="#14160f" stroke-width="4" stroke-linejoin="round"/><path d="M31 44h10v9H31z" fill="#dd9257" stroke="#14160f" stroke-width="4" stroke-linejoin="round"/><path d="M21 53h30v11H21z" fill="#2c5a37" stroke="#14160f" stroke-width="4" stroke-linejoin="round"/><path d="M27 15v12a9 9 0 0 0 4 7" fill="none" stroke="#fffdf4" stroke-width="3" stroke-linecap="round"/></symbol>
+</defs></svg>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Guerra</h1></div></header>
+<main><div class="dentro">
+ <div class="caixa" id="estado" role="status">
+  <p id="estado-t">Carregando a guerra…</p>
+  <button class="bt" id="de-novo" type="button" hidden>Tentar de novo</button>
+ </div>
+ <div id="tudo" hidden>
+  <section class="temp" id="temp" aria-label="Temporada">
+   <p class="temp-n" id="temp-n"></p>
+   <p class="temp-f" id="temp-f"></p>
+   <p class="rel" id="rel"><span id="rel-t"></span> <b id="rel-v"></b></p>
+  </section>
+  <section class="taca" id="taca" aria-label="Resultado da temporada" hidden></section>
+  <section class="ant" id="ant" hidden><small>Campeão da semana passada</small><b id="ant-c"></b><small id="ant-p"></small></section>
+  <section id="meu" aria-labelledby="meu-h">
+   <h2 id="meu-h">Seu duelo de hoje</h2>
+   <div class="meu" id="meu-c"></div>
+  </section>
+  <section id="hoje" aria-labelledby="hoje-h">
+   <h2 id="hoje-h">Duelos de hoje</h2>
+   <p class="nota" id="hoje-v" hidden></p>
+   <p class="esc" id="hoje-e" hidden>Placar escondido até o episódio das 20h</p>
+   <ul class="duelos" id="hoje-l" role="list"></ul>
+   <p class="folga" id="hoje-f" hidden></p>
+   <button class="bt claro mais" id="todos" type="button" hidden></button>
+  </section>
+  <section id="placar" aria-labelledby="placar-h">
+   <h2 id="placar-h">Placar da temporada</h2>
+   <ol class="lista" id="placar-l" role="list"></ol>
+  </section>
+  <section id="dias" aria-labelledby="dias-h" hidden>
+   <h2 id="dias-h">Dias anteriores</h2>
+   <div class="dias" id="dias-l"></div>
+  </section>
+  <section id="como" aria-labelledby="como-h">
+   <h2 id="como-h">Como funciona</h2>
+   <ul class="como" role="list">
+    <li>A guerra é entre os exércitos dos estados. Cada temporada vai de segunda, 0h, a domingo, 18h.</li>
+    <li>De segunda a sexta, o seu estado enfrenta um rival de tamanho parecido, um diferente por dia. Vitória vale 3 pontos; empate, 1.</li>
+    <li>Sábado é dia de desafio em dobro: cada estado enfrenta o vizinho de placar. Vitória vale 6; empate, 2.</li>
+    <li>Domingo é a final entre os 2 primeiros do placar, até as 18h. O campeão sai no episódio das 20h.</li>
+    <li>Força do estado no dia: a soma das 10 melhores partidas do dia (vale a melhor de cada militar), mais 1% por militar que lutou, até 20%.</li>
+    <li>Só vale partida jogada com a conta, em qualquer minijogo.</li>
+    <li>De segunda a sexta, o estado de folga no dia ganha os 3 pontos de uma vitória se alguém lutar. No sábado, o último do placar folga e ganha 2 pontos se alguém lutar.</li>
+    <li class="premio" id="como-p"></li>
+   </ul>
+  </section>
+  <section id="cond" aria-labelledby="cond-h" hidden>
+   <h2 id="cond-h">Suas condecorações</h2>
+   <ul class="cond" id="cond-l" role="list"></ul>
+  </section>
+  <nav class="vai" aria-label="Outras páginas do jogo"><a class="bt claro" id="ir-ranking" href="ranking">Ranking</a><a class="bt claro" id="ir-chat" href="chat">Chat</a></nav>
+  <div class="pe"><p id="hora"></p><button class="bt claro" id="atualizar" type="button">Atualizar</button></div>
+ </div>
+</div></main>
+{{REGRAS}}
+{{CONTA}}
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},pt=function(n){return Number(n).toLocaleString('pt-BR')};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+// GA4: só a fase e o tipo do dia; nunca @, nome, estado ou número de conta
+function evento(n,p){try{var G=window.gtag;if(G){p=p||{};p.transport_type='beacon';G('event',n,p)}}catch(e){}}
+var CT=TROPA_CONTA,APP=CT.APP,CASA=APP?'index.html':'./',NS='http://www.w3.org/2000/svg',DIA=864e5,CURTA=6;
+var UF={};
+'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1]});
+var FASES=['duelo','dobro','final','apuracao','encerrada'],SEMANA=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'],CURTO=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+var dados=null,marca='',lendo=false,falha='',desvio=0,ultima=0,alvo=0,zerou=0,todos=false,abertos={},visto=false;
+$('volta').href=CASA;$('ir-ranking').href=APP?'ranking.html':'ranking';$('ir-chat').href=APP?'chat.html':'chat';
+
+// tudo o que vem do servidor entra como texto (textContent); o nome do estado sai da sigla
+function nome(u){u=u==null?'':String(u);return Object.prototype.hasOwnProperty.call(UF,u)?UF[u]:u}
+function num(n){n=Number(n);return isFinite(n)?n:0}
+function vezes(n,um,muitos){n=num(n);return n===1?'1 '+um:pt(n)+' '+muitos}
+function falta(ms){
+  var s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+  if(d)return d+'d '+h+'h';
+  if(h)return h+'h '+('0'+m).slice(-2)+'min';
+  if(m)return m+'min '+('0'+s%60).slice(-2)+'s';
+  return s+'s';
+}
+function data(s){
+  var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s));if(!m)return String(s);
+  return CURTO[new Date(Date.UTC(+m[1],m[2]-1,+m[3])).getUTCDay()]+', '+m[3]+'/'+m[2];
+}
+function temporada(n){return num(n)>0?'Temporada '+pt(n):'Temporada de treino'}
+function desenho(id,classe){
+  var s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');
+  if(classe)s.setAttribute('class',classe);s.setAttribute('aria-hidden','true');u.setAttribute('href','#'+id);s.append(u);return s;
+}
+function contra(){var x=el('span','x'),v=el('span','','×');v.setAttribute('aria-hidden','true');x.append(v,el('span','so-voz','contra'));return x}
+// um lado do duelo: estado, força e quantos lutaram. Com o placar escondido, nenhum número
+function lado(u,f,j,esc,dir,frente){
+  var d=el('div','lado'+(dir?' d':'')+(frente?' fr':''));
+  d.append(el('b','',nome(u)));
+  if(esc)return d;
+  d.append(el('strong','',pt(num(f))),el('span','so-voz',' de força'));
+  if(j!=null)d.append(el('small','',num(j)===1?'1 lutou':pt(num(j))+' lutaram'));
+  return d;
+}
+function duelo(x,esc,vira){
+  var g=el('div','duelo'),a=x.a,b=x.b,fa=x.fa,fb=x.fb,ja=x.ja,jb=x.jb;
+  if(vira){a=x.b;b=x.a;fa=x.fb;fb=x.fa;ja=x.jb;jb=x.ja}
+  esc=!!esc||fa==null||fb==null;
+  g.append(lado(a,fa,ja,esc,false,!esc&&num(fa)>num(fb)),contra(),lado(b,fb,jb,esc,true,!esc&&num(fb)>num(fa)));
+  return g;
+}
+
+// 1. faixa da temporada: nome, fase em palavras e contagem regressiva pelo relógio do servidor
+function faixa(){
+  var T=dados.temporada,f=T.fase,dia=SEMANA[num(T.dia)-1]||'Hoje';
+  $('temp-n').textContent=temporada(T.n);
+  $('temp-f').textContent=f==='duelo'?dia+': dia de duelo entre os estados.':f==='dobro'?dia+': dia de desafio em dobro.':f==='final'?dia+': dia da final entre os 2 primeiros do placar.':
+    f==='apuracao'?'A guerra acabou. O campeão sai no episódio de hoje, às 20h.':f==='encerrada'?'A temporada acabou.':'A guerra está em andamento.';
+  $('rel-t').textContent=f==='duelo'?'O duelo de hoje fecha em':f==='dobro'?'O desafio de hoje fecha em':f==='final'?'A final termina em':f==='apuracao'?'O episódio começa em':'A próxima temporada começa em';
+  alvo=f==='final'?num(T.fim):f==='apuracao'?num(T.anuncio):f==='encerrada'?num(T.proxima):f==='duelo'||f==='dobro'?num(T.proxima)-(7-num(T.dia))*DIA:0;
+  $('rel').hidden=!(alvo>0);
+  relogio();
+}
+function relogio(){
+  if(!dados||!(alvo>0))return;
+  var r=alvo-(Date.now()+desvio);
+  $('rel-v').textContent=falta(r);
+  // virou a fase: busca de novo, uma vez só por virada
+  if(r<=0&&zerou!==alvo&&!lendo){zerou=alvo;setTimeout(function(){carrega(true)},1500)}
+}
+// a taça da semana (depois das 20h de domingo) e o pódio da semana passada
+function taca(){
+  var T=dados.temporada,c=dados.campeao,b=$('taca'),A=dados.anterior,p;
+  b.textContent='';b.hidden=T.fase!=='encerrada';
+  if(!b.hidden){
+    if(c&&c.uf){
+      b.append(desenho('s-taca'),el('small','','Taça da semana'),el('h3','',nome(c.uf)),el('p','','Campeão da '+temporada(T.n).toLowerCase()));
+      if(c.vice&&c.fa!=null&&c.fb!=null)b.append(el('p','','Final: '+nome(c.uf)+' '+pt(num(c.fa))+' × '+pt(num(c.fb))+' '+nome(c.vice)));
+      if(c.vice)b.append(el('p','','2º lugar: '+nome(c.vice)));
+      if(c.terceiro)b.append(el('p','','3º lugar: '+nome(c.terceiro)));
+    }else b.append(el('p','vazio','Ninguém lutou nesta temporada. A próxima começa segunda, 0h.'));
+  }
+  $('ant').hidden=!(A&&A.uf);
+  if(A&&A.uf){
+    $('ant-c').textContent=nome(A.uf);
+    p=[];if(A.vice)p.push('2º '+nome(A.vice));if(A.terceiro)p.push('3º '+nome(A.terceiro));
+    $('ant-p').textContent=p.join(' · ');$('ant-p').hidden=!p.length;
+  }
+}
+// 2. o duelo de quem joga
+function botao(t,h,ev){var a=el('a','bt',t);a.href=h;if(ev)a.addEventListener('click',function(){evento(ev,{fase:fase()})});return a}
+function fase(){var f=dados&&dados.temporada.fase;return FASES.indexOf(f)>=0?f:'outra'}
+function melhor(c,eu){
+  var m=num(eu.melhor);
+  if(m>0)c.append(el('p','','Sua melhor partida de hoje: '+vezes(m,'ponto','pontos')+'.'+(eu.conta==null?'':eu.conta?' Ela está entre as 10 que contam para o estado.':' Ainda não está entre as 10 que contam para o estado.')));
+  else c.append(el('p','','Você ainda não lutou hoje.'));
+}
+function resumo(c,eu){
+  var t=[];
+  if(num(eu.pos)>0)t.push(nome(eu.uf)+' está em '+pt(num(eu.pos))+'º no placar.');
+  t.push(num(eu.dias)>0?'Você lutou em '+vezes(eu.dias,'dia','dias')+' nesta temporada.':'Você ainda não lutou nesta temporada.');
+  c.append(el('p','leve',t.join(' ')));
+}
+function meu(){
+  var eu=dados.eu,H=dados.hoje,f=dados.temporada.fase,c=$('meu-c'),h=$('meu-h'),LUTA=CASA+'#minijogos',d=null,i;
+  c.textContent='';h.textContent='Seu duelo de hoje';
+  if(!eu){c.append(el('p','','Entre na sua conta para lutar pelo seu estado'),botao('Entrar na conta',CASA,'tropa_guerra_entrar'));return}
+  if(!eu.uf){c.append(el('p','','Complete a sua conta na página principal para lutar pelo seu estado.'),botao('Ir para a página principal',CASA,''));return}
+  if(f==='apuracao'||f==='encerrada'){h.textContent='Sua temporada';c.append(el('p','','A guerra desta semana acabou.'));resumo(c,eu);return}
+  if(!eu.rival){
+    if(f==='final')c.append(el('p','','Seu estado não está na final de hoje. A final é entre os 2 primeiros do placar.'));
+    else{c.append(el('p','','Seu estado está de folga hoje. Se alguém lutar, vale '+vezes(num(H.fol)||1,'ponto','pontos')+'.'));melhor(c,eu)}
+    resumo(c,eu);
+    if(f!=='final')c.append(botao('Lutar agora',LUTA,'tropa_guerra_lutar'));
+    return;
+  }
+  for(i=0;i<H.duelos.length;i++)if(H.duelos[i].a===eu.uf||H.duelos[i].b===eu.uf){d=H.duelos[i];break}
+  c.append(duelo(d||{a:eu.uf,b:eu.rival,fa:null,fb:null},H.escondido,!!d&&d.b===eu.uf));
+  if(H.escondido)c.append(el('p','esc','Placar escondido até o episódio das 20h'));
+  melhor(c,eu);resumo(c,eu);
+  c.append(botao('Lutar agora',LUTA,'tropa_guerra_lutar'));
+}
+// 3. os duelos de hoje: lista curta, com "ver todos" quando passa de 6
+function hoje(){
+  var H=dados.hoje,l=H.duelos,eu=dados.eu,fin=H.tipo==='final',ul=$('hoje-l'),n=todos?l.length:Math.min(CURTA,l.length),i,li,fo=Array.isArray(H.folga)?H.folga:[];
+  $('hoje-h').textContent=fin?'A final':'Duelos de hoje';
+  $('hoje-v').hidden=fin||!(num(H.vit)>0);
+  $('hoje-v').textContent='Hoje, vitória vale '+vezes(H.vit,'ponto','pontos')+'; empate, '+pt(num(H.emp))+'.';
+  $('hoje-e').hidden=!H.escondido||!l.length;
+  ul.textContent='';
+  for(i=0;i<n;i++){
+    li=el('li',eu&&eu.uf&&(l[i].a===eu.uf||l[i].b===eu.uf)?'eu':'');li.append(duelo(l[i],H.escondido,false));ul.append(li);
+  }
+  if(!l.length){li=el('li');li.append(el('p','',fin?'Não há final hoje.':'Hoje não há duelos.'));ul.append(li)}
+  $('hoje-f').hidden=fin||!fo.length;
+  $('hoje-f').textContent='De folga hoje: '+fo.map(nome).join(', ')+'.';
+  $('todos').hidden=n>=l.length;
+  $('todos').textContent='Ver todos os '+pt(l.length)+' duelos';
+}
+// 4. o placar da temporada: líder com medalha, os 2 primeiros marcados e o estado de quem joga em amarelo
+function placar(){
+  var ol=$('placar-l'),eu=dados.eu,f=dados.temporada.fase,dom=f==='final'||f==='apuracao'||f==='encerrada';
+  ol.textContent='';
+  dados.placar.forEach(function(x,i){
+    // no domingo, os 2 primeiros estão na final de qualquer jeito; antes disso, a vaga só aparece para quem já lutou
+    var n=i+1,vale=num(x.pts)>0||num(x.f)>0,meuUf=!!(eu&&eu.uf&&x.uf===eu.uf),fin=(dom||vale)&&n<=2,lider=vale&&n===1;
+    var li=el('li',((meuUf?'eu ':'')+(fin?'fin':'')).trim()),p=el('span','pos'),q=el('div','quem'),v=el('div','val'),b=el('b','',nome(x.uf)),r=[],s,t;
+    if(lider){
+      s=desenho('medalha','med m1');s.setAttribute('viewBox','0 0 36 44');t=document.createElementNS(NS,'text');
+      t.setAttribute('x','18');t.setAttribute('y','32.5');t.setAttribute('text-anchor','middle');t.textContent='1';s.append(t);p.append(s,el('span','so-voz','1º, líder'));
+    }else p.textContent=n+'º';
+    if(fin)b.append(el('span','tag',dom?'Na final':'Vaga na final'));
+    if(meuUf)b.append(el('span','tag','Seu estado'));
+    if(num(x.v)>0)r.push(vezes(x.v,'vitória','vitórias'));
+    if(num(x.e)>0)r.push(vezes(x.e,'empate','empates'));
+    if(num(x.d)>0)r.push(vezes(x.d,'derrota','derrotas'));
+    q.append(b,el('small','',r.length?r.join(' · '):'Sem combate ainda'));
+    q.append(el('small','',(num(x.chave)>0?'Chave '+pt(num(x.chave))+' · ':'')+vezes(x.n,'alistado','alistados')+' · força '+pt(num(x.f))));
+    v.append(el('b','',pt(num(x.pts))),el('small','',num(x.pts)===1?'ponto':'pontos'));
+    li.append(p,q,v);ol.append(li);
+  });
+}
+// 5. os dias já fechados, do mais novo para o mais antigo; cada um abre no toque
+function dias(){
+  var box=$('dias-l'),l=dados.dias.slice().reverse();
+  box.textContent='';$('dias').hidden=!l.length;
+  l.forEach(function(D){
+    var k=String(D.dia),d=el('details','dia'),s=el('summary'),m=el('span','sum'),c=el('div','corpo'),ul=el('ul','duelos'),seta=el('i','','›'),lista=Array.isArray(D.duelos)?D.duelos:[],fo=Array.isArray(D.folga)?D.folga:[];
+    seta.setAttribute('aria-hidden','true');
+    m.append(el('b','',data(k)),el('small','',D.tipo==='dobro'?'Desafio em dobro':'Duelo'),seta);s.append(m);
+    ul.setAttribute('role','list');
+    lista.forEach(function(x){
+      var li=el('li');
+      li.append(duelo({a:x.a,b:x.b,fa:num(x.fa),fb:num(x.fb)},false,false),el('p','res',x.r==='a'?'Vitória: '+nome(x.a):x.r==='b'?'Vitória: '+nome(x.b):x.r==='e'?'Empate':'Sem combate'));
+      ul.append(li);
+    });
+    if(!lista.length){var v=el('li');v.append(el('p','','Sem duelos neste dia.'));ul.append(v)}
+    c.append(ul);
+    if(fo.length)c.append(el('p','folga','De folga: '+fo.map(function(x){return nome(x.uf)+' ('+(num(x.pts)>0?'ganhou '+vezes(x.pts,'ponto','pontos'):'sem ponto')+')'}).join(', ')+'.'));
+    d.append(s,c);
+    if(abertos[k])d.open=true;
+    d.addEventListener('toggle',function(){var era=!!abertos[k];abertos[k]=d.open;if(d.open&&!era)evento('tropa_guerra_dia',{tipo:D.tipo==='dobro'?'dobro':'duelo'})});
+    box.append(d);
+  });
+}
+// 6. a frase do prêmio e 7. as condecorações de quem joga
+function premios(){
+  var eu=dados.eu,l=eu&&Array.isArray(eu.premios)?eu.premios:[],ul=$('cond-l');
+  $('como-p').textContent=num(dados.temporada.n)>0?'Prêmio para quem lutou em 3 dias ou mais pelo estado: no campeão, a insígnia da temporada e 10 estrelas; no 2º e no 3º lugares, 5 estrelas. O destaque de cada estado ganha uma medalha.':'Esta é uma temporada de treino: vale a taça da semana, sem prêmio.';
+  ul.textContent='';$('cond').hidden=!l.length;
+  l.forEach(function(p){
+    var li=el('li'),q=el('div','quem'),t=p.tipo;
+    li.append(t==='campeao'?desenho('insignia'):desenho('medalha',t==='vice'?'m2':t==='terceiro'?'m3':'m4'),q);
+    q.append(el('b','',t==='campeao'?'Insígnia da temporada: campeão':t==='vice'?'2º lugar':t==='terceiro'?'3º lugar':t==='destaque'?'Medalha de destaque do estado':String(t)));
+    q.append(el('small','',temporada(p.n)+' · '+nome(p.uf)));
+    if(num(p.estrelas)>0)q.append(el('small','',vezes(p.estrelas,'estrela','estrelas')));
+    ul.append(li);
+  });
+}
+function desenha(){faixa();taca();meu();hoje();placar();dias();premios()}
+// a caixa de espera ou de erro (antes da primeira resposta) e o rodapé (depois)
+function aviso(){
+  var tem=!!dados,h=new Date(ultima);
+  $('tudo').hidden=!tem;$('estado').hidden=tem;$('atualizar').disabled=lendo;
+  if(!tem){$('estado-t').textContent=falha||'Carregando a guerra…';$('de-novo').hidden=!falha||lendo;return}
+  $('hora').textContent=falha||'Atualizado às '+('0'+h.getHours()).slice(-2)+':'+('0'+h.getMinutes()).slice(-2);
+}
+function carrega(quieto){
+  if(lendo)return;
+  lendo=true;if(!quieto||!dados){falha='';aviso()}
+  CT.api('guerra',{}).then(function(r){
+    lendo=false;
+    if(r&&r.ok===true&&r.temporada&&r.hoje&&Array.isArray(r.placar)&&Array.isArray(r.dias)){
+      if(!Array.isArray(r.hoje.duelos))r.hoje.duelos=[];
+      var a=num(r.agora),m;r.agora=0;m=JSON.stringify(r);r.agora=a;
+      falha='';ultima=Date.now();if(a>0)desvio=a-ultima;
+      // só redesenha quando algo mudou: quem está lendo não perde o lugar
+      if(m!==marca||!dados){marca=m;dados=r;desenha()}else relogio();
+      if(!visto){visto=true;evento('tropa_guerra_ver',{fase:fase(),conta:r.eu?'sim':'nao'})}
+    }else falha=r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='calma'?'Muitos pedidos seguidos. Espere um pouco e tente de novo.':'A guerra não abriu agora. Tente de novo em instantes.';
+    aviso();
+  });
+}
+$('todos').onclick=function(){
+  todos=true;hoje();evento('tropa_guerra_todos',{fase:fase()});
+  var li=$('hoje-l').children[CURTA];if(li){li.tabIndex=-1;try{li.focus({preventScroll:true})}catch(e){li.focus()}}
+};
+$('atualizar').onclick=function(){carrega(false)};$('de-novo').onclick=function(){carrega(false)};
+setInterval(relogio,1000);
+// busca de novo a cada 60 s, só com a página à vista
+setInterval(function(){if(document.visibilityState==='visible')carrega(true)},60000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-ultima>60000)carrega(true)});
+addEventListener('pageshow',function(e){if(e.persisted)carrega(true)});
+carrega(false);
+})();
+</script>
+</body>
+</html>
