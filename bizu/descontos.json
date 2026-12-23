@@ -1,4 +1,5 @@
 {
+  "aviso_publicidade_aprovado": true,
   "_nota": "Origem: pesquisa do Matheus (Shared/guiadeguarnicoes/estrategia/descontos-por-cidade.md), conferida em 04/12/2026. publicar=false: não aparece (motivo em 'motivo'). Itens VENCIDO da pesquisa não entram neste arquivo. forcas: só o que a fonte diz; lista vazia = a fonte não diz. 2ª rodada (04/12): 17 itens de Manaus, COOPLEM, UDF, Beach Park e 2 colégios de Porto Alegre. Atrações turísticas: Shared/guiadeguarnicoes/estrategia/atracoes-turisticas.md (04/12); só ABERTA; fora Cataratas (só em serviço) e Acqua Mundo (vencido). validade: data declarada na fonte (o item sai depois dela).",
   "cidades": {
     "rio-de-janeiro-rj": "Rio de Janeiro",

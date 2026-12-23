@@ -43,6 +43,7 @@ def gravar(p, s):
 def palavras(s):
     m = re.search(r"<main\b.*?</main>", s, re.S)
     t = m.group(0) if m else s
+    t = re.sub(r"<!--lojas-->.*?<!--/lojas-->", "", t, flags=re.S)  # anúncio de loja não conta como conteúdo (lojas_descontos.py)
     t = re.sub(r"<(script|style|noscript|template)\b.*?</\1>", "", t, flags=re.S)
     return len(re.findall(r"\w+", html.unescape(re.sub(r"<[^>]+>", " ", t))))
 

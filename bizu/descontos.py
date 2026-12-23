@@ -18,7 +18,10 @@ import os
 import re
 import shutil
 
+import lojas_descontos  # lojas anunciantes: cartão "Publicidade", só no site
+
 AQUI = os.path.dirname(os.path.abspath(__file__))
+ARQUIVO = os.path.join(AQUI, "descontos.json")
 CONFERIDO = "2026-12-04"  # data da pesquisa; um item pode ter a sua em "conferido"
 DIAS_AVISO, DIAS_SAI = 90, 180
 FORCAS = [("EB", "Exército"), ("MB", "Marinha"), ("FAB", "Aeronáutica"), ("PM", "Polícia Militar"), ("BM", "Bombeiro Militar")]
@@ -49,7 +52,7 @@ def data_br(iso):
 
 
 def carregar(hoje=None):
-    d = json.load(io.open(os.path.join(AQUI, "descontos.json"), encoding="utf-8"))
+    d = json.load(io.open(ARQUIVO, encoding="utf-8"))
     hoje = hoje or datetime.date.today()
     por_cidade = {}
     for n, i in enumerate(d["itens"]):
@@ -213,11 +216,13 @@ def moldura(base, novo, caminho, titulo, descricao, corpo, secao_crumb):
 def gerar(g, destino, modo):
     d, por_cidade = carregar()
     base = g.ler(os.path.join(destino, "privacidade.html"))
+    lojas = lojas_descontos.carregar(d) if modo == "site" else {}
     nac = por_cidade.get("nacional", [])
-    cidades = [(slug, nome) for slug, nome in d["cidades"].items() if por_cidade.get(slug)]
+    # cidade só com loja: a página existe se a loja já começou no dia da geração
+    com_loja = {c for c, ls in lojas.items() if any(l["inicio"] <= datetime.date.today().isoformat() for l in ls)}
+    cidades = [(slug, nome) for slug, nome in d["cidades"].items() if por_cidade.get(slug) or slug in com_loja]
     filtro = ('<p class="dc-filtro"><label for="dc-forca">Minha Força</label><select id="dc-forca"><option value="">Todas</option>%s</select></p>'
               % "".join('<option value="%s">%s</option>' % f for f in FORCAS))
-    aviso = '<p class="dc-aviso">%s</p>' % AVISO
 
     tem_ficha = {slug for slug, _ in cidades if os.path.isfile(os.path.join(destino, slug + ".html"))}
     atracoes = [dict(i, onde=i.get("onde") or d["cidades"].get(slug, "")) for slug, _ in [("nacional", "")] + cidades
@@ -225,13 +230,14 @@ def gerar(g, destino, modo):
 
     def chips(atual):
         opcoes = ([("", "Nacionais", len(nac))] + ([("atracoes-turisticas", ATRACOES, len(atracoes))] if atracoes else [])
-                  + [(s, n, len(por_cidade[s])) for s, n in cidades])
+                  + [(s, n, len(por_cidade.get(s, []))) for s, n in cidades])
         return '<nav aria-label="Cidade"><ul class="dc-chips">%s</ul></nav>' % "".join(
-            '<li><a href="/descontos/%s"%s>%s<span class="num">%d</span></a></li>' % (s, ' aria-current="page"' if s == atual else "", e(n), q)
+            '<li><a href="/descontos/%s"%s>%s%s</a></li>' % (s, ' aria-current="page"' if s == atual else "", e(n), '<span class="num">%d</span>' % q if q or not s else "")
             for s, n, q in opcoes)
 
     def pagina(slug, titulo, h1, descricao, corpo_grade, fim):
-        corpo = '<p class="eyebrow">Descontos para militares</p><h1>%s</h1>' % e(h1) + aviso + chips(slug) + filtro + corpo_grade + fim
+        corpo = ('<p class="eyebrow">Descontos para militares</p><h1>%s</h1>' % e(h1) + lojas_descontos.aviso(AVISO, lojas.get(slug)) + chips(slug)
+                 + lojas_descontos.bloco(lojas.get(slug)) + corpo_grade + fim)
         crumb = '<nav class="crumbs-g"><a href="/">Início</a> › <a href="/descontos/">Descontos</a> › %s</nav>' % e(h1)
         g.gravar(os.path.join(destino, "descontos", slug + ".html"),
                  moldura(base, g.NOVO, "/descontos/" + slug, "%s · %s" % (titulo, g.MARCA), descricao, corpo, crumb))
@@ -241,14 +247,14 @@ def gerar(g, destino, modo):
         titulo = "Descontos para militares em %s" % ("outros destinos" if slug == "outros-destinos" else nome)
         ficha = '<p><a href="/%s">Ficha da guarnição: como é morar em %s</a></p>' % (slug, e(nome)) if slug in tem_ficha else ""
         pagina(slug, titulo, nome, "%s, com quem tem direito, fonte e data de conferência." % titulo,
-               grade(por_cidade[slug], d["fontes"]), ficha + erro % ("&amp;g=" + slug if slug in tem_ficha else ""))
+               filtro + grade(por_cidade[slug], d["fontes"]) if por_cidade.get(slug) else lojas_descontos.SEM_OUTROS, ficha + erro % ("&amp;g=" + slug if slug in tem_ficha else ""))
     if atracoes:
         pagina("atracoes-turisticas", "Atrações turísticas com desconto para militares", ATRACOES,
                "Parques, aquários e museus com desconto ou gratuidade para militares, com quem tem direito, fonte e data.",
-               grade(atracoes, d["fontes"], 0), erro % "")
+               filtro + grade(atracoes, d["fontes"], 0), erro % "")
 
-    corpo = ('<h1>Descontos para militares</h1><p>Escolha a cidade e toque no ícone para ver quem tem direito, a fonte e a data de conferência.</p>' + aviso
-             + chips("") + filtro + ("<h2>Nacionais</h2>" + grade(nac, d["fontes"], 3) if nac else "") + erro % "")
+    corpo = ('<h1>Descontos para militares</h1><p>Escolha a cidade e toque no ícone para ver quem tem direito, a fonte e a data de conferência.</p>' + lojas_descontos.aviso(AVISO, lojas.get("nacional"))
+             + chips("") + lojas_descontos.bloco(lojas.get("nacional")) + filtro + ("<h2>Nacionais</h2>" + grade(nac, d["fontes"], 3) if nac else "") + erro % "")
     crumb = '<nav class="crumbs-g"><a href="/">Início</a> › Descontos</nav>'
     g.gravar(os.path.join(destino, "descontos", "index.html"),
              moldura(base, g.NOVO, "/descontos/", "Descontos para militares por cidade · %s" % g.MARCA,

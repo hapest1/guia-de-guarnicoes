@@ -30,6 +30,19 @@ O texto e o endereço da loja ficam em `NOTA_APP` e `LOJA`, em `gerar_bizu.py`.
 Dados em `bizu/descontos.json`. `publicar: false` esconde (fonte não aberta); `validade` tira o item depois da data;
 sem conferência há mais de 90 dias aparece um aviso, e com mais de 180 dias o item sai (na próxima geração).
 
+### Loja anunciante (cartão "Publicidade", só no site)
+Lista `anunciantes` em `bizu/descontos.json` (não existe enquanto não houver loja; aí as páginas saem como sempre). Código em `bizu/lojas_descontos.py`.
+```json
+"anunciantes": [{"id": "nome-da-loja", "nome": "Nome da Loja", "cidade": "manaus-am", "desconto": "10% na loja", "quem": "Militares da ativa e da reserva",
+  "comprovacao": "Mostre a identidade no caixa", "cupom": "OPCIONAL", "link": "https://...", "inicio": "2027-01-10", "fim": "2027-02-08"}],
+"aviso_publicidade_aprovado": true
+```
+- `cidade`: um dos endereços de `cidades` ou `nacional` (página `/descontos/`). Tudo é obrigatório, menos `cupom`. Período mínimo: 30 dias.
+- O gerador para se faltar campo, a data ou o link estiverem errados, ou se o aviso ainda não tiver o ok do usuário (`aviso_publicidade_aprovado`).
+- O cartão aparece no dia de início e some depois do dia de fim (horário de Brasília), sem publicar de novo. Cidade que só tem loja: gere e publique no dia
+  de início, para a página nascer, e de novo depois do fim, para ela sair.
+- Toques em "Ver a loja": evento `loja_clique` no GA4, com `loja` (o `id`) e `pagina`. Para separar por loja, crie antes no GA4 a dimensão personalizada `loja` (evento).
+
 ## Visual (site e app)
 `bizu/tema.css` é embutido no fim do `<head>` de cada página por `tema()` em `gerar_bizu.py`, que também junta Comparar,
 Planejamento de Rota e Checklist no menu "Ferramentas" e põe ícone e linha de resumo nos três blocos da tela inicial.
