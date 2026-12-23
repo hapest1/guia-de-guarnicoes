@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Painel · Avante, Tropa!</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="same-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#112519">
+<link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
+:root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:var(--areia);color:var(--tinta);font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #1667c9;outline-offset:3px}
+.topo{background:var(--mata);color:var(--creme);padding:4px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));padding-top:max(4px,env(safe-area-inset-top))}
+.topo :focus-visible{outline-color:#6fb1ff}
+.dentro{max-width:1100px;margin:0 auto}
+.volta{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf}
+h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px}
+.sub{font-size:14.5px;font-weight:600;color:#d8e6cf;overflow-wrap:anywhere}
+main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:2px solid var(--tinta);border-radius:12px;background:var(--ouro);color:var(--tinta);font-weight:800;font-size:15.5px;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 var(--tinta)}
+.bt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--tinta)}
+.bt[disabled]{opacity:.55;cursor:default}
+.bt.leve{background:var(--creme);font-weight:700;font-size:14px;padding:6px 12px;box-shadow:none;border-width:1.5px;white-space:nowrap}
+.aviso{max-width:520px;margin:22px auto;padding:20px 18px;border:2px solid var(--tinta);border-radius:16px;background:var(--creme);text-align:center}
+.aviso p{font-weight:700;font-size:17px;line-height:1.35;margin-bottom:14px;overflow-wrap:anywhere}
+.aviso.fino{margin:0 0 12px;max-width:none;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;text-align:left}
+.aviso.fino p{margin:0;font-size:15.5px}
+.barra{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 2px 4px}
+.barra p{font-size:14.5px;font-weight:600;color:#4a4a38;overflow-wrap:anywhere;min-width:0}
+.secoes{display:grid;grid-template-columns:minmax(0,1fr);gap:0 22px;align-items:start}
+.sec{min-width:0}
+h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em;text-transform:uppercase;overflow-wrap:anywhere}
+.nota{margin:2px 2px 9px;font-size:14.5px;font-weight:600;line-height:1.35;color:#4a4a38;overflow-wrap:anywhere}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-bottom:10px}
+.num{min-width:0;padding:10px 12px;border:2px solid var(--tinta);border-radius:14px;background:var(--creme)}
+.num b{display:block;font:400 clamp(21px,6.4vw,27px)/1.1 var(--g);letter-spacing:-.01em}
+.num b.longo{font-size:17px;line-height:1.25}
+.num b.enorme{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.num span{display:block;margin-top:3px;font-size:13px;font-weight:700;line-height:1.25;color:#4a4a38;overflow-wrap:anywhere}
+.tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;margin-bottom:10px}
+.caixa{min-width:0;border:2px solid var(--tinta);border-radius:14px;background:var(--creme);overflow:hidden;margin-bottom:10px}
+.tabs .caixa{margin-bottom:0}
+.cab{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px 6px 12px;background:var(--verde);color:var(--creme)}
+.cab h3{font-size:15.5px;font-weight:800;line-height:1.2;overflow-wrap:anywhere;min-width:0}
+.cab .bt{min-height:44px;color:var(--tinta)}
+.cab :focus-visible{outline-color:#6fb1ff}
+.rola{overflow:auto;-webkit-overflow-scrolling:touch}
+.rola.alta{max-height:520px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:7px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid #e4dcc2}
+th{position:sticky;top:0;background:#f4ecd2;font-size:12.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#4a4a38;z-index:1}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.t{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.vazio{padding:12px;font-weight:600;color:#4a4a38}
+@media(min-width:620px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){
+.secoes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sec.larga{grid-column:1/-1}
+.sec.larga .tabs.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sec:not(.larga) .tabs{grid-template-columns:minmax(0,1fr)}
+table{font-size:13.5px}
+th,td{padding:6px 7px}
+th{font-size:12px}
+.sec:not(.larga) td.t{white-space:normal;overflow-wrap:break-word;max-width:none}
+}
+</style>
+</head>
+<body>
+<header class="topo"><div class="dentro">
+<a class="volta" href="./">‹ Avante, Tropa!</a>
+<h1>Painel</h1>
+<p class="sub" id="sub">Dados do jogo, só para a equipe.</p>
+</div></header>
+<main><div class="dentro">
+<div class="aviso" id="aviso" role="status" aria-live="polite"><p id="aviso-t">Abrindo o painel…</p><a class="bt" id="entrar" href="./" hidden>Entrar</a><button class="bt" id="denovo" type="button" hidden>Tentar de novo</button></div>
+<div id="painel" hidden>
+<div class="barra"><button class="bt" id="atualizar" type="button">Atualizar</button><p id="quando"></p></div>
+<div class="secoes" id="secoes"></div>
+</div>
+</div></main>
+<script>
+/* Painel da equipe (só leitura). A página não traz dado nenhum: tudo vem de api.php?a=admin, que só responde a uma conta
+   marcada como admin no servidor. O código da sessão sai do aparelho só no corpo desse pedido; nunca aparece na tela. */
+(function(){
+'use strict';
+var CH='tropa_conta_v1',dados=null,indo=false;
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined&&x!==null)e.textContent=String(x);return e}
+function tok(){try{var x=JSON.parse(localStorage.getItem(CH));return x&&typeof x==='object'&&typeof x.t==='string'?x.t:''}catch(e){return''}}
+function eNum(v){return typeof v==='number'&&isFinite(v)}
+function num(v){if(!eNum(v))return'–';var n=Math.round(v),s=String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');return(n<0?'-':'')+s}
+function p2(n){return(n<10?'0':'')+n}
+function dia(s,ano){var m=typeof s==='string'&&/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);return m?m[3]+'/'+m[2]+(ano?'/'+m[1]:''):txt(s)}
+function hora(ms,ano){if(!eNum(ms)||ms<=0)return'–';var d=new Date(ms);if(isNaN(d.getTime()))return'–';return p2(d.getDate())+'/'+p2(d.getMonth()+1)+(ano?'/'+d.getFullYear():'')+' '+p2(d.getHours())+':'+p2(d.getMinutes())}
+function txt(v){return v===undefined||v===null||v===''||typeof v==='object'?'–':String(v)}
+function lista(x){return Array.isArray(x)?x.filter(function(l){return l&&typeof l==='object'}):[]}
+function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}
+
+/* ---- peças ---- */
+function secao(titulo,larga){var s=el('section','sec'+(larga?' larga':''));s.appendChild(el('h2','',titulo));$('secoes').appendChild(s);return s}
+function numeros(pai,itens){var g=el('div','nums');itens.forEach(function(i){var c=el('div','num'),v=typeof i[1]==='string'?i[1]:num(i[1]);c.appendChild(el('b',v.length>11&&v.indexOf(' ')<0?'enorme':v.length>6?'longo':'',v));c.appendChild(el('span','',i[0]));g.appendChild(c)});pai.appendChild(g);return g}
+function nota(pai,t){pai.appendChild(el('p','nota',t))}
+function grade(pai,tres){var g=el('div','tabs'+(tres?' tres':''));pai.appendChild(g);return g}
+// colunas: [título, campo, tipo]; tipo n = número, d = dia AAAA-MM-DD, h = data e hora (ms), t = texto, i = posição na lista
+function celula(c,l,i,csv){var v=l[c[1]];
+  if(c[2]==='i')return csv?String(i+1):num(i+1);
+  if(c[2]==='n')return csv?(eNum(v)?String(Math.round(v)):''):num(v);
+  if(c[2]==='d')return csv?(v?dia(v,true):''):dia(v);
+  if(c[2]==='h')return csv?(eNum(v)&&v>0?hora(v,true):''):hora(v);
+  return csv?(v===undefined||v===null||typeof v==='object'?'':String(v)):txt(v)}
+function tabela(pai,titulo,bloco,cols,linhas){
+  linhas=lista(linhas);
+  var cx=el('div','caixa'),cab=el('div','cab');cab.appendChild(el('h3','',titulo));
+  if(linhas.length){var b=el('button','bt leve','Exportar CSV');b.type='button';b.setAttribute('aria-label','Exportar CSV: '+titulo);b.setAttribute('data-csv',bloco);b.addEventListener('click',function(){baixa(bloco,cols,linhas)});cab.appendChild(b)}
+  cx.appendChild(cab);
+  if(!linhas.length){cx.appendChild(el('p','vazio','Nada ainda.'));pai.appendChild(cx);return cx}
+  var r=el('div','rola'+(linhas.length>25?' alta':'')),t=el('table'),h=el('thead'),hr=el('tr'),bd=el('tbody');r.tabIndex=0;r.setAttribute('role','group');r.setAttribute('aria-label',titulo);
+  cols.forEach(function(c){var th=el('th',c[2]==='n'||c[2]==='i'?'n':'',c[0]);th.scope='col';hr.appendChild(th)});h.appendChild(hr);t.appendChild(h);
+  linhas.forEach(function(l,i){var tr=el('tr');cols.forEach(function(c){tr.appendChild(el('td',c[2]==='n'||c[2]==='i'?'n':c[2]==='t'?'t':'',celula(c,l,i,false)))});bd.appendChild(tr)});
+  t.appendChild(bd);r.appendChild(t);cx.appendChild(r);pai.appendChild(cx);return cx}
+
+/* ---- CSV, feito aqui mesmo com o que já está na tela ---- */
+function campo(s){s=String(s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}
+function hojeArq(){var h=dados&&typeof dados.hoje==='string'&&/^\d{4}-\d\d-\d\d$/.test(dados.hoje)?dados.hoje:'';if(h)return h;var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function baixa(bloco,cols,linhas){
+  var L=[cols.map(function(c){return campo(c[0])}).join(';')];
+  linhas.forEach(function(l,i){L.push(cols.map(function(c){return campo(celula(c,l,i,true))}).join(';'))});
+  var u=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=u;a.download='tropa-'+bloco+'-'+hojeArq()+'.csv';a.style.display='none';document.body.appendChild(a);a.click();
+  setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000)}
+
+/* ---- o painel ---- */
+var TAREFA={presente:'Responder à chamada',partida:'Jogar partidas',pontos:'Fazer pontos',zumbis:'Espantar zumbis',frente:'Vencer na Linha de Frente',senha:'Senha do vídeo'};
+var JOGO={def:'Defesa do Quartel',fre:'Linha de Frente'};
+var ACAO={abriu:'Abriu o painel',negado:'Acesso negado'};
+function mostra(d){
+  var S=$('secoes');while(S.firstChild)S.removeChild(S.lastChild);
+  var c=obj(d.contas),a=obj(d.atividade),ch=obj(d.chat),li=obj(d.lista),ta=obj(d.tarefa),s,g;
+
+  s=secao('Contas',true);
+  numeros(s,[['Contas',c.total],['@ confirmado',c.ativas],['Com apelido',c.apelido],['E-mail a confirmar',c.codigo],['Pedindo @',c.pedindo],['Novas hoje',c.hoje],['Novas em 7 dias',c.semana]]);
+  g=grade(s,true);
+  tabela(g,'Novas por dia','contas-por-dia',[['Dia','dia','d'],['Contas','n','n']],lista(c.dias).slice().reverse());
+  tabela(g,'Por estado','contas-por-estado',[['Estado','uf','t'],['Contas','n','n']],c.estados);
+  tabela(g,'Top cidades','contas-cidades',[['Cidade','cidade','t'],['UF','uf','t'],['Contas','n','n']],c.cidades);
+  tabela(s,'Últimas contas','contas-ultimas',[['Nº','id','t'],['Conta','nome','t'],['Tipo','tipo','t'],['Cidade','cidade','t'],['UF','uf','t'],['E-mail','email','t'],['Criada','criado','h'],['Vista','visto','h'],['Estrelas','estrelas','n'],['Pontos','pts','n'],['Partidas','partidas','n']],c.ultimas);
+
+  s=secao('Atividade',true);
+  numeros(s,[['Partidas',a.partidas],['Partidas hoje',a.partidas_hoje],['Jogaram hoje',a.ativos_hoje],['Jogaram em 7 dias',a.ativos_7],['Pontos',a.pontos],['Pontos hoje',a.pontos_hoje]]);
+  g=grade(s);
+  tabela(g,'Partidas por dia','atividade-por-dia',[['Dia','dia','d'],['Partidas','partidas','n'],['Defesa','def','n'],['Frente','fre','n'],['Jogadores','jogadores','n'],['Pontos','pontos','n']],lista(a.dias).slice().reverse());
+  tabela(g,'Por minijogo','atividade-minijogos',[['Minijogo','jogo','t'],['Partidas','partidas','n'],['Jogadores','jogadores','n'],['Pontos','pontos','n'],['Melhor partida','melhor','n']],a.jogos);
+
+  s=secao('Ranking');
+  tabela(s,'Os 20 primeiros','ranking',[['Pos.','pos','n'],['Nome','nome','t'],['Cidade','cidade','t'],['UF','uf','t'],['Patente','patente','t'],['Nível','nivel','n'],['Pontos','pts','n']],d.ranking);
+
+  s=secao('Guerra dos estados');
+  if(d.guerra&&typeof d.guerra==='object'){var G=d.guerra;
+    numeros(s,[['Temporada',eNum(G.n)&&G.n>0?num(G.n):'Treino'],['Semana de',dia(G.id)],['Fase',txt(G.fase)],['Termina',hora(G.fim)]]);
+    tabela(s,'Placar da semana','guerra-placar',[['Pos.','','i'],['Estado','uf','t'],['Pontos','pts','n'],['V','v','n'],['E','e','n'],['D','d','n'],['Folgas','f','n'],['Militares','n','n']],G.placar);
+  }else nota(s,'Sem guerra agora.');
+
+  s=secao('Pelotões');
+  tabela(s,'Os 20 primeiros da semana','pelotoes',[['Pos.','','i'],['Cidade','cidade','t'],['UF','uf','t'],['Pontos','pts','n'],['Lutaram','n','n']],d.pelotoes);
+
+  s=secao('Tarefa do episódio');
+  if(ta.atual&&typeof ta.atual==='object'){var T=ta.atual,col=eNum(T.coletiva)&&T.coletiva>0?num(T.coletiva):T.coletiva===true?'Sim':'–';
+    numeros(s,[['Episódio',eNum(T.ep)?String(T.ep):txt(T.ep)],['Cumpriram',T.cumpriram],['Meta de cada um',T.meta],['Meta da tropa',col],['Abriu',hora(T.ini)],['Fecha',hora(T.fim)]]);
+    nota(s,'Tarefa: '+(TAREFA[T.tipo]||txt(T.tipo))+(T.jogo?' · '+(JOGO[T.jogo]||txt(T.jogo)):'')+'.');
+  }else nota(s,'Nenhuma tarefa valendo agora.');
+  g=grade(s);
+  tabela(g,'Próximas','tarefa-proximas',[['Episódio','ep','t'],['Tarefa','tarefa','t'],['Abre','ini','h'],['Fecha','fim','h']],lista(ta.proximas).map(function(t){return{ep:t.ep,tarefa:TAREFA[t.tipo]||txt(t.tipo),ini:t.ini,fim:t.fim}}));
+  tabela(g,'Quantos cumpriram','tarefa-feitas',[['Episódio','ep','t'],['Contas','n','n']],ta.feitas);
+
+  s=secao('Chat');
+  numeros(s,[['Mensagens guardadas',ch.mensagens],['Escondidas',ch.ocultas],['Denúncias',ch.denuncias],['Bloqueios',ch.bloqueios],['Silenciados',ch.silenciados],['Conversas individuais',ch.conversas]]);
+  nota(s,'O chat guarda só as últimas 200 mensagens de cada sala.');
+  g=grade(s);
+  tabela(g,'Mensagens por dia','chat-por-dia',[['Dia','dia','d'],['Mensagens','n','n']],lista(ch.dias).slice().reverse());
+  tabela(g,'Por sala','chat-salas',[['Sala','sala','t'],['Mensagens','n','n'],['Escondidas','ocultas','n']],ch.salas);
+
+  s=secao('Lista da chamada');
+  numeros(s,[['Militares',li.militares],['Na fila das patentes',li.fila],['Coronéis',li.coroneis],['Só seguidores',li.seguidores],['Entraram pelo jogo',li.do_jogo],['Com conta',li.com_conta],['@ liberados',li.liberados],['Pedindo @',li.pedindo],['Fora da vitrine',li.escondidos]]);
+  tabela(s,'Por patente','lista-patentes',[['Patente','patente','t'],['Militares','n','n']],li.patentes);
+
+  s=secao('Quem abriu o painel');
+  tabela(s,'Quem tem acesso','admins',[['Quem','nome','t'],['Desde','desde','h']],d.admins);
+  tabela(s,'Os 20 últimos acessos','acessos',[['Quem','nome','t'],['Quando','t','h'],['O quê','acao','t']],lista(d.acessos).map(function(x){return{nome:x.nome,t:x.t,acao:ACAO[x.acao]||txt(x.acao)}}));
+}
+
+/* ---- estados da tela ---- */
+function limpa(){dados=null;var S=$('secoes');while(S.firstChild)S.removeChild(S.lastChild);$('painel').hidden=true;$('quando').textContent='';$('sub').textContent='Dados do jogo, só para a equipe.'}
+function aviso(t,qual){var a=$('aviso');a.hidden=false;a.className='aviso'+(dados?' fino':'');$('aviso-t').textContent=t;$('entrar').hidden=qual!=='entrar';$('denovo').hidden=qual!=='denovo'}
+function pede(){
+  if(indo)return;
+  var t=tok();
+  if(!t){limpa();aviso('Entre na sua conta do jogo para abrir o painel.','entrar');return}
+  indo=true;$('atualizar').disabled=true;$('denovo').disabled=true;
+  if(!dados)aviso('Abrindo o painel…','');
+  var ab=typeof AbortController==='function'?new AbortController():null,rel=setTimeout(function(){if(ab)ab.abort()},20000);
+  fetch('api.php?a=admin',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({tok:t}),cache:'no-store',credentials:'omit',signal:ab?ab.signal:undefined})
+    .then(function(r){return r.json()}).then(function(r){return r&&typeof r==='object'?r:{ok:false}},function(){return{ok:false,erro:'rede'}})
+    .then(function(r){
+      clearTimeout(rel);indo=false;$('atualizar').disabled=false;$('denovo').disabled=false;
+      if(r.ok===true){
+        dados=r;try{mostra(r)}catch(e){limpa();aviso('O painel não abriu direito. Tente de novo.','denovo');return}
+        $('aviso').hidden=true;$('painel').hidden=false;
+        $('quando').textContent='Atualizado em '+hora(Date.now())+'.';
+        $('sub').textContent=typeof r.quem==='string'&&r.quem?'Dados do jogo. Você entrou como '+r.quem+'.':'Dados do jogo, só para a equipe.';
+        return}
+      if(r.erro==='sessao'){limpa();aviso('Entre na sua conta do jogo para abrir o painel.','entrar');return}
+      if(r.erro==='proibido'){limpa();aviso('Esta conta não tem acesso ao painel.','');return}
+      aviso(r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r.erro==='calma'?'Muitos pedidos seguidos. Espere um pouco e tente de novo.':'Algo deu errado do nosso lado. Tente de novo em instantes.','denovo');
+    });
+}
+$('atualizar').addEventListener('click',pede);
+$('denovo').addEventListener('click',pede);
+pede();
+})();
+</script>
+</body>
+</html>

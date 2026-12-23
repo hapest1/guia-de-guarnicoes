@@ -980,6 +980,11 @@ function apagaConta(array $c): void
         require_once __DIR__ . '/pelotao.php';
         pelotao_guarda();
     }
+    // a marca de admin (se a conta tinha) vai embora junto
+    if (is_file(__DIR__ . '/admin.php')) {
+        require_once __DIR__ . '/admin.php';
+        admin_apaga((int)$c['id']);
+    }
     faz('DELETE FROM sessoes WHERE conta_id=?', [$c['id']]);
     faz('DELETE FROM partidas WHERE conta_id=?', [$c['id']]);
     faz('DELETE FROM tarefas WHERE conta_id=?', [$c['id']]);
@@ -1055,6 +1060,12 @@ if (($a === 'guerra' || $a === 'guerra_apura') && is_file(__DIR__ . '/guerra.php
 if ($a === 'pelotao' && is_file(__DIR__ . '/pelotao.php')) {
     require_once __DIR__ . '/pelotao.php';
     pelotao_pedido($B);
+}
+
+// o painel de admin, só leitura (admin.php): só para a conta marcada como admin
+if (($a === 'admin' || $a === 'admin_marca') && is_file(__DIR__ . '/admin.php')) {
+    require_once __DIR__ . '/admin.php';
+    admin_pedido($a, $B);
 }
 
 switch ($a) {

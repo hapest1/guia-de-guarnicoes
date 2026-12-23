@@ -21,7 +21,8 @@ AQUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tropa")
 FORA = ("modelo.html", "defesa.html", "frente.html", "ranking.html", "chat.html", "guerra.html", "pelotao.html", "regras.js", "conta.js", "avatar.js", "defesa-motor.js", "frente-motor.js", "mapa.json",
         "av-frente.png", "av-parado.png", "av-arremesso.png")
 # api.php é o servidor das contas (etapa B): só existe no site; o app fala com https://bizudatropa.com/tropa/api.php
-SO_SITE = ("api.php", "ranking.php", "chat.php", "guerra.php", "pelotao.php")
+# admin.html e admin.php (painel de admin, só leitura, 22/12/2026): só no site, nunca dentro do app
+SO_SITE = ("api.php", "ranking.php", "chat.php", "guerra.php", "pelotao.php", "admin.php", "admin.html")
 GA = """<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','%s');
 (function(){var f=0,E=['scroll','pointerdown','keydown','touchstart'];function c(){if(f)return;f=1;var g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtag/js?id=%s';document.head.appendChild(g)}
 E.forEach(function(e){addEventListener(e,c,{passive:true,once:true})});addEventListener('load',function(){setTimeout(c,3000)})})();</script>"""
