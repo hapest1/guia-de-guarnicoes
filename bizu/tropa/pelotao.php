@@ -83,7 +83,7 @@ function pelotao_fila(): array
 // as contas que jogam e estão num estado (ou numa cidade dele): [id, nome que os outros veem, cidade, lugar na fila, patente]
 function pelotao_contas(string $uf, ?string $cidade = null): array
 {
-    $sql = "SELECT c.id, c.arroba, c.apelido, c.estado, c.cidade, c.uf, m.cidade mcidade, m.uf muf, m.alist, m.mostrar
+    $sql = "SELECT c.id, c.arroba, c.apelido, c.estado, c.cidade, c.uf, c.transf, m.cidade mcidade, m.uf muf, m.alist, m.mostrar
         FROM contas c LEFT JOIN militares m ON m.id=c.militar_id WHERE c.estado IN ('ativa','dono') AND (c.uf=? OR m.uf=?)";
     $p = [$uf, $uf];
     if ($cidade !== null) {
@@ -111,7 +111,7 @@ function pelotao_contas(string $uf, ?string $cidade = null): array
         $ordem = $fila[(int)$c['alist']] ?? 0;
         // quem está na lista com "não mostrar" aparece com o apelido, como no ranking
         $nome = $c['mostrar'] !== null && !(int)$c['mostrar'] ? apelidoDaConta($c) : nomeDe($c);
-        $r[] = ['id' => (int)$c['id'], 'nome' => $nome, 'cidade' => $cid, 'ordem' => $ordem, 'patente' => $ordem > 0 ? patente($ordem) : 'Soldado'];
+        $r[] = ['id' => (int)$c['id'], 'nome' => $nome, 'cidade' => $cid, 'ordem' => $ordem, 'patente' => $ordem > 0 ? patente($ordem) : 'Soldado', 'transf' => (int)$c['transf']];
     }
     return $r;
 }
@@ -147,13 +147,15 @@ function pelotao_calcula(string $uf, array $S, int $t): array
     $novo = function (string $cid): array {
         return ['cidade' => $cid, 'pts' => 0, 'n' => 0, 'lutaram' => 0, 'cmd' => '', 'pat' => '', 'cid' => 0];
     };
+    // quem chegou transferido há menos de TRANSF_CMD dias ainda não comanda
+    $chegou = ($S['parado'] ? $S['ate'] : $t) - TRANSF_CMD * 86400;
     foreach (pelotao_contas($uf) as $c) {
         $k = $c['cidade'];
         if (!isset($P[$k])) {
             $P[$k] = $novo($k);
         }
         $P[$k]['n']++;
-        if (isset($ativos[$c['id']]) && (!isset($cmd[$k]) || pelotao_manda($c, $cmd[$k]))) {
+        if (isset($ativos[$c['id']]) && $c['transf'] <= $chegou && (!isset($cmd[$k]) || pelotao_manda($c, $cmd[$k]))) {
             $cmd[$k] = $c;
         }
     }

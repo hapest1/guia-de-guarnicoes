@@ -31,6 +31,12 @@ const EP_TIPOS = ['presente' => [1, 1], 'partida' => [1, 6], 'pontos' => [100, 2
 const EP_PTS = 20;
 // até quantas tarefas (uma por episódio) cabem no tarefa.json: a de hoje e as marcadas para os próximos dias
 const EP_FILA = 8;
+// transferência: 1 grátis a cada TRANSF_DIAS dias; antes disso custa TRANSF_PRECO estrelas. Depois de se transferir, a pessoa
+// espera TRANSF_ESPERA segundos para se transferir de novo e fica TRANSF_CMD dias sem poder comandar o pelotão
+const TRANSF_DIAS = 30;
+const TRANSF_PRECO = 50;
+const TRANSF_CMD = 14;
+const TRANSF_ESPERA = 86400;
 
 function sai(array $r): void
 {
@@ -184,6 +190,16 @@ function db(): PDO
             // o placar dos pelotões sai só deste índice, sem ler a tabela
             $d->exec('CREATE INDEX IF NOT EXISTS partidas_pelotao ON partidas(dia, uf, cidade, conta_id, prova, fim)');
             $d->exec('PRAGMA user_version=7');
+        }
+        $d->exec('COMMIT');
+    }
+    if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 8) {
+        // transferência: quando a conta mudou de cidade pela última vez (transf) e quando usou a transferência grátis (transf_gratis)
+        $d->exec('BEGIN IMMEDIATE');
+        if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 8) {
+            $d->exec('ALTER TABLE contas ADD COLUMN transf INTEGER NOT NULL DEFAULT 0');
+            $d->exec('ALTER TABLE contas ADD COLUMN transf_gratis INTEGER NOT NULL DEFAULT 0');
+            $d->exec('PRAGMA user_version=8');
         }
         $d->exec('COMMIT');
     }
@@ -784,6 +800,7 @@ function ve(array $c): array
         $v['dono'] = ['arroba' => (string)$c['dono_arroba'], 'codigo' => (string)$c['dono_codigo'], 'tomado' => false, 'conflito' => true];
     }
     if (in_array($c['estado'], ['ativa', 'dono'], true)) {
+        $v['transf'] = transfDe($c);
         // carimbos "Episódio N" (os mais novos primeiro) e a tarefa que está valendo
         $v['eps'] = array_map('intval', array_column(todos('SELECT episodio FROM tarefas WHERE conta_id=? ORDER BY episodio DESC LIMIT 60', [$c['id']]), 'episodio'));
         $T = tarefa();
@@ -945,7 +962,8 @@ function alista(array $c, string $arroba, ?array $ig = null): void
 {
     if ($ig) {
         $id = (int)$ig['id'];
-        if ($ig['cidade'] === '') {
+        // sem cidade na lista do Instagram, vale a da conta; quem já pediu transferência leva a cidade nova junto
+        if ($ig['cidade'] === '' || (int)($c['transf'] ?? 0) > 0) {
             faz('UPDATE militares SET cidade=?, uf=?, lat=?, lon=? WHERE id=?', [$c['cidade'], $c['uf'], $c['lat'], $c['lon'], $id]);
         }
     } else {
@@ -995,6 +1013,18 @@ function apagaConta(array $c): void
     }
 }
 
+// transferência: o que vale agora para a conta. preco: 0 (grátis) ou TRANSF_PRECO; gratis_em: quando volta a ser grátis;
+// pode_em: quando pode se transferir de novo; comando_em: até quando fica sem comandar. Horas em milissegundos; 0 = já vale
+function transfDe(array $c): array
+{
+    $t = agora();
+    $g = (int)($c['transf_gratis'] ?? 0);
+    $u = (int)($c['transf'] ?? 0);
+    $gratis = $g <= 0 || $t >= $g + TRANSF_DIAS * 86400;
+    return ['preco' => $gratis ? 0 : TRANSF_PRECO, 'gratis_em' => $gratis ? 0 : ($g + TRANSF_DIAS * 86400) * 1000,
+        'pode_em' => $u > 0 && $t < $u + TRANSF_ESPERA ? ($u + TRANSF_ESPERA) * 1000 : 0,
+        'comando_em' => $u > 0 && $t < $u + TRANSF_CMD * 86400 ? ($u + TRANSF_CMD * 86400) * 1000 : 0];
+}
 // onde a pessoa está (cidade e estado): o lugar do militar, se ele tem cidade; senão, o da conta
 function lugarDe(array $c): array
 {
@@ -1249,6 +1279,49 @@ switch ($a) {
         $v = ve($c);
         solta();
         sai(['ok' => true, 'conta' => $v]);
+
+    case 'transferir':
+        // transferência: a conta muda de cidade (e de estado, se a cidade for de outro). Leva patente, nível, estrelas e itens.
+        // Os pontos já dados na semana ficam com o pelotão e o estado antigos (cada partida guarda onde foi jogada); no lugar
+        // novo a contribuição da semana começa do zero, e a pessoa fica TRANSF_CMD dias sem comandar (pelotao.php)
+        $c = ativa();
+        $nova = cidadeDe($B['cidade'] ?? '', $B['uf'] ?? '');
+        limite('transf:c' . $c['id'], 20, 3600);
+        tranca();
+        // lê de novo com a porta trancada: dois pedidos ao mesmo tempo não cobram duas vezes
+        $c = um('SELECT * FROM contas WHERE id=?', [$c['id']]);
+        if (!$c || !in_array($c['estado'], ['ativa', 'dono'], true)) {
+            erro('sessao', 'Entre de novo na sua conta.');
+        }
+        [$cv, $uv] = lugarDe($c);
+        if ($cv === $nova[0] && $uv === $nova[1]) {
+            erro('transf_igual', 'Você já serve nessa cidade.');
+        }
+        $T = transfDe($c);
+        if ($T['pode_em'] > 0) {
+            erro('transf_espera', 'Você acabou de se transferir. Veja acima quando libera a próxima.', ['transf' => $T]);
+        }
+        // o preço que a pessoa viu na tela: se ficou mais caro (outra aba, relógio do aparelho), o servidor não cobra de surpresa
+        if (!is_int($B['preco'] ?? null) || $B['preco'] < $T['preco']) {
+            erro('transf_preco', 'O preço da transferência mudou. Confira e confirme de novo.', ['transf' => $T]);
+        }
+        if ((int)$c['estrelas'] < $T['preco']) {
+            erro('estrelas', 'A transferência custa ' . $T['preco'] . ' estrelas e você tem ' . (int)$c['estrelas'] . '.', ['transf' => $T]);
+        }
+        $t = agora();
+        faz('UPDATE contas SET cidade=?, uf=?, lat=?, lon=?, estrelas=estrelas-?, transf=?, transf_gratis=? WHERE id=?',
+            [$nova[0], $nova[1], $nova[2], $nova[3], $T['preco'], $t, $T['preco'] === 0 ? $t : (int)$c['transf_gratis'], $c['id']]);
+        if ($c['militar_id']) {
+            // o lugar do militar é o que vale no jogo e na lista da tropa: muda junto (e a lista do Instagram não desfaz: importa())
+            faz('UPDATE militares SET cidade=?, uf=?, lat=?, lon=? WHERE id=?', [$nova[0], $nova[1], $nova[2], $nova[3], $c['militar_id']]);
+            gera();
+        }
+        // as listas de pelotões guardadas dos 2 estados são refeitas no próximo pedido
+        faz('DELETE FROM meta WHERE k IN (?,?)', ['pelotao:C:' . $uv, 'pelotao:C:' . $nova[1]]);
+        meta('ranking_cache', '');
+        $v = ve($c);
+        solta();
+        sai(['ok' => true, 'conta' => $v, 'de' => ['cidade' => $cv, 'uf' => $uv], 'pagou' => $T['preco']]);
 
     case 'liberar':
         // A lista dos @ liberados (contagem/liberados.csv) chega sozinha do computador da equipe, assinada. Aqui fica só a
@@ -1672,7 +1745,9 @@ function importa(bool $assinado = false): void
         $tem = $cidade !== '';
         if ($m) {
             // sem cidade no Instagram, mas a pessoa já disse a cidade na conta do jogo: vale a da conta
-            if (!$tem && $m['cidade'] !== '' && um("SELECT id FROM contas WHERE militar_id=? AND estado='ativa'", [$m['id']])) {
+            // e quem se transferiu pelo jogo fica onde escolheu: o comentário antigo no Instagram não desfaz a transferência
+            $ct = $m['cidade'] !== '' ? um("SELECT transf FROM contas WHERE militar_id=? AND estado='ativa'", [$m['id']]) : null;
+            if ($ct && (!$tem || (int)$ct['transf'] > 0)) {
                 $cidade = $m['cidade'];
                 $uf = $m['uf'];
                 $lat = $m['lat'];

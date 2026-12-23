@@ -224,6 +224,8 @@ main.espera section.sempre{display:block}
 .bem{background:#fff7d6;border:3px solid var(--tinta);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-weight:700}
 .minha{margin-top:20px;border-top:3px solid var(--tinta)}.minha>p{font-weight:700;overflow-wrap:anywhere}
 .minha-l{display:flex;flex-wrap:wrap;gap:0 20px}
+.tr-preco{margin-top:10px;padding:7px 10px;border:2px solid var(--tinta);border-radius:10px;background:#e3f1d3;font-size:14.5px;font-weight:700;line-height:1.35}.tr-preco.pago{background:#fff3c4}
+#m-tr-vai[disabled]{background:#e4e0cf;color:#6b675a;cursor:default;box-shadow:0 0 0 var(--tinta);transform:translateY(5px)}
 /* quem pediu o @ do Instagram joga com o apelido: um aviso pequeno com o código fica no alto do jogo. "Em breve": as etapas que ainda vêm */
 .esp{background:#fff;border:3px solid var(--tinta);border-radius:16px;padding:12px 14px;margin-bottom:14px}.esp p{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 .esp .esp-t{background:#e3f1d3;border:2px solid var(--tinta);border-radius:10px;padding:7px 10px;font-size:14.5px;font-weight:600;line-height:1.35}.esp-t b{display:block}
@@ -383,9 +385,11 @@ main.espera section.sempre{display:block}
   <h3>Chat</h3>
   <div class="jogo"><b>Chat da tropa</b><p>Converse com a tropa: sala geral, do seu estado, da sua cidade e conversa individual.</p>
    <a class="bt" id="bp-ir" href="chat">Abrir chat</a></div>
+  <h3>Transferência</h3>
+  <div class="jogo"><b>Mudar de cidade</b><p>Vai servir em outra cidade ou em outro estado? Peça a transferência e leve patente, nível e estrelas.</p>
+   <p class="meu" id="tr-onde"></p><button class="bt" type="button" id="tr-ir">Pedir transferência</button></div>
   <h3>Em breve</h3>
   <ul class="breve" id="breve">
-   <li><b>Transferência</b><i>Em breve</i><span>Mude de estado levando patente e nível.</span></li>
    <li><b>Temporada 1</b><i>Em breve</i><span>A primeira temporada da guerra.</span></li>
    <li><b>Clãs</b><i>Em breve</i><span>Grupos de até 20 militares no estado.</span></li>
    <li><b>Parcerias</b><i>Em breve</i><span>Estados e cidades com meta conjunta.</span></li>
@@ -397,7 +401,7 @@ main.espera section.sempre{display:block}
   <p class="aviso-ok" id="j-msg" role="status"></p>
   <div class="minha" id="minha"><h3>Minha conta</h3>
    <p id="m-quem"></p>
-   <div class="minha-l"><button class="lig" type="button" id="m-ap-ab" aria-expanded="false" aria-controls="m-ap" hidden>Trocar apelido</button><button class="lig" type="button" id="m-ig-ab" aria-expanded="false" aria-controls="m-ig" hidden>Usar meu @ do Instagram</button><button class="lig" type="button" id="m-sair">Sair</button><button class="lig" type="button" id="m-senha-ab" aria-expanded="false" aria-controls="m-senha">Trocar senha</button><button class="lig" type="button" id="m-apaga-ab" aria-expanded="false" aria-controls="m-apaga">Apagar minha conta</button></div>
+   <div class="minha-l"><button class="lig" type="button" id="m-ap-ab" aria-expanded="false" aria-controls="m-ap" hidden>Trocar apelido</button><button class="lig" type="button" id="m-ig-ab" aria-expanded="false" aria-controls="m-ig" hidden>Usar meu @ do Instagram</button><button class="lig" type="button" id="m-tr-ab" aria-expanded="false" aria-controls="m-tr">Transferência</button><button class="lig" type="button" id="m-sair">Sair</button><button class="lig" type="button" id="m-senha-ab" aria-expanded="false" aria-controls="m-senha">Trocar senha</button><button class="lig" type="button" id="m-apaga-ab" aria-expanded="false" aria-controls="m-apaga">Apagar minha conta</button></div>
    <form id="m-ap" novalidate hidden>
     <label for="m-ap-n">Novo apelido</label>
     <div class="linha-ap"><input id="m-ap-n" type="text" maxlength="20" autocorrect="off" spellcheck="false" autocomplete="nickname"><button class="bt claro" type="button" id="m-ap-sug">Sugerir</button></div>
@@ -407,6 +411,13 @@ main.espera section.sempre{display:block}
     <p class="dica">Você manda um código por direct ao @bizudatropa, usando o seu perfil. Quando o @ for confirmado, ele entra no lugar do apelido, e os seus pontos, patente, cidade e medalhas continuam.</p>
     <label for="m-ig-n">Seu @ do Instagram</label><input id="m-ig-n" type="text" maxlength="31" placeholder="@seunome" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
     <p class="erro" role="alert"></p><button class="bt claro" type="submit">Pedir meu @</button>
+   </form>
+   <form id="m-tr" novalidate hidden>
+    <p class="dica">Mude de cidade ou de estado. Você leva patente, nível, estrelas e itens. Os pontos que você já deu nesta semana ficam com o pelotão e o estado de agora, e você fica 14 dias sem poder comandar o pelotão novo. Depois de transferir, a próxima só em 24 horas.</p>
+    <p class="tr-preco" id="m-tr-preco" role="status"></p>
+    <label for="m-tr-c">Nova cidade</label>
+    <div class="sug"><input id="m-tr-c" type="text" maxlength="60" placeholder="Digite e escolha na lista" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="m-tr-sug" aria-autocomplete="list"><ul id="m-tr-sug" role="listbox" aria-label="Cidades" hidden></ul></div>
+    <p class="erro" role="alert"></p><button class="bt claro" type="submit" id="m-tr-vai">Transferir</button>
    </form>
    <form id="m-senha" novalidate hidden>
     <label for="m-s1">Senha atual</label><input id="m-s1" type="password" maxlength="200" autocomplete="current-password">
@@ -705,39 +716,67 @@ function boasVindas(lib){
 // "a" é o @ que a pessoa procurou antes de criar a conta: fica guardado só para já vir escrito no pedido do @, depois
 function abreCriar(a){QUER=arrobaDe(a||'');tela('criar');sugere($('c-apelido'),false);$('dia').scrollIntoView({block:'start'});evento('tropa_conta',{etapa:'abrir'});try{$('c-apelido').focus({preventScroll:true});$('c-apelido').select()}catch(e){}}
 function sair(){CT.api('sair');CT.sai();TELA='entrada';$('bem').hidden=true;porta();$('saida').hidden=true}
-// cidade do cadastro: a pessoa digita e escolhe na lista dos municípios (cidades.json, baixado só quando abre o cadastro)
-var CID=null,cidIndo=false,ESC=null,cidNo=-1;
+// campo de cidade (cadastro e transferência): a pessoa digita e escolhe na lista dos municípios (cidades.json, baixado só quando o campo aparece)
+var CID=null,cidIndo=false,CIDS=[];
 function semAc(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s-]+/g,' ').trim()}
 function cidCarrega(){
   if(CID||cidIndo)return;cidIndo=true;
-  fetch('cidades.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){CID=l.map(function(c){return [c[0],c[1],semAc(c[0])]});cidSug()}).catch(function(){}).then(function(){cidIndo=false});
+  fetch('cidades.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){CID=l.map(function(c){return [c[0],c[1],semAc(c[0])]});CIDS.forEach(function(o){o.sug()})}).catch(function(){}).then(function(){cidIndo=false});
 }
-function cidAcha(){
-  var v=$('c-cidade').value,q=semAc(v.split(',')[0]),u=(v.split(',')[1]||'').trim().toUpperCase(),a=[],b=[],c0=[];
-  if(!CID||q.length<2)return [];
-  for(var k=0;k<CID.length;k++){var c=CID[k],p=c[2].indexOf(q);if(u&&c[1].indexOf(u)!==0)continue;if(c[2]===q)c0.push(c);else if(p===0){if(a.length<8)a.push(c)}else if(p>0&&b.length<8)b.push(c)}
-  return c0.concat(a,b).slice(0,8);
+// ii: id do campo; uu: id da lista; depois: o que fazer quando a pessoa toca numa cidade; mudou: o texto do campo mudou
+function cidCampo(ii,uu,depois,mudou){
+  var esc=null,no=-1,o={};
+  function acha(){
+    var v=$(ii).value,q=semAc(v.split(',')[0]),u=(v.split(',')[1]||'').trim().toUpperCase(),a=[],b=[],c0=[];
+    if(!CID||q.length<2)return [];
+    for(var k=0;k<CID.length;k++){var c=CID[k],p=c[2].indexOf(q);if(u&&c[1].indexOf(u)!==0)continue;if(c[2]===q)c0.push(c);else if(p===0){if(a.length<8)a.push(c)}else if(p>0&&b.length<8)b.push(c)}
+    return c0.concat(a,b).slice(0,8);
+  }
+  function pega(c){o.poe(c);if(mudou)mudou()}
+  o.poe=function(c){esc=c;$(ii).value=c[0]+', '+c[1];o.sug()};
+  o.sug=function(){
+    var i=$(ii),u=$(uu),l=esc&&i.value===esc[0]+', '+esc[1]?[]:acha();u.textContent='';no=-1;
+    if(l.length)esc=null;
+    l.forEach(function(c,n){var li=el('li','',c[0]+', '+c[1]);li.setAttribute('role','option');li.id=uu+'-'+n;li.setAttribute('aria-selected','false');li.addEventListener('pointerdown',function(e){e.preventDefault()});li.addEventListener('click',function(){pega(c);if(depois)depois()});li.dado=c;u.append(li)});
+    u.hidden=!l.length;i.setAttribute('aria-expanded',l.length?'true':'false');i.removeAttribute('aria-activedescendant');
+  };
+  function tecla(e){
+    var u=$(uu),n=u.children.length;if(!n||u.hidden)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();no=(no+(e.key==='ArrowDown'?1:-1)+n)%n;[].forEach.call(u.children,function(li,k){li.setAttribute('aria-selected',k===no?'true':'false')});$(ii).setAttribute('aria-activedescendant',uu+'-'+no)}
+    else if(e.key==='Enter'){e.preventDefault();pega(u.children[no<0?0:no].dado)}
+    else if(e.key==='Escape'){u.hidden=true}
+  }
+  // vale a cidade tocada na lista ou, se a pessoa só digitou, o nome que bate com uma cidade só
+  o.escolhida=function(){
+    var i=$(ii);if(esc&&i.value===esc[0]+', '+esc[1])return esc;
+    var l=acha(),q=semAc(i.value.split(',')[0]),ex=l.filter(function(c){return c[2]===q});return ex.length===1?ex[0]:l.length===1?l[0]:null;
+  };
+  o.limpa=function(){esc=null;$(ii).value='';o.sug()};
+  $(ii).addEventListener('input',function(){o.sug();if(mudou)mudou()});$(ii).addEventListener('keydown',tecla);
+  $(ii).addEventListener('blur',function(){setTimeout(function(){if(document.activeElement===$(ii))return;$(uu).hidden=true;$(ii).setAttribute('aria-expanded','false')},150)});
+  CIDS.push(o);return o;
 }
-function cidPega(c){ESC=c;$('c-cidade').value=c[0]+', '+c[1];cidSug()}
-function cidSug(){
-  var i=$('c-cidade'),u=$('c-sug'),l=ESC&&i.value===ESC[0]+', '+ESC[1]?[]:cidAcha();u.textContent='';cidNo=-1;
-  if(l.length)ESC=null;
-  l.forEach(function(c,n){var li=el('li','',c[0]+', '+c[1]);li.setAttribute('role','option');li.id='c-sug-'+n;li.setAttribute('aria-selected','false');li.addEventListener('pointerdown',function(e){e.preventDefault()});li.addEventListener('click',function(){cidPega(c);try{$('c-email').focus()}catch(e){}});li.dado=c;u.append(li)});
-  u.hidden=!l.length;i.setAttribute('aria-expanded',l.length?'true':'false');i.removeAttribute('aria-activedescendant');
+var CIDC=null,CIDT=null;
+// transferência: o que a tela mostra sai do que o servidor mandou em C.transf (preço, quando volta a ser grátis, espera e comando)
+var TRQ='',TRT=0,TRE=false,TRN=0;
+function trDia(ms,h){var d=new Date(ms),z=function(n){return (n<10?'0':'')+n};return z(d.getDate())+'/'+z(d.getMonth()+1)+(h?' às '+z(d.getHours())+'h'+z(d.getMinutes()):'')}
+function trDesenha(){
+  var T=C.transf||{preco:0,gratis_em:0,pode_em:0,comando_em:0},p=$('m-tr-preco'),b=$('m-tr-vai'),e=T.pode_em>0,c=CIDT&&CIDT.escolhida(),falta=T.preco>C.estrelas,q=!e&&!falta&&TRQ&&c&&TRQ===c[0]+'|'+c[1];
+  $('tr-onde').textContent='Você serve em '+C.cidade+', '+C.uf+'.'+(T.comando_em>0?' Pode comandar o pelotão a partir de '+trDia(T.comando_em)+'.':'');
+  p.className='tr-preco'+(e||T.preco?' pago':'');
+  p.textContent=e?'Você acabou de se transferir. A próxima transferência libera em '+trDia(T.pode_em,true)+'.':q?'Confirme: você vai servir em '+c[0]+', '+c[1]+'. '+(T.preco?'Custa '+T.preco+' estrelas (você tem '+pt(C.estrelas)+').':'Esta transferência é grátis.'):T.preco?'Esta transferência custa '+T.preco+' estrelas (você tem '+pt(C.estrelas)+(falta?', faltam '+pt(T.preco-C.estrelas):'')+'). Volta a ser grátis em '+trDia(T.gratis_em,true)+'.':'Esta transferência é grátis. Você tem 1 grátis a cada 30 dias; antes disso, custa 50 estrelas.';
+  b.disabled=TRE||e||falta;
+  b.textContent=q?'Confirmar: ir para '+c[0]+',\u00a0'+c[1]+(T.preco?' por '+T.preco+'\u00a0estrelas':' de\u00a0graça'):e?'Transferir':T.preco?'Transferir por '+T.preco+' estrelas':'Transferir de graça';
 }
-function cidTecla(e){
-  var u=$('c-sug'),n=u.children.length;if(!n||u.hidden)return;
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cidNo=(cidNo+(e.key==='ArrowDown'?1:-1)+n)%n;[].forEach.call(u.children,function(li,k){li.setAttribute('aria-selected',k===cidNo?'true':'false')});$('c-cidade').setAttribute('aria-activedescendant','c-sug-'+cidNo)}
-  else if(e.key==='Enter'){e.preventDefault();cidPega(u.children[cidNo<0?0:cidNo].dado)}
-  else if(e.key==='Escape'){u.hidden=true}
-}
-// vale a cidade tocada na lista ou, se a pessoa só digitou, o nome que bate com uma cidade só
-function cidEscolhida(){
-  var i=$('c-cidade');if(ESC&&i.value===ESC[0]+', '+ESC[1])return ESC;
-  var l=cidAcha(),q=semAc(i.value.split(',')[0]),ex=l.filter(function(c){return c[2]===q});return ex.length===1?ex[0]:l.length===1?l[0]:null;
+function trAbre(parado){
+  var f=$('m-tr'),ab=f.hidden;cidCarrega();if(ab){TRQ='';CIDT.limpa();erroEm(f,'')}
+  abreForm($('m-tr-ab'),'m-tr',parado===true);trDesenha();
+  // os prazos da tela (24 horas, 30 dias) vencem com o tempo: ao abrir, a página confere com o servidor
+  if(ab&&!CT.pend()){var n=TRN;CT.api('estado').then(function vem(r){if(n!==TRN){n=TRN;if(!CT.pend())CT.api('estado').then(vem);return}if(r.ok&&!CT.pend())sinc()})}
 }
 function minha(){
   var d=C.dono,ap=C.estado==='dono',cf=!!(d&&d.conflito),tm=!!(d&&d.tomado);
+  trDesenha();
   $('m-quem').textContent=nomeC()+' · '+(C.patente||'Soldado')+' · '+C.cidade+', '+C.uf+(C.ordem?' · Nº '+pt(C.ordem):'')+' · ⭐ '+pt(C.estrelas)+(C.estrelas===1?' estrela':' estrelas');
   // trocar o apelido e pedir o @ do Instagram: só para quem ainda joga com o apelido; com um pedido aberto, o pedido se resolve no aviso do alto
   $('m-ap-ab').hidden=!ap;$('m-ig-ab').hidden=!ap||!!d;
@@ -754,16 +793,16 @@ function minha(){
   }else{$('d-nota').textContent='';fecha('d-outro')}
   if(LIB){LIB=0;if(C.estado==='ativa'){QUER='';boasVindas(true);carrega(true)}}
 }
-var FORMS=['m-ap','m-ig','m-senha','m-apaga'];
+var FORMS=['m-ap','m-ig','m-tr','m-senha','m-apaga'];
 function fecha(f){$(f).hidden=true;$(f+'-ab').setAttribute('aria-expanded','false')}
-function abreForm(bt,f){var ab=$(f).hidden;FORMS.forEach(fecha);$(f).hidden=!ab;bt.setAttribute('aria-expanded',ab?'true':'false');$('m-msg').textContent='';if(ab)$(f).querySelector('input').focus()}
+function abreForm(bt,f,parado){var ab=$(f).hidden;FORMS.forEach(fecha);$(f).hidden=!ab;bt.setAttribute('aria-expanded',ab?'true':'false');$('m-msg').textContent='';if(ab)$(f).querySelector('input').focus(parado?{preventScroll:true}:undefined)}
 function contaLiga(){
   $('p-criar').onclick=function(){abreCriar('')};$('p-entrar').onclick=function(){tela('entrar');$('e-quem').focus()};
   [].forEach.call($('portaria').querySelectorAll('[data-vai]'),function(b){b.onclick=function(){tela(b.getAttribute('data-vai'))}});
   if(APP)$('c-priv').href='/privacidade.html';
-  $('c-cidade').addEventListener('input',cidSug);$('c-cidade').addEventListener('keydown',cidTecla);$('c-cidade').addEventListener('blur',function(){setTimeout(function(){if(document.activeElement===$('c-cidade'))return;$('c-sug').hidden=true;$('c-cidade').setAttribute('aria-expanded','false')},150)});
+  CIDC=cidCampo('c-cidade','c-sug',function(){try{$('c-email').focus()}catch(e){}});CIDT=cidCampo('m-tr-c','m-tr-sug',null,function(){TRQ='';erroEm($('m-tr'),'');trDesenha()});
   $('t-criar').addEventListener('submit',function(ev){
-    ev.preventDefault();var f=this,a=apelidoDe($('c-apelido').value),c=cidEscolhida(),e=$('c-email').value.trim(),s=$('c-senha').value;
+    ev.preventDefault();var f=this,a=apelidoDe($('c-apelido').value),c=CIDC.escolhida(),e=$('c-email').value.trim(),s=$('c-senha').value;
     if(a&&(a.length<3||a.length>20))return erroEm(f,APRUIM);
     if(!c)return erroEm(f,'Escolha a cidade na lista.');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return erroEm(f,'Confira o e-mail.');
@@ -792,6 +831,21 @@ function contaLiga(){
   // com um @ pedido, a página pergunta sozinha ao servidor (1 vez por minuto, só com a página à vista) se ele já foi confirmado
   setInterval(function(){if(C&&C.dono&&!document.hidden&&!CT.pend()){VISTO=Date.now();CT.api('estado').then(function(r){if(r.ok&&!CT.pend())sinc()})}},6e4);
   $('m-sair').onclick=function(){evento('tropa_conta',{etapa:'sair'});sair();$('dia').scrollIntoView({block:'start'})};
+  $('m-tr-ab').onclick=trAbre;$('tr-ir').onclick=function(){if($('m-tr').hidden)trAbre(true);try{$('m-tr-c').focus({preventScroll:true})}catch(e){}setTimeout(function(){$('m-tr').scrollIntoView({block:'center',behavior:'instant'})},60)};
+  $('m-tr').addEventListener('submit',function(ev){
+    ev.preventDefault();var f=this,c=CIDT.escolhida(),T=C.transf||{preco:0};
+    if(!c)return erroEm(f,'Escolha a cidade na lista.');
+    if(c[0]===C.cidade&&c[1]===C.uf)return erroEm(f,'Você já serve nessa cidade.');
+    // primeiro toque: a página mostra para onde a pessoa vai; o segundo confirma
+    if(TRE)return;
+    if(TRQ!==c[0]+'|'+c[1]){TRQ=c[0]+'|'+c[1];TRT=Date.now();CIDT.poe(c);erroEm(f,'');trDesenha();return}
+    // toque duplo sem querer não confirma: o segundo toque só vale depois de a pessoa ver para onde vai
+    if(Date.now()-TRT<700)return;
+    TRE=true;TRN++;
+    envia(f,'transferir',{cidade:c[0],uf:c[1],preco:T.preco},function(r){TRQ='';TRE=false;fecha('m-tr');porta();carrega(true);evento('tropa_transferencia',{pagou:r.pagou?1:0});if(C)$('m-msg').textContent='Transferência feita. Agora você serve em '+c[0]+', '+c[1]+'.'+(r.pagou?' Custou '+r.pagou+' estrelas.':'');
+      // a resposta chegou com outro pedido no caminho e a conta da página ficou velha: pede de novo
+      if(C&&(C.cidade!==c[0]||C.uf!==c[1]))CT.api('estado').then(function(x){if(x.ok&&!CT.pend())sinc()})},function(r){TRQ='';TRE=false;if(r.transf&&C){C.transf=r.transf}if(C)trDesenha();return false});
+  });
   $('m-senha-ab').onclick=function(){abreForm(this,'m-senha')};$('m-apaga-ab').onclick=function(){abreForm(this,'m-apaga')};
   $('m-senha').addEventListener('submit',function(ev){ev.preventDefault();var f=this,n=$('m-s2').value;if(n.length<8)return erroEm(f,'A senha precisa ter pelo menos 8 caracteres.');envia(f,'trocar_senha',{senha:$('m-s1').value,nova:n},function(){$('m-s1').value=$('m-s2').value='';fecha('m-senha');$('m-msg').textContent='Senha trocada.'})});
   $('m-apaga').addEventListener('submit',function(ev){ev.preventDefault();var f=this;if(!$('m-s3').value)return erroEm(f,'Digite a sua senha.');envia(f,'apagar',{senha:$('m-s3').value},function(){$('m-s3').value='';f.hidden=true;evento('tropa_conta',{etapa:'apagar'});CT.sai();TELA='entrada';$('bem').hidden=true;porta();$('saida').hidden=true;$('portaria').querySelector('.porta-t').textContent='Conta apagada. Quando quiser voltar, é só criar outra.';carrega(true);$('dia').scrollIntoView({block:'start'})})});
