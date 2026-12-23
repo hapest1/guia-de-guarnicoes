@@ -26,6 +26,11 @@ const MIS = ['chamada' => [10, 'apresentou'], 'reconhecimento' => [5, 'batedor']
 const MEDALHAS = ['apresentou', 'boina', 'semana', 'moldura', 'batedor', 'leitor', 'recrutador', 'defensor', 'frente'];
 const VALEM = 3;
 const NIVEL_MAX = 30;
+// tarefa do episódio: tipos aceitos e a meta de cada um [mínimo, máximo]; pontos de quem cumpre (uma missão do dia em dobro)
+const EP_TIPOS = ['presente' => [1, 1], 'partida' => [1, 6], 'pontos' => [100, 20000], 'zumbis' => [1, 1500], 'frente' => [1, 10], 'senha' => [1, 1]];
+const EP_PTS = 20;
+// até quantas tarefas (uma por episódio) cabem no tarefa.json: a de hoje e as marcadas para os próximos dias
+const EP_FILA = 8;
 
 function sai(array $r): void
 {
@@ -151,6 +156,19 @@ function db(): PDO
             $d->exec("UPDATE contas SET apelido='Recruta '||(1000+id), apelido_chave='recruta'||(1000+id)");
             $d->exec('CREATE UNIQUE INDEX IF NOT EXISTS contas_apelido ON contas(apelido_chave)');
             $d->exec('PRAGMA user_version=5');
+        }
+        $d->exec('COMMIT');
+    }
+    if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 6) {
+        // tarefas: quem cumpriu a tarefa de cada episódio (1 vez por conta). abates: zumbis espantados na partida (tarefa "zumbis");
+        // prova: os pontos da partida que valem para a tarefa "pontos" (o que cabe no tempo que o servidor mediu)
+        $d->exec('BEGIN IMMEDIATE');
+        if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 6) {
+            $d->exec('CREATE TABLE IF NOT EXISTS tarefas(episodio INTEGER NOT NULL, conta_id INTEGER NOT NULL, feito INTEGER NOT NULL, PRIMARY KEY(episodio, conta_id))');
+            $d->exec('CREATE INDEX IF NOT EXISTS tarefas_conta ON tarefas(conta_id)');
+            $d->exec('ALTER TABLE partidas ADD COLUMN abates INTEGER NOT NULL DEFAULT 0');
+            $d->exec('ALTER TABLE partidas ADD COLUMN prova INTEGER NOT NULL DEFAULT 0');
+            $d->exec('PRAGMA user_version=6');
         }
         $d->exec('COMMIT');
     }
@@ -360,6 +378,175 @@ function feito(array &$J, string $id): bool
     $J['pts'] += MIS[$id][0];
     ganha($J, MIS[$id][1]);
     return true;
+}
+
+/* ---------- tarefa do episódio (entrada/tarefa.json) ----------
+   O vídeo das 20h anuncia a tarefa. O arquivo chega à pasta privada pelo painel do servidor, antes da hora, e a tarefa entra
+   sozinha às 20h do dia marcado; vale até as 19h59 do dia seguinte. Sem arquivo (ou com arquivo errado) não há tarefa.
+   Formato: {"episodio":3,"dia":"2026-12-22","tipo":"senha","meta":1,"jogo":"","estrelas":1,"coletiva":100,"senha":{"sal":"..","voltas":20000,"hash":".."}}
+   A senha do episódio nunca fica escrita aqui nem no arquivo: só o resumo embaralhado dela (PBKDF2), feito por bizu/tropa_tarefa.py.
+   Quem cumpre ganha EP_PTS pontos, o carimbo "Episódio N" e até 2 estrelas; 1 vez por conta. Nunca patente nem vantagem na partida. */
+function agora(): int
+{
+    global $TESTE, $CORPO;
+    return time() + ($TESTE ? (int)($CORPO['_adianta'] ?? 0) : 0);
+}
+// uma tarefa do arquivo, conferida: a tarefa pronta ou null (não serve)
+function tarefaUma($x): ?array
+{
+    if (!is_array($x)) {
+        return null;
+    }
+    $tipo = is_string($x['tipo'] ?? null) ? $x['tipo'] : '';
+    $dia = is_string($x['dia'] ?? null) ? $x['dia'] : '';
+    $lim = EP_TIPOS[$tipo] ?? null;
+    $jogo = $x['jogo'] ?? '';
+    $estrelas = $x['estrelas'] ?? 0;
+    $col = $x['coletiva'] ?? 0;
+    $ok = $lim && is_int($x['episodio'] ?? null) && $x['episodio'] >= 1 && $x['episodio'] <= 9999
+        && preg_match('/^(\d{4})-(\d\d)-(\d\d)\z/', $dia, $d) && checkdate((int)$d[2], (int)$d[3], (int)$d[1])
+        && is_int($x['meta'] ?? null) && $x['meta'] >= $lim[0] && $x['meta'] <= $lim[1]
+        && in_array($jogo, ['', 'def', 'fre'], true) && is_int($estrelas) && $estrelas >= 0 && $estrelas <= 2 && is_int($col) && $col >= 0 && $col <= 1000000;
+    // partidas que valem pontos: 3 por minijogo e por dia; com o minijogo marcado, mais que 3 ficaria fora do alcance
+    if ($ok && $tipo === 'partida' && $jogo !== '' && $x['meta'] > VALEM) {
+        $ok = false;
+    }
+    $s = null;
+    if ($ok && $tipo === 'senha') {
+        $s = $x['senha'] ?? null;
+        $ok = is_array($s) && is_string($s['sal'] ?? null) && preg_match('/^[a-f0-9]{16,64}\z/', $s['sal']) && strlen($s['sal']) % 2 === 0 && is_int($s['voltas'] ?? null) && $s['voltas'] >= 1000 && $s['voltas'] <= 200000
+            && is_string($s['hash'] ?? null) && preg_match('/^[a-f0-9]{64}\z/', $s['hash']);
+    }
+    if (!$ok) {
+        return null;
+    }
+    // pontos numa partida: sempre de um minijogo só (Defesa, se o arquivo não disser); zumbis só existem na Defesa e "frente" é a Linha de Frente
+    $jogo = $tipo === 'pontos' ? ($jogo === 'fre' ? 'fre' : 'def') : ($tipo === 'zumbis' ? 'def' : ($tipo === 'frente' ? 'fre' : ($tipo === 'partida' ? $jogo : '')));
+    $ini = (int)strtotime($dia . ' 20:00:00');
+    return ['ep' => $x['episodio'], 'dia' => $dia, 'tipo' => $tipo, 'meta' => $x['meta'], 'jogo' => $jogo, 'estrelas' => $estrelas, 'coletiva' => $col,
+        'ini' => $ini, 'fim' => (int)strtotime($dia . ' 20:00:00 +1 day'), 'senha' => $s ? ['sal' => $s['sal'], 'voltas' => $s['voltas'], 'hash' => $s['hash']] : null];
+}
+// o arquivo conferido: null (não há), ['ruim' => true] (não serve) ou ['fila' => tarefas em ordem de dia].
+// O arquivo traz uma tarefa ou uma fila (a de hoje e as dos próximos dias): assim a de amanhã sobe sem apagar a que está valendo.
+// Cada dia e cada episódio aparecem uma vez só; uma tarefa errada invalida o arquivo inteiro.
+function tarefaArq(): ?array
+{
+    static $T = false;
+    global $PRIV;
+    if ($T !== false) {
+        return $T;
+    }
+    $txt = (string)@file_get_contents($PRIV . '/entrada/tarefa.json', false, null, 0, 16001);
+    if (trim($txt) === '') {
+        return $T = null;
+    }
+    $x = json_decode($txt, true);
+    $lista = is_array($x) && $x && array_keys($x) === range(0, count($x) - 1) ? $x : [$x];
+    $fila = [];
+    $eps = [];
+    $ok = strlen($txt) <= 16000 && count($lista) <= EP_FILA;
+    foreach ($ok ? $lista : [] as $um) {
+        $t = tarefaUma($um);
+        if (!$t || isset($fila[$t['dia']]) || isset($eps[$t['ep']])) {
+            $ok = false;
+            break;
+        }
+        $fila[$t['dia']] = $t;
+        $eps[$t['ep']] = 1;
+    }
+    if (!$ok) {
+        return $T = ['ruim' => true];
+    }
+    ksort($fila);
+    return $T = ['fila' => array_values($fila)];
+}
+// a tarefa que está valendo agora (ou null)
+function tarefa(): ?array
+{
+    $A = tarefaArq();
+    foreach ($A['fila'] ?? [] as $T) {
+        if (agora() >= $T['ini'] && agora() < $T['fim']) {
+            return $T;
+        }
+    }
+    return null;
+}
+// zumbis que nasceram na Defesa até o segundo $s da partida (defesa-motor.js: o primeiro com 1 s, depois um a cada 1,25 s
+// no começo até um a cada 0,4 s no fim dos 90 s), com folga de 3
+function zumbisAte(int $s): int
+{
+    $s = max(0, min(90, $s));
+    return (int)ceil(90 / 0.85 * log(1.25 / (1.25 - 0.85 * $s / 90))) + 3;
+}
+function tarefaFeita(array $T, int $conta): bool
+{
+    return (bool)um('SELECT 1 x FROM tarefas WHERE episodio=? AND conta_id=?', [$T['ep'], $conta]);
+}
+// quanto a conta já andou na tarefa, conferido aqui: a chamada (data do último Presente!) e as partidas registradas dentro da janela
+function tarefaAnda(array $T, array $c, array $J): int
+{
+    $p = [$c['id'], $T['ini'], $T['fim']];
+    $onde = 'FROM partidas WHERE conta_id=? AND fim>=? AND fim<?';
+    if ($T['jogo'] !== '') {
+        $onde .= ' AND jogo=?';
+        $p[] = $T['jogo'];
+    }
+    switch ($T['tipo']) {
+        case 'presente':
+            return $J['ult'] !== '' && $J['ult'] >= $T['dia'] ? 1 : 0;
+        case 'partida':
+            return (int)um('SELECT COUNT(*) n ' . $onde . ' AND valeu=1', $p)['n'];
+        case 'pontos':
+            return (int)um('SELECT COALESCE(MAX(prova),0) n ' . $onde, $p)['n'];
+        case 'zumbis':
+            return (int)um('SELECT COALESCE(SUM(abates),0) n ' . $onde, $p)['n'];
+        case 'frente':
+            return (int)um('SELECT COUNT(*) n ' . $onde . ' AND venceu=1', $p)['n'];
+    }
+    return 0;
+}
+// dá a recompensa, uma vez por conta e por episódio. Chamar com o banco trancado; quem chama guarda o $J
+function tarefaCumpre(array $T, array $c, array &$J): bool
+{
+    if (tarefaFeita($T, (int)$c['id'])) {
+        return false;
+    }
+    faz('INSERT INTO tarefas(episodio,conta_id,feito) VALUES(?,?,?)', [$T['ep'], $c['id'], time()]);
+    $J['pts'] += EP_PTS;
+    if ($T['estrelas'] > 0) {
+        faz('UPDATE contas SET estrelas=estrelas+? WHERE id=?', [$T['estrelas'], $c['id']]);
+    }
+    return true;
+}
+// tarefa que o servidor confere sozinho (todas menos a senha): cumpriu, ganha. Chamar com o banco trancado
+function tarefaAuto(array $c, array &$J): bool
+{
+    $T = tarefa();
+    return $T && $T['tipo'] !== 'senha' && tarefaAnda($T, $c, $J) >= $T['meta'] && tarefaCumpre($T, $c, $J);
+}
+// a senha digitada, como é conferida: só letras sem acento e números, em maiúsculas
+function senhaEp(string $s): string
+{
+    $s = strtr(mb_strtoupper($s), ['Á' => 'A', 'À' => 'A', 'Â' => 'A', 'Ã' => 'A', 'Ä' => 'A', 'É' => 'E', 'È' => 'E', 'Ê' => 'E', 'Ë' => 'E', 'Í' => 'I', 'Ì' => 'I', 'Î' => 'I', 'Ï' => 'I',
+        'Ó' => 'O', 'Ò' => 'O', 'Ô' => 'O', 'Õ' => 'O', 'Ö' => 'O', 'Ú' => 'U', 'Ù' => 'U', 'Û' => 'U', 'Ü' => 'U', 'Ç' => 'C', 'Ñ' => 'N']);
+    return (string)preg_replace('/[^A-Z0-9]/', '', $s);
+}
+// trava da senha: 5 erradas seguidas (em 10 minutos) fecham a tentativa por 10 minutos. Devolve os segundos que faltam (0 = livre)
+function tarefaTrava(array $T, int $conta): int
+{
+    $r = um('SELECT n, ate FROM limites WHERE chave=?', ['ep' . $T['ep'] . ':c' . $conta]);
+    return $r && (int)$r['n'] >= 5 && (int)$r['ate'] > agora() ? (int)$r['ate'] - agora() : 0;
+}
+// o que a página recebe da tarefa (nunca a senha nem o resumo dela)
+function tarefaVe(array $T, array $c, array $J): array
+{
+    $feito = tarefaFeita($T, (int)$c['id']);
+    $v = ['ep' => $T['ep'], 'tipo' => $T['tipo'], 'meta' => $T['meta'], 'jogo' => $T['jogo'], 'v' => $feito ? $T['meta'] : min($T['meta'], tarefaAnda($T, $c, $J)), 'feito' => $feito,
+        'ate' => $T['fim'] * 1000, 'pts' => EP_PTS, 'estrelas' => $T['estrelas'], 'cumpriram' => (int)um('SELECT COUNT(*) n FROM tarefas WHERE episodio=?', [$T['ep']])['n'], 'coletiva' => $T['coletiva']];
+    if ($T['tipo'] === 'senha' && !$feito && ($e = tarefaTrava($T, (int)$c['id'])) > 0) {
+        $v['trava'] = $e;
+    }
+    return $v;
 }
 
 /* ---------- fila das patentes e dados.json ----------
@@ -573,13 +760,21 @@ function ve(array $c): array
         $J['av'] = new stdClass();
     }
     $v = ['estado' => $c['estado'], 'arroba' => (string)($c['arroba'] ?? ''), 'apelido' => (string)($c['apelido'] ?? ''), 'nome' => nomeDe($c), 'email' => $c['email'], 'cidade' => $m && $m['cidade'] !== '' ? $m['cidade'] : $c['cidade'], 'uf' => $m && $m['cidade'] !== '' ? $m['uf'] : $c['uf'],
-        'ordem' => $o, 'patente' => $m ? ($o > 0 ? patente($o) : 'Soldado') : ($c['estado'] === 'dono' ? 'Soldado' : ''), 'estrelas' => (int)$c['estrelas'], 'prog' => $J, 'hoje' => hoje(), 'agora' => (int)round(microtime(true) * 1000)];
+        'ordem' => $o, 'patente' => $m ? ($o > 0 ? patente($o) : 'Soldado') : ($c['estado'] === 'dono' ? 'Soldado' : ''), 'estrelas' => (int)$c['estrelas'], 'prog' => $J, 'hoje' => hoje(), 'agora' => (int)round(microtime(true) * 1000) + (agora() - time()) * 1000];
     if ($c['estado'] === 'dono' && (string)$c['dono_arroba'] !== '' && (string)$c['dono_codigo'] !== '') {
         // pediu um @: o código fica à vista até a equipe conferir o direct. "tomado" = outra pessoa confirmou esse @ antes
         $v['dono'] = ['arroba' => (string)$c['dono_arroba'], 'codigo' => (string)$c['dono_codigo'], 'tomado' => arrobaTomado((string)$c['dono_arroba'])];
     } elseif ($c['estado'] === 'ativa' && (string)$c['dono_codigo'] !== '' && (string)$c['dono_arroba'] !== '') {
         // conta do jogo cujo @ apareceu depois na lista do Instagram: joga normalmente e prova por direct que o @ é dela
         $v['dono'] = ['arroba' => (string)$c['dono_arroba'], 'codigo' => (string)$c['dono_codigo'], 'tomado' => false, 'conflito' => true];
+    }
+    if (in_array($c['estado'], ['ativa', 'dono'], true)) {
+        // carimbos "Episódio N" (os mais novos primeiro) e a tarefa que está valendo
+        $v['eps'] = array_map('intval', array_column(todos('SELECT episodio FROM tarefas WHERE conta_id=? ORDER BY episodio DESC LIMIT 60', [$c['id']]), 'episodio'));
+        $T = tarefa();
+        if ($T) {
+            $v['tarefa'] = tarefaVe($T, $c, $J);
+        }
     }
     return $v;
 }
@@ -762,6 +957,8 @@ function apagaConta(array $c): void
     }
     faz('DELETE FROM sessoes WHERE conta_id=?', [$c['id']]);
     faz('DELETE FROM partidas WHERE conta_id=?', [$c['id']]);
+    faz('DELETE FROM tarefas WHERE conta_id=?', [$c['id']]);
+    faz("DELETE FROM limites WHERE chave LIKE 'ep%:c' || ?", [$c['id']]);
     faz('DELETE FROM contas WHERE id=?', [$c['id']]);
     if ($c['militar_id'] && faz("DELETE FROM militares WHERE id=? AND origem='jogo'", [$c['militar_id']])) {
         gera();
@@ -810,7 +1007,7 @@ if ($bruto !== '') {
     }
 }
 $B = $CORPO;
-if ($a !== 'importar' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+if ($a !== 'importar' && $a !== 'tarefa' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     erro('pedido', 'Pedido inválido.');
 }
 db();
@@ -943,6 +1140,16 @@ switch ($a) {
 
     case 'estado':
         $c = logado();
+        // tarefa do episódio que o servidor confere sozinho: quem já cumpriu (a chamada de hoje, por exemplo) ganha ao abrir a página
+        $T = in_array($c['estado'], ['ativa', 'dono'], true) ? tarefa() : null;
+        if ($T && $T['tipo'] !== 'senha' && !tarefaFeita($T, (int)$c['id']) && tarefaAnda($T, $c, progDe($c)) >= $T['meta']) {
+            tranca();
+            $J = progDe(um('SELECT * FROM contas WHERE id=?', [$c['id']]));
+            if (tarefaAuto($c, $J)) {
+                guardaProg((int)$c['id'], $J);
+            }
+            solta();
+        }
         sai(['ok' => true, 'conta' => ve($c)]);
 
     case 'sair':
@@ -1038,6 +1245,7 @@ switch ($a) {
         $c = ativa();
         tranca();
         $J = progDe(um('SELECT * FROM contas WHERE id=?', [$c['id']]));
+        $mudou = false;
         if ($J['ult'] !== hoje()) {
             $J['seq'] = $J['ult'] === ontem() ? $J['seq'] + 1 : 1;
             $J['ult'] = hoje();
@@ -1050,6 +1258,9 @@ switch ($a) {
                 ganha($J, 'moldura');
             }
             feito($J, 'chamada');
+            $mudou = true;
+        }
+        if (tarefaAuto($c, $J) || $mudou) {
             guardaProg((int)$c['id'], $J);
         }
         $v = ve($c);
@@ -1118,7 +1329,13 @@ switch ($a) {
         }
         $J = progDe(um('SELECT * FROM contas WHERE id=?', [$c['id']]));
         // cada minijogo tem as suas 3 partidas do dia que valem pontos (5 por jogar + 5 por vencer), o seu recorde e a sua medalha
-        $r = ['jogo' => $k, 'valeu' => false, 'ganhou' => 0, 'recorde' => false, 'medalha' => false];
+        $r = ['jogo' => $k, 'valeu' => false, 'ganhou' => 0, 'recorde' => false, 'medalha' => false, 'tarefa' => false];
+        // zumbis espantados (só na Defesa): no máximo os que cabem numa partida e nos pontos dela (cada um vale 10 ou mais)
+        // e os que nasceram no tempo que o servidor mediu (o aparelho não manda mais zumbis do que a partida teve)
+        $cabem = $relogio ? zumbisAte($durou) : 130;
+        $abates = $k === 'def' && is_int($B['abates'] ?? null) ? max(0, min(130, $cabem, intdiv($pontos, 10), $B['abates'])) : 0;
+        // pontos que valem para a tarefa "pontos": numa Defesa perdida cedo, só a parte do teto que cabe naquele tempo
+        $prova = $k === 'def' && !$venceu ? min($pontos, intdiv((int)$p['teto'] * min(121, $cabem), 121)) : $pontos;
         $J[$k]['tot']++;
         if ($k === 'fre' && $venceu) {
             $J['fre']['vit']++;
@@ -1138,11 +1355,84 @@ switch ($a) {
             ganha($J, $med);
             $r['medalha'] = true;
         }
+        faz('UPDATE partidas SET fim=?, dia=?, pontos=?, venceu=?, valeu=?, abates=?, prova=? WHERE id=?', [time(), hoje(), $pontos, $venceu ? 1 : 0, $r['valeu'] ? 1 : 0, $abates, $prova, $p['id']]);
+        $r['tarefa'] = tarefaAuto($c, $J);
         guardaProg((int)$c['id'], $J);
-        faz('UPDATE partidas SET fim=?, dia=?, pontos=?, venceu=?, valeu=? WHERE id=?', [time(), hoje(), $pontos, $venceu ? 1 : 0, $r['valeu'] ? 1 : 0, $p['id']]);
         $v = ve($c);
         solta();
         sai(['ok' => true, 'conta' => $v, 'partida' => $r]);
+
+    case 'tarefa_senha':
+        // senha do episódio: vale 1 vez por conta; 5 erradas travam por 10 minutos
+        $c = ativa();
+        limite('ep:' . ip(), 600, 600);
+        $T = tarefa();
+        if (!$T || $T['tipo'] !== 'senha') {
+            erro('tarefa', 'Esta tarefa já terminou.');
+        }
+        if (tarefaFeita($T, (int)$c['id'])) {
+            sai(['ok' => true, 'conta' => ve($c)]);
+        }
+        $dig = senhaEp(is_string($B['senha'] ?? null) ? $B['senha'] : '');
+        if (strlen($dig) < 3 || strlen($dig) > 30) {
+            erro('senha_ep', 'Digite a senha do vídeo.');
+        }
+        // a tentativa é anotada ANTES de conferir, com o banco trancado: pedidos ao mesmo tempo não passam de 5 palpites
+        $ch = 'ep' . $T['ep'] . ':c' . $c['id'];
+        tranca();
+        $t = agora();
+        $l = um('SELECT n, ate FROM limites WHERE chave=?', [$ch]);
+        $viva = $l && (int)$l['ate'] > $t;
+        if ($viva && (int)$l['n'] >= 5) {
+            solta();
+            $e = (int)$l['ate'] - $t;
+            erro('trava', 'Muitas tentativas erradas. Tente de novo em ' . (int)ceil($e / 60) . ' min.', ['espera' => $e]);
+        }
+        $n = $viva ? (int)$l['n'] + 1 : 1;
+        faz('INSERT INTO limites(chave,n,ate) VALUES(?,?,?) ON CONFLICT(chave) DO UPDATE SET n=excluded.n, ate=excluded.ate', [$ch, $n, $n === 1 || $n >= 5 ? $t + 600 : (int)$l['ate']]);
+        solta();
+        if (!hash_equals($T['senha']['hash'], hash_pbkdf2('sha256', $dig, (string)hex2bin($T['senha']['sal']), $T['senha']['voltas'], 64))) {
+            $resta = max(0, 5 - $n);
+            erro('senha_ep', 'Senha errada. ' . ($resta > 1 ? 'Confira no vídeo: restam ' . $resta . ' tentativas.' : ($resta === 1 ? 'Confira no vídeo: resta 1 tentativa.' : 'Tente de novo em 10 min.')), ['resta' => $resta] + ($resta ? [] : ['espera' => 600]));
+        }
+        tranca();
+        faz('DELETE FROM limites WHERE chave=?', [$ch]);
+        $J = progDe(um('SELECT * FROM contas WHERE id=?', [$c['id']]));
+        if (tarefaCumpre($T, $c, $J)) {
+            guardaProg((int)$c['id'], $J);
+        }
+        $v = ve($c);
+        solta();
+        sai(['ok' => true, 'conta' => $v]);
+
+    case 'tarefa':
+        // consulta aberta (sem conta): só números. Antes das 20h não diz qual é a tarefa, só que há uma marcada
+        limite('tarefa:' . ip(), 300, 600);
+        $A = tarefaArq();
+        if (!$A) {
+            sai(['ok' => true, 'tarefa' => null]);
+        }
+        if (!empty($A['ruim'])) {
+            sai(['ok' => true, 'tarefa' => null, 'arquivo' => 'erro']);
+        }
+        $T = tarefa();
+        $prox = null;
+        $ult = null;
+        foreach ($A['fila'] as $x) {
+            if ($x['ini'] > agora()) {
+                $prox = $prox ?: $x;
+            } elseif ($x['fim'] <= agora()) {
+                $ult = $x;
+            }
+        }
+        // a próxima marcada: só o episódio e o dia, nunca o tipo
+        $marcada = $prox ? ['arquivo' => 'marcada', 'ep' => $prox['ep'], 'dia' => $prox['dia']] : [];
+        $T = $T ?: ($prox ? null : $ult);
+        if (!$T) {
+            sai(['ok' => true, 'tarefa' => null] + $marcada);
+        }
+        sai(['ok' => true, 'tarefa' => ['ep' => $T['ep'], 'dia' => $T['dia'], 'tipo' => $T['tipo'], 'meta' => $T['meta'], 'jogo' => $T['jogo'], 'aberta' => agora() < $T['fim'], 'ate' => $T['fim'] * 1000,
+            'cumpriram' => (int)um('SELECT COUNT(*) n FROM tarefas WHERE episodio=?', [$T['ep']])['n'], 'coletiva' => $T['coletiva']]] + $marcada);
 
     case 'esqueci':
         $email = emailDe($B['email'] ?? '');

@@ -3,3 +3,5 @@ graphify-out/
 .graphifyignore
 __pycache__/
 bizu/saida/
+# Tarefa do episódio: o arquivo que vai para a pasta privada do servidor nunca entra no repositório
+tarefa*.json

@@ -155,6 +155,24 @@ main.espera section.sempre{display:block}
 .nivel span{font-size:13.5px;font-weight:600;color:#4a4a38;line-height:1.25}
 .nivel i{grid-column:1/-1;display:block;height:14px;border:3px solid var(--tinta);border-radius:8px;background:#fff;overflow:hidden}
 .nivel u{display:block;height:100%;width:0;background:var(--grama);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.tarefa{margin-top:16px;background:#fff7d6;border:3px solid var(--tinta);border-radius:16px;padding:12px 12px 14px}
+.tarefa.feita{background:#e3f1d3}
+.tf-topo{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.dia .tf-topo h3{margin:0;font-size:19px}
+.tf-topo span{font-size:13px;font-weight:800;background:var(--tinta);color:var(--creme);border-radius:9px;padding:5px 9px;white-space:nowrap}
+.tf-tx{font-weight:700;font-size:16px;line-height:1.3;margin-top:8px}
+.tf-and{margin-top:10px}.tf-and i{display:block;height:14px;border:3px solid var(--tinta);border-radius:8px;background:#fff;overflow:hidden}
+.tf-and u{display:block;height:100%;width:0;background:var(--grama);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.tf-and span{display:block;font-size:13.5px;font-weight:700;margin-top:4px}
+.tarefa form{margin-top:10px}.tarefa label{display:block;font-weight:800;font-size:15px;margin-bottom:5px}
+.tf-l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.tarefa input{width:100%;height:54px;border:3px solid var(--tinta);border-radius:14px;background:#fff;color:var(--tinta);padding:0 12px;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tf-l .bt{min-height:54px;padding:8px 16px;box-shadow:0 4px 0 var(--tinta)}.tf-l .bt:active{transform:translateY(4px)}
+.tf-l .bt[disabled]{background:#e4e0cf;color:#6b675a;cursor:default;box-shadow:0 0 0 var(--tinta);transform:translateY(4px)}
+#minijogos{scroll-margin-top:14px}
+@media(max-width:360px){.tf-l{grid-template-columns:minmax(0,1fr)}.tf-l .bt{width:100%}}
+.tarefa>.bt{width:100%;margin:12px 0 5px}
+.tf-rec,.tf-col{font-size:13.5px;font-weight:700;line-height:1.3;margin-top:8px;color:#4a4a38}
 .jogo{border:3px solid var(--tinta);border-radius:16px;background:#fff;padding:12px}
 .jogo b{display:block;font:400 19px/1.15 var(--g)}
 .jogo p{font-size:14.5px;font-weight:600;color:#4a4a38;line-height:1.3;margin-top:4px}
@@ -330,6 +348,17 @@ main.espera section.sempre{display:block}
    <li data-d="7"><b>7 dias</b>Semana completa e moldura</li>
    <li data-d="30" class="trava"><b>30 dias</b>Farda especial e mural</li>
   </ol>
+  <div class="tarefa" id="tarefa" hidden>
+   <div class="tf-topo"><h3 id="tf-tit">Tarefa do episódio</h3><span id="tf-rel"></span></div>
+   <p class="tf-tx" id="tf-tx"></p>
+   <div class="tf-and" id="tf-and" hidden><i aria-hidden="true"><u id="tf-barra"></u></i><span id="tf-v"></span></div>
+   <form id="tf-form" novalidate hidden><label for="tf-senha">Senha do episódio</label>
+    <div class="tf-l"><input id="tf-senha" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="bt" type="submit">Enviar</button></div>
+    <p class="erro" role="alert"></p></form>
+   <a class="bt" id="tf-ir" href="defesa" hidden>Jogar</a>
+   <p class="tf-rec" id="tf-rec"></p>
+   <p class="tf-col" id="tf-col" hidden></p>
+  </div>
   <h3>Missões de hoje</h3>
   <ul class="missoes" id="missoes"></ul>
   <div id="av-bloco" hidden><h3>Seu soldado</h3>
@@ -337,7 +366,7 @@ main.espera section.sempre{display:block}
    <div class="av-tx"><p id="av-info"></p><button class="bt claro" id="av-abre" type="button" aria-expanded="false" aria-controls="av-ed">Mudar visual</button></div></div>
    <div class="av-ed" id="av-ed" hidden></div>
    <p class="aviso-ok" id="av-msg" role="status"></p></div></div>
-  <h3>Minijogos</h3>
+  <h3 id="minijogos">Minijogos</h3>
   <div class="jogo"><b>Defesa do Quartel</b><p>Zumbis de desenho avançam por 3 caminhos. Arremesse neles e segure o muro por 90 segundos.</p>
    <p class="meu" id="jg-meu"></p><p id="jg-info"></p><a class="bt" id="jg-ir" href="defesa">Jogar</a></div>
   <div class="jogo"><b>Linha de Frente</b><p>Dois exércitos de desenho se empurram por 3 caminhos. Mande o pelotão certo e derrube a bandeira rival em 75 segundos.</p>
@@ -350,7 +379,6 @@ main.espera section.sempre{display:block}
    <a class="bt" id="bp-ir" href="chat">Abrir chat</a></div>
   <h3>Em breve</h3>
   <ul class="breve" id="breve">
-   <li><b>Tarefa do episódio</b><i>Em breve</i><span>Uma tarefa nova a cada episódio.</span></li>
    <li><b>Guerra semanal</b><i>Em breve</i><span>Os exércitos dos estados disputam a semana.</span></li>
    <li><b>Pelotões</b><i>Em breve</i><span>Cada cidade é um pelotão.</span></li>
    <li><b>Transferência</b><i>Em breve</i><span>Mude de estado levando patente e nível.</span></li>
@@ -879,10 +907,56 @@ function desenha(){
     else tx.append(el('small','',m[2]));
     li.append(tx,el('span','vl',f?'Feita':'+'+m[3]));u.append(li);
   });
-  var t=Object.keys(MED).filter(function(k){return J.med[k]}),w=$('j-med');$('minhas').hidden=!t.length;w.textContent='';
+  var t=Object.keys(MED).filter(function(k){return J.med[k]}),w=$('j-med'),eps=(C&&C.eps)||[];$('minhas').hidden=!t.length&&!eps.length;w.textContent='';
   t.forEach(function(k){var li=el('li');li.append(el('i','',MED[k][0]),document.createTextNode(MED[k][1]));w.append(li)});
+  // carimbos das tarefas de episódio cumpridas (os mais novos primeiro)
+  eps.forEach(function(n){var li=el('li','ep');li.append(el('i','','🎬'),document.createTextNode('Episódio '+n));w.append(li)});
+  tarefa();
   avDesenha();
 }
+/* ---------- Tarefa do episódio: o vídeo das 20h anuncia a tarefa e o cartão aparece das 20h às 19h59 do dia seguinte.
+   Quem confere e dá a recompensa é o servidor (a senha nunca vem para a página). O GA4 recebe só tropa_tarefa com o número do
+   episódio e o tipo da tarefa, uma vez por aparelho, nunca o @ nem a senha digitada. ---------- */
+var NOMEJ={def:'Defesa do Quartel',fre:'Linha de Frente'};
+function tfFalta(ms){var m=Math.ceil(ms/6e4),h=Math.floor(m/60),r=m%60;return m<=1?'Termina em menos de 1 min':'Termina em '+(h?h+' h':'')+(h&&r?' ':'')+(r||!h?r+' min':'')}
+function tfTexto(t){
+  var m=t.meta,j=NOMEJ[t.jogo];
+  return t.tipo==='presente'?'Responda à chamada: toque em Presente!':t.tipo==='partida'?'Jogue '+(m===1?'1 partida que vale pontos':m+' partidas que valem pontos')+(j?' na '+j:' nos minijogos')+'.'
+   :t.tipo==='pontos'?'Faça '+pt(m)+' pontos numa partida da '+j+'.':t.tipo==='zumbis'?'Espante '+pt(m)+(m===1?' zumbi':' zumbis')+' na Defesa do Quartel. Vale a soma das partidas.'
+   :t.tipo==='frente'?'Vença '+(m===1?'1 partida':m+' partidas')+' na Linha de Frente.':'Digite a senha do vídeo do episódio '+t.ep+'.';
+}
+function tfPremio(t){return '+'+t.pts+' pontos'+(t.estrelas?', '+t.estrelas+(t.estrelas>1?' estrelas':' estrela'):'')+' e o carimbo Episódio '+t.ep}
+var TFATE=0,TFT=0,TFQ='';
+// a trava vale só para a conta e o episódio em que nasceu: saiu, trocou de conta ou virou o episódio, o aviso some
+function tfSolta(){TFATE=0;if(TFT){TFT=0;var fo=$('tf-form');fo.querySelector('button').disabled=false;fo.querySelector('.erro').textContent=''}}
+function tarefa(){
+  var t=logado()&&C.tarefa,cx=$('tarefa'),resta=t?t.ate-TROPA.agora():0,q=t?C.email+'|'+t.ep:'';
+  if(q!==TFQ){TFQ=q;tfSolta()}
+  if(!t||resta<=0){cx.hidden=true;return}
+  var f=!!t.feito,m=t.meta,conta=!f&&(t.tipo==='pontos'||(m>1&&(t.tipo==='partida'||t.tipo==='zumbis'||t.tipo==='frente'))),n=t.cumpriram,ir=$('tf-ir'),col=$('tf-col');
+  cx.classList.toggle('feita',f);$('tf-tit').textContent='Tarefa do episódio '+t.ep;$('tf-rel').textContent=f?'Cumprida ✓':tfFalta(resta);
+  $('tf-tx').textContent=f?'Você ganhou '+tfPremio(t)+'.':tfTexto(t);
+  $('tf-and').hidden=!conta;if(conta){$('tf-barra').style.width=Math.max(3,Math.min(100,t.v/m*100))+'%';$('tf-v').textContent=t.tipo==='pontos'?'Sua melhor partida: '+pt(t.v)+' de '+pt(m)+' pontos':pt(t.v)+' de '+pt(m)+(t.tipo==='zumbis'?' zumbis':t.tipo==='frente'?' vitórias':' partidas')}
+  $('tf-form').hidden=f||t.tipo!=='senha';
+  // 5 senhas erradas travam por 10 minutos (quem trava é o servidor): o aviso fica à vista e o botão espera, mesmo depois de recarregar
+  var tr=!f&&t.tipo==='senha'?Math.max(TFATE,t.trava&&C.agora?C.agora+t.trava*1e3:0)-TROPA.agora():0,tb=$('tf-form').querySelector('button'),te=$('tf-form').querySelector('.erro');
+  if(tr>0){TFT=1;tb.disabled=true;te.textContent='Muitas tentativas erradas. Tente de novo em '+Math.ceil(tr/6e4)+' min.'}else if(TFT){TFT=0;tb.disabled=false;te.textContent=''}
+  var qq=!NOMEJ[t.jogo]&&t.tipo==='partida';ir.hidden=f||(!NOMEJ[t.jogo]&&!qq);if(!ir.hidden){ir.href=qq?'#minijogos':(t.jogo==='fre'?'frente':'defesa')+(APP?'.html':'');ir.textContent=qq?'Escolher um minijogo':'Jogar a '+NOMEJ[t.jogo]}
+  $('tf-rec').hidden=f;$('tf-rec').textContent='Recompensa: '+tfPremio(t)+'.';
+  col.hidden=!(t.coletiva||n);col.textContent=t.coletiva?(n>=t.coletiva?'Meta da tropa batida: '+pt(n)+' militares cumpriram.':'Meta da tropa: '+pt(n)+' de '+pt(t.coletiva)+' militares já cumpriram.'):n===1?'1 militar já cumpriu.':pt(n)+' militares já cumpriram.';
+  cx.hidden=false;
+  if(f&&CT.cumpriu(C))evento('tropa_tarefa',{episodio:t.ep,tipo:t.tipo});
+}
+$('tf-form').addEventListener('submit',function(e){
+  e.preventDefault();var f=this,i=$('tf-senha'),v=i.value.trim();if(v.replace(/[^A-Za-z0-9\u00c0-\u00ff]/g,'').length<3)return erroEm(f,'Digite a senha do vídeo.');
+  envia(f,'tarefa_senha',{senha:v},function(){i.value='';sinc()},function(r){if(r.erro==='tarefa')CT.manda('estado').then(volta);if(r.espera){TFATE=TROPA.agora()+r.espera*1e3;tarefa();return true}return false});
+});
+$('tf-ir').addEventListener('click',function(){if(C&&C.tarefa&&NOMEJ[C.tarefa.jogo])evento('tropa_jogo_abrir',{jogo:C&&C.tarefa&&C.tarefa.jogo==='fre'?'frente':'defesa'})});
+// o relógio do cartão anda sozinho; perto das 20h, quem está com a página aberta recebe a tarefa nova sem precisar recarregar
+setInterval(function(){
+  if(!logado()||document.hidden)return;tarefa();var d=new Date(TROPA.agora()-108e5);
+  if((!C.tarefa||C.tarefa.ate<=TROPA.agora())&&d.getUTCHours()===20&&d.getUTCMinutes()<10&&Date.now()-VISTO>12e4){VISTO=Date.now();CT.manda('estado').then(volta)}
+},2e4);
 if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html';$('rk-ir').href='ranking.html';$('bp-ir').href='chat.html'}
 $('av-abre').onclick=function(){var ed=$('av-ed'),ab=ed.hidden;ed.hidden=!ab;this.setAttribute('aria-expanded',ab);this.textContent=ab?'Fechar':'Mudar visual';$('av-msg').textContent='';if(ab)avEditor()};
 contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});$('rk-ir').addEventListener('click',function(){evento('tropa_ranking_abrir',{})});$('bp-ir').addEventListener('click',function(){evento('tropa_chat_abrir',{})});

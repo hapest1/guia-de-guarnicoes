@@ -310,7 +310,8 @@ function termina(){
   // a tela mostra o resultado na hora; quem registra a partida (pontos, recorde, medalha) é o servidor
   var ok=s.fim==='venceu',placar=Math.round(s.pts),meu=bil;J=TROPA.le();var r=TROPA.partida(J,placar,ok,'fre');TROPA.grava(J);
   meu.then(function(b){return b.ok?CT.manda('partida',{bilhete:b.bilhete,pontos:placar,venceu:ok}):b}).then(function(x){
-    if(x.ok||meu!==bil)return;
+    if(meu!==bil)return;
+    if(x.ok){var tf=x.partida&&x.partida.tarefa&&x.conta&&x.conta.tarefa;if(tf){linha($('f-linhas'),'Tarefa do episódio '+tf.ep+' cumprida: +'+tf.pts+' pontos na Tropa',true);if(CT.cumpriu(x.conta))evento('tropa_tarefa',{episodio:tf.ep,tipo:tf.tipo})}return}
     var u=$('f-linhas');u.textContent='';linha(u,x.erro==='rede'?'Sem conexão: esta partida não foi registrada.':x.msg||'Esta partida não foi registrada.');linha(u,'Seus pontos na Tropa não mudaram.');
     if(x.erro!=='sessao')CT.manda('estado');
   });

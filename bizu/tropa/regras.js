@@ -29,6 +29,7 @@ function dt(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+(
 // o dia do jogo é o do servidor (horário de Brasília), não o do relógio do aparelho: acerta() recebe a hora do servidor
 var DESVIO=0;
 function acerta(ms){if(ms>0)DESVIO=ms-Date.now()}
+function agora(){return Date.now()+DESVIO}
 function dia(n){return new Date(Date.now()+DESVIO-108e5+n*864e5).toISOString().slice(0,10)}
 function hoje(){return dia(0)}
 function ontem(){return dia(-1)}
@@ -53,6 +54,6 @@ function partida(J,pontos,defendeu,jogo){
   if(nivel(J.pts)>antes)r.subiu=nivel(J.pts);
   return r;
 }
-return {PAT:PAT,patente:patente,vantagem:vantagem,nivel:nivel,limiar:limiar,doNivel:doNivel,perfil:perfil,NIVEL_MAX:NIVEL_MAX,VALEM:VALEM,dt:dt,hoje:hoje,ontem:ontem,acerta:acerta,le:le,grava:grava,partida:partida};
+return {PAT:PAT,patente:patente,vantagem:vantagem,nivel:nivel,limiar:limiar,doNivel:doNivel,perfil:perfil,NIVEL_MAX:NIVEL_MAX,VALEM:VALEM,dt:dt,hoje:hoje,ontem:ontem,acerta:acerta,agora:agora,le:le,grava:grava,partida:partida};
 })();
 if(typeof module!=='undefined')module.exports=TROPA;
