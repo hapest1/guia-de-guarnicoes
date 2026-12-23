@@ -72,6 +72,20 @@ h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spaci
 .esc{padding:7px 11px;background:#fff7d6;border:2px solid var(--tinta);border-radius:10px;font-weight:700;font-size:14.5px;line-height:1.3}
 p.esc{margin-bottom:9px}
 .meu p.esc{margin-bottom:0}
+/* o desafio de sábado: quem comanda escolhe o rival */
+.des{padding:13px 14px 15px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px}
+.des p{font-weight:700;font-size:16px;line-height:1.38;overflow-wrap:anywhere}
+.des *+p,.des *+label,.des *+ul{margin-top:10px}
+.des p.leve,.des li{font-weight:600;font-size:14.5px;line-height:1.35;color:#4a4a38}
+.des label{display:block;font-weight:700;font-size:15px}
+.des select{display:block;width:100%;min-height:52px;margin-top:6px;padding:8px 12px;border:3px solid var(--tinta);border-radius:13px;background:#fff;color:var(--tinta);font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.des .bt{width:100%;margin-top:14px}
+.des .lig{display:block;min-height:44px;margin:14px auto 0;padding:6px 14px;border:0;background:none;font-weight:700;font-size:15px;text-decoration:underline;cursor:pointer}
+.des .ruim{color:#a3260f}
+.des li{padding:7px 0;overflow-wrap:anywhere}
+.des li+li{border-top:2px solid var(--areia)}
+.quem-d{margin-bottom:6px;font-size:13.5px;font-weight:700;line-height:1.3;text-align:center;color:#5b5a45}
+.duelos li.eu .quem-d{color:#3d3512}
 /* 3. os duelos de hoje e 5. os dias anteriores */
 .duelos{display:grid;gap:7px}
 .duelos li{padding:10px 12px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
@@ -160,6 +174,10 @@ p.esc{margin-bottom:9px}
    <h2 id="meu-h">Seu duelo de hoje</h2>
    <div class="meu" id="meu-c"></div>
   </section>
+  <section id="desafio" aria-labelledby="desafio-h" hidden>
+   <h2 id="desafio-h">Desafio de sábado</h2>
+   <div class="des"><div id="des-c"></div><p class="leve" id="des-m" role="status" hidden></p></div>
+  </section>
   <section id="hoje" aria-labelledby="hoje-h">
    <h2 id="hoje-h">Duelos de hoje</h2>
    <p class="nota" id="hoje-v" hidden></p>
@@ -181,11 +199,12 @@ p.esc{margin-bottom:9px}
    <ul class="como" role="list">
     <li>A guerra é entre os exércitos dos estados. Cada temporada vai de segunda, 0h, a domingo, 18h.</li>
     <li>De segunda a sexta, o seu estado enfrenta um rival de tamanho parecido, um diferente por dia. Vitória vale 3 pontos; empate, 1.</li>
-    <li>Sábado é dia de desafio em dobro: cada estado enfrenta o vizinho de placar. Vitória vale 6; empate, 2.</li>
+    <li>Sábado é dia de desafio em dobro: o comandante do estado escolhe o rival até sexta, à meia-noite. Vitória vale 6; empate, 2.</li>
+    <li>Só coronel ou tenente-coronel lança o desafio. Vale escolher quem está na frente no placar ou até 3 posições atrás. Se dois estados querem o mesmo rival, leva quem estiver melhor no placar. Quem ficou sem par enfrenta o vizinho de placar.</li>
     <li>Domingo é a final entre os 2 primeiros do placar, até as 18h. O campeão sai no episódio das 20h.</li>
     <li>Força do estado no dia: a soma das 10 melhores partidas do dia (vale a melhor de cada militar), mais 1% por militar que lutou, até 20%.</li>
     <li>Só vale partida jogada com a conta, em qualquer minijogo.</li>
-    <li>De segunda a sexta, o estado de folga no dia ganha os 3 pontos de uma vitória se alguém lutar. No sábado, o último do placar folga e ganha 2 pontos se alguém lutar.</li>
+    <li>De segunda a sexta, o estado de folga no dia ganha os 3 pontos de uma vitória se alguém lutar. No sábado, quem sobra no fim do placar folga e ganha 2 pontos se alguém lutar.</li>
     <li class="premio" id="como-p"></li>
    </ul>
   </section>
@@ -210,7 +229,7 @@ var CT=TROPA_CONTA,APP=CT.APP,CASA=APP?'index.html':'./',NS='http://www.w3.org/2
 var UF={};
 'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1]});
 var FASES=['duelo','dobro','final','apuracao','encerrada'],SEMANA=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'],CURTO=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
-var dados=null,marca='',lendo=false,falha='',desvio=0,ultima=0,alvo=0,zerou=0,todos=false,abertos={},visto=false;
+var dados=null,marca='',lendo=false,falha='',desvio=0,ultima=0,alvo=0,zerou=0,todos=false,abertos={},visto=false,escolha='',mandando=false;
 $('volta').href=CASA;$('ir-ranking').href=APP?'ranking.html':'ranking';$('ir-chat').href=APP?'chat.html':'chat';
 
 // tudo o que vem do servidor entra como texto (textContent); o nome do estado sai da sigla
@@ -319,10 +338,56 @@ function meu(){
     return;
   }
   for(i=0;i<H.duelos.length;i++)if(H.duelos[i].a===eu.uf||H.duelos[i].b===eu.uf){d=H.duelos[i];break}
+  if(d&&d.desafio)c.append(el('p','quem-d','Desafio de '+nome(d.desafio)));
   c.append(duelo(d||{a:eu.uf,b:eu.rival,fa:null,fb:null},H.escondido,!!d&&d.b===eu.uf));
   if(H.escondido)c.append(el('p','esc','Placar escondido até o episódio das 20h'));
   melhor(c,eu);resumo(c,eu);
   c.append(botao('Lutar agora',LUTA,'tropa_guerra_lutar'));
+}
+// o desafio de sábado: quem comanda escolhe o rival; os outros veem o que foi lançado
+function recado(t,ruim){var m=$('des-m');m.textContent=t||'';m.className=ruim?'ruim':'leve';m.hidden=!t}
+function desafio(){
+  var D=dados.desafio,eu=dados.eu,E=eu&&eu.desafio,c=$('des-c'),l=D&&Array.isArray(D.lista)?D.lista:[],foco=document.activeElement&&document.activeElement.id,s,b,o,lb,ul;
+  c.textContent='';$('desafio').hidden=!(D&&D.aberto);
+  if(!D||!D.aberto)return;
+  if(!E)c.append(el('p','','No sábado, a guerra vale o dobro e o comandante de cada estado escolhe o rival.'));
+  else{
+    c.append(el('p','',E.rival?'Seu estado desafiou '+nome(E.rival)+'.':'Seu estado ainda não escolheu o rival de sábado.'));
+    if(Array.isArray(E.por)&&E.por.length)c.append(el('p','leve','Desafiaram o seu estado: '+E.por.map(nome).join(', ')+'.'));
+    if(E.pode&&Array.isArray(E.opcoes)&&E.opcoes.length){
+      if(E.opcoes.indexOf(escolha)<0)escolha=E.opcoes.indexOf(E.rival)>=0?E.rival:'';
+      lb=el('label','','Você comanda. Escolha o rival');s=el('select');s.id='des-uf';lb.htmlFor='des-uf';
+      o=el('option','','Escolha um estado');o.value='';s.append(o);
+      E.opcoes.forEach(function(u){var n=dados.placar.findIndex(function(x){return x.uf===u})+1;o=el('option','',nome(u)+' ('+n+'º no placar)');o.value=u;s.append(o)});
+      s.value=escolha;
+      b=el('button','bt',E.rival?'Trocar rival':'Lançar desafio');b.type='button';b.id='des-ok';
+      b.disabled=mandando||!escolha||escolha===E.rival;s.disabled=mandando;
+      s.onchange=function(){escolha=s.value;recado('');b.disabled=mandando||!escolha||escolha===E.rival};
+      b.onclick=function(){lanca(escolha)};
+      c.append(lb,s,b);
+      if(E.rival){o=el('button','lig','Cancelar o desafio');o.type='button';o.id='des-nao';o.disabled=mandando;o.onclick=function(){lanca('')};c.append(o)}
+    }else if(E.comando)c.append(el('p','leve','Você comanda o exército hoje, mas só coronel ou tenente-coronel lança o desafio.'));
+    else if(E.cmd)c.append(el('p','leve','Comandante hoje: '+E.cmd+' ('+String(E.pat).toLowerCase()+').'+(E.oficial?'':' Só coronel ou tenente-coronel lança o desafio.')));
+    else c.append(el('p','leve','Ninguém comanda o exército hoje. Comanda o militar de maior patente que jogou nos últimos 7 dias.'));
+  }
+  if(l.length){
+    ul=el('ul');ul.id='des-l';ul.setAttribute('role','list');
+    l.forEach(function(x){ul.append(el('li','',nome(x.uf)+' desafiou '+nome(x.rival)))});c.append(ul);
+  }
+  c.append(el('p','leve','O desafio fecha na sexta, à meia-noite.'));
+  if(foco&&/^des-/.test(foco)&&$(foco)&&!$(foco).disabled)$(foco).focus({preventScroll:true});
+}
+function lanca(uf){
+  if(mandando)return;
+  if(lendo){setTimeout(function(){lanca(uf)},300);return}
+  mandando=true;recado('Enviando…');desafio();
+  CT.api('guerra_desafio',{rival:uf}).then(function(r){
+    mandando=false;
+    if(r&&r.ok===true&&r.placar&&r.desafio){
+      escolha=uf;aplica(r);desafio();recado(uf?'Desafio lançado: '+nome(uf)+' é o rival de sábado.':'Desafio cancelado.');
+      evento('tropa_guerra_desafio',{tipo:uf?'lancou':'cancelou'});
+    }else{desafio();recado(r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='calma'?'Muitos pedidos seguidos. Espere um pouco e tente de novo.':r&&r.msg?String(r.msg):'Não deu certo agora. Tente de novo em instantes.',true)}
+  });
 }
 // 3. os duelos de hoje: lista curta, com "ver todos" quando passa de 6
 function hoje(){
@@ -333,7 +398,8 @@ function hoje(){
   $('hoje-e').hidden=!H.escondido||!l.length;
   ul.textContent='';
   for(i=0;i<n;i++){
-    li=el('li',eu&&eu.uf&&(l[i].a===eu.uf||l[i].b===eu.uf)?'eu':'');li.append(duelo(l[i],H.escondido,false));ul.append(li);
+    li=el('li',eu&&eu.uf&&(l[i].a===eu.uf||l[i].b===eu.uf)?'eu':'');if(l[i].desafio)li.append(el('p','quem-d','Desafio de '+nome(l[i].desafio)));
+    li.append(duelo(l[i],H.escondido,false));ul.append(li);
   }
   if(!l.length){li=el('li');li.append(el('p','',fin?'Não há final hoje.':'Hoje não há duelos.'));ul.append(li)}
   $('hoje-f').hidden=fin||!fo.length;
@@ -375,6 +441,7 @@ function dias(){
     ul.setAttribute('role','list');
     lista.forEach(function(x){
       var li=el('li');
+      if(x.desafio)li.append(el('p','quem-d','Desafio de '+nome(x.desafio)));
       li.append(duelo({a:x.a,b:x.b,fa:num(x.fa),fb:num(x.fb)},false,false),el('p','res',x.r==='a'?'Vitória: '+nome(x.a):x.r==='b'?'Vitória: '+nome(x.b):x.r==='e'?'Empate':'Sem combate'));
       ul.append(li);
     });
@@ -402,7 +469,7 @@ function premios(){
     ul.append(li);
   });
 }
-function desenha(){faixa();taca();meu();hoje();placar();dias();premios()}
+function desenha(){faixa();taca();meu();desafio();hoje();placar();dias();premios()}
 // a caixa de espera ou de erro (antes da primeira resposta) e o rodapé (depois)
 function aviso(){
   var tem=!!dados,h=new Date(ultima);
@@ -410,17 +477,20 @@ function aviso(){
   if(!tem){$('estado-t').textContent=falha||'Carregando a guerra…';$('de-novo').hidden=!falha||lendo;return}
   $('hora').textContent=falha||'Atualizado às '+('0'+h.getHours()).slice(-2)+':'+('0'+h.getMinutes()).slice(-2);
 }
+// guarda a resposta e só redesenha quando algo mudou: quem está lendo não perde o lugar
+function aplica(r){
+  if(!Array.isArray(r.hoje.duelos))r.hoje.duelos=[];
+  var a=num(r.agora),m;r.agora=0;m=JSON.stringify(r);r.agora=a;
+  falha='';ultima=Date.now();if(a>0)desvio=a-ultima;
+  if(m!==marca||!dados){marca=m;dados=r;desenha()}else relogio();
+}
 function carrega(quieto){
-  if(lendo)return;
+  if(lendo||mandando)return;
   lendo=true;if(!quieto||!dados){falha='';aviso()}
   CT.api('guerra',{}).then(function(r){
     lendo=false;
     if(r&&r.ok===true&&r.temporada&&r.hoje&&Array.isArray(r.placar)&&Array.isArray(r.dias)){
-      if(!Array.isArray(r.hoje.duelos))r.hoje.duelos=[];
-      var a=num(r.agora),m;r.agora=0;m=JSON.stringify(r);r.agora=a;
-      falha='';ultima=Date.now();if(a>0)desvio=a-ultima;
-      // só redesenha quando algo mudou: quem está lendo não perde o lugar
-      if(m!==marca||!dados){marca=m;dados=r;desenha()}else relogio();
+      aplica(r);
       if(!visto){visto=true;evento('tropa_guerra_ver',{fase:fase(),conta:r.eu?'sim':'nao'})}
     }else falha=r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='calma'?'Muitos pedidos seguidos. Espere um pouco e tente de novo.':'A guerra não abriu agora. Tente de novo em instantes.';
     aviso();

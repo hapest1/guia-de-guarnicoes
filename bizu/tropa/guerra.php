@@ -7,7 +7,11 @@ if (!function_exists('sai')) { http_response_code(404); exit; }
    - Temporada: de segunda, 0h, a domingo, 18h. O campeão aparece no domingo às 20h (hora do episódio).
    - Segunda a sexta: os 27 estados, em ordem de alistados, formam 5 chaves (6, 6, 5, 5 e 5). Na chave, cada dia
      tem um rival diferente e ninguém se repete. Vitória 3 pontos, empate 1. Na chave de 5, cada estado folga 1 dia.
-   - Sábado: cada estado enfrenta o vizinho de placar (1º x 2º, 3º x 4º...), valendo o dobro (6 e 2). O último folga.
+   - Sábado: dia de desafio, valendo o dobro (6 e 2). De segunda a sexta, o comandante do estado (o militar de maior
+     patente que jogou nos últimos 7 dias, se for coronel ou tenente-coronel) escolhe o rival: qualquer estado que esteja
+     na frente do seu no placar da hora, ou até 3 posições atrás. No sábado, os desafios valem na ordem do placar de sexta:
+     quem está melhor colocado escolhe primeiro; se o rival já foi levado, o desafio cai. Quem ficou sem par enfrenta o
+     vizinho de placar (1º x 2º, 3º x 4º...), e o último folga.
    - Domingo, até 18h: final entre os 2 primeiros do placar. Empate na final: fica com quem estava na frente.
    - Força do estado no dia: soma das 10 melhores partidas do dia (de cada conta vale só a melhor) + 1% por conta
      que lutou, até +20%. Sem ninguém lutando, a força é 0 e não há ponto: quem não luta não ganha nada.
@@ -29,12 +33,14 @@ const GUERRA_MELHORES = 10;    // partidas que somam na força do dia
 const GUERRA_ESCONDE = 15;     // domingo: hora em que o placar da final some
 const GUERRA_FIM = 18;         // domingo: hora em que a final acaba
 const GUERRA_ANUNCIO = 20;     // domingo: hora em que o campeão aparece
+const GUERRA_ATRAS = 3;        // desafio de sábado: quantas posições atrás da sua o comandante pode escolher
+const GUERRA_DESAFIA = 600;    // só coronel (1 a 300) e tenente-coronel (301 a 600) lançam o desafio
 const GUERRA_PROVA_DESDE = 1797984660;   // 22/12/2026 21h11: desde aí toda partida já guarda a "prova" (os pontos que valem)
 
 function guerra_tabelas(): void
 {
     static $ok = false;
-    if ($ok || ($ok = meta('guerra_tabelas') === '2')) {
+    if ($ok || ($ok = meta('guerra_tabelas') === '3')) {
         return;
     }
     db()->exec('CREATE TABLE IF NOT EXISTS guerra_premios(temporada TEXT NOT NULL, conta_id INTEGER NOT NULL, tipo TEXT NOT NULL, uf TEXT NOT NULL,
@@ -42,11 +48,18 @@ function guerra_tabelas(): void
     db()->exec('CREATE INDEX IF NOT EXISTS guerra_premios_conta ON guerra_premios(conta_id, temporada)');
     // a força do dia e a melhor partida de cada conta saem só deste índice, sem ler a tabela
     db()->exec('CREATE INDEX IF NOT EXISTS partidas_guerra ON partidas(dia, uf, conta_id, prova, fim)');
+    // o desafio de sábado: um por estado e semana
+    db()->exec('CREATE TABLE IF NOT EXISTS guerra_desafios(seg TEXT NOT NULL, uf TEXT NOT NULL, rival TEXT NOT NULL, criado INTEGER NOT NULL, PRIMARY KEY(seg, uf))');
+    if (meta('guerra_tabelas') === '2') {
+        meta('guerra_tabelas', '3');       // banco que já tinha a guerra: só faltava a tabela dos desafios
+        $ok = true;
+        return;
+    }
     // roda uma vez só. Partidas de antes da coluna "prova" existir: valem os pontos registrados...
     db()->exec('UPDATE partidas SET prova=pontos WHERE prova=0 AND pontos>0 AND fim>0 AND fim<' . GUERRA_PROVA_DESDE);
     // ...e as da Linha de Frente de antes da guerra ganham o mesmo teto de tempo das novas (a mesma conta do api.php)
     db()->exec("UPDATE partidas SET prova=MIN(prova, teto*(3375+55*MIN(75, MAX(0, fim-inicio)+2))/7500) WHERE jogo='fre' AND fim>0 AND prova>0");
-    meta('guerra_tabelas', '2');
+    meta('guerra_tabelas', '3');
     $ok = true;
 }
 // chamada pelo api.php ANTES de apagar as partidas de uma conta: os dias que já acabaram ficam guardados como foram
@@ -194,6 +207,37 @@ function guerra_pares_placar(array $ordem): array
     }
     return $pares;
 }
+// os desafios lançados numa semana: uf => rival
+function guerra_desafios(string $seg): array
+{
+    guerra_tabelas();
+    $r = [];
+    foreach (todos('SELECT uf, rival FROM guerra_desafios WHERE seg=? ORDER BY criado, uf', [$seg]) as $x) {
+        $r[(string)$x['uf']] = (string)$x['rival'];
+    }
+    return $r;
+}
+// sábado: primeiro os desafios, na ordem do placar; depois, vizinhos de placar entre quem sobrou.
+// $D: os desafios (uf => rival). Devolve os pares; o par que nasceu de desafio leva quem desafiou em 3º: [a, b, a]
+function guerra_pares_sabado(array $ordem, array $D): array
+{
+    $pares = [];
+    $livre = array_fill_keys($ordem, true);
+    foreach ($ordem as $u) {
+        $r = $D[$u] ?? '';
+        if ($r !== '' && $r !== $u && isset($livre[$u], $livre[$r])) {
+            $pares[] = [$u, $r, $u];
+            unset($livre[$u], $livre[$r]);
+        }
+    }
+    return array_merge($pares, guerra_pares_placar(array_keys($livre)));
+}
+// quem o estado pode desafiar agora: todos os da frente e até GUERRA_ATRAS posições atrás
+function guerra_alvos(array $ordem, string $uf): array
+{
+    $i = array_search($uf, $ordem, true);
+    return $i === false ? [] : array_values(array_diff(array_slice($ordem, 0, $i + 1 + GUERRA_ATRAS), [$uf]));
+}
 
 /* ---------- força ---------- */
 // uf => [força, contas que lutaram, soma das melhores, corte (a 10ª melhor; 0 se menos de 10 lutaram)]
@@ -251,7 +295,8 @@ function guerra_apura(array &$P, string $dia, string $tipo, array $pares, array 
     [$vit, $emp, $fol] = guerra_pontos($tipo);
     $duelos = [];
     $folga = [];
-    foreach ($pares as [$a, $b]) {
+    foreach ($pares as $par) {
+        [$a, $b] = $par;
         $fa = (int)($F[$a][0] ?? 0);
         $P[$a]['f'] += $fa;
         if ($b === null) {
@@ -280,7 +325,7 @@ function guerra_apura(array &$P, string $dia, string $tipo, array $pares, array 
             $P[$a]['e']++;
             $P[$b]['e']++;
         }
-        $duelos[] = ['a' => $a, 'b' => $b, 'fa' => $fa, 'fb' => $fb, 'r' => $r];
+        $duelos[] = ['a' => $a, 'b' => $b, 'fa' => $fa, 'fb' => $fb, 'r' => $r] + (isset($par[2]) ? ['desafio' => $par[2]] : []);
     }
     return ['dia' => $dia, 'tipo' => $tipo, 'duelos' => $duelos, 'folga' => $folga];
 }
@@ -303,10 +348,11 @@ function guerra_estado(int $t): array
     $i = (int)date('N', $t) - 1;            // 0 = segunda ... 6 = domingo
     $hoje = guerra_mais($seg, $i);
     $dom = guerra_mais($seg, 6);
+    $D = guerra_desafios($seg);
     $dias = [];
     for ($d = 0; $d < min($i, 6); $d++) {
         $dia = guerra_mais($seg, $d);
-        $pares = $d < 5 ? guerra_pares_chaves($ordem0, $d) : guerra_pares_placar(guerra_ordem($P));
+        $pares = $d < 5 ? guerra_pares_chaves($ordem0, $d) : guerra_pares_sabado(guerra_ordem($P), $D);
         $dias[] = guerra_apura($P, $dia, $d < 5 ? 'duelo' : 'dobro', $pares, guerra_fechado($dia, $t));
     }
     $ordem = guerra_ordem($P);
@@ -314,7 +360,7 @@ function guerra_estado(int $t): array
         'proxima' => guerra_hora(guerra_mais($seg, 7), 0), 'dias' => $dias, 'escondido' => false, 'campeao' => null, 'resultado' => null];
     if ($i < 6) {
         $E['fase'] = $E['tipo'] = $i < 5 ? 'duelo' : 'dobro';
-        $pares = $i < 5 ? guerra_pares_chaves($ordem0, $i) : guerra_pares_placar($ordem);
+        $pares = $i < 5 ? guerra_pares_chaves($ordem0, $i) : guerra_pares_sabado($ordem, $D);
         $F = guerra_forcas($hoje);
     } else {
         $E['tipo'] = 'final';
@@ -341,16 +387,22 @@ function guerra_estado(int $t): array
             }
         }
     }
+    // o desafio de sábado: aberto de segunda a sexta. Só saem as siglas dos estados
+    $E['desafio'] = ['aberto' => $i < 5, 'fecha' => guerra_hora(guerra_mais($seg, 5), 0), 'lista' => []];
+    foreach ($D as $u => $r) {
+        $E['desafio']['lista'][] = ['uf' => $u, 'rival' => $r];
+    }
     [$E['vit'], $E['emp'], $E['fol']] = guerra_pontos($E['tipo']);
     $E['duelos'] = [];
     $E['folga'] = [];
     $E['rival'] = [];
-    foreach ($pares as [$a, $b]) {
+    foreach ($pares as $par) {
+        [$a, $b] = $par;
         if ($b === null) {
             $E['folga'][] = $a;
             continue;
         }
-        $E['duelos'][] = ['a' => $a, 'b' => $b, 'fa' => (int)($F[$a][0] ?? 0), 'fb' => (int)($F[$b][0] ?? 0), 'ja' => (int)($F[$a][1] ?? 0), 'jb' => (int)($F[$b][1] ?? 0)];
+        $E['duelos'][] = ['a' => $a, 'b' => $b, 'fa' => (int)($F[$a][0] ?? 0), 'fb' => (int)($F[$b][0] ?? 0), 'ja' => (int)($F[$a][1] ?? 0), 'jb' => (int)($F[$b][1] ?? 0)] + (isset($par[2]) ? ['desafio' => $par[2]] : []);
         $E['rival'][$a] = $b;
         $E['rival'][$b] = $a;
     }
@@ -475,6 +527,37 @@ function guerra_conta(array $B): ?array
     }
     return $c;
 }
+// o comandante do estado agora: a linha de pelotao_contas(), ou null (a mesma conta das alianças)
+function guerra_cmd(string $uf, int $t): ?array
+{
+    if ($uf === '' || !is_file(__DIR__ . '/parceria.php')) {
+        return null;
+    }
+    require_once __DIR__ . '/parceria.php';
+    return parc_cmd($uf, '', $t);
+}
+// o que quem joga vê do desafio do estado dele: se comanda, se pode lançar, o rival escolhido e as opções
+function guerra_eu_desafio(array $c, string $uf, array $E): ?array
+{
+    if ($uf === '' || !$E['desafio']['aberto']) {
+        return null;
+    }
+    $cmd = guerra_cmd($uf, agora());
+    $sou = $cmd && $cmd['id'] === (int)$c['id'];
+    $pode = $cmd && $cmd['ordem'] > 0 && $cmd['ordem'] <= GUERRA_DESAFIA;
+    $rival = '';
+    $por = [];
+    foreach ($E['desafio']['lista'] as $x) {
+        if ($x['uf'] === $uf) {
+            $rival = $x['rival'];
+        }
+        if ($x['rival'] === $uf) {
+            $por[] = $x['uf'];
+        }
+    }
+    return ['comando' => $sou, 'pode' => $sou && $pode, 'oficial' => $pode, 'cmd' => $cmd && !$sou ? $cmd['nome'] : '', 'pat' => $cmd ? $cmd['patente'] : '', 'rival' => $rival, 'por' => $por,
+        'opcoes' => $sou && $pode ? guerra_alvos(array_column($E['placar'], 'uf'), $uf) : []];
+}
 function guerra_eu(array $c, array $E): array
 {
     $uf = lugarDe($c)[1];
@@ -497,7 +580,7 @@ function guerra_eu(array $c, array $E): array
     }
     // com o placar da final escondido, não diz se a partida está entre as 10 do estado (seria uma pista do placar)
     return ['uf' => $uf, 'rival' => (string)($E['rival'][$uf] ?? ''), 'melhor' => $melhor, 'conta' => $E['escondido'] ? null : $melhor > 0 && $melhor >= (int)($E['corte'][$uf] ?? 0),
-        'dias' => $dias, 'pos' => $pos, 'premios' => $premios];
+        'dias' => $dias, 'pos' => $pos, 'premios' => $premios, 'desafio' => guerra_eu_desafio($c, $uf, $E)];
 }
 // o que a página recebe. $tudo = sem esconder o placar da final (só para o pedido assinado da equipe)
 function guerra_resposta(array $E, bool $tudo): array
@@ -515,6 +598,7 @@ function guerra_resposta(array $E, bool $tudo): array
         'temporada' => ['id' => $E['seg'], 'n' => $E['n'], 'fase' => $E['fase'], 'dia' => $E['dia'], 'fim' => $E['fim'] * 1000, 'anuncio' => $E['anuncio'] * 1000, 'proxima' => $E['proxima'] * 1000,
             't1' => $E['n'] === 0 ? guerra_t1() : ''],
         'hoje' => ['dia' => $E['hoje'], 'tipo' => $E['tipo'], 'vit' => $E['vit'], 'emp' => $E['emp'], 'fol' => $E['fol'], 'escondido' => $esc, 'duelos' => $duelos, 'folga' => $E['folga']],
+        'desafio' => ['aberto' => $E['desafio']['aberto'], 'fecha' => $E['desafio']['fecha'] * 1000, 'lista' => $E['desafio']['lista']],
         'placar' => $E['placar'], 'dias' => $E['dias'], 'campeao' => $E['campeao'],
         'anterior' => $ant && $ant['uf'] !== '' ? ['id' => $ant['id'], 'n' => $ant['n'], 'uf' => $ant['uf'], 'vice' => $ant['vice'], 'terceiro' => $ant['terceiro']] : null];
 }
@@ -533,6 +617,51 @@ function guerra_pedido(string $a, array $B): void
         $r = guerra_resposta($E, false);
         $c = guerra_conta($B);
         $r['eu'] = $c ? guerra_eu($c, $E) : null;
+        sai($r);
+    }
+    if ($a === 'guerra_desafio') {
+        // o comandante do estado escolhe o rival de sábado ({rival:'XX'}), troca ou desiste ({rival:''}), de segunda a sexta
+        $c = ativa();
+        $id = (int)$c['id'];
+        limite('guerra_desafio:' . $id, 30, 3600);
+        $rival = $B['rival'] ?? null;
+        if (!is_string($rival) || ($rival !== '' && !in_array($rival, GUERRA_UFS, true))) {
+            erro('desafio_rival', 'Escolha um estado da lista.');
+        }
+        tranca();
+        $t = agora();
+        $c = um('SELECT * FROM contas WHERE id=?', [$id]);
+        if (!$c || !in_array($c['estado'], ['ativa', 'dono'], true)) {
+            erro('sessao', 'Entre de novo na sua conta.');
+        }
+        $uf = lugarDe($c)[1];
+        if (!in_array($uf, GUERRA_UFS, true)) {
+            erro('desafio_lugar', 'Escolha na conta a cidade onde você quer servir para ter um exército.');
+        }
+        $E = guerra_estado($t);
+        if (!$E['desafio']['aberto']) {
+            erro('desafio_fechado', 'O desafio fecha na sexta, à meia-noite. Na segunda abre o da próxima semana.');
+        }
+        $cmd = guerra_cmd($uf, $t);
+        if (!$cmd || $cmd['id'] !== $id) {
+            erro('desafio_cmd', 'Só o comandante do estado lança o desafio.' . ($cmd ? ' Hoje o comandante é ' . $cmd['nome'] . '.' : ' Jogue uma partida: comanda quem está jogando.'));
+        }
+        if ($cmd['ordem'] < 1 || $cmd['ordem'] > GUERRA_DESAFIA) {
+            erro('desafio_patente', 'Só coronel ou tenente-coronel lança o desafio.');
+        }
+        if ($rival !== '' && !in_array($rival, guerra_alvos(array_column($E['placar'], 'uf'), $uf), true)) {
+            erro('desafio_rival', 'Escolha um estado que esteja na frente do seu no placar ou até ' . GUERRA_ATRAS . ' posições atrás.');
+        }
+        if ($rival === '') {
+            faz('DELETE FROM guerra_desafios WHERE seg=? AND uf=?', [$E['seg'], $uf]);
+        } else {
+            faz('INSERT INTO guerra_desafios(seg, uf, rival, criado) VALUES(?,?,?,?) ON CONFLICT(seg, uf) DO UPDATE SET rival=excluded.rival, criado=excluded.criado', [$E['seg'], $uf, $rival, $t]);
+        }
+        solta();
+        // responde a mesma leitura da página, já com o que mudou
+        $E = guerra_estado($t);
+        $r = guerra_resposta($E, false);
+        $r['eu'] = guerra_eu(um('SELECT * FROM contas WHERE id=?', [$id]), $E);
         sai($r);
     }
     if ($a === 'guerra_apura') {

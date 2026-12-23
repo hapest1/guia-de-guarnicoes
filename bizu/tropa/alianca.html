@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alianças · Avante, Tropa! (beta)</title>
+<meta name="description" content="Alianças do jogo Avante, Tropa!: os exércitos de dois estados combinam uma meta conjunta da semana, em dias de luta.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#112519">
+<link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
+:root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:var(--areia);color:var(--tinta);font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select{font:inherit;color:inherit}
+a{color:inherit}
+ul,ol{list-style:none;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #1667c9;outline-offset:3px}
+.so-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.topo{background:var(--mata);color:var(--creme);padding:4px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));padding-top:max(4px,env(safe-area-inset-top))}
+.topo :focus-visible{outline-color:#6fb1ff}
+.dentro{max-width:720px;margin:0 auto}
+.volta{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf}
+h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px}
+main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em;text-transform:uppercase;overflow-wrap:anywhere}
+.nota{margin:-3px 2px 9px;font-size:14.5px;font-weight:600;line-height:1.35;color:#4a4a38;overflow-wrap:anywhere}
+.lista+.nota,#lista-n{margin-top:9px}
+.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
+.tag.ok{background:var(--verde)}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation;overflow-wrap:anywhere}
+.bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
+.bt[disabled]{opacity:.6;cursor:default}
+.bt.claro{background:var(--creme)}
+.bt.quer{background:#ffb199}
+.caixa{padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance}
+.caixa .bt{width:100%;max-width:360px;margin-top:14px}
+/* 1. faixa da semana */
+.temp{padding:13px 15px 14px;background:var(--ouro);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.temp-n{font:400 clamp(21px,6.6vw,28px)/1.05 var(--g);letter-spacing:-.01em;text-transform:uppercase}
+.temp-f{margin-top:6px;font-weight:700;font-size:15.5px;line-height:1.32}
+.rel{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:11px;padding:8px 12px;background:var(--tinta);color:var(--creme);border-radius:12px;font-weight:600;font-size:14.5px;line-height:1.3}
+.rel b{font:400 19px/1.15 var(--g);color:var(--ouro);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 2. cartões: a aliança do estado, a proposta e o pedido enviado */
+.meu{padding:14px 14px 16px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.meu h3{font:400 clamp(22px,7vw,30px)/1.08 var(--g);letter-spacing:-.01em;overflow-wrap:anywhere}
+.meu p+h3{margin-top:3px}
+.meu h3+small{display:block;margin-top:2px;font-size:14px;font-weight:700;color:#5b5a45;overflow-wrap:anywhere}
+.meu p{margin-top:11px;font-weight:700;font-size:16px;line-height:1.38;overflow-wrap:anywhere}
+.meu p:first-child{margin-top:0}
+.meu p.leve{font-weight:600;font-size:14.5px;color:#4a4a38}
+.meu .bt{width:100%;margin-top:14px}
+.meta{margin-top:12px;padding:10px 12px 12px;background:#fff7d6;border:3px solid var(--tinta);border-radius:13px}
+.meta.ok{background:#e3f1d3}
+.meta p{margin:0;font-size:15.5px}
+.meta p.lados{margin-top:8px;font-weight:600;font-size:14.5px;color:#3d3d2e}
+.meta i{display:block;height:16px;margin-top:8px;background:#fff;border:3px solid var(--tinta);border-radius:9px;overflow:hidden}
+.meta u{display:block;height:100%;background:var(--grama);border-right:3px solid var(--tinta)}
+.meta u.zero{border-right:0}
+.selo{display:inline-block;margin-top:9px;padding:3px 10px;border:2px solid var(--tinta);border-radius:9px;background:var(--verde);color:var(--creme);font:700 12.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.esc{padding:7px 11px;background:#fff7d6;border:2px solid var(--tinta);border-radius:10px;font-weight:700;font-size:14.5px;line-height:1.3}
+p.esc{margin:0 0 9px}
+.fala{margin:10px 2px 0;font-weight:800;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.fala:empty{display:none}
+.fala.ruim{color:#8f1d12}
+.dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dois .bt{padding-left:8px;padding-right:8px}
+/* pedidos recebidos: um cartão por pedido, com os 2 botões embaixo */
+.ped{display:grid;gap:9px}
+.ped li{padding:12px 12px 15px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.ped .dois{margin-top:12px}
+/* 3. lista das alianças do país */
+.lista{display:grid;gap:7px}
+.lista li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.lista li.eu{background:var(--ouro)}
+.lista li.vazio{display:block;padding:14px;font-weight:700;font-size:16px;line-height:1.38;text-align:center}
+.pos{display:grid;place-items:center;font:400 16px/1 var(--g);font-variant-numeric:tabular-nums}
+.med{display:block;width:36px;height:44px}
+.med text{font:400 14px/1 var(--g);fill:var(--tinta)}
+.m1{color:#ffcd46}
+.lista li.eu .m1{color:#fff3c4}
+.quem{min-width:0}
+.quem b{display:block;font-weight:800;font-size:16.5px;line-height:1.3;overflow-wrap:anywhere}
+.quem b .um{display:block}
+.quem small{display:block;font-size:13.5px;font-weight:600;line-height:1.32;color:#5b5a45;overflow-wrap:anywhere}
+.lista li.eu small{color:#3d3512}
+.val{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.val b{font:400 19px/1.05 var(--g);font-variant-numeric:tabular-nums}
+.val small{font-size:12.5px;font-weight:600;line-height:1.3;color:#5b5a45}
+.campo{display:block;margin:0 0 10px}
+.meu .campo{margin:11px 0 0}
+.campo span{display:block;margin:0 2px 4px;font-size:14px;font-weight:700;color:#4a4a38}
+.campo select{display:block;width:100%;min-height:52px;padding:8px 44px 8px 12px;-webkit-appearance:none;appearance:none;background:var(--creme) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%2314160f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/22px;border:3px solid var(--tinta);border-radius:14px;font-weight:700;font-size:17px;text-overflow:ellipsis}
+.campo select[disabled]{opacity:.6}
+.lista+.bt{margin-top:10px}
+.saida{margin-top:16px}
+.saida .bt{width:100%}
+.saida .nota{margin:10px 2px 0}
+@media (max-width:359px){.lista li{grid-template-columns:32px minmax(0,1fr) auto;gap:8px}.val b{font-size:17px}}
+/* 4. como funciona */
+.como{padding:6px 14px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.como li{padding:9px 0;font-size:15.5px;font-weight:600;line-height:1.42}
+.como li+li{border-top:2px solid var(--areia)}
+.como li.premio{font-weight:800}
+.vai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
+.vai .bt{padding-left:8px;padding-right:8px}
+.pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.pe p{font-size:13.5px;font-weight:600;line-height:1.3;color:#4a4a38;font-variant-numeric:tabular-nums}
+.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px;border-width:3px;border-radius:13px;box-shadow:0 4px 0 var(--tinta)}
+@media (min-width:600px){
+ main{padding-top:20px}
+ .lista li{grid-template-columns:46px minmax(0,1fr) auto;gap:14px;padding:10px 16px 10px 10px}
+ .quem b{font-size:17.5px}
+ .val b{font-size:21px}
+ .meu{padding:18px 20px 20px}
+ .ped li{padding:14px 16px 17px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+{{GA}}
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="medalha" viewBox="0 0 36 44"><path d="M7 1.5h8l4.5 12h-8z" fill="#2c5a37" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><path d="M29 1.5h-8l-4.5 12h8z" fill="#86c552" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="27.5" r="13.5" fill="currentColor" stroke="#14160f" stroke-width="3"/><circle cx="18" cy="27.5" r="9.6" fill="none" stroke="#14160f" stroke-opacity=".22" stroke-width="1.5"/></symbol>
+</defs></svg>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Alianças</h1></div></header>
+<main><div class="dentro">
+ <div class="caixa" id="estado" role="status">
+  <p id="estado-t">Carregando as alianças…</p>
+  <button class="bt" id="de-novo" type="button" hidden>Tentar de novo</button>
+ </div>
+ <div id="tudo" hidden>
+  <section class="temp" id="temp" aria-label="Semana">
+   <p class="temp-n" id="temp-n"></p>
+   <p class="temp-f" id="temp-f"></p>
+   <p class="rel" id="rel"><span id="rel-t"></span> <b id="rel-v"></b></p>
+  </section>
+  <section id="meu" aria-labelledby="meu-h">
+   <h2 id="meu-h">Aliança do seu estado</h2>
+   <p class="esc" id="meu-e" hidden>Contagem parada até o episódio das 20h</p>
+   <div class="meu" id="meu-c"></div>
+   <p class="fala" id="meu-m" role="status"></p>
+  </section>
+  <section id="rec" aria-labelledby="rec-h" hidden>
+   <h2 id="rec-h">Pedidos recebidos</h2>
+   <ol class="ped" id="rec-l" role="list"></ol>
+   <p class="fala" id="rec-m" role="status"></p>
+  </section>
+  <section id="prop" aria-labelledby="prop-h" hidden>
+   <h2 id="prop-h">Propor aliança</h2>
+   <div class="meu">
+    <p id="prop-t"></p>
+    <label class="campo" for="p-uf"><span>Exército aliado</span><select id="p-uf"></select></label>
+    <p class="leve" id="p-n" hidden></p>
+    <label class="campo" for="p-meta"><span>Meta conjunta da semana</span><select id="p-meta"></select></label>
+    <button class="bt" id="p-vai" type="button">Propor aliança</button>
+   </div>
+   <p class="fala" id="prop-m" role="status"></p>
+  </section>
+  <section id="env" aria-labelledby="env-h" hidden>
+   <h2 id="env-h">Pedido enviado</h2>
+   <div class="meu" id="env-c"></div>
+   <p class="fala" id="env-m" role="status"></p>
+  </section>
+  <section id="fim" hidden aria-label="Encerrar a aliança">
+   <div class="saida"><button class="bt claro" id="encerrar" type="button">Encerrar aliança</button><p class="nota" id="encerrar-n" hidden>A aliança acaba para os 2 estados, e as semanas com meta batida dela somem.</p><p class="fala" id="fim-m" role="status"></p></div>
+  </section>
+  <section id="lista" aria-labelledby="lista-h">
+   <h2 id="lista-h">Alianças do país</h2>
+   <p class="esc" id="lista-e" hidden>Contagem parada até o episódio das 20h</p>
+   <p class="nota" id="lista-r"></p>
+   <ol class="lista" id="lista-l" role="list"></ol>
+   <button class="bt claro" id="lista-m" type="button" hidden></button>
+   <p class="nota" id="lista-n" hidden></p>
+  </section>
+  <section id="como" aria-labelledby="como-h">
+   <h2 id="como-h">Como funciona</h2>
+   <ul class="como" role="list">
+    <li>A aliança é entre os exércitos de 2 estados. Cada estado tem uma aliança só.</li>
+    <li>Quem propõe, aceita, recusa, cancela e encerra é o comandante do estado: o militar de maior patente do exército que jogou nos últimos 7 dias. Quem chegou transferido há menos de 14 dias não comanda.</li>
+    <li>A aliança é dos exércitos: se o comandante muda, ela continua. Qualquer um dos 2 comandantes pode encerrar.</li>
+    <li>Cada estado pode ter 1 pedido esperando resposta, e o pedido vale 7 dias. Quando um pedido é aceito, os outros pedidos dos 2 estados somem.</li>
+    <li>A meta conjunta é em dias de luta: cada militar que luta num dia conta 1, e os 2 exércitos somam juntos. Quem propõe escolhe a meta: 50, 100, 200 ou 500 dias de luta.</li>
+    <li>A meta vale toda semana enquanto a aliança durar. Só contam as partidas terminadas depois de a aliança ser aceita.</li>
+    <li>A semana é a mesma da guerra: de segunda, 0h, a domingo, 18h. No domingo, das 15h às 20h, a contagem fica parada.</li>
+    <li>Aliado também pode ser rival: quando a guerra marca o duelo entre os 2 estados, cada um luta pelo seu.</li>
+    <li class="premio">Meta batida é só aparência: a aliança não dá estrela nem vantagem na partida.</li>
+   </ul>
+  </section>
+  <nav class="vai" aria-label="Outras páginas do jogo"><a class="bt claro" id="ir-parceria" href="parceria">Parcerias</a><a class="bt claro" id="ir-guerra" href="guerra">Guerra</a></nav>
+  <div class="pe"><p id="hora" role="status"></p><button class="bt claro" id="atualizar" type="button">Atualizar</button></div>
+ </div>
+</div></main>
+{{REGRAS}}
+{{CONTA}}
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},pt=function(n){return Number(n).toLocaleString('pt-BR')};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+// GA4: só a ação (ver, propor, aceitar...). Nunca @, nome de militar, cidade, estado, número de pedido ou de conta
+function evento(a){try{var G=window.gtag;if(G)G('event','tropa_alianca',{acao:a,transport_type:'beacon'})}catch(e){}}
+var CT=TROPA_CONTA,APP=CT.APP,CASA=APP?'index.html':'./',NS='http://www.w3.org/2000/svg';
+var UF={},SIGLAS=[];
+'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1];SIGLAS.push(x[0])});
+var dados=null,marca='',lendo=false,falha='',desvio=0,ultima=0,alvo=0,zerou=0,visto=false,pedido=0,todos=false,CORTE=20;
+// AG: uma ação a caminho. QUER: a ação que espera o 2º toque. PU: o estado escolhido na proposta
+var AG=false,QUER='',QT=0,QR=0,FALA={},PU='';
+$('volta').href=CASA;$('ir-parceria').href=APP?'parceria.html':'parceria';$('ir-guerra').href=APP?'guerra.html':'guerra';
+
+// tudo o que vem do servidor entra como texto (textContent); o nome do estado sai da sigla
+function tem(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+function nome(u){u=u==null?'':String(u);return tem(UF,u)?UF[u]:u}
+// "do Rio de Janeiro", "da Bahia", "de São Paulo"
+function doUF(u){return(/^(AC|AP|AM|CE|DF|ES|MA|PA|PR|PI|RJ|RN|RS|TO)$/.test(u)?'do ':/^(BA|PB)$/.test(u)?'da ':'de ')+nome(u)}
+function num(n){n=Number(n);return isFinite(n)?n:0}
+function tx(v){return v==null?'':String(v)}
+function vezes(n,um,muitos){n=num(n);return n===1?'1 '+um:pt(n)+' '+muitos}
+function comando(c,p){c=tx(c);p=tx(p);return c?'Comandante: '+c+(p?' ('+p+')':''):'Sem comandante: ninguém jogou nos últimos 7 dias'}
+function falta(ms){
+  var s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+  if(d)return d+'d '+h+'h';
+  if(h)return h+'h '+('0'+m).slice(-2)+'min';
+  if(m)return m+'min '+('0'+s%60).slice(-2)+'s';
+  return s+'s';
+}
+// "21/12" de uma data AAAA-MM-DD, mais q dias
+function dia(s,q){
+  var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s));if(!m)return '';
+  var d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]+(q||0)));
+  return ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2);
+}
+// "21/12/2026" de uma hora em milissegundos, no horário de Brasília
+function data(ms){ms=num(ms);if(!(ms>0))return '';var d=new Date(ms-108e5);return ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2)+'/'+d.getUTCFullYear()}
+function desenho(id,classe){
+  var s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');
+  if(classe)s.setAttribute('class',classe);s.setAttribute('aria-hidden','true');u.setAttribute('href','#'+id);s.append(u);return s;
+}
+// a posição na lista: a 1ª com dia de luta ganha a medalha
+function lugar(n,lider){
+  var p=el('span','pos'),s,t;
+  if(lider){
+    s=desenho('medalha','med m1');s.setAttribute('viewBox','0 0 36 44');t=document.createElementNS(NS,'text');
+    t.setAttribute('x','18');t.setAttribute('y','32.5');t.setAttribute('text-anchor','middle');t.textContent='1';s.append(t);p.append(s,el('span','so-voz','1º lugar'));
+  }else p.textContent=pt(num(n))+'º';
+  return p;
+}
+function fala(k,t,ruim){FALA[k]={t:t||'',r:!!ruim}}
+function calaTudo(){FALA={}}
+
+// 1. faixa da semana: datas, fase em palavras e contagem regressiva pelo relógio do servidor
+function fase(){var S=dados.semana;return S.aberta?(S.parado?'parado':'aberta'):(S.parado?'apuracao':'fechada')}
+function faixa(){
+  var S=dados.semana,f=fase();
+  $('temp-n').textContent='Semana de '+dia(S.id,0)+' a '+dia(S.id,6);
+  $('temp-f').textContent=f==='aberta'?'Cada dia em que um militar luta soma 1 para a meta da aliança do estado.':f==='parado'?'Contagem parada desde as 15h. As partidas até as 18h entram na contagem final, que sai às 20h.':
+    f==='apuracao'?'A semana fechou às 18h. A contagem final sai no episódio das 20h.':'A semana acabou. Esta é a contagem final.';
+  $('rel-t').textContent=f==='aberta'||f==='parado'?'A semana fecha em':f==='apuracao'?'O episódio começa em':'A próxima semana começa em';
+  alvo=f==='aberta'||f==='parado'?num(S.fim):f==='apuracao'?num(S.anuncio):num(S.proxima);
+  $('rel').hidden=!(alvo>0);
+  relogio();
+}
+function relogio(){
+  if(!dados||!(alvo>0))return;
+  var r=alvo-(Date.now()+desvio);
+  $('rel-v').textContent=falta(r);
+  // virou a fase: busca de novo, uma vez só por virada
+  if(r<=0&&zerou!==alvo){zerou=alvo;setTimeout(function(){carrega(true,true)},1500)}
+}
+function botao(t,h,ev){var a=el('a','bt',t);a.href=h;if(ev)a.addEventListener('click',function(){evento(ev)});return a}
+// a conta tem exército (cidade escolhida)?
+function comLugar(){var eu=dados&&dados.eu;return !!(eu&&eu.uf)}
+
+// 2. a aliança do estado de quem joga
+function meu(){
+  var eu=dados.eu,S=dados.semana,c=$('meu-c'),P=comLugar()&&eu.parceria,o,m,d,u,dias,meta,env,rec;
+  c.textContent='';
+  $('meu-e').hidden=!(P&&S.parado);
+  if(!eu){c.append(el('p','','Aliança é entre exércitos, e para lutar por um é preciso ter conta. Crie a sua ou entre na página principal.'),botao('Criar conta ou entrar',CASA,'conta'));return}
+  if(!comLugar()){c.append(el('p','','Escolha na conta a cidade onde você quer servir para ter um exército.'),botao('Ir para a página principal',CASA,''));return}
+  if(!P){
+    env=eu.enviado;rec=Array.isArray(eu.recebidos)?eu.recebidos:[];
+    c.append(el('h3','',nome(eu.uf)));
+    c.append(el('p','',eu.comando?'Você comanda este exército.':comando(eu.cmd,eu.pat)+'.'));
+    c.append(el('p','','Seu estado ainda não tem aliança.'));
+    if(eu.comando)c.append(el('p','leve',env?'O pedido do seu estado espera a resposta do outro comandante. Ele está logo abaixo.':rec.length?'Responda a um pedido ou proponha uma aliança a outro estado. Está tudo logo abaixo.':'Você pode propor aliança a outro estado. O formulário está logo abaixo.'));
+    else if(tx(eu.cmd))c.append(el('p','leve','Só o comandante propõe e responde aos pedidos de aliança.'));
+    else{c.append(el('p','leve','Só o comandante propõe e responde aos pedidos de aliança. Jogue uma partida: comanda quem está jogando.'));if(S.aberta)c.append(botao('Lutar agora',CASA+'#minijogos','lutar'))}
+    return;
+  }
+  o=P.com||{};dias=num(P.dias);meta=num(P.meta);
+  c.append(el('p','leve','Seu exército, '+nome(eu.uf)+', tem aliança com'));
+  c.append(el('h3','',nome(o.uf)));if(data(P.desde))c.append(el('small','','Aliança desde '+data(P.desde)));
+  c.append(el('p','',tx(o.cmd)?'Comandante de lá: '+tx(o.cmd)+(tx(o.pat)?' ('+tx(o.pat)+')':'')+'.':'O exército aliado está sem comandante: ninguém de lá jogou nos últimos 7 dias.'));
+  m=el('div','meta'+(P.batida?' ok':''));
+  m.append(el('p','','Meta conjunta da semana: '+pt(dias)+' de '+vezes(meta,'dia de luta','dias de luta')));
+  d=el('i');d.setAttribute('aria-hidden','true');u=el('u',dias>0?'':'zero');u.style.width=(meta>0?Math.min(100,Math.round(dias/meta*100)):0)+'%';d.append(u);m.append(d);
+  m.append(el('p','lados','Seu estado: '+pt(num(P.meus))+' · aliado: '+pt(num(P.deles))));
+  if(P.batida)m.append(el('span','selo','Meta batida'));
+  c.append(m);
+  if(num(P.metas)>0)c.append(el('p','leve',vezes(P.metas,'semana','semanas')+' com meta batida.'));
+  c.append(el('p','',eu.comando?'Você comanda o seu exército.':comando(eu.cmd,eu.pat)+'.'));
+  if(!eu.comando)c.append(el('p','leve','Só o comandante encerra a aliança.'));
+  if(S.aberta)c.append(botao('Lutar agora',CASA+'#minijogos','lutar'));
+}
+// 3. a proposta: os outros estados; quem já tem aliança aparece marcado e travado (o servidor confere de novo na hora)
+function formEnche(){
+  var s=$('p-uf'),n=$('p-n'),eu=dados.eu,oc=Object.create(null),o,livres=0,t='';
+  dados.parcerias.forEach(function(p){[p&&p.a,p&&p.b].forEach(function(q){if(q)oc[tx(q.uf)]=1})});
+  s.textContent='';o=el('option','','Escolha…');o.value='';s.append(o);
+  SIGLAS.forEach(function(u){
+    if(u===eu.uf)return;
+    o=el('option','',UF[u]+(oc[u]===1?' (já tem aliança)':''));o.value=u;o.disabled=oc[u]===1;if(!o.disabled)livres++;s.append(o);
+  });
+  if(!(PU&&oc[PU]!==1&&PU!==eu.uf))PU='';
+  s.value=PU;
+  if(!livres)t='Todos os outros estados já têm aliança.';
+  n.textContent=t;n.hidden=!t;
+}
+function partes(){
+  var eu=dados.eu,lugar=comLugar(),P=lugar&&eu.parceria,rec=lugar&&!P&&Array.isArray(eu.recebidos)?eu.recebidos:[],env=lugar&&!P&&eu.enviado||null,cmd=lugar&&!!eu.comando,O=dados.opcoes||{},s,ol,c,b;
+  $('prop').hidden=!(cmd&&!P&&!env);
+  if(!$('prop').hidden){
+    s=$('p-meta');
+    if(!s.options.length)(Array.isArray(O.metas)&&O.metas.length?O.metas:[50,100,200,500]).forEach(function(m){var o=el('option','',vezes(m,'dia de luta','dias de luta'));o.value=num(m);s.append(o)});
+    $('prop-t').textContent='Escolha o exército aliado e a meta conjunta da semana. O comandante de lá tem '+vezes(num(O.dias)||7,'dia','dias')+' para responder.';
+    formEnche();
+  }
+  // pedidos recebidos: quem comanda responde; os outros só leem
+  ol=$('rec-l');ol.textContent='';$('rec').hidden=!rec.length;
+  rec.forEach(function(x){
+    var li=el('li'),q=el('div','quem'),d,a,r;
+    q.append(el('b','',nome(x.uf)),el('small','',comando(x.cmd,x.pat)),el('small','','Meta conjunta: '+vezes(x.meta,'dia de luta','dias de luta')+(data(x.expira)?' · vale até '+data(x.expira):'')));
+    li.append(q);
+    if(cmd){
+      d=el('div','dois');a=el('button','bt','Aceitar');r=el('button','bt claro','Recusar');
+      a.type=r.type='button';a.setAttribute('data-a','aceitar');r.setAttribute('data-a','recusar');a.setAttribute('data-id',num(x.id));r.setAttribute('data-id',num(x.id));
+      d.append(a,r);li.append(d);
+    }
+    ol.append(li);
+  });
+  // pedido enviado
+  c=$('env-c');c.textContent='';$('env').hidden=!env;
+  if(env){
+    c.append(el('p','','Seu estado propôs aliança ao exército '+doUF(tx(env.uf))+'.'));
+    c.append(el('p','leve',comando(env.cmd,env.pat)+'.'));
+    c.append(el('p','leve','Meta conjunta: '+vezes(env.meta,'dia de luta','dias de luta')+(data(env.expira)?' · vale até '+data(env.expira):'')));
+    if(cmd){b=el('button','bt claro','Cancelar pedido');b.type='button';b.id='cancelar';b.onclick=function(){age('alianca_cancelar',{},'env','cancelar',function(){fala('meu','Pedido cancelado.')})};c.append(b)}
+  }
+  $('fim').hidden=!(P&&cmd);
+}
+// 4. as alianças do país: a 1ª com dia de luta leva a medalha e a do estado de quem joga fica em amarelo
+function lista(){
+  var l=dados.parcerias,ol=$('lista-l'),S=dados.semana;
+  $('lista-e').hidden=!S.parado;
+  $('lista-r').textContent=l.length?vezes(dados.total,'aliança','alianças')+' no país':'';
+  $('lista-r').hidden=!l.length;
+  ol.textContent='';
+  l.forEach(function(x,i){
+    if(!x||(!todos&&i>=CORTE&&!x.minha))return;
+    var a=x.a||{},b=x.b||{},li=el('li',x.minha?'eu':''),q=el('div','quem'),n=el('b'),v=el('div','val'),de=data(x.desde);
+    n.append(el('span','um',nome(a.uf)),el('span','','+ '+nome(b.uf)));
+    if(x.minha)n.append(el('span','tag','Sua aliança'));
+    if(x.batida)n.append(el('span','tag ok','Meta batida'));
+    q.append(n,el('small','',(de?'Desde '+de:'')+(num(x.metas)>0?(de?' · ':'')+vezes(x.metas,'semana','semanas')+' com meta batida':'')));
+    v.append(el('b','',pt(num(x.dias))),el('small','','de '+vezes(x.meta,'dia','dias')));
+    li.append(lugar(num(x.pos)||i+1,i===0&&num(x.dias)>0),q,v);ol.append(li);
+  });
+  if(!l.length)ol.append(el('li','vazio','Nenhuma aliança ainda. Os comandantes dos estados podem propor a primeira.'));
+  $('lista-m').hidden=todos||l.length<=CORTE;$('lista-m').textContent='Ver todas as '+pt(l.length)+' alianças';
+  $('lista-n').hidden=!(num(dados.total)>l.length)||(!todos&&l.length>CORTE);
+  $('lista-n').textContent='Aparecem as '+pt(l.length)+' primeiras de '+pt(num(dados.total))+' alianças.';
+}
+// o que muda sem resposta nova do servidor: botões travados, o 2º toque e os avisos
+function pinta(){
+  if(!dados)return;
+  var M={},b;
+  if(!$('prop').hidden){
+    $('p-uf').disabled=$('p-meta').disabled=AG;
+    $('p-vai').disabled=AG||!$('p-uf').value;
+  }
+  [].forEach.call(document.querySelectorAll('#rec-l button,#env-c button'),function(e){e.disabled=AG});
+  if($('fim').hidden){if(QUER==='encerrar'){QUER='';clearTimeout(QR)}}
+  else{b=$('encerrar');b.textContent=QUER==='encerrar'?'Confirmar: encerrar a aliança':'Encerrar aliança';b.className='bt claro'+(QUER==='encerrar'?' quer':'');b.disabled=AG;$('encerrar-n').hidden=QUER!=='encerrar'}
+  // o aviso de uma parte que saiu da tela aparece junto do cartão do estado
+  ['meu','rec','prop','env','fim'].forEach(function(k){var f=FALA[k],d;if(!f||!f.t)return;d=k!=='meu'&&$(k).hidden?'meu':k;if(!M[d])M[d]=f});
+  ['meu','rec','prop','env','fim'].forEach(function(k){var p=$(k+'-m'),f=M[k]||{t:'',r:false};if(p.textContent!==f.t)p.textContent=f.t;p.className='fala'+(f.r?' ruim':'')});
+}
+function desenha(){faixa();meu();partes();lista();pinta()}
+// ação que desfaz algo: o 1º toque pergunta, o 2º (depois de 0,7 s, para o toque duplo sem querer não passar) confirma
+function duplo(k,fn){
+  if(AG)return;
+  if(QUER!==k){QUER=k;QT=Date.now();clearTimeout(QR);QR=setTimeout(function(){if(QUER===k){QUER='';pinta()}},8000);pinta();return}
+  if(Date.now()-QT<700)return;
+  clearTimeout(QR);QUER='';fn();
+}
+function certa(r){return !!(r&&r.ok===true&&r.semana&&Array.isArray(r.parcerias)&&typeof r.uf==='string')}
+// manda uma ação ao servidor. A resposta certa é o mesmo corpo da leitura: a página só redesenha
+function age(a,d,onde,ev,certo){
+  if(AG)return;
+  AG=true;QUER='';clearTimeout(QR);calaTudo();pedido++;lendo=false;pinta();aviso();
+  CT.api(a,d||{}).then(function(r){
+    AG=false;
+    if(certa(r)){
+      todos=false;evento(ev);if(certo)certo(r);
+      marca='';recebe(r);aviso();
+    }else{
+      fala(r&&r.erro==='sessao'?'meu':onde,r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='sessao'?'Entre de novo na sua conta.':tx(r&&r.msg)||'Não deu certo. Tente de novo.',true);
+      pinta();aviso();
+      // o que mudou no servidor (outro comandante, pedido que venceu, estado que fechou aliança) aparece na leitura seguinte
+      if(!r||(r.erro!=='rede'&&r.erro!=='calma'))carrega(true,true)
+    }
+  });
+}
+$('p-uf').onchange=function(){PU=this.value;fala('prop','');pinta()};
+$('p-vai').onclick=function(){
+  var u=$('p-uf').value,m=+$('p-meta').value,dias=num(dados&&dados.opcoes&&dados.opcoes.dias)||7;if(!u)return;
+  age('alianca_propor',{uf:u,meta:m},'prop','propor',function(){PU='';fala('meu','Pedido enviado. O comandante de lá tem '+vezes(dias,'dia','dias')+' para responder.')});
+};
+$('rec-l').onclick=function(e){
+  var b=e.target.closest('button'),id,a;if(!b||b.disabled)return;
+  id=+b.getAttribute('data-id');a=b.getAttribute('data-a');
+  if(a==='aceitar')age('alianca_aceitar',{id:id},'rec','aceitar',function(){fala('meu','Aliança fechada. Contam as partidas terminadas a partir de agora.')});
+  else if(a==='recusar')age('alianca_recusar',{id:id},'rec','recusar',function(){fala('meu','Pedido recusado.')});
+};
+$('encerrar').onclick=function(){duplo('encerrar',function(){age('alianca_encerrar',{},'fim','encerrar',function(){fala('meu','Aliança encerrada.')})})};
+function recebe(r){
+  var a=num(r.agora),m;r.agora=0;m=JSON.stringify(r);r.agora=a;
+  falha='';ultima=Date.now();if(a>0)desvio=a-ultima;
+  // só redesenha quando algo mudou: quem está lendo não perde o lugar
+  if(m!==marca||!dados){marca=m;dados=r;desenha()}else relogio();
+}
+// a caixa de espera ou de erro (antes da primeira resposta) e o rodapé (depois)
+function aviso(){
+  var tem=!!dados,h=new Date(ultima);
+  $('tudo').hidden=!tem;$('estado').hidden=tem;$('atualizar').disabled=lendo||AG;
+  if(!tem){$('estado-t').textContent=falha||'Carregando as alianças…';$('de-novo').hidden=!falha||lendo;return}
+  $('hora').textContent=falha||'Atualizado às '+('0'+h.getHours()).slice(-2)+':'+('0'+h.getMinutes()).slice(-2);
+}
+// forca: pedido novo mesmo com outro a caminho (uma ação mudou a tela); a resposta antiga é descartada
+function carrega(quieto,forca){
+  if(AG||(lendo&&!forca))return;
+  var eu=++pedido;
+  lendo=true;if(!quieto||!dados){falha='';aviso()}
+  CT.api('alianca',{}).then(function(r){
+    if(eu!==pedido)return;
+    lendo=false;
+    if(certa(r)){
+      recebe(r);
+      if(!visto){visto=true;evento('ver')}
+    }else{
+      falha=r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='calma'?'Muitos pedidos seguidos. Espere um pouco e tente de novo.':'As alianças não abriram agora. Tente de novo em instantes.';
+    }
+    aviso();
+  });
+}
+$('lista-m').onclick=function(){todos=true;lista();evento('todos')};
+// "Atualizar" também apaga o aviso da última ação
+$('atualizar').onclick=function(){calaTudo();pinta();carrega(false,true)};
+$('de-novo').onclick=function(){carrega(false)};
+setInterval(relogio,1000);
+// busca de novo a cada 60 s, só com a página à vista
+setInterval(function(){if(document.visibilityState==='visible')carrega(true)},60000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-ultima>60000)carrega(true)});
+addEventListener('pageshow',function(e){if(e.persisted)carrega(true)});
+carrega(false);
+})();
+</script>
+</body>
+</html>

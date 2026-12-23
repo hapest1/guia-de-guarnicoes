@@ -14,10 +14,14 @@ if (!function_exists('sai')) { http_response_code(404); exit; }
      terminadas depois de a parceria ser aceita. Domingo, das 15h às 20h, a conta fica parada, como nos pelotões.
    - Meta batida é só aparência: nunca patente, estrela nem vantagem na partida.
    - Sem texto livre: a tela só mostra cidade, estado, comandante (o nome que o ranking já mostra) e números.
-   O arquivo já trata os 2 tipos de lado: 'c' (cidade) e 'e' (estado inteiro, para a etapa das alianças). */
+   Alianças (api.php?a=alianca e a=alianca_...): as mesmas regras entre 2 exércitos (estados inteiros). Quem fala pelo
+   exército é o militar de maior patente do estado que jogou nos últimos 7 dias; as metas são maiores; a lista é a do
+   país inteiro (no máximo 13 alianças). Aliado continua sendo rival na guerra quando a tabela marca o duelo.
+   Os 2 tipos de lado: 'c' (cidade, parceria) e 'e' (estado inteiro, aliança). */
 require_once __DIR__ . '/pelotao.php';
 
-const PARC_METAS = [20, 50, 100, 200];   // metas conjuntas da semana, em dias de luta
+const PARC_METAS = [20, 50, 100, 200];   // metas conjuntas da semana, em dias de luta (parceria)
+const ALIA_METAS = [50, 100, 200, 500];  // as da aliança: o estado inteiro soma
 const PARC_PEDIDO = 7;       // dias que um pedido espera resposta
 const PARC_RECEBE = 10;      // pedidos esperando resposta que um pelotão guarda
 const PARC_LISTA = 100;      // parcerias na lista do estado
@@ -44,7 +48,7 @@ function parc_tabelas(): void
 }
 function parc_esquece(string $tipo, string ...$ufs): void
 {
-    foreach (array_unique($ufs) as $uf) {
+    foreach ($tipo === 'e' ? ['BR'] : array_unique($ufs) as $uf) {
         faz('DELETE FROM meta WHERE k=?', ['parc:' . $tipo . ':' . $uf]);
     }
 }
@@ -184,7 +188,8 @@ function parc_lista(string $tipo, string $uf, array $S, int $t, bool $guarda, bo
         }
     }
     $l = [];
-    foreach (todos("SELECT * FROM parcerias WHERE tipo=? AND estado='ativa' AND (uf_a=? OR uf_b=?)", [$tipo, $uf, $uf]) as $P) {
+    // aliança: a lista é uma só, a do país ($uf vem 'BR')
+    foreach ($tipo === 'e' ? todos("SELECT * FROM parcerias WHERE tipo='e' AND estado='ativa'") : todos("SELECT * FROM parcerias WHERE tipo=? AND estado='ativa' AND (uf_a=? OR uf_b=?)", [$tipo, $uf, $uf]) as $P) {
         $l[] = parc_mostra($P, $S, $t);
     }
     usort($l, 'parc_antes');
@@ -225,7 +230,7 @@ function parc_resposta(string $tipo, array $B, ?array $c): void
     $S = pelotao_semana($t);
     parc_vira($S, $t);
     $meu = $c ? parc_lado($tipo, $c) : null;
-    $uf = is_string($B['uf'] ?? null) && in_array($B['uf'], GUERRA_UFS, true) ? $B['uf'] : ($meu ? $meu[0] : pelotao_movimentado($S));
+    $uf = $tipo === 'e' ? 'BR' : (is_string($B['uf'] ?? null) && in_array($B['uf'], GUERRA_UFS, true) ? $B['uf'] : ($meu ? $meu[0] : pelotao_movimentado($S)));
     // no modo de teste a lista é refeita a cada pedido, a não ser que o pedido traga _cache:1
     $guarda = !$TESTE || !empty($B['_cache']);
     $L = parc_lista($tipo, $uf, $S, $t, $guarda);
@@ -244,7 +249,7 @@ function parc_resposta(string $tipo, array $B, ?array $c): void
                 $par = ['com' => ['uf' => $o['uf'], 'cidade' => $o['cidade'], 'cmd' => $oc ? $oc['nome'] : '', 'pat' => $oc ? $oc['patente'] : ''],
                     'meta' => $par['meta'], 'dias' => $par['dias'], 'meus' => $souA ? $par['a']['dias'] : $par['b']['dias'], 'deles' => $o['dias'],
                     'batida' => $par['batida'], 'metas' => $par['metas'], 'desde' => $par['desde']];
-                if ($guarda && ((string)$P['uf_a'] === $uf || (string)$P['uf_b'] === $uf)) {
+                if ($guarda && ($tipo === 'e' || (string)$P['uf_a'] === $uf || (string)$P['uf_b'] === $uf)) {
                     // a lista guardada (do estado de um dos dois lados) ainda sem os números de agora: refaz, para o cartão e a lista baterem
                     $igual = false;
                     foreach ($L as $x) {
@@ -281,16 +286,17 @@ function parc_resposta(string $tipo, array $B, ?array $c): void
     sai(['ok' => true, 'agora' => $t * 1000,
         'semana' => ['id' => $S['seg'], 'n' => guerra_numero($S['seg']), 'fim' => $S['fim'] * 1000, 'anuncio' => $S['anuncio'] * 1000, 'proxima' => $S['proxima'] * 1000,
             'aberta' => $S['aberta'], 'parado' => $S['parado']],
-        'uf' => $uf, 'total' => count($L), 'parcerias' => $lista, 'opcoes' => ['metas' => PARC_METAS, 'dias' => PARC_PEDIDO], 'eu' => $eu]);
+        'uf' => $uf, 'total' => count($L), 'parcerias' => $lista, 'opcoes' => ['metas' => $tipo === 'e' ? ALIA_METAS : PARC_METAS, 'dias' => PARC_PEDIDO], 'eu' => $eu]);
 }
-// $base: 'parceria' (entre cidades). $a: a ação pedida ('parceria' ou 'parceria_...')
+// $base: 'parceria' (entre cidades, $tipo 'c') ou 'alianca' (entre estados, $tipo 'e'). $a: a ação pedida ('parceria' ou 'parceria_...')
 function parc_pedido(string $a, array $B, string $base = 'parceria', string $tipo = 'c'): void
 {
     guerra_tabelas();
     parc_tabelas();
+    $lim = $tipo === 'c' ? 'parc:' : 'alia:';
     if ($a === $base) {
         // a página aberta pede 1 vez por minuto; a folga é para muita gente atrás do mesmo endereço (rede de celular, quartel)
-        limite('parc:' . ip(), 600, 600);
+        limite($lim . ip(), 600, 600);
         parc_resposta($tipo, $B, guerra_conta($B));
     }
     $acao = substr($a, strlen($base) + 1);
@@ -299,10 +305,11 @@ function parc_pedido(string $a, array $B, string $base = 'parceria', string $tip
     }
     $c = ativa();
     $id = (int)$c['id'];
-    limite('parc:w' . $id, 30, 3600);
+    limite($lim . 'w' . $id, 30, 3600);
     $t = agora();
     $S = pelotao_semana($t);
     $oque = $tipo === 'c' ? 'pelotão' : 'exército';
+    $pacto = $tipo === 'c' ? 'parceria' : 'aliança';
     tranca();
     // com a porta trancada: a conta lida de novo, o lado dela e o comando conferido na hora
     $c = um('SELECT * FROM contas WHERE id=?', [$id]);
@@ -311,7 +318,7 @@ function parc_pedido(string $a, array $B, string $base = 'parceria', string $tip
     }
     $meu = parc_lado($tipo, $c);
     if (!$meu) {
-        erro('parc_lugar', 'Escolha na conta a cidade onde você quer servir para ter um pelotão.');
+        erro('parc_lugar', 'Escolha na conta a cidade onde você quer servir para ter um ' . $oque . '.');
     }
     parc_vira($S, $t);
     $cmd = parc_cmd($meu[0], $meu[1], $t);
@@ -331,16 +338,16 @@ function parc_pedido(string $a, array $B, string $base = 'parceria', string $tip
             $uf = is_string($B['uf'] ?? null) && in_array($B['uf'], GUERRA_UFS, true) ? $B['uf'] : '';
             $cid = $tipo === 'c' && is_string($B['cidade'] ?? null) && strlen($B['cidade']) <= 120 ? trim($B['cidade']) : '';
             if ($uf === '' || ($tipo === 'c' && $cid === '')) {
-                erro('parc_alvo', 'Escolha o ' . $oque . ' parceiro.');
+                erro('parc_alvo', 'Escolha o ' . $oque . ' ' . ($tipo === 'c' ? 'parceiro' : 'aliado') . '.');
             }
             if ($uf === $meu[0] && $cid === $meu[1]) {
                 erro('parc_alvo', 'Escolha outro ' . $oque . ', não o seu.');
             }
-            if (!is_int($B['meta'] ?? null) || !in_array($B['meta'], PARC_METAS, true)) {
+            if (!is_int($B['meta'] ?? null) || !in_array($B['meta'], $tipo === 'e' ? ALIA_METAS : PARC_METAS, true)) {
                 erro('parc_meta', 'Escolha uma das metas da lista.');
             }
             if (parc_de($tipo, $meu[0], $meu[1])) {
-                erro('parc_ja', 'Seu ' . $oque . ' já tem parceria. Encerre-a antes de propor outra.');
+                erro('parc_ja', 'Seu ' . $oque . ' já tem ' . $pacto . '. Encerre-a antes de propor outra.');
             }
             if (um("SELECT id FROM parcerias WHERE tipo=? AND estado='pedida' AND uf_a=? AND cid_a=? LIMIT 1", [$tipo, $meu[0], $meu[1]])) {
                 erro('parc_enviado', 'Seu ' . $oque . ' já tem um pedido esperando resposta. Cancele-o para fazer outro.');
@@ -352,28 +359,28 @@ function parc_pedido(string $a, array $B, string $base = 'parceria', string $tip
                 erro('parc_sem_cmd', 'Esse ' . $oque . ' está sem comandante: ninguém de lá jogou nos últimos 7 dias.');
             }
             if (parc_de($tipo, $uf, $cid)) {
-                erro('parc_ocupado', 'Esse ' . $oque . ' já tem parceria.');
+                erro('parc_ocupado', 'Esse ' . $oque . ' já tem ' . $pacto . '.');
             }
             if (um("SELECT id FROM parcerias WHERE tipo=? AND estado='pedida' AND uf_a=? AND cid_a=? AND uf_b=? AND cid_b=? LIMIT 1", [$tipo, $uf, $cid, $meu[0], $meu[1]])) {
-                erro('parc_cruzado', 'Esse ' . $oque . ' já propôs parceria ao seu. Responda ao pedido dele.');
+                erro('parc_cruzado', 'Esse ' . $oque . ' já propôs ' . $pacto . ' ao seu. Responda ao pedido dele.');
             }
             if ((int)um("SELECT COUNT(*) n FROM parcerias WHERE tipo=? AND estado='pedida' AND uf_b=? AND cid_b=?", [$tipo, $uf, $cid])['n'] >= PARC_RECEBE) {
                 erro('parc_cheio', 'Esse ' . $oque . ' já tem muitos pedidos esperando resposta. Tente outro.');
             }
             // até 6 pedidos por dia pela mesma conta (propor, cancelar e propor de novo)
-            limite('parc:p' . $id, 6, 86400);
+            limite($lim . 'p' . $id, 6, 86400);
             faz("INSERT INTO parcerias(tipo, uf_a, cid_a, uf_b, cid_b, meta, estado, criada) VALUES(?,?,?,?,?,?,'pedida',?)", [$tipo, $meu[0], $meu[1], $uf, $cid, $B['meta'], $t]);
             break;
 
         case 'aceitar':
             $P = $pedido();
             if (parc_de($tipo, $meu[0], $meu[1])) {
-                erro('parc_ja', 'Seu ' . $oque . ' já tem parceria. Encerre-a antes de aceitar outra.');
+                erro('parc_ja', 'Seu ' . $oque . ' já tem ' . $pacto . '. Encerre-a antes de aceitar outra.');
             }
             if (parc_de($tipo, (string)$P['uf_a'], (string)$P['cid_a'])) {
                 faz('DELETE FROM parcerias WHERE id=?', [$P['id']]);
                 solta();
-                erro('parc_ocupado', 'Esse ' . $oque . ' já fechou parceria com outro.');
+                erro('parc_ocupado', 'Esse ' . $oque . ' já fechou ' . $pacto . ' com outro.');
             }
             faz("UPDATE parcerias SET estado='ativa', aceita=?, visto_seg=? WHERE id=?", [$t, $S['seg'], $P['id']]);
             // os outros pedidos dos 2 lados somem: cada um só tem uma parceria
@@ -400,7 +407,7 @@ function parc_pedido(string $a, array $B, string $base = 'parceria', string $tip
         case 'encerrar':
             $P = parc_de($tipo, $meu[0], $meu[1]);
             if (!$P) {
-                erro('parc_nao', 'Seu ' . $oque . ' não tem parceria.');
+                erro('parc_nao', 'Seu ' . $oque . ' não tem ' . $pacto . '.');
             }
             faz('DELETE FROM parc_metas WHERE parc_id=?', [$P['id']]);
             faz('DELETE FROM parcerias WHERE id=?', [$P['id']]);

@@ -400,6 +400,16 @@ function ganha(array &$J, string $m): void
         $J['med'][$m] = hoje();
     }
 }
+// tijolo para o quartel da cidade de quem jogou (quartel.php): 'pres' Presente!, 'part' partida que vale, 'mis' as missões do dia
+// todas feitas, 'ep' tarefa do episódio. Chamar com o banco trancado. Devolve quantos tijolos entraram
+function tijolo(array $c, string $tipo): int
+{
+    if (!is_file(__DIR__ . '/quartel.php')) {
+        return 0;
+    }
+    require_once __DIR__ . '/quartel.php';
+    return quartel_tijolo($c, $tipo);
+}
 function feito(array &$J, string $id): bool
 {
     if (in_array($id, $J['dia']['f'], true)) {
@@ -547,6 +557,7 @@ function tarefaCumpre(array $T, array $c, array &$J): bool
     if ($T['estrelas'] > 0) {
         faz('UPDATE contas SET estrelas=estrelas+? WHERE id=?', [$T['estrelas'], $c['id']]);
     }
+    tijolo($c, 'ep');
     return true;
 }
 // tarefa que o servidor confere sozinho (todas menos a senha): cumpriu, ganha. Chamar com o banco trancado
@@ -1003,6 +1014,16 @@ function apagaConta(array $c): void
         require_once __DIR__ . '/cla.php';
         cla_apaga((int)$c['id']);
     }
+    // os tijolos que a pessoa pôs ficam no quartel; a lista de quem pôs perde a pessoa
+    if (is_file(__DIR__ . '/quartel.php')) {
+        require_once __DIR__ . '/quartel.php';
+        quartel_apaga((int)$c['id']);
+    }
+    // os recados e as reações do mural vão embora junto
+    if (is_file(__DIR__ . '/mural.php')) {
+        require_once __DIR__ . '/mural.php';
+        mural_apaga((int)$c['id']);
+    }
     // a marca de admin (se a conta tinha) vai embora junto
     if (is_file(__DIR__ . '/admin.php')) {
         require_once __DIR__ . '/admin.php';
@@ -1087,7 +1108,7 @@ if (strncmp($a, 'chat_', 5) === 0 && is_file(__DIR__ . '/chat.php')) {
     chat_pedido($a, $B);
 }
 // a guerra semanal entre os estados também (guerra.php)
-if (($a === 'guerra' || $a === 'guerra_apura') && is_file(__DIR__ . '/guerra.php')) {
+if (($a === 'guerra' || $a === 'guerra_apura' || $a === 'guerra_desafio') && is_file(__DIR__ . '/guerra.php')) {
     require_once __DIR__ . '/guerra.php';
     guerra_pedido($a, $B);
 }
@@ -1105,6 +1126,21 @@ if (($a === 'cla' || strncmp($a, 'cla_', 4) === 0) && is_file(__DIR__ . '/cla.ph
 if (($a === 'parceria' || strncmp($a, 'parceria_', 9) === 0) && is_file(__DIR__ . '/parceria.php')) {
     require_once __DIR__ . '/parceria.php';
     parc_pedido($a, $B);
+}
+// e as alianças entre os exércitos dos estados (o mesmo arquivo, com o estado inteiro de cada lado)
+if (($a === 'alianca' || strncmp($a, 'alianca_', 8) === 0) && is_file(__DIR__ . '/parceria.php')) {
+    require_once __DIR__ . '/parceria.php';
+    parc_pedido($a, $B, 'alianca', 'e');
+}
+// e os quartéis das cidades, erguidos com tijolos (quartel.php)
+if (($a === 'quartel' || strncmp($a, 'quartel_', 8) === 0) && is_file(__DIR__ . '/quartel.php')) {
+    require_once __DIR__ . '/quartel.php';
+    quartel_pedido($a, $B);
+}
+// e o mural de frases prontas, com reações e o grito de guerra do pelotão (mural.php)
+if (($a === 'mural' || strncmp($a, 'mural_', 6) === 0) && is_file(__DIR__ . '/mural.php')) {
+    require_once __DIR__ . '/mural.php';
+    mural_pedido($a, $B);
 }
 
 // o painel de admin, só leitura (admin.php): só para a conta marcada como admin
@@ -1398,13 +1434,14 @@ switch ($a) {
             }
             feito($J, 'chamada');
             $mudou = true;
+            $tij = tijolo($c, 'pres') + (count($J['dia']['f']) >= count(MIS) ? tijolo($c, 'mis') : 0);
         }
         if (tarefaAuto($c, $J) || $mudou) {
             guardaProg((int)$c['id'], $J);
         }
         $v = ve($c);
         solta();
-        sai(['ok' => true, 'conta' => $v]);
+        sai(['ok' => true, 'conta' => $v, 'tijolos' => $tij ?? 0]);
 
     case 'missao':
         $c = ativa();
@@ -1414,12 +1451,14 @@ switch ($a) {
         }
         tranca();
         $J = progDe(um('SELECT * FROM contas WHERE id=?', [$c['id']]));
+        $tij = 0;
         if (feito($J, $id)) {
             guardaProg((int)$c['id'], $J);
+            $tij = count($J['dia']['f']) >= count(MIS) ? tijolo($c, 'mis') : 0;
         }
         $v = ve($c);
         solta();
-        sai(['ok' => true, 'conta' => $v]);
+        sai(['ok' => true, 'conta' => $v, 'tijolos' => $tij]);
 
     case 'avatar':
         $c = ativa();
@@ -1501,6 +1540,7 @@ switch ($a) {
             $r['medalha'] = true;
         }
         faz('UPDATE partidas SET fim=?, dia=?, pontos=?, venceu=?, valeu=?, abates=?, prova=? WHERE id=?', [time(), hoje(), $pontos, $venceu ? 1 : 0, $r['valeu'] ? 1 : 0, $abates, $prova, $p['id']]);
+        $r['tijolos'] = $r['valeu'] ? tijolo($c, 'part') : 0;
         $r['tarefa'] = tarefaAuto($c, $J);
         guardaProg((int)$c['id'], $J);
         $v = ve($c);

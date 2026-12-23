@@ -232,7 +232,7 @@ main.espera section.sempre{display:block}
 .minha-l{display:flex;flex-wrap:wrap;gap:0 20px}
 .tr-preco{margin-top:10px;padding:7px 10px;border:2px solid var(--tinta);border-radius:10px;background:#e3f1d3;font-size:14.5px;font-weight:700;line-height:1.35}.tr-preco.pago{background:#fff3c4}
 #m-tr-vai[disabled]{background:#e4e0cf;color:#6b675a;cursor:default;box-shadow:0 0 0 var(--tinta);transform:translateY(5px)}
-/* quem pediu o @ do Instagram joga com o apelido: um aviso pequeno com o código fica no alto do jogo. "Em breve": as etapas que ainda vêm */
+/* quem pediu o @ do Instagram joga com o apelido: um aviso pequeno com o código fica no alto do jogo. */
 .esp{background:#fff;border:3px solid var(--tinta);border-radius:16px;padding:12px 14px;margin-bottom:14px}.esp p{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 .esp .esp-t{background:#e3f1d3;border:2px solid var(--tinta);border-radius:10px;padding:7px 10px;font-size:14.5px;font-weight:600;line-height:1.35}.esp-t b{display:block}
 .esp .esp-p{margin-top:9px;font-size:14.5px;line-height:1.35}
@@ -241,11 +241,6 @@ main.espera section.sempre{display:block}
 .porta #d-direct{margin:10px 0 5px;min-height:48px;font-size:16px}
 .esp .minha-l{margin-top:4px;gap:0 18px}.esp .minha-l .lig{display:inline-block;width:auto;margin-top:0;text-align:left;font-size:14.5px}
 .linha-ap{display:flex;gap:8px}.linha-ap input{flex:1 1 auto;min-width:0}.porta .linha-ap .bt,.minha .linha-ap .bt{width:auto;flex:none;margin-top:0;min-height:54px;padding:8px 14px;font-size:16px;box-shadow:none}.linha-ap .bt:active{transform:none}
-.breve{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.breve li{border:2px dashed #7d7960;border-radius:12px;background:#f6f1de;padding:8px 10px;font-size:13px;font-weight:600;color:#4a4a38;line-height:1.3}
-.breve b{display:block;font:400 16.5px/1.15 var(--g);color:var(--tinta)}
-.breve i{display:inline-block;font-style:normal;font-size:11.5px;font-weight:800;color:var(--tinta);background:var(--ouro);border:2px solid var(--tinta);border-radius:99px;padding:0 8px;margin:5px 0 3px}
-.breve span{display:block}
 </style>
 <script>/* convite: guarda o ?de= (o @ de quem chamou) e tira do endereço antes de qualquer medição, para o @ nunca chegar ao GA4 */
 (function(){try{var m=location.search.match(/[?&]de=([^&]*)/);if(!m)return;window.TROPA_DE=decodeURIComponent(m[1]);var q=location.search.replace(/([?&])de=[^&]*&?/,'$1').replace(/[?&]$/,'');history.replaceState(null,'',location.pathname+q+location.hash)}catch(e){}})();</script>
@@ -402,21 +397,24 @@ main.espera section.sempre{display:block}
   <h3>Parcerias</h3>
   <div class="jogo"><b>Parceria entre pelotões</b><p>Dois pelotões combinam uma meta conjunta da semana. Um comandante propõe, o outro aceita.</p>
    <a class="bt" id="pa-ir" href="parceria">Ver parcerias</a></div>
+  <h3>Alianças</h3>
+  <div class="jogo"><b>Aliança entre estados</b><p>Dois exércitos lutam juntos por uma meta da semana. Só o comandante do estado propõe e aceita.</p>
+   <a class="bt" id="al-ir" href="alianca">Ver alianças</a></div>
+  <h3>Quartéis</h3>
+  <div class="jogo"><b>Quartel da cidade</b><p>Cada partida vira tijolo. A tropa da cidade ergue o quartel junta, até o nível 3.</p>
+   <a class="bt" id="qt-ir" href="quartel">Ver quartéis</a></div>
   <h3>Ranking</h3>
   <div class="jogo"><b>Ranking da tropa</b><p>Estados, cidades e todos os jogadores, pelos pontos do jogo. Veja em que posição você está.</p>
    <a class="bt" id="rk-ir" href="ranking">Ver ranking</a></div>
   <h3>Chat</h3>
   <div class="jogo"><b>Chat da tropa</b><p>Converse com a tropa: sala geral, do seu estado, da sua cidade e conversa individual.</p>
    <a class="bt" id="bp-ir" href="chat">Abrir chat</a></div>
+  <h3>Mural</h3>
+  <div class="jogo"><b>Mural do estado</b><p>Mande uma frase pronta para a tropa do seu estado, reaja às dos outros e veja o grito de guerra dos pelotões.</p>
+   <a class="bt" id="mu-ir" href="mural">Ver mural</a></div>
   <h3>Transferência</h3>
   <div class="jogo"><b>Mudar de cidade</b><p>Vai servir em outra cidade ou em outro estado? Peça a transferência e leve patente, nível e estrelas.</p>
    <p class="meu" id="tr-onde"></p><button class="bt" type="button" id="tr-ir">Pedir transferência</button></div>
-  <h3>Em breve</h3>
-  <ul class="breve" id="breve">
-   <li><b>Quartéis</b><i>Em breve</i><span>A tropa ergue o quartel da cidade.</span></li>
-   <li><b>Alianças</b><i>Em breve</i><span>Exércitos que lutam juntos.</span></li>
-   <li><b>Frases prontas</b><i>Em breve</i><span>Mural com frases prontas e reações.</span></li>
-  </ul>
   <div class="minhas" id="minhas" hidden><p>Suas medalhas</p><ul class="med" id="j-med"></ul></div>
   <p class="aviso-ok" id="j-msg" role="status"></p>
   <div class="minha" id="minha"><h3>Minha conta</h3>
@@ -1058,9 +1056,9 @@ setInterval(function(){
   if(!logado()||document.hidden)return;tarefa();var d=new Date(TROPA.agora()-108e5);
   if((!C.tarefa||C.tarefa.ate<=TROPA.agora())&&d.getUTCHours()===20&&d.getUTCMinutes()<10&&Date.now()-VISTO>12e4){VISTO=Date.now();CT.manda('estado').then(volta)}
 },2e4);
-if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html';$('rk-ir').href='ranking.html';$('bp-ir').href='chat.html';$('gs-ir').href='guerra.html';$('pl-ir').href='pelotao.html';$('cl-ir').href='cla.html';$('pa-ir').href='parceria.html'}
+if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html';$('rk-ir').href='ranking.html';$('bp-ir').href='chat.html';$('gs-ir').href='guerra.html';$('pl-ir').href='pelotao.html';$('cl-ir').href='cla.html';$('pa-ir').href='parceria.html';$('qt-ir').href='quartel.html';$('al-ir').href='alianca.html';$('mu-ir').href='mural.html'}
 $('av-abre').onclick=function(){var ed=$('av-ed'),ab=ed.hidden;ed.hidden=!ab;this.setAttribute('aria-expanded',ab);this.textContent=ab?'Fechar':'Mudar visual';$('av-msg').textContent='';if(ab)avEditor()};
-contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});$('rk-ir').addEventListener('click',function(){evento('tropa_ranking_abrir',{})});$('bp-ir').addEventListener('click',function(){evento('tropa_chat_abrir',{})});$('gs-ir').addEventListener('click',function(){evento('tropa_guerra_abrir',{})});$('pl-ir').addEventListener('click',function(){evento('tropa_pelotao_abrir',{})});$('cl-ir').addEventListener('click',function(){evento('tropa_cla',{acao:'abrir'})});$('pa-ir').addEventListener('click',function(){evento('tropa_parceria',{acao:'abrir'})});
+contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});$('rk-ir').addEventListener('click',function(){evento('tropa_ranking_abrir',{})});$('bp-ir').addEventListener('click',function(){evento('tropa_chat_abrir',{})});$('gs-ir').addEventListener('click',function(){evento('tropa_guerra_abrir',{})});$('pl-ir').addEventListener('click',function(){evento('tropa_pelotao_abrir',{})});$('cl-ir').addEventListener('click',function(){evento('tropa_cla',{acao:'abrir'})});$('pa-ir').addEventListener('click',function(){evento('tropa_parceria',{acao:'abrir'})});$('qt-ir').addEventListener('click',function(){evento('tropa_quartel',{acao:'abrir'})});$('al-ir').addEventListener('click',function(){evento('tropa_alianca',{acao:'abrir'})});$('mu-ir').addEventListener('click',function(){evento('tropa_mural',{acao:'abrir'})});
 addEventListener('pageshow',function(e){if(e.persisted)acorda()});document.addEventListener('visibilitychange',function(){if(!document.hidden)acorda()});
 $('f').addEventListener('submit',procura);document.addEventListener('visibilitychange',function(){if(D&&!document.hidden)carrega(true)});$('c-mais').onclick=function(){nomes(true)};$('sem-mais').onclick=function(){semUF(true)};$('c-q').oninput=function(){if(D&&uf)nomes(false)};$('sem-q').oninput=function(){if(D)semUF(false)};$('sem-abre').onclick=function(){semAbre(!SEMA);semUF(false);if(SEMA)evento('tropa_reserva_abrir',{})};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
 carrega();

@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mural · Avante, Tropa! (beta)</title>
+<meta name="description" content="Mural da tropa no jogo Avante, Tropa!: recados com frases prontas, reações e o grito de guerra de cada pelotão.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#112519">
+<link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
+:root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:var(--areia);color:var(--tinta);font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select{font:inherit;color:inherit}
+a{color:inherit}
+ul,ol{list-style:none;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #1667c9;outline-offset:3px}
+.so-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.topo{background:var(--mata);color:var(--creme);padding:4px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));padding-top:max(4px,env(safe-area-inset-top))}
+.topo :focus-visible{outline-color:#6fb1ff}
+.dentro{max-width:720px;margin:0 auto}
+.volta{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf}
+h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px}
+main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em;text-transform:uppercase;overflow-wrap:anywhere}
+.nota{margin:-3px 2px 9px;font-size:14.5px;font-weight:600;line-height:1.35;color:#4a4a38;overflow-wrap:anywhere}
+.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation;overflow-wrap:anywhere}
+.bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
+.bt[disabled]{opacity:.6;cursor:default}
+.bt.claro{background:var(--creme)}
+.bt.quer{background:#ffb199}
+.caixa{padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance}
+.caixa .bt{width:100%;max-width:360px;margin-top:14px}
+/* cartões */
+.meu{padding:14px 14px 16px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.meu p{margin-top:11px;font-weight:700;font-size:16px;line-height:1.38;overflow-wrap:anywhere}
+.meu p:first-child{margin-top:0}
+.meu p.leve{font-weight:600;font-size:14.5px;color:#4a4a38}
+.meu .bt{width:100%;margin-top:14px}
+.fala{margin:10px 2px 0;font-weight:800;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.fala:empty{display:none}
+.fala.ruim{color:#8f1d12}
+/* 1. escrever: o assunto, a frase e o botão de mandar */
+.conta{margin-top:12px;font-weight:700;font-size:14.5px;line-height:1.35;color:#4a4a38}
+.rot{margin:15px 2px 6px!important;font-size:14px!important;font-weight:700;color:#4a4a38}
+.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gr button{min-height:46px;padding:6px 8px;background:#fff;border:3px solid var(--tinta);border-radius:12px;font-weight:800;font-size:15px;line-height:1.2;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+.gr button[aria-pressed=true]{background:var(--mata);color:var(--ouro)}
+.fr{display:grid;gap:7px}
+.fr button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;background:#fff;border:3px solid var(--tinta);border-radius:12px;font-weight:700;font-size:16px;line-height:1.28;text-align:left;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+.fr button::before{content:"";flex:none;width:18px;height:18px;border:3px solid var(--tinta);border-radius:50%;background:#fff}
+.fr button[aria-pressed=true]{background:#fff0b8}
+.fr button[aria-pressed=true]::before{background:var(--verde);box-shadow:inset 0 0 0 3px #fff}
+.gr button[disabled],.fr button[disabled],.reac button[disabled]{cursor:default}
+/* 2. os recados: quem escreveu, a frase e as reações */
+.mural{display:grid;gap:9px}
+.mural li{padding:11px 12px 12px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.mural li.eu{background:#fff0b8}
+.mural li.vazio{padding:14px;font-weight:700;font-size:16px;line-height:1.38;text-align:center}
+.cab{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.quem{min-width:0}
+.quem b{display:block;font-weight:800;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
+.quem small{display:block;font-size:13.5px;font-weight:600;line-height:1.32;color:#5b5a45;overflow-wrap:anywhere}
+.cab time{flex:none;padding-top:2px;font-size:13px;font-weight:600;line-height:1.3;color:#5b5a45;white-space:nowrap}
+.mural li.eu small,.mural li.eu time{color:#4b4320}
+.dito{margin:9px 0 0;font:400 clamp(18px,5.4vw,21px)/1.18 var(--g);letter-spacing:-.01em;overflow-wrap:anywhere}
+.reac{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:360px;margin-top:11px}
+.reac button,.reac span.so{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px;background:#fff;border:2px solid var(--tinta);border-radius:12px;font-weight:800;font-size:15px;line-height:1;font-variant-numeric:tabular-nums}
+.reac button{cursor:pointer;touch-action:manipulation}
+.reac button[aria-pressed=true]{background:var(--grama);border-width:3px}
+.reac i{font-style:normal;font-size:19px}
+.apaga{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:6px 4px;background:none;border:0;font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;touch-action:manipulation}
+.apaga.quer{margin-top:9px;padding:6px 14px;background:#ffb199;border:3px solid var(--tinta);border-radius:12px;text-decoration:none}
+.mural .fala{margin:7px 0 0}
+.mural+.bt{width:100%;margin-top:12px}
+/* 3. gritos de guerra */
+.grito{margin-top:8px!important;padding:11px 13px;background:var(--mata);color:var(--ouro);border-radius:13px;font:400 clamp(19px,5.9vw,24px)/1.18 var(--g)!important;letter-spacing:-.01em;overflow-wrap:anywhere}
+.lista{display:grid;gap:7px;margin-top:12px}
+.lista li{padding:10px 12px 11px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.lista li.eu{background:var(--ouro)}
+.lista li.eu small{color:#3d3512}
+.lista li p{font:400 18px/1.2 var(--g);overflow-wrap:anywhere}
+.lista li small{display:block;margin-top:4px;font-size:13.5px;font-weight:600;line-height:1.32;color:#5b5a45;overflow-wrap:anywhere}
+.lista li.vazio{font-weight:700;font-size:16px;line-height:1.38;text-align:center}
+.campo{display:block;margin:0 0 10px}
+.meu .campo{margin:11px 0 0}
+.campo span{display:block;margin:0 2px 4px;font-size:14px;font-weight:700;color:#4a4a38}
+.campo select{display:block;width:100%;min-height:52px;padding:8px 44px 8px 12px;-webkit-appearance:none;appearance:none;background:var(--creme) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%2314160f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/22px;border:3px solid var(--tinta);border-radius:14px;font-weight:700;font-size:17px;text-overflow:ellipsis}
+.campo select[disabled]{opacity:.6}
+/* 4. como funciona */
+.como{padding:6px 14px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.como li{padding:9px 0;font-size:15.5px;font-weight:600;line-height:1.42}
+.como li+li{border-top:2px solid var(--areia)}
+.como li.premio{font-weight:800}
+.vai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
+.vai .bt{padding-left:8px;padding-right:8px}
+.pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.pe p{font-size:13.5px;font-weight:600;line-height:1.3;color:#4a4a38;font-variant-numeric:tabular-nums}
+.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px;border-width:3px;border-radius:13px;box-shadow:0 4px 0 var(--tinta)}
+@media (min-width:600px){
+ main{padding-top:20px}
+ .meu{padding:18px 20px 20px}
+ .mural li{padding:14px 16px 15px}
+ .fr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gr{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+{{GA}}
+</head>
+<body>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Mural</h1></div></header>
+<main><div class="dentro">
+ <div class="caixa" id="estado" role="status">
+  <p id="estado-t">Carregando o mural…</p>
+  <button class="bt" id="de-novo" type="button" hidden>Tentar de novo</button>
+ </div>
+ <div id="tudo" hidden>
+  <section id="esc" aria-label="Escrever no mural">
+   <div class="meu" id="esc-c"></div>
+   <p class="fala" id="esc-m" role="status"></p>
+  </section>
+  <section id="mural" aria-labelledby="mural-h">
+   <h2 id="mural-h">Mural do estado</h2>
+   <label class="campo" for="uf"><span>Ver o mural de outro estado</span><select id="uf"></select></label>
+   <p class="nota" id="uf-f" hidden></p>
+   <p class="fala" id="mural-m" role="status"></p>
+   <ol class="mural" id="mural-l" role="list"></ol>
+   <button class="bt claro" id="mural-t" type="button" hidden></button>
+  </section>
+  <section id="gritos" aria-labelledby="gritos-h">
+   <h2 id="gritos-h">Gritos de guerra</h2>
+   <div class="meu" id="meu-g" hidden></div>
+   <p class="fala" id="gri-m" role="status"></p>
+   <ol class="lista" id="gritos-l" role="list"></ol>
+  </section>
+  <section id="como" aria-labelledby="como-h">
+   <h2 id="como-h">Como funciona</h2>
+   <ul class="como" role="list">
+    <li>Cada estado tem o seu mural. Você lê qualquer um e escreve no do estado onde quer servir.</li>
+    <li>Os recados são frases prontas: escolha o assunto, depois a frase.</li>
+    <li>São até 6 recados por dia, com 1 minuto entre um e outro. O mural mostra os últimos 50 do estado.</li>
+    <li>Cada militar deixa 1 reação por recado. Toque de novo na mesma para tirar, ou em outra para trocar.</li>
+    <li>O grito de guerra é do pelotão (cidade). Quem fixa é 1º sargento ou mais, ou o comandante: o militar de maior patente da cidade que jogou nos últimos 7 dias. Quem chegou transferido há menos de 14 dias não comanda.</li>
+    <li>Grito fixado por uma patente maior não é trocado por uma menor durante 7 dias. Cada militar troca o grito até 3 vezes por dia.</li>
+    <li class="premio">Mural é só conversa: não dá ponto, estrela nem vantagem na partida.</li>
+   </ul>
+  </section>
+  <nav class="vai" aria-label="Outras páginas do jogo"><a class="bt claro" id="ir-pelotao" href="pelotao">Pelotões</a><a class="bt claro" id="ir-cla" href="cla">Clãs</a></nav>
+  <div class="pe"><p id="hora" role="status"></p><button class="bt claro" id="atualizar" type="button">Atualizar</button></div>
+ </div>
+</div></main>
+{{REGRAS}}
+{{CONTA}}
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},pt=function(n){return Number(n).toLocaleString('pt-BR')};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+// GA4: só a ação (ver, postar, reagir...). Nunca @, nome de militar, cidade, estado, frase, número de recado ou de conta
+function evento(a){try{var G=window.gtag;if(G)G('event','tropa_mural',{acao:a,transport_type:'beacon'})}catch(e){}}
+var CT=TROPA_CONTA,APP=CT.APP,CASA=APP?'index.html':'./';
+var UF={},SIGLAS=[];
+'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1];SIGLAS.push(x[0])});
+var dados=null,marca='',lendo=false,falha='',desvio=0,ultima=0,ver='',visto=false,pedido=0,todos=false,falhaUf='',CORTE=20;
+// AG: uma ação a caminho. QUER: a ação que espera o 2º toque. ABERTO: a escolha de frase à vista. GR e FR: o assunto e a frase escolhidos.
+// GN: o grito escolhido na caixa
+var AG=false,QUER='',QT=0,QR=0,FALA={},ABERTO=false,GR='',FR=0,GN=0;
+$('volta').href=CASA;$('ir-pelotao').href=APP?'pelotao.html':'pelotao';$('ir-cla').href=APP?'cla.html':'cla';
+SIGLAS.forEach(function(u){var o=el('option','',UF[u]);o.value=u;$('uf').append(o)});
+
+// tudo o que vem do servidor entra como texto (textContent); o nome do estado sai da sigla
+function tem(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+function nome(u){u=u==null?'':String(u);return tem(UF,u)?UF[u]:u}
+// "do Rio de Janeiro", "da Bahia", "de São Paulo"
+function doUF(u){return(/^(AC|AP|AM|CE|DF|ES|MA|PA|PR|PI|RJ|RN|RS|TO)$/.test(u)?'do ':/^(BA|PB)$/.test(u)?'da ':'de ')+nome(u)}
+function num(n){n=Number(n);return isFinite(n)?n:0}
+function tx(v){return v==null?'':String(v)}
+function agora(){return Date.now()+desvio}
+// "agora", "há 5 min", "há 3 h", "ontem", "21/12", no horário de Brasília
+function quando(ms){
+  var s=Math.floor((agora()-ms)/1000),d=new Date(ms-108e5),h=Math.floor((agora()-108e5)/864e5)-Math.floor((ms-108e5)/864e5);
+  if(s<60)return 'agora';
+  if(s<3600)return 'há '+Math.floor(s/60)+' min';
+  if(h<1||s<21600)return 'há '+Math.floor(s/3600)+' h';
+  if(h===1)return 'ontem';
+  return ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2);
+}
+function fala(k,t,ruim){FALA[k]={t:t||'',r:!!ruim}}
+function calaTudo(){FALA={}}
+function bt(c,t,k,fn){var b=el('button',c,t);b.type='button';b.setAttribute('data-k',k);b.onclick=fn;return b}
+function botao(t,h,ev){var a=el('a','bt',t);a.href=h;if(ev)a.addEventListener('click',function(){evento(ev)});return a}
+// a conta tem pelotão (cidade escolhida)?
+function comLugar(){var eu=dados&&dados.eu;return !!(eu&&eu.uf&&eu.cidade)}
+function resta(){var eu=dados.eu;return Math.max(0,num(eu.max)-num(eu.hoje))}
+// segundos que faltam para poder mandar outro recado
+function pausa(){return Math.max(0,Math.ceil((num(dados.eu.livre)-agora())/1000))}
+
+// 1. escrever: a pessoa abre a escolha, toca no assunto, na frase e em mandar
+function escreve(){
+  var eu=dados.eu,c=$('esc-c'),g=[],b,q,l;
+  c.textContent='';
+  if(!eu){c.append(el('p','','Para escrever e reagir no mural, crie a sua conta ou entre na página principal.'),botao('Criar conta ou entrar',CASA,'conta'));return}
+  if(!comLugar()){c.append(el('p','','Escolha na conta a cidade onde você quer servir para escrever no mural.'),botao('Ir para a página principal',CASA,''));return}
+  c.append(el('p','','Seu recado sai no mural '+doUF(eu.uf)+', com o seu nome e o seu pelotão, '+tx(eu.cidade)+'.'));
+  if(!resta()){ABERTO=false;c.append(el('p','leve','Você já mandou os '+pt(num(eu.max))+' recados de hoje. Amanhã tem mais.'));return}
+  if(!ABERTO)c.append(bt('bt','Escrever recado','abrir',function(){ABERTO=true;escreve();pinta();foca('g:'+GR);evento('abrir')}));
+  else{
+    dados.frases.forEach(function(f){if(f&&g.indexOf(tx(f.g))<0)g.push(tx(f.g))});
+    if(g.indexOf(GR)<0)GR=g[0]||'';
+    c.append(el('p','rot','1. Escolha o assunto'));q=el('div','gr');
+    g.forEach(function(n){b=bt('',n,'g:'+n,function(){GR=n;FR=0;fala('esc','');escreve();pinta();foca('g:'+n)});b.setAttribute('aria-pressed',n===GR);q.append(b)});c.append(q);
+    c.append(el('p','rot','2. Escolha a frase'));l=el('div','fr');
+    dados.frases.forEach(function(f){
+      if(!f||tx(f.g)!==GR)return;var id=num(f.id);
+      b=bt('',tx(f.txt),'f:'+id,function(){FR=id;fala('esc','');escreve();pinta();foca('f:'+id)});b.setAttribute('aria-pressed',id===FR);l.append(b);
+    });c.append(l);
+    b=bt('bt','Mandar recado','mandar',function(){if(FR&&!pausa())age('mural_postar',{frase:FR},'esc','postar',function(){ABERTO=false;FR=0;fala('esc','Recado no mural.')})});b.id='mandar';c.append(b);
+  }
+  c.append(el('p','conta',num(eu.hoje)?'Hoje: '+pt(num(eu.hoje))+' de '+pt(num(eu.max))+' recados.':'Você pode mandar '+pt(num(eu.max))+' recados por dia.'));
+}
+// 2. os recados do estado que está na tela, do mais novo para o mais antigo
+function reacoes(x){
+  var q=el('div','reac'),R=x.r||{},b,n;
+  dados.reacoes.forEach(function(r){
+    if(!r)return;n=tem(R,r.id)?num(R[r.id]):0;
+    // quem não tem conta só vê as reações que já existem
+    if(!dados.eu){if(!n)return;b=el('span','so')}
+    else{b=bt('',null,'r:'+num(x.id)+':'+tx(r.id),function(){age('mural_reagir',{id:num(x.id),r:tx(r.id)},'p'+num(x.id),'reagir')});b.setAttribute('aria-pressed',x.minha===r.id);b.title=tx(r.txt)}
+    var i=el('i','',tx(r.e));i.setAttribute('aria-hidden','true');
+    b.append(i,el('span','so-voz',tx(r.txt)+(n?': ':'')));if(n)b.append(el('span','',pt(n)));q.append(b);
+  });
+  return q.children.length?q:null;
+}
+function mural(){
+  var ol=$('mural-l'),T={},l;
+  dados.frases.forEach(function(f){if(f)T[num(f.id)]=tx(f.txt)});
+  l=dados.lista.filter(function(x){return x&&tem(T,num(x.frase))});
+  $('mural-h').textContent='Mural '+doUF(dados.uf);
+  if($('uf').value!==dados.uf)$('uf').value=dados.uf;
+  ol.textContent='';
+  l.forEach(function(x,i){
+    if(!todos&&i>=CORTE)return;
+    var id=num(x.id),li=el('li',x.meu?'eu':''),c=el('div','cab'),q=el('div','quem'),n=el('b','',tx(x.nome)),t=el('time','',quando(num(x.t))),r=reacoes(x),f;
+    if(x.meu)n.append(el('span','tag','Você'));
+    t.setAttribute('data-t',num(x.t));q.append(n,el('small','',tx(x.patente)+' · '+tx(x.cidade)));c.append(q,t);
+    li.append(c,el('p','dito',T[num(x.frase)]));if(r)li.append(r);
+    if(x.meu)li.append(bt('apaga','Apagar recado','x:'+id,function(){duplo('x:'+id,function(){age('mural_apagar',{id:id},'p'+id,'apagar',function(){fala('mural','Recado apagado.')})})}));
+    f=el('p','fala');f.setAttribute('role','status');f.setAttribute('data-f','p'+id);li.append(f);ol.append(li);
+  });
+  if(!l.length)ol.append(el('li','vazio',comLugar()&&dados.eu.uf===dados.uf?'Nenhum recado neste mural ainda. O primeiro pode ser o seu.':'Nenhum recado neste mural ainda.'));
+  $('mural-t').hidden=todos||l.length<=CORTE;$('mural-t').textContent='Ver os '+pt(l.length)+' recados';
+}
+// 3. o grito do pelotão de quem joga (com a troca, para quem pode) e os gritos do estado que está na tela
+function gritos(){
+  var eu=dados.eu,c=$('meu-g'),ol=$('gritos-l'),G,s,o,L,w;
+  c.textContent='';c.hidden=!comLugar();ol.textContent='';
+  if(comLugar()){
+    G=eu.grito||{};
+    c.append(el('p','','Pelotão de '+tx(eu.cidade)));
+    c.append(tx(G.txt)?el('p','grito',tx(G.txt)):el('p','leve','O seu pelotão ainda não tem grito de guerra.'));
+    if(G.pode){
+      w=dados.catalogo.filter(function(x){return x&&num(x.id)>0});
+      if(!w.some(function(x){return num(x.id)===GN}))GN=num(G.id);
+      L=el('label','campo');L.append(el('span','',G.txt?'Trocar o grito':'Escolher o grito'));s=el('select');s.id='g-sel';s.setAttribute('data-k','g-sel');
+      if(!num(G.id)||!GN){o=el('option','','Escolha…');o.value='0';s.append(o)}
+      w.forEach(function(x){o=el('option','',tx(x.txt).split('{cidade}').join(tx(eu.cidade)));o.value=num(x.id);s.append(o)});
+      s.value=String(GN);s.onchange=function(){GN=num(this.value);fala('gri','');pinta()};L.append(s);c.append(L);
+      s=bt('bt','Fixar grito','fixar',function(){var g=GN;if(g)age('mural_grito',{grito:g},'gri','grito',function(){fala('gri','Grito fixado.')})});s.id='fixar';c.append(s);
+      if(num(G.id)){s=bt('bt claro','Tirar o grito','tirar',function(){duplo('tirar',function(){age('mural_grito',{grito:0},'gri','tirar',function(){GN=0;fala('gri','Grito retirado.')})})});s.id='tirar';c.append(s)}
+    }else if(tx(G.porque))c.append(el('p','leve',tx(G.porque)));
+  }
+  $('gritos-h').textContent='Gritos de guerra '+doUF(dados.uf);
+  dados.gritos.forEach(function(x){
+    if(!x)return;var li=el('li',x.meu?'eu':'');
+    li.append(el('p','',tx(x.txt)),el('small','','Pelotão de '+tx(x.cidade)+(tx(x.por)?' · fixado por '+tx(x.por)+(tx(x.pat)?' ('+tx(x.pat)+')':''):'')));ol.append(li);
+  });
+  if(!dados.gritos.length)ol.append(el('li','vazio','Nenhum pelotão deste estado tem grito de guerra ainda.'));
+}
+// o que muda sem resposta nova do servidor: botões travados, o 2º toque, a pausa e os avisos
+function pinta(){
+  if(!dados)return;
+  var s,f,M={};
+  [].forEach.call(document.querySelectorAll('#esc-c button,#mural-l button,#meu-g button,#meu-g select'),function(e){e.disabled=AG});
+  relogio();
+  [].forEach.call(document.querySelectorAll('.apaga'),function(b){var q=QUER===b.getAttribute('data-k');b.textContent=q?'Confirmar: apagar recado':'Apagar recado';b.className='apaga'+(q?' quer':'')});
+  if($('fixar'))$('fixar').disabled=AG||!GN||GN===num(dados.eu.grito.id);
+  if($('tirar')){s=QUER==='tirar';$('tirar').textContent=s?'Confirmar: tirar o grito':'Tirar o grito';$('tirar').className='bt claro'+(s?' quer':'')}
+  // o aviso de um recado fica dentro dele; se o recado saiu da tela, vai para o começo do mural
+  [].forEach.call(document.querySelectorAll('[data-f]'),function(p){M[p.getAttribute('data-f')]=p});
+  f=FALA.mural;
+  Object.keys(FALA).forEach(function(k){if(k.charAt(0)==='p'&&FALA[k].t&&!M[k])f=FALA[k]});
+  Object.keys(M).forEach(function(k){poeFala(M[k],FALA[k])});
+  poeFala($('esc-m'),FALA.esc);poeFala($('mural-m'),f);poeFala($('gri-m'),FALA.gri);
+}
+function poeFala(p,f){f=f||{t:'',r:false};if(p.textContent!==f.t)p.textContent=f.t;p.className='fala'+(f.r?' ruim':'')}
+// a cada segundo: a idade dos recados e a pausa entre 2 recados
+function relogio(){
+  if(!dados)return;
+  [].forEach.call(document.querySelectorAll('#mural-l time'),function(t){var q=quando(num(t.getAttribute('data-t')));if(t.textContent!==q)t.textContent=q});
+  var b=$('mandar'),s,x;if(!b)return;
+  s=pausa();x=s?'Espere '+s+'s para mandar outro':'Mandar recado';
+  if(b.textContent!==x)b.textContent=x;
+  b.disabled=AG||s>0||!FR;
+}
+// a tela redesenha inteira: quem usa o teclado continua no mesmo botão
+function foca(k){[].some.call(document.querySelectorAll('[data-k]'),function(e){if(e.getAttribute('data-k')!==k)return false;if(!e.disabled)e.focus({preventScroll:true});return true})}
+var FOCO='';
+function desenha(){
+  var a=document.activeElement,k=a&&a.getAttribute&&a.getAttribute('data-k')||FOCO;
+  FOCO='';escreve();mural();gritos();pinta();if(k)foca(k);
+}
+// ação que desfaz algo: o 1º toque pergunta, o 2º (depois de 0,7 s, para o toque duplo sem querer não passar) confirma
+function duplo(k,fn){
+  if(AG)return;
+  if(QUER!==k){QUER=k;QT=Date.now();clearTimeout(QR);QR=setTimeout(function(){if(QUER===k){QUER='';pinta()}},8000);pinta();return}
+  if(Date.now()-QT<700)return;
+  clearTimeout(QR);QUER='';fn();
+}
+function certa(r){return !!(r&&r.ok===true&&typeof r.uf==='string'&&[r.lista,r.gritos,r.frases,r.reacoes,r.catalogo].every(Array.isArray))}
+// manda uma ação ao servidor. A resposta certa é o mesmo corpo da leitura: a página só redesenha
+function age(a,d,onde,ev,certo){
+  if(AG)return;
+  // o botão travado perde o foco em alguns navegadores: guarda onde a pessoa estava
+  var foco=document.activeElement;FOCO=foco&&foco.getAttribute&&foco.getAttribute('data-k')||'';
+  AG=true;QUER='';clearTimeout(QR);calaTudo();pedido++;lendo=false;pinta();aviso();
+  CT.api(a,d||{}).then(function(r){
+    AG=false;
+    if(certa(r)){
+      // a resposta volta no mural do recado: o do próprio estado (ver vazio) ou o que estava na tela
+      ver=r.eu&&r.eu.uf===r.uf?'':r.uf;if(a==='mural_postar')todos=false;evento(ev);if(certo)certo(r);
+      marca='';recebe(r);aviso();
+    }else{
+      fala(r&&r.erro==='sessao'?'esc':onde,r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='sessao'?'Entre de novo na sua conta.':
+        r&&r.erro==='calma'?(a==='mural_grito'?'Você já trocou o grito 3 vezes hoje. Tente de novo amanhã.':'Muitos pedidos seguidos. Espere um pouco e tente de novo.'):tx(r&&r.msg)||'Não deu certo. Tente de novo.',true);
+      pinta();aviso();
+      // o que mudou no servidor (recado que saiu, grito de outra pessoa, a pausa) aparece na leitura seguinte
+      if(!r||(r.erro!=='rede'&&r.erro!=='calma'))carrega(true,true);
+    }
+  });
+}
+function recebe(r){
+  var a=num(r.agora),m;r.agora=0;m=JSON.stringify(r);r.agora=a;
+  falha='';falhaUf='';ultima=Date.now();if(a>0)desvio=a-ultima;
+  // visitante ou conta sem cidade: o estado que o servidor escolheu fica na tela até a pessoa trocar (não muda sozinho a cada minuto)
+  if(!ver&&!(r.eu&&r.eu.uf))ver=r.uf;
+  // só redesenha quando algo mudou: quem está lendo não perde o lugar
+  if(m!==marca||!dados){marca=m;dados=r;desenha()}else pinta();
+}
+// a caixa de espera ou de erro (antes da primeira resposta) e o rodapé (depois)
+function aviso(){
+  var ja=!!dados,h=new Date(ultima);
+  $('tudo').hidden=!ja;$('estado').hidden=ja;$('atualizar').disabled=lendo||AG;$('uf').disabled=AG;
+  if(!ja){$('estado-t').textContent=falha||'Carregando o mural…';$('de-novo').hidden=!falha||lendo;return}
+  $('uf-f').textContent=falhaUf;$('uf-f').hidden=!falhaUf;
+  $('hora').textContent=falha||'Atualizado às '+('0'+h.getHours()).slice(-2)+':'+('0'+h.getMinutes()).slice(-2);
+}
+// forca: pedido novo mesmo com outro a caminho (a pessoa trocou de estado); a resposta antiga é descartada
+function carrega(quieto,forca){
+  if(AG||(lendo&&!forca))return;
+  var eu=++pedido,d={};
+  if(ver)d.uf=ver;
+  lendo=true;if(!quieto||!dados){falha='';aviso()}
+  CT.api('mural',d).then(function(r){
+    if(eu!==pedido)return;
+    lendo=false;
+    if(certa(r)){
+      recebe(r);
+      if(!visto){visto=true;evento('ver')}
+    }else{
+      falha=r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='calma'?'Muitos pedidos seguidos. Espere um pouco e tente de novo.':'O mural não abriu agora. Tente de novo em instantes.';
+      // o estado pedido não veio: a caixa volta a mostrar o estado que está na tela
+      if(dados){var pedida=$('uf').value;if(pedida!==dados.uf){falhaUf=r&&(r.erro==='rede'||r.erro==='calma')||!tem(UF,pedida)?falha:'O mural '+doUF(pedida)+' não abriu agora. Tente de novo em instantes.';ver=dados.eu&&dados.eu.uf===dados.uf?'':dados.uf}$('uf').value=dados.uf}
+    }
+    aviso();
+  });
+}
+$('uf').onchange=function(){ver=this.value;todos=false;calaTudo();evento('estado');carrega(false,true)};
+$('mural-t').onclick=function(){todos=true;mural();pinta();evento('todos')};
+$('atualizar').onclick=function(){calaTudo();pinta();carrega(false,true)};
+$('de-novo').onclick=function(){carrega(false)};
+setInterval(relogio,1000);
+// busca de novo a cada 60 s, só com a página à vista
+setInterval(function(){if(document.visibilityState==='visible')carrega(true)},60000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-ultima>60000)carrega(true)});
+addEventListener('pageshow',function(e){if(e.persisted)carrega(true)});
+carrega(false);
+})();
+</script>
+</body>
+</html>

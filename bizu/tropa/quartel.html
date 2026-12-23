@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quartéis · Avante, Tropa! (beta)</title>
+<meta name="description" content="Quartéis do jogo Avante, Tropa!: cada cidade ergue o seu quartel com os tijolos que os militares ganham jogando.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#112519">
+<link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
+:root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--tijolo:#b5482a;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:var(--areia);color:var(--tinta);font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select{font:inherit;color:inherit}
+a{color:inherit}
+ul,ol{list-style:none;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #1667c9;outline-offset:3px}
+.topo{background:var(--mata);color:var(--creme);padding:4px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));padding-top:max(4px,env(safe-area-inset-top))}
+.topo :focus-visible{outline-color:#6fb1ff}
+.dentro{max-width:720px;margin:0 auto}
+.volta{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf}
+h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px}
+main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em;text-transform:uppercase;overflow-wrap:anywhere}
+#tudo>section:first-child h2{margin-top:6px}
+.nota{margin:-3px 2px 9px;font-size:14.5px;font-weight:600;line-height:1.35;color:#4a4a38;overflow-wrap:anywhere}
+.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
+.tag.res{background:#6b6a58}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation;overflow-wrap:anywhere}
+.bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
+.bt[disabled]{opacity:.6;cursor:default}
+.bt.claro{background:var(--creme)}
+.caixa{padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance}
+.caixa .bt{width:100%;max-width:360px;margin-top:14px}
+/* 1. o quartel da cidade de quem joga */
+.meu{padding:14px 14px 16px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.meu h3{font:400 clamp(22px,7vw,30px)/1.08 var(--g);letter-spacing:-.01em;overflow-wrap:anywhere}
+.meu h3+small{display:block;margin-top:3px;font-size:14px;font-weight:700;color:#5b5a45;overflow-wrap:anywhere}
+.meu p{margin-top:11px;font-weight:700;font-size:16px;line-height:1.38;overflow-wrap:anywhere}
+.meu p:first-child{margin-top:0}
+.meu p.leve{font-weight:600;font-size:14.5px;color:#4a4a38}
+.meu .bt{width:100%;margin-top:14px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.nums div{padding:9px 10px 10px;background:#fff7d6;border:3px solid var(--tinta);border-radius:13px;text-align:center}
+.nums b{display:block;font:400 clamp(21px,6.8vw,28px)/1.1 var(--g);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.nums small{display:block;margin-top:2px;font-size:13px;font-weight:700;line-height:1.25;color:#4a4a38}
+.meta{margin-top:12px;padding:10px 12px 12px;background:#fff7d6;border:3px solid var(--tinta);border-radius:13px}
+.meta.ok{background:#e3f1d3}
+.meta p{margin:0;font-size:15.5px}
+.meta i,.barra{display:block;height:16px;margin-top:8px;background:#fff;border:3px solid var(--tinta);border-radius:9px;overflow:hidden}
+.meta u,.barra u{display:block;height:100%;background:var(--tijolo);border-right:3px solid var(--tinta)}
+.meta.gente u{background:var(--grama)}
+.meta u.zero,.barra u.zero{border-right:0}
+.barra{height:12px;margin-top:6px;border-width:2px;border-radius:7px}
+.barra u{border-right-width:2px}
+.selos{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.selo{display:inline-block;padding:3px 10px;border:2px solid var(--tinta);border-radius:9px;background:var(--verde);color:var(--creme);font:700 12.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere}
+.selo.res{background:#6b6a58}
+.quem .selo{margin:4px 0 3px;font-size:11.5px;padding:2px 8px}
+.fala{margin:10px 2px 0;font-weight:800;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.fala:empty{display:none}
+.fala.ruim{color:#8f1d12}
+/* 2. os quartéis do estado */
+.lista{display:grid;gap:7px}
+.lista li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.lista li.eu{background:var(--ouro)}
+.lista li.vazio{display:block;padding:14px;font-weight:700;font-size:16px;line-height:1.38;text-align:center}
+.pos{display:grid;place-items:center;font:400 16px/1 var(--g);font-variant-numeric:tabular-nums}
+.quem{min-width:0}
+.quem b{display:block;font-weight:800;font-size:16.5px;line-height:1.3;overflow-wrap:anywhere}
+.quem small{display:block;font-size:13.5px;font-weight:600;line-height:1.32;color:#5b5a45;overflow-wrap:anywhere}
+.lista li.eu small{color:#3d3512}
+.val{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.val b{font:400 19px/1.05 var(--g);font-variant-numeric:tabular-nums}
+.val small{font-size:12.5px;font-weight:600;line-height:1.3;color:#5b5a45}
+.campo{display:block;margin:0 0 10px}
+.campo span{display:block;margin:0 2px 4px;font-size:14px;font-weight:700;color:#4a4a38}
+.campo select{display:block;width:100%;min-height:52px;padding:8px 44px 8px 12px;-webkit-appearance:none;appearance:none;background:var(--creme) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%2314160f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/22px;border:3px solid var(--tinta);border-radius:14px;font-weight:700;font-size:17px;text-overflow:ellipsis}
+@media (max-width:359px){.lista li{grid-template-columns:30px minmax(0,1fr) auto;gap:8px}.val b{font-size:17px}}
+/* 3. como ganhar tijolos e como funciona */
+.como{padding:6px 14px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.como li{padding:9px 0;font-size:15.5px;font-weight:600;line-height:1.42;overflow-wrap:anywhere}
+.como li+li{border-top:2px solid var(--areia)}
+.como li.premio{font-weight:800}
+.como li b{font-weight:800}
+.vai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
+.vai .bt{padding-left:8px;padding-right:8px}
+.pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.pe p{font-size:13.5px;font-weight:600;line-height:1.3;color:#4a4a38;font-variant-numeric:tabular-nums}
+.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px;border-width:3px;border-radius:13px;box-shadow:0 4px 0 var(--tinta)}
+@media (min-width:600px){
+ main{padding-top:20px}
+ .lista li{grid-template-columns:46px minmax(0,1fr) auto;gap:14px;padding:10px 16px 10px 10px}
+ .quem b{font-size:17.5px}
+ .val b{font-size:21px}
+ .meu{padding:18px 20px 20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+{{GA}}
+</head>
+<body>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Quartéis</h1></div></header>
+<main><div class="dentro">
+ <div class="caixa" id="estado" role="status">
+  <p id="estado-t">Carregando os quartéis…</p>
+  <button class="bt" id="de-novo" type="button" hidden>Tentar de novo</button>
+ </div>
+ <div id="tudo" hidden>
+  <section id="meu" aria-labelledby="meu-h">
+   <h2 id="meu-h">Seu quartel</h2>
+   <div class="meu" id="meu-c"></div>
+   <p class="fala" id="meu-m" role="status"></p>
+  </section>
+  <section id="lista" aria-labelledby="lista-h">
+   <h2 id="lista-h">Quartéis do estado</h2>
+   <label class="campo" for="uf"><span>Ver os quartéis de outro estado</span><select id="uf"></select></label>
+   <p class="nota" id="uf-f" hidden></p>
+   <p class="nota" id="lista-r"></p>
+   <ol class="lista" id="lista-l" role="list"></ol>
+  </section>
+  <section id="ganha" aria-labelledby="ganha-h">
+   <h2 id="ganha-h">Como ganhar tijolos</h2>
+   <ul class="como" role="list">
+    <li>Responder Presente! no dia: <b>2 tijolos</b>.</li>
+    <li>Cada partida que vale: <b>2 tijolos</b>, até 3 partidas por dia.</li>
+    <li>Fechar as 4 missões do dia: <b>2 tijolos</b>.</li>
+    <li>O teto é de <b>10 tijolos por dia</b> para cada militar.</li>
+    <li>Tarefa do episódio: <b>5 tijolos</b>, fora do teto do dia.</li>
+    <li>O tijolo cai sozinho na obra ou no quartel da cidade que você escolheu para servir. Enquanto a cidade não tem obra aberta, não há tijolo.</li>
+    <li class="premio">Tijolo não se compra nem se troca. Só se ganha jogando, e só vale na sua cidade.</li>
+   </ul>
+  </section>
+  <section id="como" aria-labelledby="como-h">
+   <h2 id="como-h">Como funciona</h2>
+   <ul class="como" role="list">
+    <li>O nome é automático: Quartel de (cidade). Cada cidade tem 1 quartel só.</li>
+    <li>Quem abre a obra é coronel ou tenente-coronel da cidade. Sem nenhum dos dois jogando, abre o militar de maior patente que está jogando e tem nível 5 ou mais no jogo.</li>
+    <li>Para abrir a obra, a cidade precisa de pelo menos 5 militares com conta jogando nos últimos 7 dias.</li>
+    <li>Nível 1: 300 tijolos, postos por pelo menos 5 militares diferentes.</li>
+    <li>Nível 2: mais 900 tijolos. Nível 3: mais 1.800 tijolos.</li>
+    <li>A obra não tem prazo e nenhum tijolo se perde.</li>
+    <li>Cada estado tem até 2 obras ao mesmo tempo e 5 quartéis. Cada 100 militares com conta no estado abrem mais 1 vaga, até 10.</li>
+    <li>Quartel na reserva é o que ficou com menos de 3 militares jogando em 14 dias. Ele continua de pé e sai da reserva quando a cidade volta a jogar.</li>
+    <li>Um quartel nunca é destruído nem tomado.</li>
+    <li>Quem muda de cidade deixa os tijolos onde colocou. Quem chega transferido espera 14 dias para abrir obra.</li>
+    <li class="premio">O Quartel nº 1 é o primeiro da Tropa: foi fundado pelos 300 coronéis e já nasceu no nível 1.</li>
+   </ul>
+  </section>
+  <nav class="vai" aria-label="Outras páginas do jogo"><a class="bt claro" id="ir-guerra" href="guerra">Guerra</a><a class="bt claro" id="ir-pelotao" href="pelotao">Pelotões</a></nav>
+  <div class="pe"><p id="hora" role="status"></p><button class="bt claro" id="atualizar" type="button">Atualizar</button></div>
+ </div>
+</div></main>
+{{REGRAS}}
+{{CONTA}}
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},pt=function(n){return Number(n).toLocaleString('pt-BR')};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+// GA4: só a ação (ver, estado, abrir...). Nunca @, nome de militar, cidade, estado ou número de conta
+function evento(a){try{var G=window.gtag;if(G)G('event','tropa_quartel',{acao:a,transport_type:'beacon'})}catch(e){}}
+var CT=TROPA_CONTA,APP=CT.APP,CASA=APP?'index.html':'./';
+var UF={},SIGLAS=[];
+'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1];SIGLAS.push(x[0])});
+var UM='Quartel nº 1 · fundado pelos 300 coronéis';
+// AG: o pedido de abrir a obra a caminho. FALA: a frase debaixo do cartão. ver: o estado que a pessoa escolheu ver
+var dados=null,marca='',lendo=false,falha='',ultima=0,ver='',visto=false,pedido=0,falhaUf='',AG=false,FALA={t:'',r:false};
+$('volta').href=CASA;$('ir-guerra').href=APP?'guerra.html':'guerra';$('ir-pelotao').href=APP?'pelotao.html':'pelotao';
+SIGLAS.forEach(function(u){var o=el('option','',UF[u]);o.value=u;$('uf').append(o)});
+
+// tudo o que vem do servidor entra como texto (textContent); o nome do estado sai da sigla
+function nome(u){u=u==null?'':String(u);return Object.prototype.hasOwnProperty.call(UF,u)?UF[u]:u}
+// "do Rio de Janeiro", "da Bahia", "de São Paulo"
+function doUF(u){return(/^(AC|AP|AM|CE|DF|ES|MA|PA|PR|PI|RJ|RN|RS|TO)$/.test(u)?'do ':/^(BA|PB)$/.test(u)?'da ':'de ')+nome(u)}
+function num(n){n=Number(n);return isFinite(n)?n:0}
+function tx(v){return v==null?'':String(v)}
+function vezes(n,um,muitos){n=num(n);return n===1?'1 '+um:pt(n)+' '+muitos}
+// "21/12/2026" de uma hora em milissegundos, no horário de Brasília
+function data(ms){ms=num(ms);if(!(ms>0))return '';var d=new Date(ms-108e5);return ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2)+'/'+d.getUTCFullYear()}
+function botao(t,h,ev){var a=el('a','bt',t);a.href=h;if(ev)a.addEventListener('click',function(){evento(ev)});return a}
+function parte(tem,precisa){tem=num(tem);precisa=num(precisa);return precisa>0?Math.max(0,Math.min(100,Math.round(tem/precisa*100))):0}
+function risco(p){var u=el('u');u.style.width=p+'%';if(!p)u.className='zero';return u}
+// a barra grande do cartão: frase em cima, barra embaixo
+function barra(texto,tem,precisa,classe){
+  var d=el('div','meta'+(classe?' '+classe:'')+(num(precisa)>0&&num(tem)>=num(precisa)?' ok':'')),i=el('i');
+  i.setAttribute('aria-hidden','true');i.append(risco(parte(tem,precisa)));d.append(el('p','',texto),i);return d;
+}
+// a obra em palavras: a do nível 1 é a obra do quartel; as outras, a do nível que está subindo
+function obraNome(o){return num(o.nivel)>1?'Obra do nível '+num(o.nivel):'Obra do quartel'}
+function obraTem(o){return obraNome(o)+': tem '+pt(num(o.tem))+' de '+pt(num(o.precisa))+' tijolos'}
+function numeros(l){var d=el('div','nums');l.forEach(function(x){var c=el('div');c.append(el('b','',x[0]),el('small','',x[1]));d.append(c)});return d}
+function selos(q){
+  var d=null;
+  if(q.um){d=el('div','selos');d.append(el('span','selo',UM))}
+  if(q.reserva){d=d||el('div','selos');d.append(el('span','selo res','na reserva'))}
+  return d;
+}
+
+// 1. o quartel (ou a obra) da cidade de quem está com a conta aberta
+function meu(){
+  var c=$('meu-c'),eu=dados.eu,q,o,h,a,b,s,f=[],n,teto,resta;
+  c.textContent='';
+  if(!eu){c.append(el('p','','Quartel é só com conta. Crie a sua ou entre para ajudar a erguer o quartel da sua cidade.'),botao('Criar conta ou entrar',CASA,'conta'));return}
+  if(!eu.uf||!eu.cidade){c.append(el('p','','Escolha na sua conta a cidade onde você quer servir. É no quartel dela que os seus tijolos vão valer.'),botao('Ir para a página principal',CASA,'cidade'));return}
+  q=eu.quartel;h=eu.hoje||{};
+  if(!q){
+    a=eu.abrir||{};
+    c.append(el('h3','',tx(eu.cidade)),el('small','',nome(eu.uf)+' · ainda sem quartel'));
+    if(a.pode===true){
+      c.append(el('p','','Você pode abrir a obra do Quartel de '+tx(eu.cidade)+'. Com a obra aberta, os tijolos da cidade passam a cair nela.'));
+      b=el('button','bt',AG?'Abrindo a obra…':'Abrir a obra do quartel');b.type='button';b.id='abrir';b.disabled=AG;b.onclick=abre;c.append(b);
+    }else{
+      c.append(el('p','',tx(a.msg)||'A obra do quartel ainda não pode ser aberta na sua cidade.'));
+      if(a.motivo==='gente')c.append(barra('Militares jogando na cidade: '+pt(num(a.jogando))+' de '+pt(num(a.precisa)||5),a.jogando,num(a.precisa)||5,'gente'));
+      c.append(el('p','leve','Enquanto a cidade não tem obra aberta, os tijolos ainda não contam.'));
+      c.append(botao('Lutar agora',CASA+'#minijogos','lutar'));
+    }
+    return;
+  }
+  o=q.obra;n=num(h.n);teto=num(h.teto)||10;
+  c.append(el('h3','','Quartel de '+tx(q.cidade)),el('small','',nome(q.uf)+' · '+(num(q.nivel)>0?'nível '+num(q.nivel):'em obra')));
+  s=selos(q);if(s)c.append(s);
+  if(o){
+    c.append(barra(obraTem(o),o.tem,o.precisa));
+    if(num(o.maosPrecisa)>0)c.append(barra('Mãos diferentes que já ajudaram: '+pt(num(o.maos))+' de '+pt(num(o.maosPrecisa))+' (mínimo '+pt(num(o.maosPrecisa))+')',o.maos,o.maosPrecisa,'gente'));
+  }else c.append(el('p','','Quartel completo: nível '+num(q.nivel)+', o mais alto.'));
+  c.append(numeros([[pt(n)+' de '+pt(teto),'seus tijolos hoje'],[pt(num(q.meus)),'seu total neste quartel']]));
+  if(n>=teto)c.append(el('p','leve','Você já pôs os '+pt(teto)+' tijolos de hoje. Amanhã tem mais.'));
+  else{
+    if(h.presente!==true)f.push('o Presente!');
+    resta=num(h.partidasMax)-num(h.partidas);if(resta>0)f.push(resta===1?'1 partida que vale':pt(resta)+' partidas que valem');
+    if(h.missoes!==true)f.push('fechar as 4 missões do dia');
+    if(f.length)c.append(el('p','leve','Hoje ainda dá tijolo: '+(f.length>1?f.slice(0,-1).join(', ')+' e '+f[f.length-1]:f[0])+'.'));
+  }
+  if(q.reserva)c.append(el('p','leve','O quartel está na reserva: pouca gente da cidade jogou nos últimos 14 dias. Ele sai da reserva quando a cidade volta a jogar.'));
+  c.append(botao('Lutar agora',CASA+'#minijogos','lutar'));
+}
+// 2. os quartéis e as obras do estado, na ordem do servidor: maior nível, mais tijolos, mais antigo
+function lista(){
+  var ol=$('lista-l'),l=dados.quarteis,v=dados.vagas||{},obras=num(v.obras),prontos=Math.max(0,num(v.quarteis)-obras),t=[];
+  $('lista-h').textContent='Quartéis '+doUF(dados.uf);
+  if($('uf').value!==dados.uf)$('uf').value=dados.uf;
+  if(prontos||obras)t.push(vezes(prontos,'quartel','quartéis')+' e '+vezes(obras,'obra','obras')+'.');
+  if(num(v.max)>0)t.push('Cabem '+vezes(v.max,'quartel','quartéis')+' no estado, com até '+vezes(num(v.obrasMax)||2,'obra','obras')+' ao mesmo tempo.');
+  $('lista-r').textContent=t.join(' ');$('lista-r').hidden=!t.length;
+  ol.textContent='';
+  l.forEach(function(x,i){
+    var li=el('li',x.meu?'eu':''),q=el('div','quem'),b=el('b','',tx(x.cidade)),vl=el('div','val'),o=x.obra,n=num(x.nivel),d=data(x.desde),bar;
+    if(!n)b.append(el('span','tag','em obra'));
+    if(x.reserva)b.append(el('span','tag res','na reserva'));
+    q.append(b);
+    if(x.um)q.append(el('span','selo',UM));
+    q.append(el('small','',n>0?'Nível '+n+(d?' · de pé desde '+d:''):'Obra aberta'+(d?' em '+d:'')));
+    if(o){
+      q.append(el('small','',(n>0?obraTem(o):'Tem '+pt(num(o.tem))+' de '+pt(num(o.precisa))+' tijolos')+(num(o.maosPrecisa)>0?' · '+pt(num(o.maos))+' de '+pt(num(o.maosPrecisa))+' mãos':'')));
+      bar=el('i','barra');bar.setAttribute('aria-hidden','true');bar.append(risco(parte(o.tem,o.precisa)));q.append(bar);
+    }
+    vl.append(el('b','',pt(num(x.tijolos))),el('small','',num(x.tijolos)===1?'tijolo':'tijolos'));
+    li.append(el('span','pos',pt(num(x.pos)||i+1)+'º'),q,vl);ol.append(li);
+  });
+  if(!l.length)ol.append(el('li','vazio','Nenhum quartel nem obra em '+nome(dados.uf)+' ainda.'));
+}
+// a frase debaixo do cartão; quando o cartão já diz a mesma coisa (o motivo de não abrir), ela não aparece duas vezes
+function falar(){var p=$('meu-m'),a=dados&&dados.eu&&dados.eu.abrir,t=FALA.r&&a&&a.pode!==true&&tx(a.msg)===FALA.t?'':FALA.t;if(p.textContent!==t)p.textContent=t;p.className='fala'+(FALA.r?' ruim':'')}
+function desenha(){meu();lista();falar()}
+function serve(r){return !!(r&&r.ok===true&&Array.isArray(r.quarteis)&&typeof r.uf==='string')}
+// abrir a obra: a resposta certa é o mesmo corpo da leitura, já com a obra
+function abre(){
+  if(AG)return;
+  AG=true;FALA={t:'',r:false};pedido++;lendo=false;desenha();aviso();
+  CT.api('quartel_abrir',{}).then(function(r){
+    AG=false;
+    if(serve(r)){
+      ver='';evento('abrir');marca='';FALA={t:'Obra aberta. Agora os tijolos da cidade caem nela.',r:false};recebe(r);aviso();
+    }else{
+      FALA={t:r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='sessao'?'Entre de novo na sua conta.':tx(r&&r.msg)||'Não deu certo. Tente de novo.',r:true};
+      desenha();aviso();
+      // o que mudou no servidor (outra pessoa abriu, vaga que fechou, sessão vencida) aparece na leitura seguinte
+      if(!r||(r.erro!=='rede'&&r.erro!=='calma'))carrega(true,true);
+    }
+  });
+}
+function recebe(r){
+  var a=r.agora,m;r.agora=0;m=JSON.stringify(r);r.agora=a;
+  falha='';falhaUf='';ultima=Date.now();
+  // visitante: o estado que o servidor escolheu fica na tela até a pessoa trocar (não muda sozinho a cada minuto)
+  if(!ver&&!(r.eu&&r.eu.uf))ver=r.uf;
+  // só redesenha quando algo mudou: quem está lendo não perde o lugar
+  if(m!==marca||!dados){marca=m;dados=r;desenha()}else falar();
+}
+// a caixa de espera ou de erro (antes da primeira resposta) e o rodapé (depois)
+function aviso(){
+  var tem=!!dados,h=new Date(ultima);
+  $('tudo').hidden=!tem;$('estado').hidden=tem;$('atualizar').disabled=lendo||AG;
+  if(!tem){$('estado-t').textContent=falha||'Carregando os quartéis…';$('de-novo').hidden=!falha||lendo;return}
+  $('uf-f').textContent=falhaUf;$('uf-f').hidden=!falhaUf;
+  $('hora').textContent=falha||'Atualizado às '+('0'+h.getHours()).slice(-2)+':'+('0'+h.getMinutes()).slice(-2);
+}
+// forca: pedido novo mesmo com outro a caminho (a pessoa trocou de estado); a resposta antiga é descartada
+function carrega(quieto,forca){
+  if(AG||(lendo&&!forca))return;
+  var eu=++pedido,d={};
+  if(ver)d.uf=ver;
+  lendo=true;if(!quieto||!dados){falha='';aviso()}
+  CT.api('quartel',d).then(function(r){
+    if(eu!==pedido)return;
+    lendo=false;
+    if(serve(r)){
+      recebe(r);
+      if(!visto){visto=true;evento('ver')}
+    }else{
+      falha=r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='calma'?'Muitos pedidos seguidos. Espere um pouco e tente de novo.':'Os quartéis não abriram agora. Tente de novo em instantes.';
+      // o estado pedido não veio: a caixa volta a mostrar o estado que está na tela
+      if(dados){var pedida=$('uf').value;if(pedida!==dados.uf){falhaUf=r&&(r.erro==='rede'||r.erro==='calma')||!UF[pedida]?falha:'Os quartéis '+doUF(pedida)+' não abriram agora. Tente de novo em instantes.';ver=dados.eu&&dados.eu.uf===dados.uf?'':dados.uf}$('uf').value=dados.uf}
+    }
+    aviso();
+  });
+}
+$('uf').onchange=function(){ver=this.value;evento('estado');carrega(false,true)};
+$('atualizar').onclick=function(){if(!AG){FALA={t:'',r:false};falar()}carrega(false,true)};$('de-novo').onclick=function(){carrega(false)};
+// busca de novo a cada 60 s, só com a página à vista
+setInterval(function(){if(document.visibilityState==='visible')carrega(true)},60000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-ultima>60000)carrega(true)});
+addEventListener('pageshow',function(e){if(e.persisted)carrega(true)});
+carrega(false);
+})();
+</script>
+</body>
+</html>
