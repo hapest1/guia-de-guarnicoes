@@ -18,10 +18,10 @@ AQUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tropa")
 # regras.js, avatar.js, defesa-motor.js e frente-motor.js não vão soltos para o site: entram colados dentro das páginas (uma fonte só para a página e para o jogo)
 # av-<pose>.png (máscaras do avatar) também entram coladas: o servidor do site troca PNG por WebP com perda, e a máscara precisa chegar exata
 # conta.js (etapa B) entra colado também. cidades.json vai solto: a tela de cadastro baixa a lista de municípios e o api.php confere por ela
-FORA = ("modelo.html", "defesa.html", "frente.html", "ranking.html", "chat.html", "guerra.html", "regras.js", "conta.js", "avatar.js", "defesa-motor.js", "frente-motor.js", "mapa.json",
+FORA = ("modelo.html", "defesa.html", "frente.html", "ranking.html", "chat.html", "guerra.html", "pelotao.html", "regras.js", "conta.js", "avatar.js", "defesa-motor.js", "frente-motor.js", "mapa.json",
         "av-frente.png", "av-parado.png", "av-arremesso.png")
 # api.php é o servidor das contas (etapa B): só existe no site; o app fala com https://bizudatropa.com/tropa/api.php
-SO_SITE = ("api.php", "ranking.php", "chat.php", "guerra.php")
+SO_SITE = ("api.php", "ranking.php", "chat.php", "guerra.php", "pelotao.php")
 GA = """<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','%s');
 (function(){var f=0,E=['scroll','pointerdown','keydown','touchstart'];function c(){if(f)return;f=1;var g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtag/js?id=%s';document.head.appendChild(g)}
 E.forEach(function(e){addEventListener(e,c,{passive:true,once:true})});addEventListener('load',function(){setTimeout(c,3000)})})();</script>"""
@@ -69,8 +69,8 @@ def gerar(g, destino, modo="site"):
     g.gravar(os.path.join(pasta, "defesa.html"), _monta(g, "defesa.html", (("{{GA}}", ga), ("{{REGRAS}}", regras), ("{{CONTA}}", conta), ("{{AVATAR}}", _avatar(g, ("parado", "arremesso", "frente"))), ("{{MOTOR}}", _js(g, "defesa-motor.js")))))
     # /tropa/frente (minijogo "Linha de Frente", de 22/12/2026): os seus pelotões de costas e os do rival de frente
     g.gravar(os.path.join(pasta, "frente.html"), _monta(g, "frente.html", (("{{GA}}", ga), ("{{REGRAS}}", regras), ("{{CONTA}}", conta), ("{{AVATAR}}", _avatar(g, ("parado", "frente"))), ("{{MOTOR}}", _js(g, "frente-motor.js")))))
-    # /tropa/ranking, /tropa/chat e /tropa/guerra (22/12/2026): páginas próprias; a parte do servidor fica em ranking.php, chat.php e guerra.php
-    for nome in ("ranking.html", "chat.html", "guerra.html"):
+    # /tropa/ranking, /tropa/chat, /tropa/guerra e /tropa/pelotao (22/12/2026): páginas próprias; a parte do servidor fica em ranking.php, chat.php, guerra.php e pelotao.php
+    for nome in ("ranking.html", "chat.html", "guerra.html", "pelotao.html"):
         if os.path.exists(os.path.join(AQUI, nome)):
             g.gravar(os.path.join(pasta, nome), _monta(g, nome, (("{{GA}}", ga), ("{{REGRAS}}", regras), ("{{CONTA}}", conta))))
     for nome in os.listdir(AQUI):

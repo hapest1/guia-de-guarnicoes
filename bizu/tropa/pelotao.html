@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pelotões · Avante, Tropa! (beta)</title>
+<meta name="description" content="Pelotões do jogo Avante, Tropa!: cada cidade é um pelotão do exército do estado. Veja o placar da semana e quem comanda o seu.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#112519">
+<link rel="preload" href="archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(archivo-black.woff2) format("woff2");font-display:swap}
+:root{--tinta:#14160f;--mata:#112519;--verde:#2c5a37;--grama:#86c552;--ouro:#ffcd46;--creme:#fffdf4;--areia:#efe3c4;--g:"Archivo Black","Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:var(--areia);color:var(--tinta);font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select{font:inherit;color:inherit}
+a{color:inherit}
+ul,ol{list-style:none;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #1667c9;outline-offset:3px}
+.so-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.topo{background:var(--mata);color:var(--creme);padding:4px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));padding-top:max(4px,env(safe-area-inset-top))}
+.topo :focus-visible{outline-color:#6fb1ff}
+.dentro{max-width:720px;margin:0 auto}
+.volta{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;color:#d8e6cf}
+h1{font:400 clamp(30px,9.4vw,46px)/1 var(--g);letter-spacing:-.02em;text-transform:uppercase;color:var(--ouro);padding-bottom:4px}
+main{padding:14px max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h2{margin:24px 2px 9px;font:400 clamp(19px,5.8vw,24px)/1.1 var(--g);letter-spacing:-.01em;text-transform:uppercase;overflow-wrap:anywhere}
+.nota{margin:-3px 2px 9px;font-size:14.5px;font-weight:600;line-height:1.35;color:#4a4a38;overflow-wrap:anywhere}
+.lista+.nota,#lista-n{margin-top:9px}
+.tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;background:var(--tinta);color:var(--creme);font:700 11px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;border:4px solid var(--tinta);border-radius:16px;background:var(--ouro);color:var(--tinta);font:400 17px/1.15 var(--g);text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 5px 0 var(--tinta);transition:transform .1s,box-shadow .1s;touch-action:manipulation}
+.bt:active{transform:translateY(5px);box-shadow:0 0 0 var(--tinta)}
+.bt[disabled]{opacity:.6;cursor:default}
+.bt.claro{background:var(--creme)}
+.caixa{padding:18px 16px 20px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;text-align:center}
+.caixa p{font-weight:700;font-size:17px;line-height:1.35;text-wrap:balance}
+.caixa .bt{width:100%;max-width:360px;margin-top:14px}
+/* 1. faixa da semana */
+.temp{padding:13px 15px 14px;background:var(--ouro);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.temp-n{font:400 clamp(21px,6.6vw,28px)/1.05 var(--g);letter-spacing:-.01em;text-transform:uppercase}
+.temp-f{margin-top:6px;font-weight:700;font-size:15.5px;line-height:1.32}
+.rel{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:11px;padding:8px 12px;background:var(--tinta);color:var(--creme);border-radius:12px;font-weight:600;font-size:14.5px;line-height:1.3}
+.rel b{font:400 19px/1.15 var(--g);color:var(--ouro);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 2. o pelotão de quem joga */
+.meu{padding:14px 14px 16px;background:var(--creme);border:4px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta)}
+.meu h3{font:400 clamp(22px,7vw,30px)/1.08 var(--g);letter-spacing:-.01em;overflow-wrap:anywhere}
+.meu h3+small{display:block;margin-top:2px;font-size:14px;font-weight:700;color:#5b5a45}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.nums div{padding:9px 10px 10px;background:#fff7d6;border:3px solid var(--tinta);border-radius:13px;text-align:center}
+.nums b{display:block;font:400 clamp(21px,6.8vw,28px)/1.1 var(--g);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.nums small{display:block;margin-top:2px;font-size:13px;font-weight:700;line-height:1.25;color:#4a4a38}
+.meu p{margin-top:11px;font-weight:700;font-size:16px;line-height:1.38;overflow-wrap:anywhere}
+.meu p:first-child{margin-top:0}
+.meu p.leve{font-weight:600;font-size:14.5px;color:#4a4a38}
+.meu .bt{width:100%;margin-top:14px}
+.esc{padding:7px 11px;background:#fff7d6;border:2px solid var(--tinta);border-radius:10px;font-weight:700;font-size:14.5px;line-height:1.3}
+p.esc{margin:0 0 9px}
+/* 3. listas: militares do pelotão e pelotões do estado */
+.lista{display:grid;gap:7px}
+.lista li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:8px 12px 8px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.lista li.eu{background:var(--ouro)}
+.lista li.vazio{display:block;padding:14px;font-weight:700;font-size:16px;line-height:1.38;text-align:center}
+.pos{display:grid;place-items:center;font:400 16px/1 var(--g);font-variant-numeric:tabular-nums}
+.med{display:block;width:36px;height:44px}
+.med text{font:400 14px/1 var(--g);fill:var(--tinta)}
+.m1{color:#ffcd46}
+.lista li.eu .m1{color:#fff3c4}
+.quem{min-width:0}
+.quem b{display:block;font-weight:800;font-size:16.5px;line-height:1.3;overflow-wrap:anywhere}
+.quem small{display:block;font-size:13.5px;font-weight:600;line-height:1.32;color:#5b5a45;overflow-wrap:anywhere}
+.lista li.eu small{color:#3d3512}
+.val{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.val b{font:400 19px/1.05 var(--g);font-variant-numeric:tabular-nums}
+.val small{font-size:12.5px;font-weight:600;line-height:1.3;color:#5b5a45}
+.campo{display:block;margin:0 0 10px}
+.campo span{display:block;margin:0 2px 4px;font-size:14px;font-weight:700;color:#4a4a38}
+.campo select{display:block;width:100%;min-height:52px;padding:8px 44px 8px 12px;-webkit-appearance:none;appearance:none;background:var(--creme) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%2314160f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/22px;border:3px solid var(--tinta);border-radius:14px;font-weight:700;font-size:17px}
+.lista+.bt{margin-top:10px}
+@media (max-width:359px){.lista li{grid-template-columns:32px minmax(0,1fr) auto;gap:8px}.val b{font-size:17px}}
+/* 4. a semana passada e 5. como funciona */
+.ant{padding:9px 13px 10px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.ant small{display:block;font-size:13.5px;font-weight:600;line-height:1.35;color:#5b5a45;overflow-wrap:anywhere}
+.ant b{display:block;font-weight:800;font-size:16.5px;line-height:1.25;overflow-wrap:anywhere}
+.como{padding:6px 14px 8px;background:var(--creme);border:3px solid var(--tinta);border-radius:14px}
+.como li{padding:9px 0;font-size:15.5px;font-weight:600;line-height:1.42}
+.como li+li{border-top:2px solid var(--areia)}
+.como li.premio{font-weight:800}
+.vai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
+.vai .bt{padding-left:8px;padding-right:8px}
+.pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.pe p{font-size:13.5px;font-weight:600;line-height:1.3;color:#4a4a38;font-variant-numeric:tabular-nums}
+.pe .bt{flex:none;min-height:44px;padding:6px 16px;font-size:15px;border-width:3px;border-radius:13px;box-shadow:0 4px 0 var(--tinta)}
+@media (min-width:600px){
+ main{padding-top:20px}
+ .lista li{grid-template-columns:46px minmax(0,1fr) auto;gap:14px;padding:10px 16px 10px 10px}
+ .quem b{font-size:17.5px}
+ .val b{font-size:21px}
+ .meu{padding:18px 20px 20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+{{GA}}
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="medalha" viewBox="0 0 36 44"><path d="M7 1.5h8l4.5 12h-8z" fill="#2c5a37" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><path d="M29 1.5h-8l-4.5 12h8z" fill="#86c552" stroke="#14160f" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="27.5" r="13.5" fill="currentColor" stroke="#14160f" stroke-width="3"/><circle cx="18" cy="27.5" r="9.6" fill="none" stroke="#14160f" stroke-opacity=".22" stroke-width="1.5"/></symbol>
+</defs></svg>
+<header class="topo"><div class="dentro"><a class="volta" id="volta" href="./">‹ Tropa</a><h1>Pelotões</h1></div></header>
+<main><div class="dentro">
+ <div class="caixa" id="estado" role="status">
+  <p id="estado-t">Carregando os pelotões…</p>
+  <button class="bt" id="de-novo" type="button" hidden>Tentar de novo</button>
+ </div>
+ <div id="tudo" hidden>
+  <section class="temp" id="temp" aria-label="Semana">
+   <p class="temp-n" id="temp-n"></p>
+   <p class="temp-f" id="temp-f"></p>
+   <p class="rel" id="rel"><span id="rel-t"></span> <b id="rel-v"></b></p>
+  </section>
+  <section id="meu" aria-labelledby="meu-h">
+   <h2 id="meu-h">Seu pelotão</h2>
+   <div class="meu" id="meu-c"></div>
+  </section>
+  <section id="gente" aria-labelledby="gente-h" hidden>
+   <h2 id="gente-h">Militares do pelotão</h2>
+   <ol class="lista" id="gente-l" role="list"></ol>
+   <p class="nota" id="gente-n" hidden></p>
+  </section>
+  <section id="lista" aria-labelledby="lista-h">
+   <h2 id="lista-h">Pelotões do estado</h2>
+   <label class="campo" for="uf"><span>Ver os pelotões de outro estado</span><select id="uf"></select></label>
+   <p class="nota" id="uf-f" hidden></p>
+   <p class="esc" id="lista-e" hidden>Placar parado até o episódio das 20h</p>
+   <p class="nota" id="lista-r"></p>
+   <ol class="lista" id="lista-l" role="list"></ol>
+   <button class="bt claro" id="lista-m" type="button" hidden></button>
+   <p class="nota" id="lista-n" hidden></p>
+  </section>
+  <section id="ant" aria-labelledby="ant-h" hidden>
+   <h2 id="ant-h">Semana passada</h2>
+   <div class="ant"><small id="ant-t"></small><b id="ant-c"></b><small id="ant-p"></small></div>
+  </section>
+  <section id="como" aria-labelledby="como-h">
+   <h2 id="como-h">Como funciona</h2>
+   <ul class="como" role="list">
+    <li>Cada cidade é um pelotão do exército do estado. Você já está no pelotão da cidade da sua conta: não precisa pedir para entrar.</li>
+    <li>Os pontos do pelotão são a soma, dia a dia, da melhor partida de cada militar da cidade. Vale partida jogada com a conta, em qualquer minijogo.</li>
+    <li>A semana é a mesma da guerra: de segunda, 0h, a domingo, 18h. Na segunda, o placar recomeça do zero.</li>
+    <li>O comandante do pelotão é o militar de maior patente da cidade que jogou nos últimos 7 dias. No empate, o mais antigo.</li>
+    <li>No domingo, das 15h às 20h, o placar fica parado, como o da final da guerra.</li>
+    <li class="premio">O placar dos pelotões vale a honra da cidade: não dá estrela nem vantagem na partida.</li>
+   </ul>
+  </section>
+  <nav class="vai" aria-label="Outras páginas do jogo"><a class="bt claro" id="ir-guerra" href="guerra">Guerra</a><a class="bt claro" id="ir-ranking" href="ranking">Ranking</a></nav>
+  <div class="pe"><p id="hora" role="status"></p><button class="bt claro" id="atualizar" type="button">Atualizar</button></div>
+ </div>
+</div></main>
+{{REGRAS}}
+{{CONTA}}
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},pt=function(n){return Number(n).toLocaleString('pt-BR')};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+// GA4: só se a pessoa está com a conta aberta; nunca @, nome, cidade, estado ou número de conta
+function evento(n,p){try{var G=window.gtag;if(G){p=p||{};p.transport_type='beacon';G('event',n,p)}}catch(e){}}
+var CT=TROPA_CONTA,APP=CT.APP,CASA=APP?'index.html':'./',NS='http://www.w3.org/2000/svg';
+var UF={},SIGLAS=[];
+'AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').forEach(function(x){x=x.split(':');UF[x[0]]=x[1];SIGLAS.push(x[0])});
+var dados=null,marca='',lendo=false,falha='',desvio=0,ultima=0,alvo=0,zerou=0,ver='',visto=false,pedido=0,todos=false,falhaUf='',CORTE=20;
+$('volta').href=CASA;$('ir-guerra').href=APP?'guerra.html':'guerra';$('ir-ranking').href=APP?'ranking.html':'ranking';
+SIGLAS.forEach(function(u){var o=el('option','',UF[u]);o.value=u;$('uf').append(o)});
+
+// tudo o que vem do servidor entra como texto (textContent); o nome do estado sai da sigla
+function nome(u){u=u==null?'':String(u);return Object.prototype.hasOwnProperty.call(UF,u)?UF[u]:u}
+// "do Rio de Janeiro", "da Bahia", "de São Paulo"
+function doUF(u){return(/^(AC|AP|AM|CE|DF|ES|MA|PA|PR|PI|RJ|RN|RS|TO)$/.test(u)?'do ':/^(BA|PB)$/.test(u)?'da ':'de ')+nome(u)}
+function num(n){n=Number(n);return isFinite(n)?n:0}
+function vezes(n,um,muitos){n=num(n);return n===1?'1 '+um:pt(n)+' '+muitos}
+function falta(ms){
+  var s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+  if(d)return d+'d '+h+'h';
+  if(h)return h+'h '+('0'+m).slice(-2)+'min';
+  if(m)return m+'min '+('0'+s%60).slice(-2)+'s';
+  return s+'s';
+}
+// "21/12" de uma data AAAA-MM-DD, mais q dias
+function dia(s,q){
+  var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s));if(!m)return '';
+  var d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]+(q||0)));
+  return ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2);
+}
+function desenho(id,classe){
+  var s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');
+  if(classe)s.setAttribute('class',classe);s.setAttribute('aria-hidden','true');u.setAttribute('href','#'+id);s.append(u);return s;
+}
+// a posição na lista: o 1º com ponto ganha a medalha
+function lugar(n,lider){
+  var p=el('span','pos'),s,t;
+  if(lider){
+    s=desenho('medalha','med m1');s.setAttribute('viewBox','0 0 36 44');t=document.createElementNS(NS,'text');
+    t.setAttribute('x','18');t.setAttribute('y','32.5');t.setAttribute('text-anchor','middle');t.textContent='1';s.append(t);p.append(s,el('span','so-voz','1º, líder'));
+  }else p.textContent=pt(num(n))+'º';
+  return p;
+}
+function pontos(n,rot){var v=el('div','val');v.append(el('b','',pt(num(n))),el('small','',rot||(num(n)===1?'ponto':'pontos')));return v}
+function comando(c,p){return c?'Comandante: '+c+(p?' ('+p+')':''):'Sem comandante: ninguém jogou nos últimos 7 dias'}
+
+// 1. faixa da semana: datas, fase em palavras e contagem regressiva pelo relógio do servidor
+function fase(){var S=dados.semana;return S.aberta?(S.parado?'parado':'aberta'):(S.parado?'apuracao':'fechada')}
+function faixa(){
+  var S=dados.semana,f=fase();
+  $('temp-n').textContent='Semana de '+dia(S.id,0)+' a '+dia(S.id,6);
+  $('temp-f').textContent=f==='aberta'?'Cada partida sua soma pontos para o pelotão da sua cidade.':f==='parado'?'Placar parado desde as 15h. As partidas até as 18h entram no placar final, que sai às 20h.':
+    f==='apuracao'?'A semana fechou às 18h. O placar final sai no episódio das 20h.':'A semana acabou. Este é o placar final.';
+  $('rel-t').textContent=f==='aberta'||f==='parado'?'A semana fecha em':f==='apuracao'?'O episódio começa em':'A próxima semana começa em';
+  alvo=f==='aberta'||f==='parado'?num(S.fim):f==='apuracao'?num(S.anuncio):num(S.proxima);
+  $('rel').hidden=!(alvo>0);
+  relogio();
+}
+function relogio(){
+  if(!dados||!(alvo>0))return;
+  var r=alvo-(Date.now()+desvio);
+  $('rel-v').textContent=falta(r);
+  // virou a fase: busca de novo, uma vez só por virada
+  if(r<=0&&zerou!==alvo){zerou=alvo;setTimeout(function(){carrega(true,true)},1500)}
+}
+// 2. o pelotão de quem joga
+function botao(t,h,ev){var a=el('a','bt',t);a.href=h;if(ev)a.addEventListener('click',function(){evento(ev,{})});return a}
+function meu(){
+  var eu=dados.eu,S=dados.semana,c=$('meu-c'),g=$('gente'),ol=$('gente-l'),n,d,m,t;
+  c.textContent='';ol.textContent='';g.hidden=true;
+  if(!eu){c.append(el('p','','Entre na sua conta para lutar pelo pelotão da sua cidade.'),botao('Entrar na conta',CASA,'tropa_pelotao_entrar'));return}
+  if(eu.uf&&eu.cidade&&!(num(eu.pos)>0)){c.append(el('p','','O pelotão de '+eu.cidade+' aparece aqui em instantes. Toque em Atualizar.'));return}
+  if(!eu.uf||!eu.cidade){c.append(el('p','','Complete a sua conta na página principal para entrar no pelotão da sua cidade.'),botao('Ir para a página principal',CASA,''));return}
+  c.append(el('h3','',eu.cidade),el('small','','Pelotão do exército '+doUF(eu.uf)));
+  n=el('div','nums');
+  d=el('div');d.append(el('b','',pt(num(eu.pos))+'º'),el('small','','de '+vezes(eu.total,'pelotão','pelotões')+' do estado'));n.append(d);
+  d=el('div');d.append(el('b','',pt(num(eu.pts))),el('small','',(num(eu.pts)===1?'ponto':'pontos')+' na semana'));n.append(d);
+  c.append(n);
+  c.append(el('p','',eu.comando?'Você comanda este pelotão.':comando(eu.cmd,eu.pat)+'.'));
+  m=eu.meus||{};
+  t=num(m.pts)>0?'Você somou '+vezes(m.pts,'ponto','pontos')+' em '+vezes(m.dias,'dia','dias')+(num(m.pos)>0?' e é o '+pt(num(m.pos))+'º do pelotão.':'.'):S.aberta?'Você ainda não lutou nesta semana.':'Você não lutou nesta semana.';
+  c.append(el('p','',t));
+  c.append(el('p','leve',vezes(eu.n,'militar no jogo','militares no jogo')+' · '+(num(eu.lutaram)===1?'1 lutou':pt(num(eu.lutaram))+' lutaram')+' nesta semana'));
+  if(S.aberta)c.append(botao('Lutar agora',CASA+'#minijogos','tropa_pelotao_lutar'));
+  // os militares do pelotão: só quem é do pelotão recebe esta lista
+  var l=Array.isArray(eu.gente)?eu.gente:[];
+  g.hidden=!l.length;
+  l.forEach(function(x){
+    var li=el('li',x.eu?'eu':''),q=el('div','quem'),b=el('b','',String(x.nome==null?'':x.nome));
+    if(x.eu)b.append(el('span','tag','Você'));
+    if(x.cmd)b.append(el('span','tag','Comandante'));
+    q.append(b,el('small','',String(x.patente==null?'':x.patente)+(num(x.dias)>0?' · lutou em '+vezes(x.dias,'dia','dias'):' · ainda não lutou')));
+    li.append(lugar(x.pos,false),q,pontos(x.pts));ol.append(li);
+  });
+  $('gente-n').hidden=!(num(eu.militares)>l.length);
+  $('gente-n').textContent='Aparecem os primeiros da lista. O pelotão tem '+vezes(eu.militares,'militar','militares')+' no jogo.';
+}
+// 3. os pelotões do estado escolhido: líder com medalha e o pelotão de quem joga em amarelo
+function lista(){
+  var l=dados.pelotoes,eu=dados.eu,ol=$('lista-l'),S=dados.semana,li;
+  $('lista-h').textContent='Pelotões '+doUF(dados.uf);
+  if($('uf').value!==dados.uf)$('uf').value=dados.uf;
+  $('lista-e').hidden=!S.parado;
+  $('lista-r').textContent=l.length?vezes(dados.total,'pelotão','pelotões')+' · '+(num(dados.lutaram)===1?'1 militar lutou':pt(num(dados.lutaram))+' militares lutaram')+' nesta semana':'';
+  $('lista-r').hidden=!l.length;
+  ol.textContent='';
+  l.forEach(function(x,i){
+    var meuP=!!(eu&&eu.uf===dados.uf&&eu.cidade&&x.cidade===eu.cidade),li=el('li',meuP?'eu':''),q=el('div','quem'),b=el('b','',String(x.cidade));
+    if(!todos&&i>=CORTE&&!meuP)return;
+    if(meuP)b.append(el('span','tag','Seu pelotão'));
+    q.append(b,el('small','',comando(x.cmd,x.pat)),el('small','',pt(num(x.n))+' no jogo · '+(num(x.lutaram)===1?'1 lutou':pt(num(x.lutaram))+' lutaram')));
+    li.append(lugar(i+1,i===0&&num(x.pts)>0),q,pontos(x.pts));ol.append(li);
+  });
+  if(!l.length){li=el('li','vazio','Ainda não há pelotão em '+nome(dados.uf)+'. Quem criar a conta numa cidade do estado abre o pelotão dela.');ol.append(li)}
+  $('lista-m').hidden=todos||l.length<=CORTE;$('lista-m').textContent='Ver todos os '+pt(l.length)+' pelotões';
+  $('lista-n').hidden=!(num(dados.total)>l.length)||(!todos&&l.length>CORTE);
+  $('lista-n').textContent='Aparecem os '+pt(l.length)+' primeiros de '+pt(num(dados.total))+' pelotões.';
+}
+// 4. o pódio da semana passada no estado escolhido
+function passada(){
+  var A=dados.anterior,p=A&&Array.isArray(A.podio)?A.podio:[],r=[];
+  $('ant').hidden=!p.length;
+  if(!p.length)return;
+  $('ant-t').textContent='Pelotão destaque de '+nome(dados.uf)+', de '+dia(A.id,0)+' a '+dia(A.id,6);
+  $('ant-c').textContent=String(p[0].cidade)+' · '+vezes(p[0].pts,'ponto','pontos');
+  if(p[1])r.push('2º '+p[1].cidade+' ('+pt(num(p[1].pts))+')');
+  if(p[2])r.push('3º '+p[2].cidade+' ('+pt(num(p[2].pts))+')');
+  $('ant-p').textContent=r.join(' · ');$('ant-p').hidden=!r.length;
+}
+function desenha(){faixa();meu();lista();passada()}
+// a caixa de espera ou de erro (antes da primeira resposta) e o rodapé (depois)
+function aviso(){
+  var tem=!!dados,h=new Date(ultima);
+  $('tudo').hidden=!tem;$('estado').hidden=tem;$('atualizar').disabled=lendo;
+  if(!tem){$('estado-t').textContent=falha||'Carregando os pelotões…';$('de-novo').hidden=!falha||lendo;return}
+  $('uf-f').textContent=falhaUf;$('uf-f').hidden=!falhaUf;
+  $('hora').textContent=falha||'Atualizado às '+('0'+h.getHours()).slice(-2)+':'+('0'+h.getMinutes()).slice(-2);
+}
+// forca: pedido novo mesmo com outro a caminho (a pessoa trocou de estado); a resposta antiga é descartada
+function carrega(quieto,forca){
+  if(lendo&&!forca)return;
+  var eu=++pedido;
+  lendo=true;if(!quieto||!dados){falha='';aviso()}
+  CT.api('pelotao',ver?{uf:ver}:{}).then(function(r){
+    if(eu!==pedido)return;
+    lendo=false;
+    if(r&&r.ok===true&&r.semana&&Array.isArray(r.pelotoes)&&typeof r.uf==='string'){
+      var a=num(r.agora),m;r.agora=0;m=JSON.stringify(r);r.agora=a;
+      falha='';falhaUf='';ultima=Date.now();if(a>0)desvio=a-ultima;
+      // visitante: o estado que o servidor escolheu fica na tela até a pessoa trocar (não muda sozinho a cada minuto)
+      if(!ver&&!(r.eu&&r.eu.uf))ver=r.uf;
+      // só redesenha quando algo mudou: quem está lendo não perde o lugar
+      if(m!==marca||!dados){marca=m;dados=r;desenha()}else relogio();
+      if(!visto){visto=true;evento('tropa_pelotao_ver',{conta:r.eu?'sim':'nao'})}
+    }else{
+      falha=r&&r.erro==='rede'?'Sem conexão. Confira a internet e tente de novo.':r&&r.erro==='calma'?'Muitos pedidos seguidos. Espere um pouco e tente de novo.':'Os pelotões não abriram agora. Tente de novo em instantes.';
+      // o estado pedido não veio: a caixa volta a mostrar o estado que está na tela
+      if(dados){var pedida=$('uf').value;if(pedida!==dados.uf){falhaUf=r&&(r.erro==='rede'||r.erro==='calma')||!UF[pedida]?falha:'Os pelotões '+doUF(pedida)+' não abriram agora. Tente de novo em instantes.';ver=dados.eu&&dados.eu.uf===dados.uf?'':dados.uf}$('uf').value=dados.uf}
+    }
+    aviso();
+  });
+}
+$('uf').onchange=function(){ver=this.value;todos=false;evento('tropa_pelotao_estado',{});carrega(false,true)};
+$('lista-m').onclick=function(){todos=true;lista();evento('tropa_pelotao_todos',{})};
+$('atualizar').onclick=function(){carrega(false,true)};$('de-novo').onclick=function(){carrega(false)};
+setInterval(relogio,1000);
+// busca de novo a cada 60 s, só com a página à vista
+setInterval(function(){if(document.visibilityState==='visible')carrega(true)},60000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-ultima>60000)carrega(true)});
+addEventListener('pageshow',function(e){if(e.persisted)carrega(true)});
+carrega(false);
+})();
+</script>
+</body>
+</html>

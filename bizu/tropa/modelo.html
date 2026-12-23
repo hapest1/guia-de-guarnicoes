@@ -374,6 +374,9 @@ main.espera section.sempre{display:block}
   <h3>Guerra semanal</h3>
   <div class="jogo"><b>Guerra dos estados</b><p>Os exércitos dos 27 estados se enfrentam a semana inteira. Cada partida sua soma força para o seu estado.</p>
    <a class="bt" id="gs-ir" href="guerra">Ver a guerra</a></div>
+  <h3>Pelotões</h3>
+  <div class="jogo"><b>Pelotão da sua cidade</b><p>Cada cidade é um pelotão do exército do estado. Veja o placar da semana e quem comanda o seu.</p>
+   <a class="bt" id="pl-ir" href="pelotao">Ver pelotões</a></div>
   <h3>Ranking</h3>
   <div class="jogo"><b>Ranking da tropa</b><p>Estados, cidades e todos os jogadores, pelos pontos do jogo. Veja em que posição você está.</p>
    <a class="bt" id="rk-ir" href="ranking">Ver ranking</a></div>
@@ -382,7 +385,6 @@ main.espera section.sempre{display:block}
    <a class="bt" id="bp-ir" href="chat">Abrir chat</a></div>
   <h3>Em breve</h3>
   <ul class="breve" id="breve">
-   <li><b>Pelotões</b><i>Em breve</i><span>Cada cidade é um pelotão.</span></li>
    <li><b>Transferência</b><i>Em breve</i><span>Mude de estado levando patente e nível.</span></li>
    <li><b>Temporada 1</b><i>Em breve</i><span>A primeira temporada da guerra.</span></li>
    <li><b>Clãs</b><i>Em breve</i><span>Grupos de até 20 militares no estado.</span></li>
@@ -959,9 +961,9 @@ setInterval(function(){
   if(!logado()||document.hidden)return;tarefa();var d=new Date(TROPA.agora()-108e5);
   if((!C.tarefa||C.tarefa.ate<=TROPA.agora())&&d.getUTCHours()===20&&d.getUTCMinutes()<10&&Date.now()-VISTO>12e4){VISTO=Date.now();CT.manda('estado').then(volta)}
 },2e4);
-if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html';$('rk-ir').href='ranking.html';$('bp-ir').href='chat.html';$('gs-ir').href='guerra.html'}
+if(APP){$('jg-ir').href='defesa.html';$('jf-ir').href='frente.html';$('rk-ir').href='ranking.html';$('bp-ir').href='chat.html';$('gs-ir').href='guerra.html';$('pl-ir').href='pelotao.html'}
 $('av-abre').onclick=function(){var ed=$('av-ed'),ab=ed.hidden;ed.hidden=!ab;this.setAttribute('aria-expanded',ab);this.textContent=ab?'Fechar':'Mudar visual';$('av-msg').textContent='';if(ab)avEditor()};
-contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});$('rk-ir').addEventListener('click',function(){evento('tropa_ranking_abrir',{})});$('bp-ir').addEventListener('click',function(){evento('tropa_chat_abrir',{})});$('gs-ir').addEventListener('click',function(){evento('tropa_guerra_abrir',{})});
+contaLiga();porta();avCarrega();if(C){VISTO=Date.now();if(logado())CT.manda('estado').then(volta);else CT.api('estado').then(function(){leConta();porta()})}$('presente').addEventListener('click',presente);$('jg-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'defesa'})});$('jf-ir').addEventListener('click',function(){evento('tropa_jogo_abrir',{jogo:'frente'})});$('rk-ir').addEventListener('click',function(){evento('tropa_ranking_abrir',{})});$('bp-ir').addEventListener('click',function(){evento('tropa_chat_abrir',{})});$('gs-ir').addEventListener('click',function(){evento('tropa_guerra_abrir',{})});$('pl-ir').addEventListener('click',function(){evento('tropa_pelotao_abrir',{})});
 addEventListener('pageshow',function(e){if(e.persisted)acorda()});document.addEventListener('visibilitychange',function(){if(!document.hidden)acorda()});
 $('f').addEventListener('submit',procura);document.addEventListener('visibilitychange',function(){if(D&&!document.hidden)carrega(true)});$('c-mais').onclick=function(){nomes(true)};$('sem-mais').onclick=function(){semUF(true)};$('c-q').oninput=function(){if(D&&uf)nomes(false)};$('sem-q').oninput=function(){if(D)semUF(false)};$('sem-abre').onclick=function(){semAbre(!SEMA);semUF(false);if(SEMA)evento('tropa_reserva_abrir',{})};$('cid-mais').onclick=function(){cidades(true)};$('est-mais').onclick=function(){estados(true)};$('volta').onclick=brasil;$('c-todo').onclick=function(){abre(-1,false)};
 carrega();

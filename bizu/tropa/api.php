@@ -172,6 +172,21 @@ function db(): PDO
         }
         $d->exec('COMMIT');
     }
+    if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 7) {
+        // cidade: o pelotão (a cidade) em que a pessoa estava quando jogou a partida. As partidas antigas ganham a cidade
+        // que a conta tem hoje, se o estado da partida é o mesmo; senão ficam sem cidade e não somam em pelotão nenhum
+        $d->exec('BEGIN IMMEDIATE');
+        if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 7) {
+            $d->exec("ALTER TABLE partidas ADD COLUMN cidade TEXT NOT NULL DEFAULT ''");
+            $d->exec("UPDATE partidas SET cidade=COALESCE((SELECT CASE WHEN m.cidade IS NOT NULL AND m.cidade<>'' THEN m.cidade ELSE c.cidade END
+                FROM contas c LEFT JOIN militares m ON m.id=c.militar_id
+                WHERE c.id=partidas.conta_id AND (CASE WHEN m.cidade IS NOT NULL AND m.cidade<>'' THEN m.uf ELSE c.uf END)=partidas.uf), '')");
+            // o placar dos pelotões sai só deste índice, sem ler a tabela
+            $d->exec('CREATE INDEX IF NOT EXISTS partidas_pelotao ON partidas(dia, uf, cidade, conta_id, prova, fim)');
+            $d->exec('PRAGMA user_version=7');
+        }
+        $d->exec('COMMIT');
+    }
     return $BANCO = $d;
 }
 function um(string $sql, array $p = []): ?array
@@ -961,6 +976,10 @@ function apagaConta(array $c): void
         guerra_guarda();
         guerra_apaga((int)$c['id']);
     }
+    if (is_file(__DIR__ . '/pelotao.php')) {
+        require_once __DIR__ . '/pelotao.php';
+        pelotao_guarda();
+    }
     faz('DELETE FROM sessoes WHERE conta_id=?', [$c['id']]);
     faz('DELETE FROM partidas WHERE conta_id=?', [$c['id']]);
     faz('DELETE FROM tarefas WHERE conta_id=?', [$c['id']]);
@@ -1031,6 +1050,11 @@ if (strncmp($a, 'chat_', 5) === 0 && is_file(__DIR__ . '/chat.php')) {
 if (($a === 'guerra' || $a === 'guerra_apura') && is_file(__DIR__ . '/guerra.php')) {
     require_once __DIR__ . '/guerra.php';
     guerra_pedido($a, $B);
+}
+// e os pelotões, cada cidade um (pelotao.php)
+if ($a === 'pelotao' && is_file(__DIR__ . '/pelotao.php')) {
+    require_once __DIR__ . '/pelotao.php';
+    pelotao_pedido($B);
 }
 
 switch ($a) {
@@ -1309,11 +1333,11 @@ switch ($a) {
         tranca();
         faz('DELETE FROM partidas WHERE fim=0 AND inicio<?', [time() - 3600]);
         $b = bin2hex(random_bytes(16));
-        $m = $c['militar_id'] ? um('SELECT uf FROM militares WHERE id=?', [$c['militar_id']]) : null;
+        [$cidade, $uf] = lugarDe($c);
         $jogo = ($B['jogo'] ?? '') === 'fre' ? 'fre' : 'def';
         $ordem = ordemDe($c['militar_id'] ? (int)$c['militar_id'] : null);
         $pts = progDe($c)['pts'];
-        faz('INSERT INTO partidas(conta_id,bilhete,inicio,teto,uf,jogo) VALUES(?,?,?,?,?,?)', [$c['id'], $b, time(), $jogo === 'fre' ? tetoFrente($ordem, $pts) : teto($ordem, $pts), $m ? $m['uf'] : $c['uf'], $jogo]);
+        faz('INSERT INTO partidas(conta_id,bilhete,inicio,teto,uf,jogo,cidade) VALUES(?,?,?,?,?,?,?)', [$c['id'], $b, time(), $jogo === 'fre' ? tetoFrente($ordem, $pts) : teto($ordem, $pts), $uf, $jogo, $cidade]);
         solta();
         sai(['ok' => true, 'bilhete' => $b]);
 
