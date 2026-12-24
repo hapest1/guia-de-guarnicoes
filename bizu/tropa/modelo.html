@@ -301,6 +301,7 @@ body[data-em=fora] [data-jogo],body[data-em=dentro] [data-fora]{display:none!imp
 .jogar::after{content:"";position:absolute;inset:0 auto 0 -40%;width:26%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-18deg);animation:brilho 4.5s ease-in-out infinite}
 @keyframes brilho{0%,62%{left:-40%}100%{left:130%}}
 .b-entra{min-height:48px;padding:6px 20px;border:0;border-radius:14px;background:rgba(17,37,25,.82);color:var(--creme);font-weight:700;font-size:16px;cursor:pointer;margin-bottom:-14px}
+.b-novo{display:flex;align-items:center;gap:9px;min-height:46px;padding:6px 14px;border-radius:14px;background:#fff3d6;color:#2b1d12;font-weight:700;font-size:15px;line-height:1.2;text-decoration:none;box-shadow:0 4px 0 #0005}.b-novo b{background:#b5382a;color:#fff;border-radius:8px;padding:3px 8px;font-size:13px}
 /* painéis */
 .dia{background:none;border:0;border-radius:0;padding:0}
 section.sempre{padding:0;margin:0!important}
@@ -453,6 +454,7 @@ body[data-em=fora] .c-base{transform:scale(.84)}
  <div class="doca">
   <button class="obj" id="obj" type="button" data-jogo><span class="obj-i" id="obj-i" aria-hidden="true"></span><span><small id="obj-k">Próximo objetivo</small><b id="obj-t"></b><i id="obj-and" aria-hidden="true" hidden><u id="obj-b"></u></i></span><span class="obj-p" id="obj-p"></span></button>
   <button class="bt jogar" id="b-jogar" type="button"><svg class="ic" aria-hidden="true"><use href="#i-jogar"/></svg>JOGAR</button>
+  <a class="b-novo" href="/tropa/jogo/"><b>Novo</b>Monte o seu quartel e escolha a cidade</a>
   <button class="b-entra" id="b-entrar" type="button" data-fora>Já tenho conta</button>
  </div>
 </div>

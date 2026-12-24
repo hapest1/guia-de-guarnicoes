@@ -22,6 +22,8 @@ const BASE_REC = ['racao', 'aco'];
 // % de dano a mais das defesas no último acampamento (sobe de 0 em linha reta): sem isto, tropa do mesmo nível passa por todos
 const BASE_ZUMBI_DEF = 200;
 // os 40 acampamentos dos zumbis, do mais fácil ao mais difícil
+// as cidades do jogo, escolhidas pela Tropa
+const BASE_CIDADES = ['inferno-verde' => 'Inferno Verde', 'esparta' => 'Esparta'];
 const BASE_ZUMBIS = ['Acampamento Soneca', 'Barraca Furada', 'Toca do Bocejo', 'Rancho do Miolo Mole', 'Posto Pé Trocado', 'Vila Meia Sem Par', 'Clareira do Cochilo', 'Forte Papelão',
     'Quintal dos Lerdos', 'Morro do Arrasta-Pé', 'Trincheira da Gelatina', 'Recanto do Gemido', 'Curva do Chulé', 'Lagoa da Meleca', 'Estação Bafo de Onça', 'Pântano do Coturno Perdido',
     'Fazenda Cabeça de Vento', 'Ponte do Tropeço', 'Vale dos Desengonçados', 'Bosque do Uuurgh', 'Ferro-Velho do Zé Mumunha', 'Colina do Joelho Ralado', 'Porto Maré de Lodo', 'Gruta do Eco Atrasado',
@@ -42,7 +44,7 @@ function base_regras(): array
 function base_tabelas(): void
 {
     static $ok = false;
-    if ($ok || ($ok = meta('base_tabelas') === '2')) {
+    if ($ok || ($ok = meta('base_tabelas') === '3')) {
         return;
     }
     $minha = empty($GLOBALS['TRANCADO']);
@@ -75,7 +77,13 @@ function base_tabelas(): void
     db()->exec('CREATE TABLE IF NOT EXISTS base_ajudou(ajuda_id INTEGER NOT NULL, conta_id INTEGER NOT NULL, PRIMARY KEY(ajuda_id, conta_id))');
     // a honra que cada aliança ganhou em cada estado, por semana (seg: a segunda-feira)
     db()->exec('CREATE TABLE IF NOT EXISTS base_influencia(seg TEXT NOT NULL, uf TEXT NOT NULL, cla_id INTEGER NOT NULL, pts INTEGER NOT NULL, PRIMARY KEY(seg, uf, cla_id))');
-    meta('base_tabelas', '2');
+    // versão 3. morada: onde o quartel fica ('' = ainda não escolheu, 'casa' = a cidade da conta, 'br' = a cidade de morada_cidade/morada_uf, ou uma de BASE_CIDADES)
+    if (!in_array('morada_uf', array_column(todos('PRAGMA table_info(base_quarteis)'), 'name'), true)) {
+        db()->exec("ALTER TABLE base_quarteis ADD COLUMN morada TEXT NOT NULL DEFAULT ''");
+        db()->exec("ALTER TABLE base_quarteis ADD COLUMN morada_cidade TEXT NOT NULL DEFAULT ''");
+        db()->exec("ALTER TABLE base_quarteis ADD COLUMN morada_uf TEXT NOT NULL DEFAULT ''");
+    }
+    meta('base_tabelas', '3');
     if ($minha) {
         solta();
     }
@@ -238,11 +246,35 @@ function base_vagas(array $c, array $q): array
     return ['total' => base_soma($q, 'alojamento', 'vagas') + base_patente($c)['vagas'], 'usadas' => $n];
 }
 // como os outros veem a pessoa: a mesma regra do ranking (quem escolheu não mostrar aparece com o apelido)
+// onde o quartel fica: [cidade, uf, cenário]. Nas cidades do jogo a pessoa continua lutando pelo estado dela
+function base_onde(array $c): array
+{
+    [$cidade, $uf] = lugarDe($c);
+    $q = um('SELECT morada, morada_cidade, morada_uf FROM base_quarteis WHERE conta_id=?', [$c['id']]);
+    $m = $q ? $q['morada'] : '';
+    if ($m === 'br' && $q['morada_uf'] !== '') {
+        return [$q['morada_cidade'], $q['morada_uf'], ''];
+    }
+    return isset(BASE_CIDADES[$m]) ? [BASE_CIDADES[$m], $uf, $m] : [$cidade, $uf, ''];
+}
+// muda só o lugar: obras, tropa, honra, patente e aliança ficam como estão
+function base_morar(array $c, array &$q, array $B): void
+{
+    $m = $B['morada'] ?? null;
+    if (!is_string($m) || ($m !== 'casa' && $m !== 'br' && !isset(BASE_CIDADES[$m]))) {
+        erro('pedido', 'Pedido inválido.');
+    }
+    $n = $m === 'br' ? cidadeDe($B['cidade'] ?? '', $B['uf'] ?? '') : ['', ''];
+    faz('UPDATE base_quarteis SET morada=?, morada_cidade=?, morada_uf=? WHERE conta_id=?', [$m, $n[0], $n[1], $c['id']]);
+    [$q['morada'], $q['morada_cidade'], $q['morada_uf']] = [$m, $n[0], $n[1]];
+}
+// o estado em que o quartel fica, para as consultas (q, m e c)
+const BASE_UF = "CASE WHEN q.morada_uf<>'' THEN q.morada_uf WHEN COALESCE(m.cidade,'')<>'' THEN m.uf ELSE c.uf END";
 function base_quem(array $c): array
 {
     $m = $c['militar_id'] ? um('SELECT mostrar FROM militares WHERE id=?', [$c['militar_id']]) : null;
-    [$cidade, $uf] = lugarDe($c);
-    return ['nome' => $m && !(int)$m['mostrar'] ? apelidoDaConta($c) : nomeDe($c), 'uf' => $uf, 'cidade' => $cidade, 'patente' => base_patente($c)['patente']];
+    [$cidade, $uf, $cena] = base_onde($c);
+    return ['nome' => $m && !(int)$m['mostrar'] ? apelidoDaConta($c) : nomeDe($c), 'uf' => $uf, 'cidade' => $cidade, 'cenario' => $cena, 'patente' => base_patente($c)['patente']];
 }
 // os comandantes que a Casa do Comandante já abriu: {tipo:{n,livre,ate}}
 function base_comandantes(array $q): array
@@ -291,7 +323,7 @@ function base_estado(array $c, array $q, int $t): array
     foreach ($q['obras'] as $o) {
         $obras[] = ['id' => $o['id'], 't' => $o['t'], 'n' => $o['n'], 'x' => $o['x'], 'y' => $o['y'], 'fim' => $o['fim'], 'guardado' => intdiv($o['g'], 3600)];
     }
-    return ['agora' => $t, 'criada' => $q['criada']] + base_quem($c) + ['honra' => $q['honra'], 'escudo' => $q['escudo'] > $t ? $q['escudo'] : 0,
+    return ['agora' => $t, 'criada' => $q['criada'], 'morada' => $q['morada'], 'origem' => array_slice(lugarDe($c), 0, 2)] + base_quem($c) + ['honra' => $q['honra'], 'escudo' => $q['escudo'] > $t ? $q['escudo'] : 0,
         'recursos' => ['racao' => $q['racao'], 'aco' => $q['aco']], 'cabe' => ['racao' => $cabe, 'aco' => $cabe], 'obras' => $obras,
         'engenheiros' => ['total' => $R['engenheiros'], 'livres' => base_livres($q)], 'tropas' => $q['tropas'], 'niveis' => $q['niveis'], 'evolui' => $q['evolui'], 'treino' => $q['treino'],
         'vagas' => base_vagas($c, $q), 'bonus' => ['atq' => $b['pct'], 'def' => $b['pct']], 'zumbi' => $q['zumbi'],
@@ -699,7 +731,7 @@ function base_mapa(array $c, int $t): array
     $meu = $K ? (int)$K['id'] : 0;
     $S = $tem ? pelotao_semana($t) : null;
     $E = [];
-    $uf = "CASE WHEN COALESCE(m.cidade,'')<>'' THEN m.uf ELSE c.uf END";
+    $uf = BASE_UF;
     foreach (todos("SELECT $uf uf, COUNT(*) n FROM base_quarteis q JOIN contas c ON c.id=q.conta_id LEFT JOIN militares m ON m.id=c.militar_id
         WHERE c.estado IN ('ativa','dono') AND COALESCE(m.mostrar,1)<>0 AND $uf<>'' GROUP BY 1") as $x) {
         $E[$x['uf']] = ['uf' => $x['uf'], 'n' => (int)$x['n'], 'top' => [], 'meus' => 0];
@@ -716,7 +748,7 @@ function base_mapa(array $c, int $t): array
         }
     }
     ksort($E);
-    return ['estados' => array_values($E), 'fim' => $S ? $S['proxima'] : 0, 'alianca' => $K ? base_brasao($K) : null, 'uf' => lugarDe($c)[1]];
+    return ['estados' => array_values($E), 'fim' => $S ? $S['proxima'] : 0, 'alianca' => $K ? base_brasao($K) : null, 'uf' => base_onde($c)[1]];
 }
 // honra ganha de outro jogador vira influência da aliança no estado dele
 function base_influi(array $c, string $uf, int $pts, int $t): ?array
@@ -853,7 +885,7 @@ function base_alvo(array $c, array $q, array $B, int $t): array
     if ($modo === 'zumbi') {
         $z = min($q['zumbi'], $R['zumbis']);
         $A = base_acampamento($z);
-        $alvo = ['nome' => $A['nome'], 'uf' => '', 'cidade' => '', 'patente' => '', 'zumbi' => $z, 'obras' => $A['obras'], 'def' => $A['def'], 'saque' => $A['saque'], 'ganha' => [0, 0, 0, 0], 'perde' => [0, 0, 0, 0]];
+        $alvo = ['nome' => $A['nome'], 'uf' => '', 'cidade' => '', 'cenario' => '', 'patente' => '', 'zumbi' => $z, 'obras' => $A['obras'], 'def' => $A['def'], 'saque' => $A['saque'], 'ganha' => [0, 0, 0, 0], 'perde' => [0, 0, 0, 0]];
     } else {
         // do mapa pode vir o estado (uf)
         $onde = $B['uf'] ?? '';
@@ -864,7 +896,7 @@ function base_alvo(array $c, array $q, array $B, int $t): array
         $ult = um('SELECT alvo_id FROM base_bilhetes WHERE conta_id=?', [$eu]);
         $a = um("SELECT q.conta_id FROM base_quarteis q JOIN contas c ON c.id=q.conta_id LEFT JOIN militares m ON m.id=c.militar_id
             WHERE q.honra BETWEEN ? AND ? AND q.conta_id<>? AND q.escudo<=? AND c.estado IN ('ativa','dono') AND COALESCE(m.mostrar,1)<>0
-            AND (?='' OR (CASE WHEN COALESCE(m.cidade,'')<>'' THEN m.uf ELSE c.uf END)=?)
+            AND (?='' OR (" . BASE_UF . ")=?)
             AND NOT EXISTS(SELECT 1 FROM base_bilhetes b WHERE b.alvo_id=q.conta_id AND b.usado=0 AND b.vence>=? AND b.conta_id<>?)
             ORDER BY q.conta_id=?, RANDOM() LIMIT 1", [$q['honra'] - $R['honraFaixa'], $q['honra'] + $R['honraFaixa'], $eu, $t, $onde, $onde, $t, $eu, $ult ? (int)$ult['alvo_id'] : 0]);
         if (!$a) {
@@ -978,7 +1010,7 @@ function base_ataca(array $c, array $B, int $t): void
             $ha = $R['honra']['ganha'][$band];
             $hd = -min($D['honra'], $R['honra']['perde'][$band]);
             $q['honra'] += $ha;
-            $influi = base_influi($c, lugarDe(um('SELECT * FROM contas WHERE id=?', [$de]))[1], $ha, $t);
+            $influi = base_influi($c, base_onde(um('SELECT * FROM contas WHERE id=?', [$de]))[1], $ha, $t);
             $q['escudo'] = 0;
             foreach (BASE_REC as $k) {
                 $D[$k] -= $pega[$k];
@@ -1019,7 +1051,7 @@ function base_linha(array $a, int $eu): array
     $c = $outro > 0 ? um('SELECT * FROM contas WHERE id=?', [$outro]) : null;
     $s = $ataque ? 1 : -1;
     return ['id' => (int)$a['id'], 'quando' => (int)$a['quando'], 'lado' => $ataque ? 'ataque' : 'defesa', 'modo' => $z > 0 ? 'zumbi' : 'jogador', 'zumbi' => $z]
-        + ($c ? base_quem($c) : ['nome' => BASE_ZUMBIS[$z - 1] ?? '', 'uf' => '', 'cidade' => '', 'patente' => ''])
+        + ($c ? base_quem($c) : ['nome' => BASE_ZUMBIS[$z - 1] ?? '', 'uf' => '', 'cidade' => '', 'cenario' => '', 'patente' => ''])
         + ['pct' => (int)$a['pct'], 'bandeiras' => (int)$a['bandeiras'], 'saque' => ['racao' => $s * (int)$a['racao'], 'aco' => $s * (int)$a['aco']],
             'honra' => (int)$a[$ataque ? 'honra_a' : 'honra_d'], 'usadas' => (object)json_decode((string)$a['usadas'], true)];
 }
@@ -1048,7 +1080,7 @@ function base_ranking(array $c, array $q): array
     }
     $m = $c['militar_id'] ? um('SELECT mostrar FROM militares WHERE id=?', [$c['militar_id']]) : null;
     $eu = $m && !(int)$m['mostrar'] ? 0 : 1 + (int)um('SELECT COUNT(*) n ' . $de . ' AND (q.honra>? OR (q.honra=? AND q.conta_id<?))', [$q['honra'], $q['honra'], $c['id']])['n'];
-    $uf = "CASE WHEN COALESCE(m.cidade,'')<>'' THEN m.uf ELSE c.uf END";
+    $uf = BASE_UF;
     $est = array_map(function ($e) {
         return ['uf' => $e['uf'], 'honra' => (int)$e['honra'], 'n' => (int)$e['n']];
     }, todos("SELECT $uf uf, SUM(q.honra) honra, COUNT(*) n $de AND $uf<>'' GROUP BY 1 ORDER BY 2 DESC, 1"));
@@ -1067,7 +1099,7 @@ function base_ranking(array $c, array $q): array
 function base_pedido(string $a, array $B): void
 {
     $faz = ['base_ver', 'base_constroi', 'base_move', 'base_melhora', 'base_cancela', 'base_recolhe', 'base_treina', 'base_evolui', 'base_alvo', 'base_ataca', 'base_diario', 'base_replay', 'base_ranking',
-        'base_comandante', 'base_promove', 'base_alianca', 'base_pede', 'base_ajuda', 'base_mapa'];
+        'base_comandante', 'base_promove', 'base_alianca', 'base_pede', 'base_ajuda', 'base_mapa', 'base_morar'];
     if (!in_array($a, $faz, true)) {
         erro('pedido', 'Pedido desconhecido.');
     }
@@ -1079,6 +1111,9 @@ function base_pedido(string $a, array $B): void
         limite($a . ':c' . $id, 120, 3600);
     } elseif ($a === 'base_ranking' || $a === 'base_replay' || $a === 'base_mapa') {
         limite($a . ':c' . $id, 60, 600);
+    }
+    if ($a === 'base_morar') {
+        limite($a . ':c' . $id, 40, 3600);
     }
     base_tabelas();
     if ($a === 'base_ataca') {
@@ -1156,6 +1191,9 @@ function base_pedido(string $a, array $B): void
             break;
         case 'base_alianca':
             $mais['alianca'] = base_alianca($c, $t);
+            break;
+        case 'base_morar':
+            base_morar($c, $q, $B);
             break;
         case 'base_mapa':
             $mais['mapa'] = base_mapa($c, $t);
