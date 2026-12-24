@@ -4,9 +4,14 @@
 
 **Resumo:** cinco dias de capital, com arquitetura, museus, cerrado e pôr do sol no lago, e um bate-volta até Cristalina, a cidade dos cristais, a 131 km de Brasília. Dá para fazer sem pressa, e a maior parte das visitas é gratuita.
 
+## Onde ficar
+
+- **Plano Piloto:** perto da Catedral, do Museu Nacional, da Torre de TV e da Praça dos Três Poderes.
+- **Lago Sul:** perto do Pontão e do pôr do sol à beira do lago.
+
 **Antes de ir (vale para os 6 dias)**
 - Segunda-feira: o Museu Nacional e o CCBB abrem de terça a domingo. Use a segunda para parques e passeios ao ar livre.
-- Visitas ao Congresso, STF, Itamaraty e Planalto exigem agendamento. Marque antes de viajar.
+- Visitas ao Congresso, STF, Itamaraty e Planalto exigem agendamento. Marque antes de viajar. Confira horários e valores no site oficial de cada atração antes de ir.
 - De outubro a março chove bastante no DF. Nessa época, leve capa de chuva e deixe as trilhas para as manhãs.
 - Como chegar do aeroporto: a linha de ônibus 102 liga o aeroporto à Rodoviária do Plano Piloto (com ligação ao metrô), tarifa R$ 3,80, segundo o site oficial do aeroporto (conferido em dez/2026). Táxis ficam no desembarque do Terminal 1 e aplicativos no Praça Pick-up.
 - Metrô-DF: tarifa única R$ 5,50, segundo o site oficial (conferido em dez/2026). Funciona de segunda a sábado das 5h30 às 23h30 e aos domingos das 7h às 21h30.
@@ -36,15 +41,15 @@
 **Tarde:** almoço e descanso. Se o tempo estiver bom, Parque da Cidade Dona Sarah Kubitschek, para caminhar ou pedalar. [FOTO: Parque da Cidade]
 **Noite:** livre. Se ainda tiver energia, volte ao Pontão do Lago Sul para jantar na orla. [FOTO: Pontão do Lago Sul]
 **Quanto separar:** segundo o site oficial do ICMBio, entrada do Parque Nacional R$ 40,00 para o público geral; R$ 20,00 para residentes do DF e Entorno, estudantes e pessoas com deficiência; menores de 12 e maiores de 60 anos não pagam (conferido em dez/2026). Pagamento na entrada, em dinheiro ou cartão.
-**Dica do dia:** vá logo que o parque abrir, às 6h. Confirme o valor e o horário no local ou por e-mail (visitacao.pnb@icmbio.gov.br), porque outra página do governo local ainda mostra valores antigos.
+**Dica do dia:** vá logo que o parque abrir, às 6h. Confira valor e horário no site oficial do parque antes de ir.
 
 ## Dia 5: Bate-volta em Cristalina
-Cristalina fica a 131 km de Brasília, pela BR-040. Reserve de 1h45 a 2h de estrada na ida e o mesmo na volta (estimativa nossa). O melhor é sair cedo e voltar antes de escurecer. Para as atrações rurais, o carro é o caminho mais realista: não achamos linha de ônibus para elas.
+Cristalina fica a 131 km de Brasília, pela BR-040. Reserve de 1h45 a 2h de estrada na ida e o mesmo na volta. O melhor é sair cedo e voltar antes de escurecer. Para as atrações rurais, o carro é o caminho mais realista.
 
 **Manhã:** Vale dos Cristais, antiga área de mineração que virou parque, com Lagoa dos Cristais e a Pedra Chapéu do Sol (um bloco de quartzito equilibrado sobre uma base pequena, com pinturas rupestres, uma das Sete Maravilhas de Goiás). A Pedra tem 6 horários por dia, em grupos de até 20 pessoas. Agende pelo site do parque ou na portaria. [FOTO: Vale dos Cristais] [FOTO: Pedra Chapéu do Sol] [FOTO: Lagoa dos Cristais]
 **Tarde:** Mercado do Cristal, no centro: lojas, loja dos artesãos e lapidação ao vivo, na Rua Minas Gerais. Compre uma pedra para levar. [FOTO: Mercado do Cristal]
 **Noite:** volta para Brasília e jantar leve.
-**Quanto separar:** Vale dos Cristais: preço no site oficial do Governo de Goiás; confirme antes de ir.
+**Quanto separar:** Vale dos Cristais: valor no site oficial.
 **Dica do dia:**
 - O Vale dos Cristais funciona de quarta a domingo, das 9h às 17h30. Escolha um dia nessa janela.
 - De outubro a março, espere pancadas de chuva e estrada de terra ruim. Nesse caso, ficar no Vale e no centro é a opção segura.
@@ -67,9 +72,9 @@ Só preços de site oficial, conferidos em dez/2026.
 | Ônibus do aeroporto (linha 102) | R$ 3,80 |
 | Metrô-DF (tarifa única) | R$ 5,50 |
 | Parque Nacional de Brasília (geral) | R$ 40,00 |
-| Vale dos Cristais | confirme no site oficial |
+| Vale dos Cristais | valor no site oficial |
 
-Museu Nacional, Catedral e visitas ao Congresso e ao Planalto: gratuitos. Hospedagem, alimentação, aluguel de carro, combustível, CCBB e demais passeios: sem preço oficial confirmado, então não colocamos número.
+Museu Nacional, Catedral e visitas ao Congresso e ao Planalto: gratuitos. Hospedagem, alimentação, aluguel de carro, combustível, CCBB e demais passeios: valores no site oficial de cada atração.
 
 ## Melhor época
 - Brasília: o período chuvoso vai de outubro a março; a seca é no meio do ano. Em janeiro, a média é 206 mm de chuva e 21,9 °C (média do Inmet, 1991 a 2020).

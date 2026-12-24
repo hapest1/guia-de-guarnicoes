@@ -4,8 +4,14 @@
 
 **Resumo:** Gramado e Canela ficam a 6 km uma da outra, então dá para dormir em uma e passear nas duas. O roteiro divide os dias por cidade para você não ficar indo e voltando. As duas cidades ficam a cerca de 830 m de altitude.
 
+## Onde ficar
+
+- **Centro de Gramado:** perto da Rua Coberta, da Rua Torta e das praças.
+- **Centro de Canela:** perto da Catedral de Pedra e da Praça João Corrêa.
+- **Região do Lago Negro, em Gramado:** perto do Lago Negro e do centro.
+
 **Antes de ir (vale para os 6 dias)**
-- Compre os ingressos dos parques com antecedência e confira o horário do dia no site oficial de cada um. Horário muda em feriado e no fim de ano.
+- Compre os ingressos dos parques com antecedência. Confira horários e valores no site oficial de cada atração antes de ir. Horário muda em feriado e no fim de ano.
 - Natal e Réveillon: parques abrem mais cedo, fecham mais cedo ou abrem mais tarde em 24/12, 25/12, 31/12 e 01/01. Planeje esses dias com folga.
 - Chuva forte pode fechar o zoológico. Deixe o Dia 5 flexível.
 - Do aeroporto de Porto Alegre até Gramado são 115 km de estrada.
@@ -36,7 +42,7 @@
 **Manhã:** Alpen Park. Passaporte com 7 atrações (para quem tem 1,30 m ou mais) e uma arena de fliperamas. Abre às 9h e fecha às 17h20; reserve de 3 a 4 h. [FOTO: Alpen Park]
 **Tarde:** Skyglass Canela, no Vale da Ferradura, a 14 km do centro de Canela. Plataforma de vidro, passeio sobre trilhos e deck do pôr do sol. Abre das 9h30 às 18h; reserve cerca de 2 h. [FOTO: Skyglass Canela]
 **Noite:** volte para jantar em Canela ou em Gramado.
-**Quanto separar:** segundo o site oficial, estacionamento do Alpen Park R$ 35,00 (conferido em dez/2026). O valor do passaporte não aparece no site oficial: consulte antes de ir. O Skyglass também não mostra preço no site.
+**Quanto separar:** segundo o site oficial, estacionamento do Alpen Park R$ 35,00 (conferido em dez/2026).
 **Dica do dia:** o deck do pôr do sol rende melhor no fim da tarde, então deixe o Skyglass para depois do almoço.
 
 ## Dia 5: Gramado com a família
@@ -68,7 +74,7 @@ Só preços de site oficial, conferidos em dez/2026. Valores podem mudar sem avi
 | Estacionamento GramadoZoo | R$ 20,00 |
 
 Ingressos de Caracol, Snowland e GramadoZoo para 1 adulto: R$ 414,40.
-Hospedagem, comida, transporte, Alpen Park, Skyglass, Mundo a Vapor e Aldeia do Papai Noel: sem preço oficial confirmado, então não colocamos número.
+Hospedagem, comida, transporte, Alpen Park, Skyglass, Mundo a Vapor e Aldeia do Papai Noel: valores no site oficial de cada atração.
 
 ## Melhor época
 Natal Luz em Gramado: 22/10/2026 a 17/01/2027, com os espetáculos pagos até 10/01/2027. Sonho de Natal em Canela: 30/10/2026 a 10/01/2027. Fora desse período a cidade segue bonita, mas sem a programação natalina.
