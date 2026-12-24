@@ -1,0 +1,62 @@
+[
+ {
+  "nome": "garganta-do-diabo-foz-do-iguacu",
+  "lugar": "Garganta do Diabo",
+  "cidade": "Foz do Iguaçu",
+  "descricao": "",
+  "autor": "Thaismay",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Garganta_do_Diabo_nas_Cataratas_do_Igua%C3%A7u.jpg",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "garganta-do-diabo-foz-do-iguacu-2",
+  "lugar": "Garganta do Diabo",
+  "cidade": "Foz do Iguaçu",
+  "descricao": "",
+  "autor": "Mayra Villas Boas Francisco Zamulko",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Cataratas_do_Igua%C3%A7u_-_Panor%C3%A2mica_-_Garganta_do_Diabo_02.jpg",
+  "w": 1200,
+  "h": 388,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "parque-das-aves-foz-do-iguacu",
+  "lugar": "Parque das Aves",
+  "cidade": "Foz do Iguaçu",
+  "descricao": "",
+  "autor": "Parque das Aves",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Viveiro_Aves_de_Rios_e_Mangues.jpg",
+  "w": 1200,
+  "h": 799,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "usina-hidreletrica-de-itaipu-foz-do-iguacu",
+  "lugar": "Usina Hidrelétrica de Itaipu",
+  "cidade": "Foz do Iguaçu",
+  "descricao": "",
+  "autor": "International Hydropower Association (IHA)",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY 2.0",
+  "licenca_url": "https://creativecommons.org/licenses/by/2.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Itaipu_Aerea.jpg",
+  "w": 1200,
+  "h": 800,
+  "w2": 640,
+  "marca": ""
+ }
+]

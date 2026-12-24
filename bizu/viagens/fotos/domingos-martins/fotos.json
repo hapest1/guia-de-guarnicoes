@@ -1,0 +1,32 @@
+[
+ {
+  "nome": "pedra-azul-domingos-martins",
+  "lugar": "Pedra Azul",
+  "cidade": "Domingos Martins",
+  "descricao": "",
+  "autor": "EduardoMSNeves",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Pedra_Azul_Milky_Way.jpg",
+  "w": 1200,
+  "h": 800,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "igreja-luterana-de-domingos-martins",
+  "lugar": "Igreja Luterana de Domingos Martins",
+  "cidade": "Domingos Martins",
+  "descricao": "",
+  "autor": "MTur Destinos",
+  "fonte": "Wikimedia Commons",
+  "licenca": "domínio público",
+  "licenca_url": "",
+  "origem": "https://commons.wikimedia.org/wiki/File:FernandoMadeira_IgrejaLuterana_DomingosMartins_ES_(40014235915).jpg",
+  "w": 1200,
+  "h": 848,
+  "w2": 640,
+  "marca": ""
+ }
+]
