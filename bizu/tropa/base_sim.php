@@ -39,6 +39,7 @@ function sim_cria(array $p): object {
     'niveis' => $p['niveis'] ?? [], 'atq' => (int)floor($p['atq'] ?? 0), 'def' => (int)floor($p['def'] ?? 0), 'sobra' => $p['tropas'] ?? null,
     'fila' => $p['ordens'] ?? null, 'prox' => 0, 'fim' => is_int($fim) && $fim >= 0 ? $fim : null, 'invalida' => false,
     'piso' => array_fill(0, $L * $L, 2), 'dono' => array_fill(0, $L * $L, -1), 'campos' => [], 'viz' => [], 'quedas' => [], 'muros' => 0, 'perto' => [], 'h' => 7, 'caiu' => false,
+    'chefe' => $p['comandante'] ?? null, 'lider' => null, 'poderEm' => 0,
   ];
   for ($y = 1; $y <= $R['mapa']; $y++) for ($x = 1; $x <= $R['mapa']; $x++) $s->piso[$y * $L + $x] = 0;
   $obras = $p['obras'];
@@ -72,18 +73,35 @@ function sim_podeSoltar(object $s, $X, $Y): bool {
 
 function sim_solta(object $s, $tipo, $X, $Y): ?object {
   global $SIM_R;
-  $r = is_string($tipo) ? ($SIM_R['tropas'][$tipo] ?? null) : null;
-  if (!$r || count($s->ordens) >= $SIM_R['ordensMax'] || ($s->sobra !== null && !(($s->sobra[$tipo] ?? 0) > 0)) || !sim_podeSoltar($s, $X, $Y)) return null;
-  $n = sim_nivel($s->niveis[$tipo] ?? 0); $alc = sim_mil($r['alcance']);
+  if ($tipo === 'poder') return sim_usaPoder($s, $X, $Y);
+  $eChefe = $s->chefe && $tipo === $s->chefe['tipo']; $r = $eChefe ? $SIM_R['comandantes'][$tipo] : (is_string($tipo) ? ($SIM_R['tropas'][$tipo] ?? null) : null);
+  if (!$r || count($s->ordens) >= $SIM_R['ordensMax'] || ($eChefe ? $s->lider : $s->sobra !== null && !(($s->sobra[$tipo] ?? 0) > 0)) || !sim_podeSoltar($s, $X, $Y)) return null;
+  $n = sim_nivel($eChefe ? $s->chefe['nivel'] : ($s->niveis[$tipo] ?? 0)); $alc = sim_mil($r['alcance']);
   $t = (object)[
     'id' => count($s->tropas) + 1, 'tipo' => $tipo, 'nivel' => $n + 1, 'x' => $X, 'y' => $Y, 'vida' => $r['vida'][$n], 'vidaMax' => $r['vida'][$n], 'alvo' => null, 'estado' => 'anda',
     'mira' => $r['mira'], 'dano' => intdiv($r['dano'][$n] * (100 + $s->atq), 100), 'vezes' => $r['vezes'] ?? [], 'cada' => $r['cada'], 'alc2' => $alc * $alc, 'meio2' => intdiv($alc, 2) ** 2,
-    'passo' => $r['passo'], 'cura' => isset($r['cura']) ? $r['cura'][$n] : 0, 'area2' => sim_mil($r['area'] ?? 0) ** 2, 'pronto' => 0, 'lento' => 0, 'lentoAte' => 0, 'ob' => -1, 'bate' => -1, 'sem' => -1, 'amigo' => null, 'olha' => 0,
+    'passo' => $r['passo'], 'cura' => isset($r['cura']) ? $r['cura'][$n] : 0, 'area2' => sim_mil($r['area'] ?? 0) ** 2, 'pronto' => 0, 'lento' => 0, 'lentoAte' => 0, 'ob' => -1, 'bate' => -1, 'sem' => -1, 'amigo' => null, 'olha' => 0, 'casca' => 0, 'cascaAte' => 0,
   ];
   $s->tropas[] = $t; $s->vivas[] = $t; $s->ordens[] = [$s->batida, $tipo, $X, $Y];
+  if ($eChefe) return $s->lider = $t;
   $s->usadas[$tipo] = ($s->usadas[$tipo] ?? 0) + 1;
   if ($s->sobra !== null) $s->sobra[$tipo]--;
   return $t;
+}
+function sim_podePoder(object $s): bool { return $s->acabou === '' && $s->lider && $s->lider->vida > 0 && $s->batida >= $s->poderEm; }
+function sim_usaPoder(object $s, $X, $Y): ?object {
+  global $SIM_R;
+  if (!sim_podePoder($s) || $X !== 0 || $Y !== 0 || count($s->ordens) >= $SIM_R['ordensMax']) return null;
+  $l = $s->lider; $p = $SIM_R['comandantes'][$l->tipo]['poder']; $v = $p['forca'][$l->nivel - 1]; $r2 = sim_mil($p['raio']) ** 2;
+  $s->poderEm = $s->batida + $p['recarga']; $s->ordens[] = [$s->batida, 'poder', 0, 0]; sim_mistura($s, $s->batida * 8 + 4);
+  if ($p['tipo'] === 'tinta') { foreach ($s->obras as $o) if ($o->vida > 0 && sim_beirada2($o, $l) <= $r2) sim_fere($s, $o, $v); }
+  elseif ($p['tipo'] === 'fumaca') { foreach ($s->obras as $o) if ($o->dano && $o->vida > 0 && sim_beirada2($o, $l) <= $r2) { $o->pronto = max($o->pronto, $s->batida + $v); $o->mira = null; $o->alvo = null; } }
+  else foreach ($s->vivas as $t) {
+    if ($t->vida <= 0 || sim_dist2($t, $l) > $r2) continue;
+    if ($p['tipo'] === 'casca') { $t->casca = $v; $t->cascaAte = $s->batida + $p['dura']; }
+    elseif ($t->vida < $t->vidaMax) { $t->vida = min($t->vidaMax, $t->vida + $v); sim_mistura($s, $t->vida * 8 + 2); }
+  }
+  return $l;
 }
 
 // ---------- caminho: campo por alvo, preguiçoso e consertado quando algo cai
@@ -192,7 +210,10 @@ function sim_muroDoCaminho(object $s, object $t, int $m): int {
 // ---------- ações
 function sim_bateNaObra(object $s, object $t, int $i): void {
   $o = $s->obras[$i]; $v = $t->vezes; $x = $o->muro ? ($v['muro'] ?? 1) : ($o->defesa ? ($v['defesa'] ?? 1) : ($o->recurso ? ($v['recurso'] ?? 1) : 1));
-  $o->vida = max(0, $o->vida - $t->dano * ($x ?: 1));
+  sim_fere($s, $o, $t->dano * ($x ?: 1));
+}
+function sim_fere(object $s, object $o, int $dano): void {
+  $o->vida = max(0, $o->vida - $dano);
   sim_mistura($s, $o->vida * 8 + 1);
   if ($o->vida > 0) return;
   foreach (sim_contorno($o, 0) as $c) { $s->piso[$c] = 0; $s->dono[$c] = -1; }
@@ -261,7 +282,7 @@ function sim_defende(object $s, object $o): void {
   $o->pronto = $b + $o->cada;
   foreach ($o->area2 ? $s->vivas : [$a] as $t) {
     if ($t->vida <= 0 || ($o->area2 && sim_dist2($t, $a) > $o->area2)) continue;
-    $t->vida = max(0, $t->vida - $o->dano);
+    $t->vida = max(0, $t->vida - ($b < $t->cascaAte ? intdiv($o->dano * (100 - $t->casca), 100) : $o->dano));
     sim_mistura($s, $t->vida * 8 + 3);
     if ($o->lento) { $t->lento = $o->lento; $t->lentoAte = $b + $o->lentoPor; }
     if ($t->vida === 0) { $t->estado = 'caiu'; $s->caiu = true; }
@@ -274,7 +295,7 @@ function sim_confere(object $s): string {
   elseif ($s->batida >= $SIM_R['duracao']) $s->acabou = 'tempo';
   elseif (!$s->vivas) {
     if ($s->fila !== null) $resta = $s->prox < count($s->fila);
-    else $resta = $s->sobra === null || max(0, 0, ...array_values($s->sobra)) > 0;
+    else $resta = $s->sobra === null || ($s->chefe && !$s->lider) || max(0, 0, ...array_values($s->sobra)) > 0;
     if (!$resta) $s->acabou = 'tropas';
   }
   return $s->acabou;
@@ -308,7 +329,7 @@ function sim_resultado(object $s): array {
   $mix($s->batida);
   foreach ($s->tropas as $t) { $mix($t->x); $mix($t->y); $mix($t->vida); $mix($t->pronto); }
   foreach ($s->obras as $o) { $mix($o->vida); $mix($o->pronto); }
-  return ['valida' => !$s->invalida, 'pct' => $pct, 'bandeiras' => ($pct >= $b['meia'] ? 1 : 0) + ($s->comando ? 1 : 0) + ($pct >= $b['tudo'] ? 1 : 0), 'batidas' => $s->batida, 'usadas' => $s->usadas, 'derrubadas' => $s->derrubadas, 'comando' => $s->comando, 'assinatura' => $h];
+  return ['valida' => !$s->invalida, 'pct' => $pct, 'bandeiras' => ($pct >= $b['meia'] ? 1 : 0) + ($s->comando ? 1 : 0) + ($pct >= $b['tudo'] ? 1 : 0), 'batidas' => $s->batida, 'usadas' => $s->usadas, 'derrubadas' => $s->derrubadas, 'comando' => $s->comando, 'assinatura' => $h] + ($s->lider ? ['lider' => $s->lider->vida] : []);
 }
 function sim_roda(array $p): array {
   $p['ordens'] = is_array($p['ordens'] ?? null) ? $p['ordens'] : [];

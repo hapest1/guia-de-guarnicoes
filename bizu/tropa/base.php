@@ -9,12 +9,15 @@ if (!function_exists('sai')) { http_response_code(404); exit; }
    - Cada pessoa tem no máximo um bilhete de ataque. Bilhete aberto contra um jogador reserva esse jogador: ninguém mais o
      recebe como alvo até o bilhete ser usado, trocado por outro ou vencer.
    - A luta é simulada fora da tranca (pode levar perto de 1 s) e só depois, trancado, o bilhete é gasto e o saque muda de mão.
+   - Comandantes: abrem e sobem com a Casa do Comandante. O escalado vai na foto do bilhete; se cair na luta, descansa.
+   - Alianças: são os clãs do cla.php (mesmo estado, convite, liderança). Aqui só entram a ajuda nas obras e a influência no mapa.
    - Quem está na lista com "não mostrar" não vira alvo nem entra no ranking; no diário aparece com o apelido, como no jogo. */
 
 const BASE_BILHETE = 600;     // segundos que o bilhete vale
 const BASE_GUARDA = 14;       // dias que uma luta fica guardada
 const BASE_DIARIO = 20;
 const BASE_FILA = 12;         // grupos na fila de treino
+const BASE_SEMANAS = 5;       // semanas de influência guardadas
 const BASE_REC = ['racao', 'aco'];
 // % de dano a mais das defesas no último acampamento (sobe de 0 em linha reta): sem isto, tropa do mesmo nível passa por todos
 const BASE_ZUMBI_DEF = 200;
@@ -39,7 +42,7 @@ function base_regras(): array
 function base_tabelas(): void
 {
     static $ok = false;
-    if ($ok || ($ok = meta('base_tabelas') === '1')) {
+    if ($ok || ($ok = meta('base_tabelas') === '2')) {
         return;
     }
     $minha = empty($GLOBALS['TRANCADO']);
@@ -61,7 +64,18 @@ function base_tabelas(): void
     db()->exec('CREATE INDEX IF NOT EXISTS base_ataques_a ON base_ataques(atacante, id)');
     db()->exec('CREATE INDEX IF NOT EXISTS base_ataques_d ON base_ataques(defensor, id)');
     db()->exec('CREATE INDEX IF NOT EXISTS base_ataques_q ON base_ataques(quando)');
-    meta('base_tabelas', '1');
+    // versão 2. comandantes: {tipo:{n: nível, livre: até quando descansa, ate: fim da promoção}}; chefe: o escalado
+    if (!in_array('chefe', array_column(todos('PRAGMA table_info(base_quarteis)'), 'name'), true)) {
+        db()->exec("ALTER TABLE base_quarteis ADD COLUMN comandantes TEXT NOT NULL DEFAULT '{}'");
+        db()->exec("ALTER TABLE base_quarteis ADD COLUMN chefe TEXT NOT NULL DEFAULT ''");
+    }
+    // pedidos de ajuda (um por obra; nivel: o nível que a obra vai ter) e quem já ajudou em cada um
+    db()->exec('CREATE TABLE IF NOT EXISTS base_ajudas(id INTEGER PRIMARY KEY AUTOINCREMENT, conta_id INTEGER NOT NULL, obra INTEGER NOT NULL, nivel INTEGER NOT NULL, quando INTEGER NOT NULL,
+        feitas INTEGER NOT NULL DEFAULT 0, max INTEGER NOT NULL, UNIQUE(conta_id, obra))');
+    db()->exec('CREATE TABLE IF NOT EXISTS base_ajudou(ajuda_id INTEGER NOT NULL, conta_id INTEGER NOT NULL, PRIMARY KEY(ajuda_id, conta_id))');
+    // a honra que cada aliança ganhou em cada estado, por semana (seg: a segunda-feira)
+    db()->exec('CREATE TABLE IF NOT EXISTS base_influencia(seg TEXT NOT NULL, uf TEXT NOT NULL, cla_id INTEGER NOT NULL, pts INTEGER NOT NULL, PRIMARY KEY(seg, uf, cla_id))');
+    meta('base_tabelas', '2');
     if ($minha) {
         solta();
     }
@@ -74,6 +88,8 @@ function base_apaga(int $conta): void
     faz('DELETE FROM base_quarteis WHERE conta_id=?', [$conta]);
     faz('DELETE FROM base_bilhetes WHERE conta_id=? OR alvo_id=?', [$conta, $conta]);
     faz('DELETE FROM base_ataques WHERE atacante=? OR defensor=?', [$conta, $conta]);
+    faz('DELETE FROM base_ajudou WHERE conta_id=? OR ajuda_id IN (SELECT id FROM base_ajudas WHERE conta_id=?)', [$conta, $conta]);
+    faz('DELETE FROM base_ajudas WHERE conta_id=?', [$conta]);
 }
 
 /* ---------- o quartel ---------- */
@@ -89,7 +105,7 @@ function base_le(int $conta, int $t): ?array
 }
 function base_abre(array $q, int $t): array
 {
-    foreach (['obras', 'tropas', 'niveis', 'evolui', 'treino'] as $k) {
+    foreach (['obras', 'tropas', 'niveis', 'evolui', 'treino', 'comandantes'] as $k) {
         $q[$k] = json_decode((string)$q[$k], true, 16, JSON_THROW_ON_ERROR);
     }
     foreach (['conta_id', 'criada', 'honra', 'escudo', 'racao', 'aco', 'zumbi', 'prox', 'lido'] as $k) {
@@ -100,9 +116,9 @@ function base_abre(array $q, int $t): array
 }
 function base_grava(array $q): void
 {
-    faz('UPDATE base_quarteis SET honra=?, escudo=?, racao=?, aco=?, zumbi=?, prox=?, lido=?, obras=?, tropas=?, niveis=?, evolui=?, treino=? WHERE conta_id=?',
+    faz('UPDATE base_quarteis SET honra=?, escudo=?, racao=?, aco=?, zumbi=?, prox=?, lido=?, obras=?, tropas=?, niveis=?, evolui=?, treino=?, comandantes=?, chefe=? WHERE conta_id=?',
         [$q['honra'], $q['escudo'], $q['racao'], $q['aco'], $q['zumbi'], $q['prox'], $q['lido'], base_json($q['obras']), base_json($q['tropas']), base_json($q['niveis']),
-            base_json($q['evolui']), base_json($q['treino']), $q['conta_id']]);
+            base_json($q['evolui']), base_json($q['treino']), base_json((object)$q['comandantes']), $q['chefe'], $q['conta_id']]);
 }
 // o quartel de quem pede; nasce aqui na primeira vez. Chamar com o banco trancado
 function base_meu(int $conta, int $t): array
@@ -158,6 +174,13 @@ function base_aplica(array &$q, int $t): void
         $q['niveis'][$q['evolui']['t']]++;
         $q['evolui'] = null;
     }
+    foreach ($q['comandantes'] as &$k) {
+        if ($k['ate'] > 0 && $k['ate'] <= $t) {
+            $k['n']++;
+            $k['ate'] = 0;
+        }
+    }
+    unset($k);
 }
 // soma de um número por nível ('cabe', 'protege', 'vagas') nas obras prontas de um tipo
 function base_soma(array $q, string $tipo, string $campo): int
@@ -221,6 +244,44 @@ function base_quem(array $c): array
     [$cidade, $uf] = lugarDe($c);
     return ['nome' => $m && !(int)$m['mostrar'] ? apelidoDaConta($c) : nomeDe($c), 'uf' => $uf, 'cidade' => $cidade, 'patente' => base_patente($c)['patente']];
 }
+// os comandantes que a Casa do Comandante já abriu: {tipo:{n,livre,ate}}
+function base_comandantes(array $q): array
+{
+    $casa = base_nivel($q, 'casa');
+    $r = [];
+    foreach (base_regras()['comandantes'] as $k => $K) {
+        if ($casa >= $K['abre']) {
+            $r[$k] = $q['comandantes'][$k] ?? ['n' => 1, 'livre' => 0, 'ate' => 0];
+        }
+    }
+    return $r;
+}
+// o escalado; quem nunca escolheu leva o primeiro que abriu ('' = nenhum)
+function base_chefe(array $q): string
+{
+    $C = base_comandantes($q);
+    return isset($C[$q['chefe']]) ? $q['chefe'] : (string)(array_key_first($C) ?? '');
+}
+// o comandante pronto para a luta: {tipo,nivel}, ou null se não há ou está descansando
+function base_escalado(array $q, int $t): ?array
+{
+    $k = base_chefe($q);
+    $K = $k !== '' ? base_comandantes($q)[$k] : null;
+    return $K && $K['livre'] <= $t ? ['tipo' => $k, 'nivel' => $K['n']] : null;
+}
+// os pedidos de ajuda da própria pessoa que ainda valem: a obra em andamento é a mesma do pedido
+function base_ajudas(array $q, int $t): array
+{
+    $r = [];
+    foreach (todos('SELECT obra, nivel, feitas, max FROM base_ajudas WHERE conta_id=?', [$q['conta_id']]) as $a) {
+        foreach ($q['obras'] as $o) {
+            if ($o['id'] === (int)$a['obra'] && $o['fim'] > $t && $o['n'] + 1 === (int)$a['nivel']) {
+                $r[] = ['obra' => $o['id'], 'feitas' => (int)$a['feitas'], 'max' => (int)$a['max']];
+            }
+        }
+    }
+    return $r;
+}
 function base_estado(array $c, array $q, int $t): array
 {
     $R = base_regras();
@@ -234,6 +295,7 @@ function base_estado(array $c, array $q, int $t): array
         'recursos' => ['racao' => $q['racao'], 'aco' => $q['aco']], 'cabe' => ['racao' => $cabe, 'aco' => $cabe], 'obras' => $obras,
         'engenheiros' => ['total' => $R['engenheiros'], 'livres' => base_livres($q)], 'tropas' => $q['tropas'], 'niveis' => $q['niveis'], 'evolui' => $q['evolui'], 'treino' => $q['treino'],
         'vagas' => base_vagas($c, $q), 'bonus' => ['atq' => $b['pct'], 'def' => $b['pct']], 'zumbi' => $q['zumbi'],
+        'comandantes' => (object)base_comandantes($q), 'chefe' => base_chefe($q), 'ajudas' => base_ajudas($q, $t),
         'novidades' => (int)um('SELECT COUNT(*) n FROM base_ataques WHERE defensor=? AND id>?', [$q['conta_id'], $q['lido']])['n']];
 }
 
@@ -417,6 +479,7 @@ function base_cancela(array &$q, array $B, int $t): void
     base_soma_rec($q, array_map(function ($v) {
         return intdiv($v, 2);
     }, base_custo($o['t'], $o['n'] + 1)));
+    base_desajuda($q['conta_id'], $o['id']);
     if ($o['n'] === 0) {
         array_splice($q['obras'], $i, 1);
         return;
@@ -481,6 +544,190 @@ function base_evolui(array &$q, array $B, int $t): void
     }
     base_paga($q, ['aco' => $T['evolui']['aco'][$n - 1]]);
     $q['evolui'] = ['t' => $tipo, 'fim' => $t + $T['evolui']['tempo'][$n - 1]];
+}
+
+/* ---------- comandantes ---------- */
+// o tipo pedido, se a Casa do Comandante já abriu
+function base_qual(array $q, array $B): string
+{
+    $k = base_tipo($B['t'] ?? null, 'comandantes');
+    if (!isset(base_comandantes($q)[$k])) {
+        erro('nivel', 'Esse comandante chega com a Casa do Comandante no nível ' . base_regras()['comandantes'][$k]['abre'] . '.');
+    }
+    return $k;
+}
+function base_promove(array &$q, array $B, int $t): void
+{
+    $R = base_regras();
+    $k = base_qual($q, $B);
+    $C = base_comandantes($q);
+    $n = $C[$k]['n'] + 1;
+    foreach ($C as $x) {
+        if ($x['ate'] > 0) {
+            erro('ocupada', 'Um comandante já está em promoção.');
+        }
+    }
+    if ($n > $R['nivelMax']) {
+        erro('nivel', 'Já está no nível máximo.');
+    }
+    if ($n > base_nivel($q, 'casa')) {
+        erro('casa', 'Precisa da Casa do Comandante no nível ' . $n . '.');
+    }
+    $E = $R['comandantes'][$k]['evolui'];
+    base_paga($q, ['aco' => $E['aco'][$n - 1]]);
+    $C[$k]['ate'] = $t + $E['tempo'][$n - 1];
+    $q['comandantes'][$k] = $C[$k];
+}
+
+/* ---------- aliança (os clãs do cla.php) ---------- */
+function base_cla(): bool
+{
+    if (!is_file(__DIR__ . '/cla.php')) {
+        return false;
+    }
+    require_once __DIR__ . '/cla.php';
+    cla_tabelas();
+    return true;
+}
+function base_desajuda(int $conta, int $obra): void
+{
+    faz('DELETE FROM base_ajudou WHERE ajuda_id IN (SELECT id FROM base_ajudas WHERE conta_id=? AND obra=?)', [$conta, $obra]);
+    faz('DELETE FROM base_ajudas WHERE conta_id=? AND obra=?', [$conta, $obra]);
+}
+// pede ajuda para uma obra em andamento: um pedido por obra
+function base_pede(array $c, array $q, array $B, int $t): void
+{
+    $o = $q['obras'][base_acha($q, $B['id'] ?? null)];
+    $radio = base_nivel($q, 'radio');
+    if ($radio < 1) {
+        erro('radio', 'Construa o Posto de Rádio para pedir ajuda.');
+    }
+    if (!base_cla() || !cla_certo($c)) {
+        erro('alianca', 'Entre em uma aliança para pedir ajuda.');
+    }
+    if ($o['fim'] <= $t) {
+        erro('obra', 'Essa construção não está em obra.');
+    }
+    foreach (base_ajudas($q, $t) as $a) {
+        if ($a['obra'] === $o['id']) {
+            erro('pedida', 'Você já pediu ajuda para essa obra.');
+        }
+    }
+    base_desajuda($q['conta_id'], $o['id']);
+    faz('INSERT INTO base_ajudas(conta_id,obra,nivel,quando,max) VALUES(?,?,?,?,?)', [$q['conta_id'], $o['id'], $o['n'] + 1, $t, base_regras()['ajuda']['vezes'][$radio - 1]]);
+}
+// os pedidos abertos da aliança, dos mais antigos aos mais novos: [pedido, quartel do dono, índice da obra]
+function base_pedidos(int $cla, int $t): array
+{
+    $r = [];
+    $Q = [];
+    foreach (todos('SELECT a.* FROM base_ajudas a JOIN cla_membros g ON g.conta_id=a.conta_id WHERE g.cla_id=? ORDER BY a.id', [$cla]) as $a) {
+        $de = (int)$a['conta_id'];
+        $Q[$de] = $Q[$de] ?? base_le($de, $t);
+        foreach ($Q[$de]['obras'] ?? [] as $i => $o) {
+            if ($o['id'] === (int)$a['obra'] && $o['fim'] > $t && $o['n'] + 1 === (int)$a['nivel']) {
+                $r[] = [$a, $Q[$de], $i];
+            }
+        }
+    }
+    return $r;
+}
+// ajuda em tudo o que está aberto e ainda não ajudou. Cada ajuda tira uma parte do tempo total da obra
+function base_ajuda(array $c, int $t): int
+{
+    if (!base_cla() || !($K = cla_certo($c))) {
+        erro('alianca', 'Entre em uma aliança para ajudar.');
+    }
+    $R = base_regras();
+    $eu = (int)$c['id'];
+    $n = 0;
+    foreach (base_pedidos((int)$K['id'], $t) as [$a, $_, $i]) {
+        $de = (int)$a['conta_id'];
+        if ($de === $eu || (int)$a['feitas'] >= (int)$a['max'] || um('SELECT 1 x FROM base_ajudou WHERE ajuda_id=? AND conta_id=?', [$a['id'], $eu])) {
+            continue;
+        }
+        $D = base_le($de, $t);      // de novo: a mesma pessoa pode ter dois pedidos
+        $o = &$D['obras'][$i];
+        $total = $R['obras'][$o['t']]['tempo'][$o['n']];
+        $o['fim'] = max($t, $o['fim'] - max($R['ajuda']['min'], intdiv($total * $R['ajuda']['parte'], 100)));
+        unset($o);
+        base_grava($D);
+        faz('INSERT INTO base_ajudou(ajuda_id,conta_id) VALUES(?,?)', [$a['id'], $eu]);
+        faz('UPDATE base_ajudas SET feitas=feitas+1 WHERE id=?', [$a['id']]);
+        $n++;
+    }
+    return $n;
+}
+function base_brasao(array $K): array
+{
+    return ['nome' => cla_nome($K), 'uf' => (string)$K['uf'], 'ins' => (int)$K['ins'], 'cor' => (int)$K['cor']];
+}
+// a aliança de quem pede: gente, honra de cada um e pedidos de ajuda. null = não está em nenhuma
+function base_alianca(array $c, int $t): ?array
+{
+    if (!base_cla() || !($K = cla_certo($c))) {
+        return null;
+    }
+    $eu = (int)$c['id'];
+    $H = [];
+    foreach (todos('SELECT q.conta_id, q.honra FROM base_quarteis q JOIN cla_membros g ON g.conta_id=q.conta_id WHERE g.cla_id=?', [$K['id']]) as $x) {
+        $H[(int)$x['conta_id']] = (int)$x['honra'];
+    }
+    $nome = [];
+    $gente = [];
+    foreach (cla_gente((int)$K['id']) as $m) {
+        $nome[$m['id']] = $m['nome'];
+        $gente[] = ['nome' => $m['nome'], 'patente' => $m['patente'], 'honra' => $H[$m['id']] ?? null, 'lider' => $m['id'] === (int)$K['lider'], 'eu' => $m['id'] === $eu];
+    }
+    usort($gente, function ($a, $b) {
+        return ($b['honra'] ?? -1) <=> ($a['honra'] ?? -1);
+    });
+    $ped = [];
+    foreach (base_pedidos((int)$K['id'], $t) as [$a, $D, $i]) {
+        $o = $D['obras'][$i];
+        $ped[] = ['nome' => $nome[$D['conta_id']] ?? '', 't' => $o['t'], 'n' => $o['n'] + 1, 'fim' => $o['fim'], 'feitas' => (int)$a['feitas'], 'max' => (int)$a['max'], 'eu' => $D['conta_id'] === $eu,
+            'ajudei' => (bool)um('SELECT 1 x FROM base_ajudou WHERE ajuda_id=? AND conta_id=?', [$a['id'], $eu])];
+    }
+    return base_brasao($K) + ['honra' => array_sum($H), 'gente' => $gente, 'pedidos' => $ped];
+}
+
+/* ---------- mapa do Brasil: em cada estado, a aliança que mais ganhou honra atacando ali na semana ---------- */
+function base_mapa(array $c, int $t): array
+{
+    $tem = base_cla();
+    $K = $tem ? cla_certo($c) : null;
+    $meu = $K ? (int)$K['id'] : 0;
+    $S = $tem ? pelotao_semana($t) : null;
+    $E = [];
+    $uf = "CASE WHEN COALESCE(m.cidade,'')<>'' THEN m.uf ELSE c.uf END";
+    foreach (todos("SELECT $uf uf, COUNT(*) n FROM base_quarteis q JOIN contas c ON c.id=q.conta_id LEFT JOIN militares m ON m.id=c.militar_id
+        WHERE c.estado IN ('ativa','dono') AND COALESCE(m.mostrar,1)<>0 AND $uf<>'' GROUP BY 1") as $x) {
+        $E[$x['uf']] = ['uf' => $x['uf'], 'n' => (int)$x['n'], 'top' => [], 'meus' => 0];
+    }
+    foreach ($tem ? todos('SELECT i.uf onde, i.pts, i.cla_id, k.* FROM base_influencia i JOIN clas k ON k.id=i.cla_id WHERE i.seg=? AND i.pts>0 ORDER BY i.pts DESC, i.cla_id', [$S['seg']]) : [] as $x) {
+        $u = $x['onde'];
+        $E[$u] = $E[$u] ?? ['uf' => $u, 'n' => 0, 'top' => [], 'meus' => 0];
+        $e = (int)$x['cla_id'] === $meu;
+        if ($e) {
+            $E[$u]['meus'] = (int)$x['pts'];
+        }
+        if (count($E[$u]['top']) < 3) {
+            $E[$u]['top'][] = base_brasao($x) + ['pts' => (int)$x['pts'], 'meu' => $e];
+        }
+    }
+    ksort($E);
+    return ['estados' => array_values($E), 'fim' => $S ? $S['proxima'] : 0, 'alianca' => $K ? base_brasao($K) : null, 'uf' => lugarDe($c)[1]];
+}
+// honra ganha de outro jogador vira influência da aliança no estado dele
+function base_influi(array $c, string $uf, int $pts, int $t): ?array
+{
+    if ($pts < 1 || $uf === '' || !base_cla() || !($K = cla_certo($c))) {
+        return null;
+    }
+    $seg = pelotao_semana($t)['seg'];
+    faz('INSERT INTO base_influencia(seg,uf,cla_id,pts) VALUES(?,?,?,?) ON CONFLICT(seg,uf,cla_id) DO UPDATE SET pts=pts+excluded.pts', [$seg, $uf, $K['id'], $pts]);
+    faz('DELETE FROM base_influencia WHERE seg<?', [guerra_mais($seg, -7 * BASE_SEMANAS)]);
+    return ['uf' => $uf, 'pts' => $pts];
 }
 
 /* ---------- campanha dos zumbis: o acampamento $z (1 a 40), sempre o mesmo para o mesmo número ----------
@@ -608,14 +855,20 @@ function base_alvo(array $c, array $q, array $B, int $t): array
         $A = base_acampamento($z);
         $alvo = ['nome' => $A['nome'], 'uf' => '', 'cidade' => '', 'patente' => '', 'zumbi' => $z, 'obras' => $A['obras'], 'def' => $A['def'], 'saque' => $A['saque'], 'ganha' => [0, 0, 0, 0], 'perde' => [0, 0, 0, 0]];
     } else {
+        // do mapa pode vir o estado (uf)
+        $onde = $B['uf'] ?? '';
+        if (!is_string($onde) || ($onde !== '' && !preg_match('/^[A-Z]{2}\z/', $onde))) {
+            erro('pedido', 'Pedido inválido.');
+        }
         // na faixa de honra, sem escudo, sem ninguém atacando, e que aceita aparecer. O último alvo só volta se não houver outro
         $ult = um('SELECT alvo_id FROM base_bilhetes WHERE conta_id=?', [$eu]);
         $a = um("SELECT q.conta_id FROM base_quarteis q JOIN contas c ON c.id=q.conta_id LEFT JOIN militares m ON m.id=c.militar_id
             WHERE q.honra BETWEEN ? AND ? AND q.conta_id<>? AND q.escudo<=? AND c.estado IN ('ativa','dono') AND COALESCE(m.mostrar,1)<>0
+            AND (?='' OR (CASE WHEN COALESCE(m.cidade,'')<>'' THEN m.uf ELSE c.uf END)=?)
             AND NOT EXISTS(SELECT 1 FROM base_bilhetes b WHERE b.alvo_id=q.conta_id AND b.usado=0 AND b.vence>=? AND b.conta_id<>?)
-            ORDER BY q.conta_id=?, RANDOM() LIMIT 1", [$q['honra'] - $R['honraFaixa'], $q['honra'] + $R['honraFaixa'], $eu, $t, $t, $eu, $ult ? (int)$ult['alvo_id'] : 0]);
+            ORDER BY q.conta_id=?, RANDOM() LIMIT 1", [$q['honra'] - $R['honraFaixa'], $q['honra'] + $R['honraFaixa'], $eu, $t, $onde, $onde, $t, $eu, $ult ? (int)$ult['alvo_id'] : 0]);
         if (!$a) {
-            erro('sem_alvo', 'Nenhum quartel para atacar agora. Tente mais tarde ou enfrente os zumbis.');
+            erro('sem_alvo', $onde !== '' ? 'Nenhum quartel livre nesse estado agora. Tente outro estado.' : 'Nenhum quartel para atacar agora. Tente mais tarde ou enfrente os zumbis.');
         }
         $de = (int)$a['conta_id'];
         $d = um('SELECT * FROM contas WHERE id=?', [$de]);
@@ -628,13 +881,13 @@ function base_alvo(array $c, array $q, array $B, int $t): array
         }
         $alvo = base_quem($d) + ['zumbi' => 0, 'obras' => $obras, 'def' => base_patente($d)['pct'], 'saque' => base_saque($D), 'ganha' => $R['honra']['ganha'], 'perde' => $R['honra']['perde']];
     }
-    $foto = ['obras' => $alvo['obras'], 'def' => $alvo['def'], 'saque' => $alvo['saque'], 'niveis' => $q['niveis'], 'atq' => base_patente($c)['pct']];
+    $foto = ['obras' => $alvo['obras'], 'def' => $alvo['def'], 'saque' => $alvo['saque'], 'niveis' => $q['niveis'], 'atq' => base_patente($c)['pct']] + (($k = base_escalado($q, $t)) ? ['comandante' => $k] : []);
     $b = bin2hex(random_bytes(16));
     faz('INSERT OR REPLACE INTO base_bilhetes(conta_id,bilhete,alvo_id,zumbi,vence,usado,foto) VALUES(?,?,?,?,?,0,?)', [$eu, $b, $de, $z, $t + BASE_BILHETE, base_json($foto)]);
-    return ['bilhete' => $b, 'vence' => $t + BASE_BILHETE, 'alvo' => $alvo, 'eu' => ['niveis' => $foto['niveis'], 'atq' => $foto['atq']]];
+    return ['bilhete' => $b, 'vence' => $t + BASE_BILHETE, 'alvo' => $alvo, 'eu' => ['niveis' => $foto['niveis'], 'atq' => $foto['atq'], 'comandante' => $foto['comandante'] ?? null]];
 }
-// as ordens conferidas: [ordens, quantas de cada tropa]
-function base_ordens($v): array
+// as ordens conferidas: [ordens, quantas de cada tropa]. $chefe: o comandante do bilhete, que vale uma ordem e dá o poder (o simulador confere a vez de cada um)
+function base_ordens($v, string $chefe = ''): array
 {
     $R = base_regras();
     $n = [];
@@ -642,10 +895,12 @@ function base_ordens($v): array
     foreach (base_lista($v, $R['ordensMax'], 0) as $o) {
         $o = base_lista($o, 4, 4);
         $ant = base_int($o[0], $ant, $R['duracao']);
-        $k = base_tipo($o[1], 'tropas');
+        $k = $chefe !== '' && ($o[1] === $chefe || $o[1] === 'poder') ? '' : base_tipo($o[1], 'tropas');
         base_int($o[2], 0, $R['mapa'] * 1000 - 1);
         base_int($o[3], 0, $R['mapa'] * 1000 - 1);
-        $n[$k] = ($n[$k] ?? 0) + 1;
+        if ($k !== '') {
+            $n[$k] = ($n[$k] ?? 0) + 1;
+        }
     }
     return [$v, $n];
 }
@@ -671,13 +926,14 @@ function base_ataca(array $c, array $B, int $t): void
     $R = base_regras();
     $eu = (int)$c['id'];
     $L = base_bilhete($eu, $B['bilhete'] ?? null, $t);
-    [$ordens, $n] = base_ordens($B['ordens'] ?? null);
+    $F = json_decode((string)$L['foto'], true);
+    $chefe = $F['comandante'] ?? null;
+    [$ordens, $n] = base_ordens($B['ordens'] ?? null, (string)($chefe['tipo'] ?? ''));
     $fim = base_int($B['fim'] ?? null, 0, $R['duracao']);
     $q = base_le($eu, $t);
     base_tem($q, $n);
-    $F = json_decode((string)$L['foto'], true);
     $r = ['pct' => 0, 'bandeiras' => 0, 'batidas' => 0, 'usadas' => [], 'derrubadas' => [], 'comando' => false];
-    $luta = ['obras' => $F['obras'], 'niveis' => $F['niveis'], 'atq' => $F['atq'], 'def' => $F['def'], 'ordens' => $ordens, 'fim' => $fim];
+    $luta = ['obras' => $F['obras'], 'niveis' => $F['niveis'], 'atq' => $F['atq'], 'def' => $F['def'], 'ordens' => $ordens, 'fim' => $fim] + ($chefe ? ['comandante' => $chefe] : []);
     if ($ordens) {
         require_once __DIR__ . '/base_sim.php';
         sim_usaRegras($R);
@@ -701,10 +957,15 @@ function base_ataca(array $c, array $B, int $t): void
             $usadas[$k] = $x;
         }
     }
+    // o comandante que caiu descansa
+    if ($chefe && ($r['lider'] ?? 1) <= 0) {
+        $q['comandantes'][$chefe['tipo']] = ['livre' => $t + $R['descanso']] + ($q['comandantes'][$chefe['tipo']] ?? ['n' => 1, 'ate' => 0]);
+    }
     $pega = ['racao' => intdiv($F['saque']['racao'] * $pct, 100), 'aco' => intdiv($F['saque']['aco'] * $pct, 100)];
     $ha = 0;
     $hd = 0;
     $id = 0;
+    $influi = null;
     $de = (int)$L['alvo_id'];
     if ($ordens) {
         if ($de > 0) {
@@ -717,6 +978,7 @@ function base_ataca(array $c, array $B, int $t): void
             $ha = $R['honra']['ganha'][$band];
             $hd = -min($D['honra'], $R['honra']['perde'][$band]);
             $q['honra'] += $ha;
+            $influi = base_influi($c, lugarDe(um('SELECT * FROM contas WHERE id=?', [$de]))[1], $ha, $t);
             $q['escudo'] = 0;
             foreach (BASE_REC as $k) {
                 $D[$k] -= $pega[$k];
@@ -744,7 +1006,7 @@ function base_ataca(array $c, array $B, int $t): void
     base_grava($q);
     solta();
     sai(['ok' => true, 'resultado' => ['id' => $id, 'pct' => $pct, 'bandeiras' => $band, 'comando' => (bool)($r['comando'] ?? false), 'batidas' => (int)($r['batidas'] ?? 0), 'usadas' => (object)$usadas,
-        'derrubadas' => $r['derrubadas'] ?? [], 'assinatura' => $r['assinatura'] ?? null, 'saque' => $pega, 'honra' => $ha], 'base' => base_estado($c, $q, $t)]);
+        'derrubadas' => $r['derrubadas'] ?? [], 'assinatura' => $r['assinatura'] ?? null, 'saque' => $pega, 'honra' => $ha, 'influencia' => $influi, 'descansa' => $chefe !== null && ($r['lider'] ?? 1) <= 0], 'base' => base_estado($c, $q, $t)]);
 }
 
 /* ---------- diário, replay e ranking ---------- */
@@ -790,13 +1052,22 @@ function base_ranking(array $c, array $q): array
     $est = array_map(function ($e) {
         return ['uf' => $e['uf'], 'honra' => (int)$e['honra'], 'n' => (int)$e['n']];
     }, todos("SELECT $uf uf, SUM(q.honra) honra, COUNT(*) n $de AND $uf<>'' GROUP BY 1 ORDER BY 2 DESC, 1"));
-    return ['geral' => $geral, 'eu' => ['pos' => $eu, 'honra' => $q['honra']], 'estados' => $est];
+    $ali = [];
+    if (base_cla()) {
+        $meu = cla_meu((int)$c['id']);
+        foreach (todos("SELECT k.*, SUM(q.honra) honra, COUNT(*) n FROM base_quarteis q JOIN cla_membros g ON g.conta_id=q.conta_id JOIN clas k ON k.id=g.cla_id JOIN contas c ON c.id=q.conta_id
+            LEFT JOIN militares m ON m.id=c.militar_id WHERE c.estado IN ('ativa','dono') AND COALESCE(m.mostrar,1)<>0 GROUP BY k.id ORDER BY honra DESC, k.id LIMIT 30") as $i => $x) {
+            $ali[] = ['pos' => $i + 1] + base_brasao($x) + ['honra' => (int)$x['honra'], 'n' => (int)$x['n'], 'meu' => $meu && (int)$meu['id'] === (int)$x['id']];
+        }
+    }
+    return ['geral' => $geral, 'aliancas' => $ali, 'eu' => ['pos' => $eu, 'honra' => $q['honra']], 'estados' => $est];
 }
 
 /* ---------- pedido ---------- */
 function base_pedido(string $a, array $B): void
 {
-    $faz = ['base_ver', 'base_constroi', 'base_move', 'base_melhora', 'base_cancela', 'base_recolhe', 'base_treina', 'base_evolui', 'base_alvo', 'base_ataca', 'base_diario', 'base_replay', 'base_ranking'];
+    $faz = ['base_ver', 'base_constroi', 'base_move', 'base_melhora', 'base_cancela', 'base_recolhe', 'base_treina', 'base_evolui', 'base_alvo', 'base_ataca', 'base_diario', 'base_replay', 'base_ranking',
+        'base_comandante', 'base_promove', 'base_alianca', 'base_pede', 'base_ajuda', 'base_mapa'];
     if (!in_array($a, $faz, true)) {
         erro('pedido', 'Pedido desconhecido.');
     }
@@ -806,7 +1077,7 @@ function base_pedido(string $a, array $B): void
     limite('base:c' . $id, 600, 600);
     if ($a === 'base_alvo' || $a === 'base_ataca') {
         limite($a . ':c' . $id, 120, 3600);
-    } elseif ($a === 'base_ranking' || $a === 'base_replay') {
+    } elseif ($a === 'base_ranking' || $a === 'base_replay' || $a === 'base_mapa') {
         limite($a . ':c' . $id, 60, 600);
     }
     base_tabelas();
@@ -822,6 +1093,9 @@ function base_pedido(string $a, array $B): void
     }
     if ($q && $a === 'base_ranking') {
         sai(['ok' => true] + base_ranking($c, $q));
+    }
+    if ($q && $a === 'base_mapa') {
+        sai(['ok' => true, 'mapa' => base_mapa($c, $t)]);
     }
     tranca();
     // com a porta trancada: a conta e o quartel lidos de novo
@@ -865,6 +1139,26 @@ function base_pedido(string $a, array $B): void
             break;
         case 'base_ranking':
             $mais = base_ranking($c, $q);
+            break;
+        case 'base_comandante':
+            $q['chefe'] = base_qual($q, $B);
+            break;
+        case 'base_promove':
+            base_promove($q, $B, $t);
+            break;
+        case 'base_pede':
+            base_pede($c, $q, $B, $t);
+            $mais['alianca'] = base_alianca($c, $t);
+            break;
+        case 'base_ajuda':
+            $mais['ajudou'] = base_ajuda($c, $t);
+            $mais['alianca'] = base_alianca($c, $t);
+            break;
+        case 'base_alianca':
+            $mais['alianca'] = base_alianca($c, $t);
+            break;
+        case 'base_mapa':
+            $mais['mapa'] = base_mapa($c, $t);
             break;
     }
     base_grava($q);
