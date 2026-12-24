@@ -1,0 +1,62 @@
+[
+ {
+  "nome": "delta-do-parnaiba-ilha-grande",
+  "lugar": "Delta do Parnaíba",
+  "cidade": "Ilha Grande",
+  "descricao": "",
+  "autor": "Ralves.felipe",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:%C3%81rea_de_Prote%C3%A7%C3%A3o_Ambiental_Delta_do_Parna%C3%ADba_Felipe_Alves_(01).jpg",
+  "w": 1200,
+  "h": 800,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "revoada-dos-guaras-delta-do-parnaiba",
+  "lugar": "Revoada dos Guarás",
+  "cidade": "Delta do Parnaíba",
+  "descricao": "",
+  "autor": "Gerson pinto de lima junior",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 3.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Guar%C3%A1s_delta_piau%C3%AD.JPG",
+  "w": 1200,
+  "h": 800,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "porto-das-barcas-parnaiba",
+  "lugar": "Porto das Barcas",
+  "cidade": "Parnaíba",
+  "descricao": "",
+  "autor": "Raniel Souza",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Caminho_no_Porto_das_Barcas.jpg",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "praia-da-pedra-do-sal-parnaiba",
+  "lugar": "Praia da Pedra do Sal",
+  "cidade": "Parnaíba",
+  "descricao": "",
+  "autor": "Otávio Nogueira from Fortaleza, BR",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY 2.0",
+  "licenca_url": "https://creativecommons.org/licenses/by/2.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Praia_da_Pedra_do_Sal_-_Parna%C3%ADba_-_PI_(3422839804).jpg",
+  "w": 1200,
+  "h": 803,
+  "w2": 640,
+  "marca": ""
+ }
+]

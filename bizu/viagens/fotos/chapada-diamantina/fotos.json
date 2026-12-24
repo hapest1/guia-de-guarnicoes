@@ -1,0 +1,47 @@
+[
+ {
+  "nome": "morro-do-pai-inacio-palmeiras",
+  "lugar": "Morro do Pai Inácio",
+  "cidade": "Palmeiras",
+  "descricao": "",
+  "autor": "Rosino",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 2.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/2.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Sunset_near_Morro_do_Pai_In%C3%A1cio,_Palmeiras,_Bahia.jpg",
+  "w": 1200,
+  "h": 800,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "gruta-da-pratinha-iraquara",
+  "lugar": "Gruta da Pratinha",
+  "cidade": "Iraquara",
+  "descricao": "",
+  "autor": "Felipe Sartor",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 3.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Gruta_da_Pratinha_-_Chapada_Diamantina.jpg",
+  "w": 1200,
+  "h": 800,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "gruta-da-lapa-doce-iraquara",
+  "lugar": "Gruta da Lapa Doce",
+  "cidade": "Iraquara",
+  "descricao": "",
+  "autor": "Paulo SP/ Wikimedia",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Gruta_da_Lapa_Doce,_Chapada_Diamantina,_Bahia_-_2025-07-26_-_DSCN7194.jpg",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ }
+]

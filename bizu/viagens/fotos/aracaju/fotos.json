@@ -1,0 +1,47 @@
+[
+ {
+  "nome": "passarela-do-caranguejo-aracaju",
+  "lugar": "Passarela do Caranguejo",
+  "cidade": "Aracaju",
+  "descricao": "",
+  "autor": "MTur Destinos",
+  "fonte": "Wikimedia Commons",
+  "licenca": "domínio público",
+  "licenca_url": "",
+  "origem": "https://commons.wikimedia.org/wiki/File:ClevertonRibeiro_PassarelaDoCaranguejo_Aracaju_SE_(40966011302).jpg",
+  "w": 1200,
+  "h": 788,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "oceanario-de-aracaju",
+  "lugar": "Oceanário de Aracaju",
+  "cidade": "Aracaju",
+  "descricao": "",
+  "autor": "Force Line",
+  "fonte": "Wikimedia Commons",
+  "licenca": "domínio público",
+  "licenca_url": "",
+  "origem": "https://commons.wikimedia.org/wiki/File:Ocean%C3%A1rio_de_Aracaju_(cropped)_01.jpg",
+  "w": 1200,
+  "h": 806,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "arcos-da-orla-de-atalaia-aracaju",
+  "lugar": "Arcos da Orla de Atalaia",
+  "cidade": "Aracaju",
+  "descricao": "",
+  "autor": "Ajmcbarreto",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Arcos_da_Orla_de_Atalaia_-_1.jpg",
+  "w": 1200,
+  "h": 583,
+  "w2": 640,
+  "marca": ""
+ }
+]
