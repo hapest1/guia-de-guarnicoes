@@ -1033,6 +1033,11 @@ function apagaConta(array $c): void
         require_once __DIR__ . '/mural.php';
         mural_apaga((int)$c['id']);
     }
+    // o quartel do modo base, os bilhetes e as lutas em que a pessoa esteve
+    if (is_file(__DIR__ . '/base.php')) {
+        require_once __DIR__ . '/base.php';
+        base_apaga((int)$c['id']);
+    }
     // a marca de admin (se a conta tinha) vai embora junto
     if (is_file(__DIR__ . '/admin.php')) {
         require_once __DIR__ . '/admin.php';
@@ -1153,6 +1158,11 @@ if (($a === 'alianca' || strncmp($a, 'alianca_', 8) === 0) && is_file(__DIR__ . 
 if (($a === 'quartel' || strncmp($a, 'quartel_', 8) === 0) && is_file(__DIR__ . '/quartel.php')) {
     require_once __DIR__ . '/quartel.php';
     quartel_pedido($a, $B);
+}
+// e o modo base: cada militar com o seu quartel (base.php)
+if (strncmp($a, 'base_', 5) === 0 && is_file(__DIR__ . '/base.php')) {
+    require_once __DIR__ . '/base.php';
+    base_pedido($a, $B);
 }
 // e o mural de frases prontas, com reações e o grito de guerra do pelotão (mural.php)
 if (($a === 'mural' || strncmp($a, 'mural_', 6) === 0) && is_file(__DIR__ . '/mural.php')) {
