@@ -1,0 +1,62 @@
+[
+ {
+  "nome": "praia-da-concha-itacare",
+  "lugar": "Praia da Concha",
+  "cidade": "Itacaré",
+  "descricao": "",
+  "autor": "Samory Pereira Santos from Salvador, Brazil",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 2.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/2.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Praia_da_Concha_-_Itacar%C3%A9_BA_(25551419064).jpg",
+  "w": 1200,
+  "h": 673,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "praia-da-tiririca-itacare",
+  "lugar": "Praia da Tiririca",
+  "cidade": "Itacaré",
+  "descricao": "",
+  "autor": "MTur Destinos",
+  "fonte": "Wikimedia Commons",
+  "licenca": "domínio público",
+  "licenca_url": "",
+  "origem": "https://commons.wikimedia.org/wiki/File:MARCIO_FILHO_PRAIA_DA_TIRIRICA_ITACARE_BAHIA_(40974478571).jpg",
+  "w": 1200,
+  "h": 800,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "prainha-itacare",
+  "lugar": "Prainha",
+  "cidade": "Itacaré",
+  "descricao": "",
+  "autor": "MTur Destinos",
+  "fonte": "Wikimedia Commons",
+  "licenca": "domínio público",
+  "licenca_url": "",
+  "origem": "https://commons.wikimedia.org/wiki/File:MARCIO_FILHO_PRAINHA_ITACARE_BAHIA_(40974465211).jpg",
+  "w": 1200,
+  "h": 800,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "praia-de-itacarezinho",
+  "lugar": "Praia de Itacarezinho",
+  "cidade": "Itacaré",
+  "descricao": "",
+  "autor": "Teles",
+  "fonte": "Wikimedia Commons",
+  "licenca": "domínio público",
+  "licenca_url": "",
+  "origem": "https://commons.wikimedia.org/wiki/File:Praia_de_Itacarezinho.JPG",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ }
+]

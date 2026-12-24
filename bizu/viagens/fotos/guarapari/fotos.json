@@ -1,0 +1,47 @@
+[
+ {
+  "nome": "praia-da-areia-preta-guarapari",
+  "lugar": "Praia da Areia Preta",
+  "cidade": "Guarapari",
+  "descricao": "",
+  "autor": "Alanbl007",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:PRAIA_DA_AREIA_PRETA_EM_GUARAPARI_ES.jpg",
+  "w": 1200,
+  "h": 675,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "praia-do-morro-guarapari",
+  "lugar": "Praia do Morro",
+  "cidade": "Guarapari",
+  "descricao": "",
+  "autor": "HVL",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY 3.0",
+  "licenca_url": "https://creativecommons.org/licenses/by/3.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Vista_da_Praia_do_Morro,_Guarapari_ES.JPG",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "lagoa-de-carais-guarapari",
+  "lugar": "Lagoa de Caraís",
+  "cidade": "Guarapari",
+  "descricao": "",
+  "autor": "Leonardo Merçon",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Lagoa_de_Cara%C3%ADs.jpg",
+  "w": 1200,
+  "h": 803,
+  "w2": 640,
+  "marca": ""
+ }
+]

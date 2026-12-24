@@ -1,0 +1,62 @@
+[
+ {
+  "nome": "praia-do-bonete-ilhabela",
+  "lugar": "Praia do Bonete",
+  "cidade": "Ilhabela",
+  "descricao": "",
+  "autor": "florent1024",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 3.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Bonete,_Ilhabela_-_SP,_Brazil_-_panoramio.jpg",
+  "w": 1200,
+  "h": 904,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "praia-do-curral-ilhabela",
+  "lugar": "Praia do Curral",
+  "cidade": "Ilhabela",
+  "descricao": "",
+  "autor": "Lucailhabela",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Praia-do-curral-ilhabela-sp.jpg",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "praia-do-curral-ilhabela-2",
+  "lugar": "Praia do Curral",
+  "cidade": "Ilhabela",
+  "descricao": "",
+  "autor": "galio",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 2.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/2.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Praia_do_Curral,_Ilhabela_(2284333705).jpg",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "praia-da-feiticeira-ilhabela",
+  "lugar": "Praia da Feiticeira",
+  "cidade": "Ilhabela",
+  "descricao": "",
+  "autor": "Carlos Maciel 40",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 3.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Praia_da_Feiticeira-Ilhabela_sp.JPG",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ }
+]
