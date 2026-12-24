@@ -23,7 +23,7 @@ const BASE_REC = ['racao', 'aco'];
 const BASE_ZUMBI_DEF = 200;
 // os 40 acampamentos dos zumbis, do mais fácil ao mais difícil
 // as cidades do jogo, escolhidas pela Tropa
-const BASE_CIDADES = ['inferno-verde' => 'Inferno Verde', 'esparta' => 'Esparta'];
+const BASE_CIDADES = ['inferno-verde' => 'Inferno Verde', 'alexandria' => 'Alexandria'];
 const BASE_ZUMBIS = ['Acampamento Soneca', 'Barraca Furada', 'Toca do Bocejo', 'Rancho do Miolo Mole', 'Posto Pé Trocado', 'Vila Meia Sem Par', 'Clareira do Cochilo', 'Forte Papelão',
     'Quintal dos Lerdos', 'Morro do Arrasta-Pé', 'Trincheira da Gelatina', 'Recanto do Gemido', 'Curva do Chulé', 'Lagoa da Meleca', 'Estação Bafo de Onça', 'Pântano do Coturno Perdido',
     'Fazenda Cabeça de Vento', 'Ponte do Tropeço', 'Vale dos Desengonçados', 'Bosque do Uuurgh', 'Ferro-Velho do Zé Mumunha', 'Colina do Joelho Ralado', 'Porto Maré de Lodo', 'Gruta do Eco Atrasado',
@@ -44,7 +44,7 @@ function base_regras(): array
 function base_tabelas(): void
 {
     static $ok = false;
-    if ($ok || ($ok = meta('base_tabelas') === '3')) {
+    if ($ok || ($ok = meta('base_tabelas') === '4')) {
         return;
     }
     $minha = empty($GLOBALS['TRANCADO']);
@@ -83,7 +83,9 @@ function base_tabelas(): void
         db()->exec("ALTER TABLE base_quarteis ADD COLUMN morada_cidade TEXT NOT NULL DEFAULT ''");
         db()->exec("ALTER TABLE base_quarteis ADD COLUMN morada_uf TEXT NOT NULL DEFAULT ''");
     }
-    meta('base_tabelas', '3');
+    // versão 4. a cidade Esparta virou Alexandria: quem morava lá mora em Alexandria
+    db()->exec("UPDATE base_quarteis SET morada='alexandria' WHERE morada='esparta'");
+    meta('base_tabelas', '4');
     if ($minha) {
         solta();
     }
@@ -261,6 +263,9 @@ function base_onde(array $c): array
 function base_morar(array $c, array &$q, array $B): void
 {
     $m = $B['morada'] ?? null;
+    if ($m === 'esparta') {
+        $m = 'alexandria'; // app antigo, que ainda mostra o nome de antes
+    }
     if (!is_string($m) || ($m !== 'casa' && $m !== 'br' && !isset(BASE_CIDADES[$m]))) {
         erro('pedido', 'Pedido inválido.');
     }
