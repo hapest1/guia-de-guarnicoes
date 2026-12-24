@@ -1,0 +1,62 @@
+[
+ {
+  "nome": "monte-serrat-santos",
+  "lugar": "Monte Serrat",
+  "cidade": "Santos",
+  "descricao": "",
+  "autor": "Eduardo Gatti",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Bondinho_Monte_Serrat.jpg",
+  "w": 1200,
+  "h": 658,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "monte-serrat-santos-2",
+  "lugar": "Monte Serrat",
+  "cidade": "Santos",
+  "descricao": "",
+  "autor": "Paulocarmona at Portuguese Wikipedia",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 3.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Monte_Serrat_pic03.JPG",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "bonde-turistico-santos",
+  "lugar": "Bonde turístico",
+  "cidade": "Santos",
+  "descricao": "",
+  "autor": "Emilio Pechini",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY 3.0",
+  "licenca_url": "https://creativecommons.org/licenses/by/3.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Bonde_de_Santos_e_o_Museu_Pel%C3%A9_-_panoramio.jpg",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "aquario-de-santos",
+  "lugar": "Aquário de Santos",
+  "cidade": "Santos",
+  "descricao": "",
+  "autor": "Emilio Pechini",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY 3.0",
+  "licenca_url": "https://creativecommons.org/licenses/by/3.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Aqu%C3%A1rio_de_Santos,_tanque_dos_ping%C3%BCins_-_panoramio.jpg",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ }
+]
