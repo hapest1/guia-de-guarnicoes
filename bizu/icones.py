@@ -329,7 +329,7 @@ def com_grupo(g, modo):
     return modo == "site" or g.COM_GRUPO_OFERTAS
 
 
-VIAGENS = ("/viagens/", "Bizu de Viagens", "viagens", ("viagens/",))  # 23/12/2026: logo depois de Início, só no site
+VIAGENS = ("/viagens/", "Bizu Viagens", "viagens", ("viagens/",))  # 23/12/2026: logo depois de Início, só no site
 
 
 def menu(rel, grupo=True, viagens=False):
