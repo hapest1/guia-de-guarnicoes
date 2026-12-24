@@ -297,6 +297,8 @@ CALCULADORAS = [("Previsão de Reserva", "/previsao-de-reserva", None, "reserva"
 # 21/12/2026: abre a grade, para aparecer no celular sem rolar; o selo fica fora de .t (o GA4 mede pelo texto de .t)
 # 22/12/2026: o jogo se chama "Avante, Tropa!" (beta); a série de vídeos continua "Tropa do Bizu"
 TROPA = ("Avante, Tropa!", "/tropa/", None, "tropa")
+# 23/12/2026 (pedido do dono, via Júlia): "Bizu Viagens" logo depois de Missão Idiomas. No app abre a página do site, porque as viagens não vão no pacote
+VIAGENS_GRADE = ("Bizu Viagens", "/viagens/", "https://bizudatropa.com/viagens/", "viagens")
 SELO_NOVO = '<span class="novo">Beta</span>'
 CSS_NOVO = """<style id="css-icone-novo">
 .bz-apps .ic{position:relative}.bz-apps .novo{position:absolute;top:-7px;right:-9px;background:#FFCD46;color:#14160F;border-radius:9px;padding:3px 7px;font:700 11px/1.1 var(--body)}
@@ -309,7 +311,7 @@ def lista(g, modo):
     novas = [x for x, ligada in ((COMPARADOR, g.COM_COMPARADOR), (LIQUIDO, g.COM_LIQUIDO), (FISICO, g.COM_FISICO)) if ligada]
     if g.COM_CALCULADORAS:
         novas += CALCULADORAS
-    return ([TROPA] if g.COM_TROPA else []) + ICONES[:i] + novas + ICONES[i:]
+    return ([TROPA] if g.COM_TROPA else []) + ICONES[:i] + novas + ICONES[i:] + ([VIAGENS_GRADE] if g.COM_VIAGENS else [])
 
 
 def grade(g, modo):
