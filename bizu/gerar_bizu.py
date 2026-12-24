@@ -620,10 +620,6 @@ def gerar(modo):
     if COM_VIAGENS and modo == "site":
         import viagens
         viagens.gerar(sys.modules[__name__], destino, modo)
-    # a página do grupo é destino de anúncio, só no site; no app entram o item do Menu e o cartão da tela inicial (icones.py)
-    if COM_GRUPO_OFERTAS and modo == "site":
-        import grupo_ofertas
-        grupo_ofertas.gerar(sys.modules[__name__], destino)
     # relatos de quem já serviu: só os aprovados em bizu/relatos.json; sem nenhum, as fichas não mudam
     import relatos
     relatos.gerar(sys.modules[__name__], destino, modo)
@@ -651,6 +647,11 @@ def gerar(modo):
     if COM_TROPA:
         import tropa
         tropa.gerar(sys.modules[__name__], destino, modo)
+    # a página do grupo é destino de anúncio, só no site; no app entram o item do Menu e o cartão da tela inicial (icones.py).
+    # 23/12/2026: roda por último, porque tem visual próprio (No Precinho) e copia a medição já pronta de privacidade.html
+    if COM_GRUPO_OFERTAS and modo == "site":
+        import grupo_ofertas
+        grupo_ofertas.gerar(sys.modules[__name__], destino)
     return destino
 
 
