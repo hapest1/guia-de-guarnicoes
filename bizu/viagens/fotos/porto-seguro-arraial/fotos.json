@@ -1,0 +1,47 @@
+[
+ {
+  "nome": "passarela-do-descobrimento-porto-seguro",
+  "lugar": "Passarela do Descobrimento",
+  "cidade": "Porto Seguro",
+  "descricao": "",
+  "autor": "Beto Quissak",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Passarela_do_descobrimento_-_Porto_seguro_-_Bahia.jpg",
+  "w": 1200,
+  "h": 373,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "passarela-do-descobrimento-porto-seguro-2",
+  "lugar": "Passarela do Descobrimento",
+  "cidade": "Porto Seguro",
+  "descricao": "",
+  "autor": "Beto Quissak",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Porto_Seguro_-_Passarela_do_Descobrimento_-_Bahia.jpg",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "cidade-historica-de-porto-seguro",
+  "lugar": "Cidade Histórica de Porto Seguro",
+  "cidade": "Porto Seguro",
+  "descricao": "",
+  "autor": "MTur Destinos",
+  "fonte": "Wikimedia Commons",
+  "licenca": "domínio público",
+  "licenca_url": "",
+  "origem": "https://commons.wikimedia.org/wiki/File:MARCIO_FILHO_CIDADE_HISTORICA_PORTO_SEGURO_BAHIA_(40084184755).jpg",
+  "w": 1200,
+  "h": 800,
+  "w2": 640,
+  "marca": ""
+ }
+]

@@ -1,0 +1,47 @@
+[
+ {
+  "nome": "marco-zero-recife",
+  "lugar": "Marco Zero",
+  "cidade": "Recife",
+  "descricao": "",
+  "autor": "LeonardoOG",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:2017-10-29_-_Marco_Zero_-_Pra%C3%A7a_Rio_Branco_-_Pernambuco_-_Recife_-_PE.jpg",
+  "w": 1200,
+  "h": 675,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "praia-de-boa-viagem-recife",
+  "lugar": "Praia de Boa Viagem",
+  "cidade": "Recife",
+  "descricao": "",
+  "autor": "MTur Destinos",
+  "fonte": "Wikimedia Commons",
+  "licenca": "domínio público",
+  "licenca_url": "",
+  "origem": "https://commons.wikimedia.org/wiki/File:BRUNO_LIMA_PRAIA_DE_BOA_VIAGEM_RECIFE_PE_(26050930717).jpg",
+  "w": 1200,
+  "h": 848,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "instituto-ricardo-brennand-recife",
+  "lugar": "Instituto Ricardo Brennand",
+  "cidade": "Recife",
+  "descricao": "",
+  "autor": "Wilfredo Rodríguez (Wilfredor)",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 4.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Avenue_of_imperial_palms_at_the_Instituto_Ricardo_Brennand,_Recife.jpg",
+  "w": 1200,
+  "h": 818,
+  "w2": 640,
+  "marca": ""
+ }
+]
