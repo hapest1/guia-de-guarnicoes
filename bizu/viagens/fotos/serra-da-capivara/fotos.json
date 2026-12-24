@@ -1,0 +1,47 @@
+[
+ {
+  "nome": "boqueirao-da-pedra-furada-sao-raimundo-nonato",
+  "lugar": "Boqueirão da Pedra Furada",
+  "cidade": "São Raimundo Nonato",
+  "descricao": "",
+  "autor": "Artur Warchavchik",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 3.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Pedra_Furada_-_Serra_da_Capivara_I.jpg",
+  "w": 1200,
+  "h": 800,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "pinturas-rupestres-da-serra-da-capivara-sao-raimundo-nonato",
+  "lugar": "Pinturas rupestres da Serra da Capivara",
+  "cidade": "São Raimundo Nonato",
+  "descricao": "",
+  "autor": "Vitor 1234",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 3.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Serra_da_Capivara_-_Painting_7.JPG",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "baixao-das-andorinhas-sao-raimundo-nonato",
+  "lugar": "Baixão das Andorinhas",
+  "cidade": "São Raimundo Nonato",
+  "descricao": "",
+  "autor": "MTur Destinos",
+  "fonte": "Wikimedia Commons",
+  "licenca": "domínio público",
+  "licenca_url": "",
+  "origem": "https://commons.wikimedia.org/wiki/File:ChicoRasta_Baix%C3%A3oDasAndorinhas_SerraDaCapivara_S%C3%A3oRaimundoNonato_PI_(40882277322).jpg",
+  "w": 1200,
+  "h": 800,
+  "w2": 640,
+  "marca": ""
+ }
+]

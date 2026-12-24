@@ -1,0 +1,32 @@
+[
+ {
+  "nome": "praia-do-prumirim-ubatuba",
+  "lugar": "Praia do Prumirim",
+  "cidade": "Ubatuba",
+  "descricao": "",
+  "autor": "MATHIAS, M H from Guaratinguetá, Brasil",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY 2.0",
+  "licenca_url": "https://creativecommons.org/licenses/by/2.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:M._H._Mathias_Praia_Prumirim_-_Ubatuba,_SP,_Brasil_(36505158115).jpg",
+  "w": 1200,
+  "h": 675,
+  "w2": 640,
+  "marca": ""
+ },
+ {
+  "nome": "praia-vermelha-do-norte-ubatuba",
+  "lugar": "Praia Vermelha do Norte",
+  "cidade": "Ubatuba",
+  "descricao": "",
+  "autor": "enioprado",
+  "fonte": "Wikimedia Commons",
+  "licenca": "CC BY-SA 3.0",
+  "licenca_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br",
+  "origem": "https://commons.wikimedia.org/wiki/File:Praia_vermelha_do_norte_-_panoramio_(5).jpg",
+  "w": 1200,
+  "h": 900,
+  "w2": 640,
+  "marca": ""
+ }
+]
