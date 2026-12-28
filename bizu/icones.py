@@ -160,8 +160,8 @@ html.app #bz-ios{display:none}
 # abre no iPhone ou iPad; em Android e computador a página fica como estava.
 # 21/12/2026 (pedido do usuário, corrigido no mesmo dia): a janela-convite do app (tela cheia antes do site,
 # convite_app.py) fica desligada SÓ na página inicial até o jogo aparecer no app, sem apagar o código. O selo abaixo
-# (bloco "Baixe o app") continua. Para religar o convite: True.
-MOSTRAR_CONVITE_APP = False
+# (bloco "Baixe o app") continua. 28/12/2026 (pedido do usuário): convite religado na inicial. Para desligar: False.
+MOSTRAR_CONVITE_APP = True
 FLAG_CONVITE = ('<script id="bz-mostrar-convite">/* MOSTRAR_CONVITE_APP=false: janela-convite do app (tela cheia antes do site) '
                 'desligada na página inicial até o jogo estar no app (pedido de 21/12/2026). O bloco "Baixe o app" continua. '
                 'Para religar, troque para true. */window.MOSTRAR_CONVITE_APP=false</script>\n')
