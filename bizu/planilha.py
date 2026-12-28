@@ -91,13 +91,13 @@ ABAS = (
       "Soldo de 2026 e adicionais calculados pela lei.",
       "Pela turma de formação, calcula o adicional de tempo de serviço, o adicional de permanência e a pensão militar.",
       "Calcula até o imposto de renda, pela tabela de 2026, com os seus dependentes."),
-     ("meu-perfil", "Aba Meu Perfil da planilha, versão de demonstração: escolha da Força, do posto e da turma de formação, e os valores calculados pela lei.")),
+     ("meu-perfil", "Aba Meu Perfil da planilha: escolha da Força, do posto e da turma de formação, e os valores calculados pela lei.")),
     ("contracheque", "Contracheque mês a mês",
      "Já vem preenchido pelo seu perfil, inclusive o imposto de renda. Você confere com o contracheque e ajusta o que for diferente.",
      ("Proventos, descontos e o líquido que cai na conta, de janeiro a dezembro.",
       "Espaço para auxílios e consignados.",
       "Mostra quanto do bruto vai embora em descontos."),
-     ("contracheque", "Aba Contracheque da planilha, versão de demonstração: proventos, descontos e líquido de cada mês.")),
+     ("contracheque", "Aba Contracheque da planilha: proventos, descontos e líquido de cada mês.")),
     ("outras-receitas", "Outras Receitas",
      "Todo dinheiro que entra fora do contracheque: bico, venda, restituição do IR, aluguel.",
      ("Entrada que se repete: você lança uma vez e informa por quantos meses.",), None),
@@ -115,12 +115,12 @@ ABAS = (
      ("Total que falta pagar e mês previsto de quitação.",
       "Ordem de prioridade pela taxa de juros.",
       "Quanto do líquido vai em parcelas."),
-     ("dividas", "Aba Mapa das Dívidas da planilha, versão de demonstração: lista de dívidas com parcela, juros e quitação prevista.")),
+     ("dividas", "Aba Mapa das Dívidas da planilha: lista de dívidas com parcela, juros e quitação prevista.")),
     ("desafio", "Desafio de metas",
      "Você anota as metas e acompanha a barra de cada uma encher.",
      ("Reserva de emergência e reserva para a próxima transferência.",
       "Quanto guardar por mês para chegar no prazo."),
-     ("desafio", "Aba Desafio da planilha, versão de demonstração: metas com valor guardado, barra de progresso e prazo.")),
+     ("desafio", "Aba Desafio da planilha: metas com valor guardado, barra de progresso e prazo.")),
 )
 # Brinde: (número do arquivo, título da capa, o que tem dentro), por prateleira. Títulos iguais aos das capas.
 LIVROS = (
@@ -290,7 +290,7 @@ CLIQUE = ("<script>(function(){var q=null,par=[],texto='';try{q=new URLSearchPar
 # da página). Sem JavaScript ou sem <dialog>, o link continua abrindo a imagem grande, como antes.
 LUPA = ('<span class="pv-lupa" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/>'
         '<path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/></svg>Ampliar</span>')
-ZOOM = ('<dialog class="pv-zoom" id="pv-zoom" aria-label="Imagem ampliada"><div class="pv-zoom-t"><span>Versão de demonstração, com valores fictícios. '
+ZOOM = ('<dialog class="pv-zoom" id="pv-zoom" aria-label="Imagem ampliada"><div class="pv-zoom-t"><span>'
         'Arraste para ver os detalhes.</span><button type="button" class="pv-zoom-x" aria-label="Fechar a imagem">&times;</button></div>'
         '<div class="pv-zoom-r"><img alt="" width="1600" height="1000"></div></dialog>')
 # Barra de compra do celular: aparece só quando nenhum botão de compra está na tela, e some perto do fim e do rodapé.
@@ -467,12 +467,12 @@ def principal(c):
         '</span></p><div><p class="pv-olho">%s</p><h1>%s</h1><p>%s</p>%s'
         '<ul class="pv-ok">%s</ul></div>%s</section>'
         % (PRODUTO, e(TITULO), e(SUBTITULO), botao(c, "topo"), certezas,
-           foto("abertura", "Planilha Virada Financeira da Tropa, versão de demonstração: painel do mês no computador e no celular.", True)),
+           foto("abertura", "Planilha Virada Financeira da Tropa: painel do mês no computador e no celular.", True)),
         '<ul class="wrap pv-dor" aria-label="O que a planilha ajuda a resolver">%s</ul>' % dores,
         '<section class="wrap pv-como" aria-labelledby="como"><h2 id="como">Como funciona</h2><ol class="pv-passos">%s</ol>'
         '<p>A aba Início da planilha traz esse passo a passo.</p></section>' % passos,
         '<section class="wrap pv-dentro" aria-labelledby="dentro"><h2 id="dentro">O que tem dentro</h2>'
-        '<p>%s abas, uma para cada parte do seu dinheiro. As imagens são da versão de demonstração, com valores fictícios.</p>%s'
+        '<p>%s abas, uma para cada parte do seu dinheiro.</p>%s'
         '<div class="pv-meio"><p>As abas são ligadas: o que você escolhe no perfil aparece no contracheque e no painel.</p></div></section>'
         % (NUMERO, "".join(cartoes)),
         '<section class="wrap pv-livros" id="livros" aria-labelledby="livros-t"><h2 id="livros-t">De brinde: 17 livros digitais</h2>'
