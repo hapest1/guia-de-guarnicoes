@@ -19,10 +19,6 @@ Garantia e pagamento: o dono aprovou em 08/12/2026 exatamente as linhas de GARAN
 o preço fora do início: preço, pagamento e parcelamento ficam só no bloco de oferta do meio (oferta()); o alto, o fim e a
 barra do celular têm só o botão (e a garantia). Outro texto de garantia, e qualquer promessa de resultado, só entram com o ok dele.
 
-Oferta (28/12/2026, pedido do dono): a planilha por R$ 27,00 com os 17 livros digitais de brinde (LIVROS). Nenhum valor "de/por"
-para os livros. O Projeto Alvorada / Operação 27 deixou de ser vendido e /operacao27/ redireciona para cá.
-As capas são livro-NN-300.webp, na mesma pasta de imagens.
-
 Imagens: bizu/planilha/img/, gravadas por
   python bizu/planilha.py importar <pasta com os arquivos 03-pagina-01 a 03-pagina-05 da Helena>
 Desde 16/12/2026 vêm de prints novos da planilha com os mesmos valores fictícios, sem carimbo nem faixa de
@@ -55,7 +51,6 @@ PARCELAS = "ou em até 3x no cartão, com acréscimo"
 # Sem preço e sem pagamento no alto (pedido do dono, 08/12/2026): eles ficam no bloco de oferta do meio.
 CERTEZAS = (GARANTIA,
             "Você recebe no e-mail assim que o pagamento é aprovado.",
-            "17 livros digitais de brinde, em PDF.",
             "Funciona no Excel e no LibreOffice.",
             "Do Soldado ao General, nas três Forças.")
 # Como funciona: é uma sequência de verdade (a aba Início da planilha traz a mesma ordem).
@@ -122,17 +117,6 @@ ABAS = (
       "Quanto guardar por mês para chegar no prazo."),
      ("desafio", "Aba Desafio da planilha: metas com valor guardado, barra de progresso e prazo.")),
 )
-# Brinde: (número do arquivo, título da capa, o que tem dentro), por prateleira. Títulos iguais aos das capas.
-LIVROS = (
-    ("Dinheiro no lugar", (("01", "Dívida não tira folga"), ("02", "Cadê o meu salário?"), ("03", "Os primeiros R$ 1.000"),
-                           ("04", "27 ideias de renda extra"), ("05", "Investir sem medo"), ("06", "Casa própria ou aluguel?"))),
-    ("Rotina e trabalho", (("07", "Antes do sol"), ("08", "Começou, termina"), ("09", "Casa em ordem"),
-                           ("10", "O dia tem 24 horas"), ("16", "Contratado"), ("17", "Dorme, recruta"))),
-    ("Cabeça e família", (("11", "Cabeça fria"), ("12", "Pare de se comparar"), ("13", "Pai presente, mesmo de serviço"),
-                          ("14", "Amor à distância"), ("15", "Dinheiro a dois"))),
-)
-VERSAO_LIVROS = 1
-OFERTA_ITENS = "Planilha + 17 livros digitais de brinde"
 NUMERO = {7: "Sete", 8: "Oito", 9: "Nove"}[len(ABAS)]
 
 MILITAR = (
@@ -154,9 +138,6 @@ MILITAR = (
 FAQ = (
     ("Como eu recebo a planilha?",
      "No e-mail informado na compra, assim que o pagamento é aprovado. O envio é feito pela Kiwify."),
-    ("Como eu recebo os 17 livros?",
-     "Eles ficam junto com a planilha, na mesma área de acesso, um PDF para cada livro. Dá para ler no celular ou no computador. "
-     "Você não paga nada a mais por eles."),
     ("Em qual programa a planilha funciona?",
      "No Excel e no LibreOffice."),
     ("Preciso entender de Excel?",
@@ -195,12 +176,6 @@ ESTILO = """<style id="css-planilha">
 .pv ul.pv-pontos{list-style:none;margin:10px 0 0;padding:0}.pv-pontos li{position:relative;padding-left:24px;margin-bottom:6px;max-width:52ch}
 .pv-pontos li::before{content:"";position:absolute;left:4px;top:.5em;width:9px;height:5px;border-left:2px solid var(--mark);border-bottom:2px solid var(--mark);transform:rotate(-45deg)}
 .pv-trio{display:grid;gap:14px;margin-bottom:14px}.pv-trio .pv-aba{margin-bottom:0}
-.pv-livros{padding-block:30px 8px}.pv-livros>p{margin:0 auto 6px;color:var(--muted);max-width:60ch}
-.pv-livros h3{font:700 1.35rem/1.15 var(--display);margin:22px 0 12px}
-.pv ul.pv-estante{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:16px 12px}
-.pv-estante li{flex:0 0 calc((100% - 24px)/3);max-width:160px;font:600 .875rem/1.25 var(--body)}
-.pv-estante img{display:block;width:100%;height:auto;margin:0 0 8px;border-radius:8px;box-shadow:var(--sombra)}
-.pv .pv-oferta p.pv-oferta-i{margin:0 0 14px;color:var(--gold);font:700 1.25rem/1.2 var(--display)}
 .pv-mil{background:var(--brand);color:var(--brand-ink);margin-top:20px;padding-block:32px 34px}.pv-mil h2{color:var(--brand-ink)}.pv-mil>.wrap>p{margin:0 0 18px;color:var(--brand-muted);max-width:60ch}
 .pv-mil dl{display:grid;gap:12px;margin:0}.pv-mil dl>div{border:1px solid rgba(221,176,90,.35);border-radius:var(--r-card);padding:14px 16px}
 .pv-mil dt{font:700 1.25rem/1.15 var(--display);color:var(--gold);margin-bottom:4px}.pv-mil dd{margin:0;color:var(--brand-ink)}
@@ -254,7 +229,6 @@ main.pv+footer{margin-top:0}
 @media (prefers-reduced-motion:reduce){.pv-fixo{transition:none}}
 @media print{.pv-fixo,.pv-lupa{display:none}}
 @media (min-width:720px){.pv-dor{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-  .pv ul.pv-estante{gap:20px 18px}.pv-estante li{flex-basis:calc((100% - 90px)/6);font-size:.9375rem}
   .pv-trio{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-mil dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:900px){.bz-hero.pv-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:36px;padding-block:40px 48px}
   .pv-aba.com-foto{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:28px;padding:24px}
@@ -412,18 +386,8 @@ def oferta(c):
     if c["preco"]:
         preco = ('<p class="pv-preco">%s%s</p><p class="pv-oferta-x">%s</p><p class="pv-oferta-p">%s</p>'
                  % (e(c["preco"]), "<small>%s</small>" % e(c["preco_nota"]) if c["preco_nota"] else "", e(PARCELAS), e(PAGAMENTO)))
-    return ('<div class="pv-oferta" role="group" aria-label="Preço e formas de pagamento"><p class="pv-oferta-i">%s</p>%s%s<p class="pv-oferta-g">%s</p></div>'
-            % (e(OFERTA_ITENS), preco, botao(c, "meio"), e(GARANTIA)))
-
-
-def livros():
-    """Estante dos 17 livros de brinde: só capa e título, sem valor."""
-    blocos = []
-    for nome, itens in LIVROS:
-        blocos.append('<h3>%s</h3><ul class="pv-estante">%s</ul>' % (e(nome), "".join(
-            '<li><img src="%simg/livro-%s-300.webp?v=%d" width="300" height="533" alt="" loading="lazy" decoding="async">%s</li>'
-            % (CAMINHO, n, VERSAO_LIVROS, e(t)) for n, t in itens)))
-    return "".join(blocos)
+    return ('<div class="pv-oferta" role="group" aria-label="Preço e formas de pagamento">%s%s<p class="pv-oferta-g">%s</p></div>'
+            % (preco, botao(c, "meio"), e(GARANTIA)))
 
 
 def principal(c):
@@ -473,17 +437,14 @@ def principal(c):
         '<p>A aba Início da planilha traz esse passo a passo.</p></section>' % passos,
         '<section class="wrap pv-dentro" aria-labelledby="dentro"><h2 id="dentro">O que tem dentro</h2>'
         '<p>%s abas, uma para cada parte do seu dinheiro.</p>%s'
-        '<div class="pv-meio"><p>As abas são ligadas: o que você escolhe no perfil aparece no contracheque e no painel.</p></div></section>'
-        % (NUMERO, "".join(cartoes)),
-        '<section class="wrap pv-livros" id="livros" aria-labelledby="livros-t"><h2 id="livros-t">De brinde: 17 livros digitais</h2>'
-        '<p>Quem compra a planilha leva os 17, em PDF. Cada um tem mais de 40 páginas e tarefas curtas para fazer no mesmo dia.</p>%s'
-        '<div class="pv-meio">%s</div></section>' % (livros(), oferta(c)),
+        '<div class="pv-meio"><p>As abas são ligadas: o que você escolhe no perfil aparece no contracheque e no painel.</p>%s</div></section>'
+        % (NUMERO, "".join(cartoes), oferta(c)),
         '<section class="pv-mil" aria-labelledby="militar"><div class="wrap"><h2 id="militar">Feita para militar</h2>'
         '<p>Quem faz é o Bizu da Tropa, o site do Guia de Guarnições e das calculadoras para militares. '
         'Os números de partida saem da lei de remuneração dos militares.</p><dl>%s</dl></div></section>' % militar,
         '<section class="wrap pv-faq" aria-labelledby="perguntas"><h2 id="perguntas">Perguntas frequentes</h2><div>%s</div></section>' % faq,
         '<section class="pv-fim" id="comprar" aria-labelledby="comprar-t"><div class="wrap"><h2 id="comprar-t">Comece pelo seu perfil</h2>'
-        '<p>Você recebe a planilha no e-mail, escolhe Força, posto ou graduação e turma e já vê a estimativa do seu contracheque. Os 17 livros vão junto, de brinde.</p>%s'
+        '<p>Você recebe a planilha no e-mail, escolhe Força, posto ou graduação e turma e já vê a estimativa do seu contracheque.</p>%s'
         '<ul class="pv-ok">%s</ul>'
         '<p class="pv-nota">A planilha faz uma estimativa pela lei: vale o seu contracheque oficial. '
         'O Bizu da Tropa não tem ligação com as Forças Armadas.</p></div></section>' % (botao(c, "final"), certezas_fim),
@@ -540,8 +501,7 @@ def gerar(g, destino, modo="site"):
     pasta = os.path.join(destino, CAMINHO.strip("/"))
     os.makedirs(os.path.join(pasta, "img"), exist_ok=True)
     nomes = sorted(n for n in os.listdir(IMG) if n.endswith((".webp", ".jpg")))
-    faltam = [n for n in ["og.jpg"] + ["%s-%d.webp" % (nome, x) for _, nome in ORIGEM for x in LARGURAS]
-              + ["livro-%s-300.webp" % n for _, itens in LIVROS for n, _ in itens] if n not in nomes]
+    faltam = [n for n in ["og.jpg"] + ["%s-%d.webp" % (nome, x) for _, nome in ORIGEM for x in LARGURAS] if n not in nomes]
     if faltam:
         raise SystemExit("planilha: faltam imagens em bizu/planilha/img: %s" % ", ".join(faltam))
     for n in nomes:
@@ -579,11 +539,12 @@ def isolar(g, destino):
 
 
 FAIXA_CHAVE = "bz_faixa_planilha"   # no aparelho: até quando o aviso fica escondido (data em milissegundos)
-# 28/12/2026: a venda voltou para a planilha, com os 17 livros de brinde; no servidor, /operacao27/ redireciona para /planilha/.
+# 31/12/2026: a planilha é vendida sozinha, como antes de 17/12; os 17 livros são outro produto, oferecido só na tela de pagamento
+# da Kiwify. No servidor, /operacao27/ redireciona para /planilha/.
 FAIXA_LINK = CAMINHO + "?utm_source=site&amp;utm_medium=banner&amp;utm_campaign=planilha"
 FAIXA_TITULO = PRODUTO
 # pedido 5 (10/12/2026): o aviso virou um cartão fixo no alto da tela inicial, acima dos ícones, sem botão de fechar
-FAIXA_APOIO = "Veja para onde vai o seu dinheiro e quanto sobra no mês. Leva 17 livros digitais de brinde."
+FAIXA_APOIO = "Veja para onde vai o seu dinheiro e quanto sobra no mês."
 FAIXA_BOTAO = "Ver ›"
 FAIXA_ICONE = ('<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" '
                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/>'
